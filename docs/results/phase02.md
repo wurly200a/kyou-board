@@ -97,7 +97,8 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 | Step 1 | #15 | 追加のみ |
 | Step 2 | #16(Step 1 のブランチへ)→ #19(main へ入れ直し) | 追加のみ |
 | Step 3 | #21 | 動作変更 |
-| Step 4 | (この PR) | 動作変更(タグ `m*` の push か手動実行でしか動かない) |
+| Step 4 | #24 | 動作変更(タグ `m*` の push か手動実行でしか動かない) |
+| Step 5 | (この PR) | 文書のみ |
 
 ## REQ 達成状況
 
@@ -110,6 +111,9 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 ## 証拠
 
 - `captures/phase02/engines/`: 3 方式の PDF とページ画像(git 管理外)
+- `captures/phase02/step1/`、`step2/`: doc の PDF とページ画像、わざとずらした入力での trace の警告(`trace-with-drift.log`)
+- `captures/phase02/step4/`: 手動実行の draft の Release(run 46157459847、2026-11-29)の添付ファイルと `release.json`。
+  PDF(10 ページ、表紙に git `1088c0b`)と zip(`kyou-board.bin`、`bootloader/`、`partition_table/`、`flasher_args.json`)。タグは作られず、確認後に draft を削除した
 - 出し直しに使うスクリプト: `scripts/tasks/probe-doc-images.sh`、`scripts/tasks/probe-doc-engines.sh`、`scripts/tasks/probe-doc-image-build.sh`、`scripts/probe/`
 
 ## 問題・学び
