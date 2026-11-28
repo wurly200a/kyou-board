@@ -68,6 +68,30 @@
       "problemMatcher": []
     },
     {
+      "label": "flash",
+      "type": "shell",
+      "command": "scripts/run.sh flash",
+      "problemMatcher": []
+    },
+    {
+      "label": "monitor",
+      "type": "shell",
+      "command": "scripts/run.sh monitor",
+      "problemMatcher": []
+    },
+    {
+      "label": "stop monitor",
+      "type": "shell",
+      "command": "scripts/run.sh stop monitor",
+      "problemMatcher": []
+    },
+    {
+      "label": "backup-flash",
+      "type": "shell",
+      "command": "scripts/run.sh backup-flash",
+      "problemMatcher": []
+    },
+    {
       "label": "run task",
       "type": "shell",
       "command": "scripts/run.sh ${input:task}",
