@@ -217,9 +217,12 @@ scripts/run.sh ci              # CI と同じ
 - ペインの中では `RUN_BACKEND=direct RUN_FOREGROUND=1 scripts/run.sh <task>` が動く。
   そのため、ログ・`# exit:` 行・`.env.local`・PID・`stop` は direct と同じ。
 - 通常のタスクはペイン `run` で実行し、**完了を待って終了コードを返す**(上限は `HPANE_TIMEOUT_MS`、既定 30 分)。
+  `run` が使用中(別の run.sh が実行中)なら、空いている `run-2`、`run-3` …(上限 `HPANE_RUN_MAX`、既定 4)を `run` の下に作って使う。
+  使用中かどうかは herdr のワークスペースごとのロックファイルで判断する。すべて使用中なら `run` が空くまで待つ。
+  人が run ペインに直接打ち込んだコマンドはロックの対象外なので、手で実行するときも `scripts/run.sh` を使う。
   エージェントは direct のときと同じように、戻ってきた終了コードと `logs/<task>.log` で判断すればよい。
 - 常駐タスクはタスク名のペイン(`sim`、`monitor` など)で起動し、すぐに戻る。
-- レイアウト(既定): プロンプトの下に `run`、その右に `sim`、その下に `monitor`。表にないペインは `run` の右。
+- レイアウト(既定): プロンプトの下に `run`、その右に `sim`、その下に `monitor`。表にないペインは `run` の右。`run-2` 以降は `run` の下に積む。
   変えるときは `hpane.sh` 先頭の `ANCHOR_OF` / `DIRECTION_OF` / `ALL_LABELS` を直す(ハーネスの変更)。
 - ペインは新しいシェルなので、呼び出し側で一時的に付けた環境変数は `RUN_PASS_ENV`(既定 `BUILDER_IMAGE BUILDER_DOCKER_OPTS CAPTURE_DIR`)に
   名前があるものだけが渡る。常に使う値は `.env.local` に書く。
