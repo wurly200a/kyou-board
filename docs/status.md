@@ -7,16 +7,15 @@
 - マイルストーン: **M1(試作機)**
 - フェーズ: **phase02(in-progress)** — 設計書の PDF 化と Release、要件の突き合わせ
   - 直前: phase01 は done(子 01a・01b とも done。`docs/results/phase01.md`、`phase01a.md`、`phase01b.md`)
-- 段階: Step 0 完了・PR マージ待ち(マージ = Step 0 の承認)
+- 段階: Step 1 / 5 PR 作成済み・マージ待ち(文書用イメージと doc タスク。Step 0 承認の Addendum を含む)
 - 次にやること:
-  1. 人が Step 0 の結果(`docs/results/phase02.md`)を確認し、「決めること」1〜6 に返答する
-  2. 返答を prompt の Addendum にして同じ PR に足す → 人がマージ
-  3. マージ後、main から `p02/s1-doc-task` を切って Step 1
+  1. 人が Step 1 の PR(`p02/s1-doc-task`)をマージする
+  2. マージ後、main から Step 2(`p02/s2-trace`、生成の章と trace)と Step 3(`p02/s3-ci`、CI への組み込み)を並べて作る
 - 実機: ボードには kyou-board のファームウェアが入っている。書き込み・確認は `flash` → `monitor`(`docs/results/phase01.md`「実機確認の手順と結果」)
 
 ## オープン中の PR
 
-- `p02/s0-survey` → main(phase02 Step 0 の結果と調査用スクリプト)
+- `p02/s1-doc-task` → main(phase02 Step 1)
 
 ## ブロッカー
 
@@ -39,6 +38,5 @@
 ## 未確定事項(プロジェクト全体)
 
 - ハーネスの改善候補: `builder-info` の QEMU 検出(新イメージでは PATH 上にあるので実害なし)
-- 設計書 PDF のエンジン(phase02 Step 0 で Typst を推奨。承認待ち)
 - KiCad 用コンテナイメージ(phase03)
 - 保存形式(phase08)

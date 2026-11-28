@@ -101,3 +101,18 @@
 - 設計書の中身の書き直し(生成の章と、このフェーズで変わる 08 章・ADR を除く)
 
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する -->
+
+## Addendum 2026-11-28: Step 0 の承認
+
+人の返答(2026-11-28): 「1-6 は提案の通り進めてください」。Step 0 の PR(#14)は、この Addendum を足す前にマージされたため、Step 1 の PR で追記する。
+
+承認された内容(詳細は `docs/results/phase02.md`「Step 0 の結果」):
+
+1. PDF エンジンは Typst。文書用イメージは `pandoc/typst:3.14` + Noto CJK を実行時に `docker build`(ADR-0012)
+2. 表紙(生成日時・git ハッシュ・REQ 状態集計)と draft の印は、前処理で素の Markdown にして入れる
+3. トレーサビリティの章の列は REQ・タイトル・状態・フェーズ・設計書の章・テスト・results。ずれは警告(CI では失敗にしない)
+4. 図(mermaid)は今回扱わない([REQ-108](../requirements/REQ-108.md) の未確定事項に残す)
+5. doc・trace のタスクと CI・Release は phase の作業として main に入れる。harness への移植は close-phase で候補として記録する
+6. Release の確認は `workflow_dispatch` で draft の Release を作って確かめ、確かめたら消す
+
+作業計画は Step 1〜5(分割しない)。Step 1〜5 の内容は results の作業計画を正とする(本文の見込みの Step と同じ並び)。

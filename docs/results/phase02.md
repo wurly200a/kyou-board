@@ -1,7 +1,7 @@
 # Phase 02 結果: 設計書の PDF 化と Release、要件の突き合わせ
 
 - 期間: 2026-11-28 〜
-- prompt: `docs/prompts/phase02.md`(Addendum の有無: なし)
+- prompt: `docs/prompts/phase02.md`(Addendum の有無: あり。2026-11-28 Step 0 の承認)
 
 ## Step 0 の結果
 
@@ -93,6 +93,7 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 | Step | PR | マージ条件 |
 |---|---|---|
 | prompt | #13 | 文書のみ |
+| Step 0 | #14 | 文書のみ |
 
 ## REQ 達成状況
 
