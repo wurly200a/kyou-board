@@ -242,8 +242,10 @@ scripts/run.sh ci              # CI と同じ
 ### ビルダーコンテナ
 - ツールチェーンはホストに入れず、Docker のビルダーコンテナで動かす(手元・CI とも同じイメージ)。
 - タスクからは `source "$REPO_ROOT/scripts/lib/builder.sh"` して `in_builder <コマンド>` を使う。
-- イメージは `BUILDER_IMAGE` で指定(既定: `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5`)。
-  変更は `.env.local`(手元)と `.github/workflows/ci.yml` の `env`(CI)の両方で行う。
+- イメージは `BUILDER_IMAGE` で指定する。**既定値は `scripts/lib/builder.sh`、CI の値は `.github/workflows/ci.yml` の `env`** にある
+  (この文書には値を書かない。イメージの選択はフェーズで決めて ADR に残すので、文書に書くとハーネスの側が古くなる)。
+  - 変えるときは builder.sh と ci.yml を揃えて変え、ADR を書く。
+  - 手元だけで試すときは `.env.local` に書く(コミットしない)。
 - `scripts/run.sh builder-info` でイメージの取得とバージョン確認ができる。
 - QEMU など追加ツールがイメージにない場合、イメージを拡張するかタスク内で導入するかは ADR で決める。
 
