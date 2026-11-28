@@ -12,7 +12,8 @@ W() { echo "WARN:  $*"; warn=$((warn+1)); }
 for f in AGENTS.md docs/workflow.md docs/brief.md docs/roadmap.md docs/status.md \
          docs/requirements/_template.md docs/prompts/_template.md docs/results/_template.md \
          docs/architecture/book.yaml docs/hw/wiring.md \
-         docs/procedures/start-phase.md docs/procedures/close-phase.md docs/procedures/intake-requirement.md; do
+         docs/procedures/start-phase.md docs/procedures/close-phase.md docs/procedures/open-pr.md \
+         docs/procedures/intake-requirement.md; do
   [[ -f "$f" ]] || E "missing $f"
 done
 
