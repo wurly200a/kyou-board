@@ -232,7 +232,31 @@ scripts/run.sh ci              # CI と同じ
 ## 7. Git
 
 - 1フェーズ = 1ブランチ(`phase/XX-<slug>`、子フェーズは `phase/XXa-<slug>`)を推奨。prompt のコミットを最初に置く。
-- ハーネス(作法・手順書・テンプレート・run.sh・check)の変更は、フェーズの作業とコミットを分け、メッセージを `harness:` で始める。
-  main に入れてから、作業中の phase ブランチに main を取り込む。
 - コミットメッセージは英語。PR 説明は英語+日本語。
 - 秘密情報(Wi-Fi パスワード、API トークン)はコミットしない。`.env.local` か CI の secrets を使う。
+
+### ブランチの役割
+
+```
+harness ──●──●────●───────▶  キックオフ(phase01 の前)の状態 + ハーネスの改善
+           \  \    \
+main ───────●──●────●──────▶  プロジェクトの本線
+                \    \
+phase/01a ───────●────●───▶  フェーズの作業
+```
+
+| ブランチ | 中身 | 取り込む向き |
+|---|---|---|
+| `harness` | キックオフの状態(brief、REQ、ADR、roadmap、設計書の骨格)と、ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の改善 | → main |
+| `main` | プロジェクトの本線。PR・CI・Release の基準 | harness から取り込む。→ phase |
+| `phase/XX-<slug>` | フェーズの作業 | main から取り込む。→ main(PR) |
+
+- **harness には、フェーズの成果物を入れない**(prompt・results・コード・REQ の状態の変化・status の更新)。
+  harness だけを checkout すれば、phase01 から試運転をやり直せる状態を保つ。
+- **ハーネスの変更は harness ブランチでコミットする**。メッセージは `harness:` で始める。
+  フェーズの作業中に気づいた場合も、phase ブランチでは直さない。`git worktree add ../<repo>-harness harness` で
+  別のディレクトリに開いて直し、harness → main → phase の順に取り込む。
+- フェーズの経験から出た改善でも、中身が「始める前に整っているべき作法」なら harness に入れてよい。
+- **取り込みは harness → main の一方向**。main から harness へは取り込まない。両方で触るファイル(roadmap.md、status.md など)の
+  衝突は main 側で解決し、harness 側はキックオフの内容のまま残す。
+- タグ `kickoff-v0` は最初のキックオフ(ハーネス改善前)。改善の前後を比べるときに使う。

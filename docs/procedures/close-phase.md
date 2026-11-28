@@ -30,7 +30,8 @@
    - `docs/status.md`: 次のフェーズ、次にやること、取り込み待ち REQ、集計(`scripts/run.sh check` の出力)
 7. ハーネスの見直し
    - このフェーズで分かった、どのフェーズでも使う手順・環境の知見を `docs/workflow.md` か `docs/procedures/` に反映する
-     (反映不要と判断した場合もそれでよい。ハーネスの変更はコミットを分け、メッセージを `harness:` で始める)
+     (反映不要と判断した場合もそれでよい。ハーネスの変更は `harness` ブランチでコミットし、メッセージを `harness:` で始める。
+     `docs/workflow.md` §7「ブランチの役割」)
 8. コールドスタートテスト
    - 「AGENTS.md と status.md だけで次の作業が分かるか」を自分で確認し、不足があれば status.md を補う
 9. 人に要約を提示し、コミットする(`docs: close phaseXX`)
