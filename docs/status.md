@@ -7,8 +7,8 @@
 - マイルストーン: **M1(試作機)**
 - フェーズ: **phase01a(in-progress)** — ホスト・QEMU・CI で "hello"(ブランチ `phase/01a-host-qemu-ci`)
   - 親: phase01(`docs/prompts/phase01.md`、Step 0 完了・承認済み、01a / 01b に分割)。phase01b は 01a を閉じてから prompt を作る
-- 段階: phase01a の prompt 承認済み(2026-11-28 確定)/ Step 0 承認済み / **Step 1 / 5 実施中**(ビルダーイメージの切り替え)
-- 次にやること: Step 1〜5 を順に進める(各 Step の完了確認は prompt を参照)
+- 段階: phase01a の prompt 承認済み(2026-11-28 確定)/ Step 0 承認済み / **Step 1〜5 完了**(手元の `run.sh ci` と GitHub Actions が通過)
+- 次にやること: 人の確認後、`docs/procedures/close-phase.md` で phase01a を閉じる → phase01b の prompt を作る
 
 ## ブロッカー
 
