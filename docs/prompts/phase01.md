@@ -100,3 +100,15 @@
 - 設計書の PDF 化・トレーサビリティ生成(phase02)
 
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する -->
+
+## Addendum 2026-11-28: Step 0 の承認
+
+- Step 0 の結果: `docs/results/phase01.md`「Step 0 の結果」
+- **分割する**。親 phase01 は傘として残し、子に分ける(2 つ目の子は 01a を閉じてから prompt を作る)
+  - 01a: ビルダー対応、ホスト・FW ビルド、QEMU スモークテスト、CI — [REQ-101](../requirements/REQ-101.md)(一部)、[REQ-102](../requirements/REQ-102.md)、[REQ-105](../requirements/REQ-105.md)、[REQ-106](../requirements/REQ-106.md)、[REQ-109](../requirements/REQ-109.md)
+  - 01b: 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 — [REQ-103](../requirements/REQ-103.md)、[REQ-104](../requirements/REQ-104.md)
+- 決定 1: ディレクトリは `core/` `firmware/` `host/`(推奨どおり)
+- 決定 2: **A(ビルダーイメージを拡張)**。サイズ増は約 94MB(展開後)。builder-esp32 は公開済みタグを作り直さない運用のため、
+  派生イメージ `esp-idf-v5.5-qemu` として人が追加・公開した(`ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`)。`BUILDER_IMAGE` はタグで固定する
+- 決定 3〜6: 推奨どおり(書き込み・モニタはコンテナ内、ホストのビルド・テストもコンテナ、GoogleTest はイメージの `libgtest-dev`、QEMU スモークテストは期待文字列の検出で判定)
+- 決定 7: [REQ-101](../requirements/REQ-101.md) の SDL ウィンドウは phase03 に回す。phase01 ではログ出力のみ

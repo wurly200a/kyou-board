@@ -1,7 +1,8 @@
 # Phase 01 結果: 開発基盤(3 ターゲットで "hello")
 
 - 期間: 2026-11-28 〜
-- prompt: `docs/prompts/phase01.md`(Addendum の有無: なし ※ Step 0 の承認後に追記)
+- prompt: `docs/prompts/phase01.md`(Addendum の有無: あり)
+- 子フェーズ: `docs/prompts/phase01a.md`、`docs/prompts/phase01b.md`(01a を閉じてから作成)。results と close-phase は子ごと
 
 ## Step 0 の結果
 
@@ -72,6 +73,14 @@
 - ステージ全体(IDF の clone から)のビルドは手元では試していない(ディスクの空きが 13GB で、イメージが約 16GB のため)。
   追加ステージの RUN は、公開中のイメージの上で同じコマンドを実行して確認した
 - 反映後の `BUILDER_IMAGE` は `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(タグで固定)とする予定
+
+### 追加調査: 公開されたイメージの確認(2026-11-28)
+
+- 人が builder-esp32 に案を反映し、`ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5` が公開された
+  (digest `sha256:6c434d1a0af0092099f9a334c3ec7d0ae387e6a74752162905ead5af46ac1081`、圧縮後 8.27GiB、19 レイヤー)
+- `BUILDER_IMAGE=<上記> scripts/run.sh builder-info`: ESP-IDF v5.5.5、`qemu-system-xtensa` 9.2.2 が PATH 上にある
+- `in_builder` から `/usr/include/gtest` と `GTestConfig.cmake` が見える(`find_package(GTest)` が使える見込み)
+- 既存の `esp-idf-v5.5` とはレイヤーを共有しないため、手元では約 16GB を追加で取得する(ディスクの空きに注意)
 
 ### ハーネスの気づき(harness ブランチで直す候補。phase ブランチでは直していない)
 
