@@ -1,0 +1,5 @@
+// phase02 Step 0: pandoc の Typst 出力の調整(表を左寄せ、両端揃えをやめる)
+#set par(justify: false)
+#show table.cell: set align(left)
+#show table.cell: set text(size: 9pt)
+#show raw: set text(font: ("DejaVu Sans Mono", "Noto Sans CJK JP"))
