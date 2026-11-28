@@ -5,18 +5,17 @@
 ## 現在
 
 - マイルストーン: **M1(試作機)**
-- フェーズ: **phase02(planned)** — 設計書の PDF 化と Release、要件の突き合わせ
+- フェーズ: **phase02(in-progress)** — 設計書の PDF 化と Release、要件の突き合わせ
   - 直前: phase01 は done(子 01a・01b とも done。`docs/results/phase01.md`、`phase01a.md`、`phase01b.md`)
-- 段階: phase02 の prompt は未作成
+- 段階: prompt 作成済み(`docs/prompts/phase02.md`)・PR マージ待ち / Step 0 未着手
 - 次にやること:
-  1. 人が PR をマージする(下の「オープン中の PR」。#2 → #3 の順)
-  2. マージ後、`docs/procedures/start-phase.md` で `docs/prompts/phase02.md` を作る(以後は workflow.md §7 の Step ごとの小さな PR)
+  1. 人が prompt の PR(`p02/prompt`)を確認してマージする(マージ = prompt の確定)
+  2. マージ後、main から `p02/s0-<slug>` を切って Step 0(PDF エンジンの比較、文書用イメージ、生成の章の形、Release の形)
 - 実機: ボードには kyou-board のファームウェアが入っている。書き込み・確認は `flash` → `monitor`(`docs/results/phase01.md`「実機確認の手順と結果」)
 
 ## オープン中の PR
 
-- #2 `harness` → main(ハーネスの変更 #1 の取り込み。マージコミット)
-- #3 phase01 全体: `phase/01b-device` → main(phase01・01a・01b をまとめた長いブランチ。小さな PR の運用より前に作ったため、例外として 1 つの PR にする。#2 に依存)
+- `p02/prompt` → main(phase02 の prompt)
 
 ## ブロッカー
 
