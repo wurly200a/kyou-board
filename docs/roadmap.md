@@ -24,12 +24,15 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 01a [prompt](prompts/phase01a.md) [results](results/phase01a.md) | ビルダー対応(QEMU・GoogleTest)、ホスト・FW ビルド、QEMU スモークテスト、CI | [REQ-101](requirements/REQ-101.md)(SDL 以外), [REQ-102](requirements/REQ-102.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
 | 01b [prompt](prompts/phase01b.md) [results](results/phase01b.md) | 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 | [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md) | done |
 | 02 [prompt](prompts/phase02.md) [results](results/phase02.md) | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | done |
-| 03 [prompt](prompts/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット、回路図(OLED まで)と ERC | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md), [REQ-112](requirements/REQ-112.md) | in-progress |
-| 04 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
-| 05 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
-| 06 | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | planned |
-| 07 | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
-| 08 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
+| 03 [prompt](prompts/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | in-progress |
+| 04 | 回路図: OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | planned |
+| 05 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
+| 06 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
+| 07 | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | planned |
+| 08 | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
+| 09 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
+
+- 2026-11-29: 回路図を phase03 から phase04 に分け、旧 phase04〜08 を 05〜09 に 1 つずつずらした(人の指示)。それより前の prompt・results・ADR に書かれたフェーズ番号は当時の番号のまま(旧 04 → 05、05 → 06、06 → 07、07 → 08、08 → 09)。
 
 ---
 
@@ -43,7 +46,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | hardware | JLCPCB 製の基板(M1 の回路図から)、電池駆動・電源管理 |
 | enclosure | 3D プリントの筐体(コードベース CAD) |
 
-<!-- M2 のフェーズは M1 完了時に番号を振る(09 から) -->
+<!-- M2 のフェーズは M1 完了時に番号を振る(10 から) -->
 
 ---
 
@@ -58,12 +61,12 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 |---|---|---|---|
 | ~~U-1~~ | **✅ クローズ(2026-11-28、phase01)。** ~~ビルダーイメージに QEMU が含まれるか~~。含まれていなかったため、QEMU・GoogleTest 入りの派生イメージを作った(ADR-0010) | キックオフ、`docs/results/phase01.md` | — |
 | ~~U-2~~ | **✅ クローズ(2026-11-28、phase02 Step 0)。** ~~設計書 PDF のエンジン~~。Typst にした(ADR-0012) | キックオフ、ADR-0008、`docs/results/phase02.md` | — |
-| U-3 | **➡ phase03 へ移した(2026-11-29)。** KiCad 用のコンテナイメージ | キックオフ、ADR-0009 | phase03 |
-| U-4 | 保存形式 | キックオフ、ADR-0006 | phase08 |
+| U-3 | KiCad 用のコンテナイメージ | キックオフ、ADR-0009 | phase04 |
+| U-4 | 保存形式 | キックオフ、ADR-0006 | phase09 |
 | ~~U-5~~ | **✅ クローズ(2026-11-28、harness #5)。** ~~`docs/workflow.md` §5 の既定のビルダーイメージの記述が元のイメージのまま~~。値を書かず `scripts/lib/builder.sh` と `ci.yml` を参照する書き方にした | phase01 | — |
 | U-6 | ハーネスの改善候補: `builder-info` の QEMU の検出(今のイメージでは PATH 上にあるので実害なし) | `docs/results/phase01a.md` | 低い |
-| U-7 | [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase07 まで |
-| U-8 | **➡ phase03 へ移した(2026-11-29)。** CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り | PR #21 | phase03(回路図・画面スナップショットが文書に入るとき測り直す) |
+| U-7 | [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase08 まで |
+| U-8 | **➡ phase03 へ移した(2026-11-29)。** CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り | PR #21 | phase03(画面スナップショットが文書に入るとき測り直す。回路図が入る phase04 でも測る) |
 | U-9 | `doc`・`trace`・生成スクリプトを harness に移すか(ハーネスの作法だけに依存していて、他のプロジェクトでも使える) | `docs/results/phase02.md` Step 0 の決定 5 | phase02 の close で判断 |
 | U-10 | リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった | `docs/results/phase02.md`「問題・学び」 | 保留(設定の意味を人が理解してから、直すかを判断する。2026-11-29) |
 | U-11 | [REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み) | `docs/results/phase02.md` | M1 の完了時(`m1`) |

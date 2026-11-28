@@ -11,4 +11,4 @@ state: draft
 
 ## 未確定
 
-- 形式(NVS / LittleFS + JSON)、データ形式のバージョン管理 — phase08
+- 形式(NVS / LittleFS + JSON)、データ形式のバージョン管理 — phase09

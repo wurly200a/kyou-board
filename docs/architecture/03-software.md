@@ -15,7 +15,7 @@ state: draft
 | ターゲット実装 | HAL の実装(ホスト / QEMU / 実機) | あり |
 
 - アプリ層・サービス層はホストの単体テスト(GoogleTest, ADR-0007)で検証する。
-- HAL のインターフェースは phase03〜08 で順に定義する。
+- HAL のインターフェースは phase03〜09 で順に定義する。
 
 ## ディレクトリ構成(phase01a で決定)
 
@@ -39,4 +39,4 @@ build/host, build/firmware   出力(git 管理外)
 - 起動ログの形は `kyou::hello_message()` が決める(例: `kyou-board hello target=host version=0.1.0`)。スモークテストはこの行で判定する。
 
 ## 未確定
-- イベントループ / タスク構成(FreeRTOS タスクとホストのループの対応)— phase03〜04
+- イベントループ / タスク構成(FreeRTOS タスクとホストのループの対応)— phase03〜05

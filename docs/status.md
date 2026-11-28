@@ -44,7 +44,8 @@
 ## 2026-11-29 時点(phase03 開始)
 
 - U-12 はクローズ: harness ブランチの運用を任意として書き分けた(harness #28、main への取り込みは #29)。
-- **phase03(表示: LVGL を 3 ターゲットで、画面スナップショット、回路図と ERC)開始**。prompt は `docs/prompts/phase03.md`。
-  - 目的: LVGL v9 の同じ UI コードでホスト(SDL)・QEMU・実機の OLED に画面を出す。ホストから画面の PNG を撮り、OLED までの回路図(KiCad、ERC)とともに設計書の PDF に取り込む。
-  - 対象 REQ: [REQ-101](requirements/REQ-101.md)(SDL ウィンドウ)、[REQ-111](requirements/REQ-111.md)、[REQ-112](requirements/REQ-112.md)。移した課題: U-3(KiCad のイメージ)、U-8(doc を別ジョブにするかの測り直し)。
-  - 次: prompt の PR が人にマージされたら、main から `p03/s0-<slug>` を切って Step 0(調査・計画。表示と回路図の分割案を含む)を始める。
+- roadmap を変えた: 回路図([REQ-112](requirements/REQ-112.md)、U-3)を別の成果物として phase04 に分け、旧 phase04〜08 を 05〜09 に 1 つずつずらした(人の指示。REQ の `phase:` と設計書の番号も合わせた。過去の prompt・results・ADR は当時の番号のまま)。
+- **phase03(表示: LVGL を 3 ターゲットで、画面スナップショット)開始**。prompt は `docs/prompts/phase03.md`。
+  - 目的: LVGL v9 の同じ UI コードでホスト(SDL)・QEMU・実機の OLED に画面を出す。ホストから画面の PNG を撮り、設計書の PDF に取り込む。
+  - 対象 REQ: [REQ-101](requirements/REQ-101.md)(SDL ウィンドウ)、[REQ-111](requirements/REQ-111.md)。移した課題: U-8(doc を別ジョブにするかの測り直し)。
+  - 次: prompt の PR が人にマージされたら、main から `p03/s0-<slug>` を切って Step 0(調査・計画)を始める。
