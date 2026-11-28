@@ -5,11 +5,10 @@
 ## 現在
 
 - マイルストーン: **M1(試作機)**
-- フェーズ: **phase01b(planned)** — 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止
+- フェーズ: **phase01b(in-progress)** — 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止
   - 親: phase01(`docs/prompts/phase01.md`、01a / 01b に分割)。phase01a は done(`docs/results/phase01a.md`)
-- 段階: phase01b の prompt は未作成
-- 次にやること: `docs/procedures/start-phase.md` で `docs/prompts/phase01b.md` を作り、人の承認を得る
-  (ブランチは `phase/01b-...` を phase01a の上に積む。申し送りは results/phase01a.md の末尾)
+- 段階: phase01b の prompt 作成済み(承認待ち)/ Step 0 未着手(ブランチ `phase/01b-device`、phase01a の上に積む)
+- 次にやること: prompt の承認 → Step 0(USB シリアルの調査。書き込みはしない)
 
 ## ブロッカー
 
