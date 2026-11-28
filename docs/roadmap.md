@@ -23,7 +23,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 01 [prompt](prompts/phase01.md) [results](results/phase01.md) | 開発基盤: 3 ターゲットで "hello" をログに出す。run.sh タスク・ビルダー・QEMU・CI を整える | [REQ-101](requirements/REQ-101.md), [REQ-102](requirements/REQ-102.md), [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
 | 01a [prompt](prompts/phase01a.md) [results](results/phase01a.md) | ビルダー対応(QEMU・GoogleTest)、ホスト・FW ビルド、QEMU スモークテスト、CI | [REQ-101](requirements/REQ-101.md)(SDL 以外), [REQ-102](requirements/REQ-102.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
 | 01b [prompt](prompts/phase01b.md) [results](results/phase01b.md) | 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 | [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md) | done |
-| 02 [prompt](prompts/phase02.md) [results](results/phase02.md) | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | in-progress |
+| 02 [prompt](prompts/phase02.md) [results](results/phase02.md) | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | done |
 | 03 | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット、回路図(OLED まで)と ERC | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md), [REQ-112](requirements/REQ-112.md) | planned |
 | 04 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
 | 05 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
@@ -65,3 +65,6 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | U-7 | [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase07 まで |
 | U-8 | CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り | PR #21 | phase03(回路図・画面スナップショットが文書に入るとき測り直す) |
 | U-9 | `doc`・`trace`・生成スクリプトを harness に移すか(ハーネスの作法だけに依存していて、他のプロジェクトでも使える) | `docs/results/phase02.md` Step 0 の決定 5 | phase02 の close で判断 |
+| U-10 | リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった | `docs/results/phase02.md`「問題・学び」 | すぐ(人がリポジトリの設定を直す) |
+| U-11 | [REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み) | `docs/results/phase02.md` | M1 の完了時(`m1`) |
+| U-12 | ハーネスの改善候補: harness ブランチの運用を「任意」として書き分ける。衝突があるときはマージ用のブランチで main 側で解決し、マージコミットで入れること(#12・#23 の形)を workflow.md §7 に明記する | phase02 の作業中(#18・#23 の議論) | phase02 の close の直後 |
