@@ -195,10 +195,13 @@ scripts/run.sh ci              # CI と同じ
 
 | 値 | 動き | 想定 |
 |---|---|---|
-| `direct`(既定) | その場で実行し、ログをファイルにも出す | CI、VS Code tasks、そのまま |
+| `auto`(既定) | herdr の中(`HERDR_ENV=1` かつ `herdr` コマンドがある)なら `herdr`、それ以外は `direct` | 設定しなくてよい |
+| `direct` | その場で実行し、ログをファイルにも出す | CI、VS Code tasks(`tasks.json` で明示) |
 | `herdr` | `scripts/backends/herdr.sh` に委譲(herdr のペインで実行) | ターミナル派の個人環境 |
 
-`RUN_BACKEND` は各自のシェル設定か `.env.local`(git 管理外)で設定する。
+既定の `auto` により、herdr の中で人やエージェントが `scripts/run.sh <task>` を呼べば、設定なしでペインが使われる。
+ハーネスを取り込んだどのプロジェクトでも同じ。herdr の中でもその場で実行したいときは `RUN_BACKEND=direct` を
+付けるか `.env.local`(git 管理外)に書く。
 
 #### herdr バックエンド
 - herdr の中(`HERDR_ENV=1`)で動く。ペインの操作は `scripts/backends/hpane.sh`(kybotos の hpane.sh を移植したもの)。
@@ -212,7 +215,9 @@ scripts/run.sh ci              # CI と同じ
   変えるときは `hpane.sh` 先頭の `ANCHOR_OF` / `DIRECTION_OF` / `ALL_LABELS` を直す(ハーネスの変更)。
 - ペインは新しいシェルなので、呼び出し側で一時的に付けた環境変数は `RUN_PASS_ENV`(既定 `BUILDER_IMAGE BUILDER_DOCKER_OPTS CAPTURE_DIR`)に
   名前があるものだけが渡る。常に使う値は `.env.local` に書く。
-- ペインの片付け: `scripts/backends/hpane.sh close-all`。herdr の外で `RUN_BACKEND=herdr` のときはエラーで止まる(direct で実行し直す)。
+- ペインの片付け: `scripts/backends/hpane.sh close-all`。herdr の外で `RUN_BACKEND=herdr` を明示したときはエラーで止まる(direct で実行し直す)。
+- エージェントへ: 通常のタスクはペインで完了するまで run.sh が戻らない。長いタスク(ビルドなど)は、
+  エージェントのコマンド実行の時間制限に注意する(バックグラウンド実行と完了通知が使えるなら、それを使う)。
 
 ### 証拠の置き場 `captures/`
 - 確認の証拠(シリアルログ、画面のキャプチャ、写真・録画、計測の csv、実験で消したコードのパッチ、人に選んでもらう案の画像)は

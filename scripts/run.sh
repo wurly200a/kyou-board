@@ -6,7 +6,7 @@
 #   scripts/run.sh stop <task>     常駐タスクの停止(logs/<task>.pid。direct / herdr 共通)
 #
 # タスクには REPO_ROOT, RUN_TASK, RUN_LOG, CAPTURE_DIR(既定 captures/<task>)を渡す。
-# RUN_BACKEND=direct(既定)| herdr
+# RUN_BACKEND=auto(既定: herdr の中なら herdr、それ以外は direct)| direct | herdr
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,10 +21,13 @@ if [[ -f "$ROOT/.env.local" ]]; then
   source "$ROOT/.env.local"; set +a
   eval "$_env_saved"; unset _env_saved
 fi
-BACKEND="${RUN_BACKEND:-direct}"
+BACKEND="${RUN_BACKEND:-auto}"
+if [[ "$BACKEND" == "auto" ]]; then
+  if [[ "${HERDR_ENV:-}" == "1" ]] && command -v herdr >/dev/null 2>&1; then BACKEND=herdr; else BACKEND=direct; fi
+fi
 export REPO_ROOT="$ROOT"
 
-usage() { sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 list_tasks() {
   local f name desc
@@ -107,5 +110,5 @@ case "$BACKEND" in
     exec bash "$ROOT/scripts/backends/herdr.sh" "$cmd" "$TASK_FILE" "$LOG" "$@"
     ;;
   *)
-    echo "unknown RUN_BACKEND: $BACKEND (direct | herdr)" >&2; exit 2 ;;
+    echo "unknown RUN_BACKEND: $BACKEND (auto | direct | herdr)" >&2; exit 2 ;;
 esac

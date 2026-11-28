@@ -48,7 +48,7 @@ scripts/run.sh builder-info  # ビルダーコンテナの確認
 
 - ログは必ず `logs/<task>.log` に出る。エージェントはこれを読む。
 - 確認の証拠(シリアルログ、画面、写真、計測)は `captures/<名前>/` に残す(タスクには `CAPTURE_DIR` が渡る)。
-- 実行先は `RUN_BACKEND` で切替(`direct` 既定 / `herdr`: herdr のペインで実行。`scripts/backends/hpane.sh`)。VS Code からは `.vscode/tasks.json` 経由で同じ `run.sh` を呼ぶ。
+- 実行先は `RUN_BACKEND` で切替(既定 `auto`: herdr の中なら herdr のペイン、それ以外は `direct`。`scripts/backends/hpane.sh`)。VS Code からは `.vscode/tasks.json` 経由で同じ `run.sh` を呼ぶ。
 
 ## ディレクトリ
 

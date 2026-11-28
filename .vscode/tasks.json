@@ -2,6 +2,8 @@
   // すべて scripts/run.sh 経由。ログは logs/<task>.log に残り、エージェントが読める。
   // タスクを追加したら、ここにも同じ形で足す(または "run task" を使う)。
   "version": "2.0.0",
+  // VS Code を herdr の中から起動しても、ターミナルタスクはその場で実行する
+  "options": { "env": { "RUN_BACKEND": "direct" } },
   "tasks": [
     {
       "label": "ci",
