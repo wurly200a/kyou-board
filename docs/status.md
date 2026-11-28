@@ -7,16 +7,15 @@
 - マイルストーン: **M1(試作機)**
 - フェーズ: **phase02(in-progress)** — 設計書の PDF 化と Release、要件の突き合わせ
   - 直前: phase01 は done(子 01a・01b とも done。`docs/results/phase01.md`、`phase01a.md`、`phase01b.md`)
-- 段階: Step 1 / 5 マージ済み(#15)。Step 2 / 5 を main に入れ直す PR がマージ待ち(#16 は Step 1 のブランチに入ったため)
+- 段階: Step 3 / 5 PR 作成済み・マージ待ち(CI に trace・doc、PDF とファームウェアを artifact に)
 - 次にやること:
-  1. 人が `p02/s2-trace-to-main` の PR と、harness の取り込み #20 をマージする
-  2. main から Step 3(`p02/s3-ci`、CI への組み込み)
+  1. 人が Step 3 の PR(`p02/s3-ci`)をマージする
+  2. マージ後、main から Step 4(`p02/s4-release`、Release の workflow。確認の前に承認を取る)
 - 実機: ボードには kyou-board のファームウェアが入っている。書き込み・確認は `flash` → `monitor`(`docs/results/phase01.md`「実機確認の手順と結果」)
 
 ## オープン中の PR
 
-- #20 `harness` → main(harness #17 の取り込み。マージコミット)
-- #19 `p02/s2-trace-to-main` → main(phase02 Step 2。#16 の内容を main に入れ直す)
+- `p02/s3-ci` → main(phase02 Step 3)
 
 ## ブロッカー
 

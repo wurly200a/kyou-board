@@ -35,6 +35,33 @@ jobs:
       - name: sim-test
         run: scripts/run.sh sim-test
 
+      # 要求一覧・トレーサビリティの生成。ずれは警告だけ(失敗にしない)
+      - name: trace
+        run: scripts/run.sh trace
+
+      # 設計書の PDF(文書用イメージは docker/doc/Dockerfile から作る。ADR-0012)
+      - name: doc
+        run: scripts/run.sh doc
+
+      - name: upload design doc
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-doc
+          path: build/doc/kyou-board-architecture.pdf
+          if-no-files-found: error
+
+      # 書き込みに要るもの一式(esptool の引数は flasher_args.json)
+      - name: upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            build/firmware/kyou-board.bin
+            build/firmware/bootloader/bootloader.bin
+            build/firmware/partition_table/partition-table.bin
+            build/firmware/flasher_args.json
+          if-no-files-found: error
+
       - name: upload logs and captures
         if: always()
         uses: actions/upload-artifact@v4
