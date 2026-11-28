@@ -4,11 +4,11 @@
 #   source "$REPO_ROOT/scripts/lib/builder.sh"
 #   in_builder idf.py build
 #
-# 既定のイメージは kybotos / MidiAppBox と同じ系統の ESP-IDF ビルダー。
-# 変更する場合は BUILDER_IMAGE を .env.local か CI の env で上書きする。
-# NOTE: イメージのタグ・中身(QEMU 同梱の有無、エントリポイント)は phase01 で確認すること。
+# 既定のイメージは kybotos / MidiAppBox と同じ系統の ESP-IDF ビルダーの、QEMU・GoogleTest 入りの派生版(ADR-0010)。
+# タグで固定する。変更する場合は、この既定値と .github/workflows/ci.yml の env を両方変える
+# (手元だけ試すなら .env.local で上書きする)。
 
-: "${BUILDER_IMAGE:=ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5}"
+: "${BUILDER_IMAGE:=ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5}"
 : "${BUILDER_WORKDIR:=/project}"
 
 in_builder() {

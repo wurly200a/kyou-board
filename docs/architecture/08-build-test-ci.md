@@ -14,7 +14,7 @@ state: draft
 
 | 用途 | イメージ | ADR |
 |---|---|---|
-| ファームウェアのビルド、QEMU | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5` | 0001 |
+| ファームウェアのビルド、ホストのビルド・単体テスト、QEMU | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(QEMU・GoogleTest 入りの派生版) | 0001, 0010 |
 | 設計書の PDF 化 | pandoc を含む文書用イメージ(phase02 で決定) | 0008 |
 | 回路図の ERC・出力 | kicad-cli を含むイメージ(phase03 で決定) | 0009 |
 
