@@ -43,7 +43,7 @@ state: draft
 |---|---|---|
 | ファームウェアのビルド、ホストのビルド・単体テスト、QEMU、実機への書き込み・モニタ | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(QEMU・GoogleTest 入りの派生版) | 0001, 0010, 0011 |
 | 設計書の PDF 化 | `docker/doc/Dockerfile`(`pandoc/typst:3.14` + Noto CJK)。`doc` の実行時に `docker build`(公開しない) | 0008, 0012 |
-| 回路図の ERC・出力 | kicad-cli を含むイメージ(phase03 で決定) | 0009 |
+| 回路図の ERC・出力 | kicad-cli を含むイメージ(phase04 で決定) | 0009 |
 
 ## テストの種類
 

@@ -11,17 +11,17 @@ state: draft
 |---|---|---|
 | MCU ボード | ESP32-DevKitC-VE(ESP32-WROVER-E。チップ ESP32-D0WD-V3 rev v3.1、フラッシュ 8MB) | USB(CP2102N、`cp210x`)で PC へ。書き込み・シリアルログ |
 | 表示 | 0.96" 128×64 OLED(SSD1315) | I2C: SCL = GPIO22, SDA = GPIO23 |
-| 入力 | タクトスイッチ(未配線)/ ボード上 BOOT(GPIO0) | phase04 で決定 |
-| 出力 | LED(未配置) | phase04 で決定 |
+| 入力 | タクトスイッチ(未配線)/ ボード上 BOOT(GPIO0) | phase05 で決定 |
+| 出力 | LED(未配置) | phase05 で決定 |
 
 ## 正とする情報
 
-- 電気的な接続: KiCad 回路図(`docs/hw/kicad/`、ADR-0009)。本章に回路図を自動で取り込む(phase03〜)。
+- 電気的な接続: KiCad 回路図(`docs/hw/kicad/`、ADR-0009)。本章に回路図を自動で取り込む(phase04〜)。
 - ブレッドボード上の配置: `docs/hw/wiring.md`。
 
 ## 制約
 
 - ボード上の LED は電源表示用で GPIO 制御できない。
 - GPIO0 は起動モードに関わる(押したまま電源投入で書き込みモード)。書き込み時は USB-UART の DTR/RTS で自動的に切り替わる(phase01b で確認)。
-- フラッシュは 8MB だが、ファームウェアの設定は 4MB(phase08 で見直す。ADR-0011)。
+- フラッシュは 8MB だが、ファームウェアの設定は 4MB(phase09 で見直す。ADR-0011)。
 - ブレッドボードの 3V3 レールは左右に分かれており、3V3 は左区画のみ(推定)。
