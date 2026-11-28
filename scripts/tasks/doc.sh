@@ -2,6 +2,7 @@
 # desc: アーキテクチャ設計書を book.yaml の順で 1 つの PDF にする(build/doc/kyou-board-architecture.pdf。文書用コンテナ)
 set -euo pipefail
 source "$REPO_ROOT/scripts/lib/doc.sh"
+source "$REPO_ROOT/scripts/lib/trace.sh"
 cd "$REPO_ROOT"
 
 out=build/doc; src="$out/src"
@@ -29,7 +30,8 @@ done
 } > "$src/meta.yaml"
 
 # 章: front matter を外し、draft の章は見出しの直後に「未確定」の注記を入れる。
-# generated: true の章は build/doc/<file> があればそれを使う(生成は phase02 Step 2。なければ docs/ の仮の内容)
+# generated: true の章は trace_generate が build/doc/<file> に書いたものを使う
+trace_generate "$out"
 inputs=()
 while IFS=$'\t' read -r file generated; do
   from="docs/architecture/$file"
