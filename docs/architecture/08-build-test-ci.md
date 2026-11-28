@@ -10,7 +10,7 @@ state: draft
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)は `scripts/run.sh ci` を呼ぶだけ。手元で通れば CI も通る。
   ci の手順は `check` → `test` → `build` → `sim-test`(`scripts/tasks/ci.sh`)。
-  GitHub Actions では、その前にランナーの不要なツールを消してディスクを空ける(ビルダーイメージが約 16GB のため)。
+  ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
 
 ## タスク(phase01a 時点)
 
