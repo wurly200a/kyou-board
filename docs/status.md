@@ -19,3 +19,13 @@
 - **phase02(設計書の PDF 化と Release、要件の突き合わせ)進行中**。詳細は `docs/results/phase02.md`。
   - Step 0 承認(Typst、ADR-0012)。Step 1 `doc`(#15)、Step 2 `trace`(#19)、Step 3 CI に trace・doc と artifact(#21)はマージ済み。
   - 次: Step 4 Release の workflow(`workflow_dispatch` で draft の Release を作って確かめる前に、人の承認を取る)→ Step 5 設計書・REQ の整合 → close。
+
+## 2026-11-29 時点(phase02 完了)
+
+- **phase02(設計書の PDF 化と Release、要件の突き合わせ)完了**。詳細は `docs/results/phase02.md`。
+  - `scripts/run.sh doc` で設計書を 1 つの PDF に(pandoc + Typst、ADR-0012)。表紙に生成日時・git・REQ 状態集計、draft の章に「未確定」の印。
+  - `scripts/run.sh trace` で要求一覧とトレーサビリティの章を生成し、ずれを警告に。CI の実行ごとに PDF とファームウェアが artifact に残る。`release.yml` でタグ `m*` の Release に添付。
+  - 確かめ: PDF のページ画像、わざとずらした入力での警告、#21 の CI の artifact、手動実行の draft の Release(確認後に削除)。
+  - [REQ-108](requirements/REQ-108.md) は implemented。タグでの Release は `m1` で確認する(U-11)。
+  - 持ち越し・新しい課題: U-10(リポジトリの設定が workflow.md §7 と違う。人が直す)、U-12(harness 運用を任意として書き分ける)。U-2 はクローズ済み。
+  - 次: U-12 の harness の PR → `docs/procedures/start-phase.md` で phase03(表示: LVGL、画面スナップショット、回路図と ERC)の prompt を作る。

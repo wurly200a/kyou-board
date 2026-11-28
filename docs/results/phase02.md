@@ -1,6 +1,6 @@
 # Phase 02 結果: 設計書の PDF 化と Release、要件の突き合わせ
 
-- 期間: 2026-11-28 〜
+- 期間: 2026-11-28 〜 2026-11-29
 - prompt: `docs/prompts/phase02.md`(Addendum の有無: あり。2026-11-28 Step 0 の承認)
 
 ## Step 0 の結果
@@ -88,6 +88,9 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 
 ## 要約
 
+- `scripts/run.sh doc` で、設計書を `book.yaml` の順に 1 つの PDF(pandoc + Typst、日本語は Noto CJK)にできる。表紙に生成日時・git・REQ 状態集計、draft の章に「未確定」の印
+- `scripts/run.sh trace` で要求一覧とトレーサビリティの章を生成し、ずれを警告で出す。CI の実行ごとに PDF とファームウェアが artifact に残り、`release.yml` でタグ(`m*`)の Release に添付する
+
 ## PR
 
 | Step | PR | マージ条件 |
@@ -98,18 +101,38 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 | Step 2 | #16(Step 1 のブランチへ)→ #19(main へ入れ直し) | 追加のみ |
 | Step 3 | #21 | 動作変更 |
 | Step 4 | #24 | 動作変更(タグ `m*` の push か手動実行でしか動かない) |
-| Step 5 | (この PR) | 文書のみ |
+| Step 5 | #25 | 文書のみ |
+| close | (この PR) | 文書のみ |
+
+ハーネスの PR(このフェーズの間): #17(PR の説明の形)→ #20 で main へ、#22(status.md の形、フェーズ未割当の課題)→ #23 で main へ。
 
 ## REQ 達成状況
 
+| REQ | 結果状態 | 根拠(テスト名・確認手順・ログ) |
+|---|---|---|
+| [REQ-108](../requirements/REQ-108.md) | implemented | PDF: `scripts/run.sh doc`(`captures/phase02/step1/`、`step2/` のページ画像)。生成の章: `scripts/run.sh trace`(わざとずらした入力で 4 種の警告、`captures/phase02/step2/trace-with-drift.log`)。artifact: #21 の CI(run 46155066664)。Release: 手動実行の draft(run 46157459847、`captures/phase02/step4/`)。**タグでの Release は `m1` で確認して verified にする**(U-11) |
+
 ## 判断と理由
+
+- PDF エンジンは Typst(ADR-0012)。3 方式を実際に変換して比べた(Step 0 の結果、`docs/images/phase02/engine-*.png`)。LaTeX はコードがはみ出し、WeasyPrint は CSS の作り込みが要った
+- 入力は素の Markdown にし、エンジン固有の書き方は `docker/doc/header.typ` だけに置く(エンジンを変えやすくする)
+- 文書用イメージは公開せず、実行時に `docker build`(キャッシュなしで約 6 秒)
+- 表のセルの章名は先頭の番号を外す。Typst がセル内の「9. …」を番号付きリストとして読むため(Step 2 で発見)
+- CI の doc を別ジョブにして並列にするかは、#21 の計測(doc 11 秒 / 全体 約 3.5 分)から見送った(U-8)
+- Release の確認は、手動実行の draft で行った(タグを汚さない。`workflow_dispatch` は既定のブランチにある workflow しか使えないので、マージ後に確認した)
 
 ## 設計書・文書の更新
 
+- 更新: `docs/architecture/08-build-test-ci.md`、`01-requirements.md`、`10-traceability.md`、`09-decisions.md`(ADR-0012 の行)、ADR-0012、`.vscode/tasks.json`
+- 未反映: なし([REQ-108](../requirements/REQ-108.md) は 08 章に反映済み)。trace が出した既存のずれ([REQ-002](../requirements/REQ-002.md) の章がない)は U-7
+
 ## 新規提案 REQ
+
+- なし
 
 ## 証拠
 
+- コミットした証拠: `docs/images/phase02/engine-latex-edge.png`、`engine-weasyprint-edge.png`、`engine-typst-edge-1.png`、`engine-typst-edge-2.png`(境界の確認用サンプルを 3 方式で変換したページ。エンジンを選んだ根拠)
 - `captures/phase02/engines/`: 3 方式の PDF とページ画像(git 管理外)
 - `captures/phase02/step1/`、`step2/`: doc の PDF とページ画像、わざとずらした入力での trace の警告(`trace-with-drift.log`)
 - `captures/phase02/step4/`: 手動実行の draft の Release(run 46157459847、2026-11-29)の添付ファイルと `release.json`。
@@ -118,6 +141,25 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 
 ## 問題・学び
 
+- **#16(Step 2)が main に入らなかった**: Step 1 のブランチの上に積んだ #16 が、#15 のマージ後に Step 1 のブランチへマージされた。
+  原因は、リポジトリの設定が workflow.md §7「リポジトリの設定」と違うこと(2026-11-29 に `gh api` で確認: `delete_branch_on_merge=false`、`allow_rebase_merge=true`)。
+  前のブランチが消えないので、#16 の base が main に付け替わらなかった。cherry-pick で #19 として入れ直した。設定は人が直す(U-10)
+- #15 は squash ではなくマージコミットで入った(中身は同じ。実害なし)
+- Step 0 の承認の Addendum を、#14 のマージ前に足せなかった(返答より先にマージされた)。Step 1 の PR(#15)で追記した
+- Typst: 表のセルで両端揃えが効いて字間が空く(`#show table.cell: set par(justify: false)` で解消)。セル内の「数字. 」は番号付きリストになる
+- LuaLaTeX(luatex-ja)は Noto CJK を指定しても既定の和文フォント(原ノ味)を読みにいき、入れないと失敗する
+
 ### ハーネスの観点
 
+- PR: 9 本(prompt、Step 0〜5、Step 2 の入れ直し、close。最大の差分 +241 行(#14)、積んだ段数の最大 1)。このほかハーネス 2 本 + main への取り込み 2 本(#18 は作り直しで閉じた)
+- マージ待ちで止まった回数: 7 回(prompt、Step 0、Step 1+2、Step 3、Step 4、Step 5、close)。長かったもの: なし
+- 承認ゲート以外で人の介入が必要だった場面: PR の説明の英日の書き方のずれ(#17)、harness → main の PR の作り方(#18 を #20 に作り直し、#23 は衝突のためマージ用のブランチ)、status.md の形が kybotos と違う(#22)、CI の doc の並列化の質問(#21、計測して見送り)
+- 手順書どおりにいかなかった箇所: open-pr の「積む」(前のブランチが消えず #16 の付け替えが起きなかった)、start-phase の Step 0 の Addendum(マージが先)
+- ハーネスに反映したこと: #17(PR の説明の形)、#22(status.md を日付ごとのスナップショットに、roadmap に「フェーズ未割当の課題」)
+- 反映しなかった改善候補: harness 運用を任意として書く・衝突時のマージ用ブランチを明記する(U-12、この close の後に対応)、doc・trace を harness に移す(U-9)、CI の doc の別ジョブ(U-8)
+
 ## 次フェーズへの申し送り
+
+- phase03(表示・画面スナップショット・回路図): 画面スナップショットと回路図は設計書の自動生成の章として `book.yaml`・`doc` に足す。kicad-cli のイメージ(U-3)。文書系のジョブを分けるかを測り直す(U-8)
+- [REQ-108](../requirements/REQ-108.md) のタグでの Release は `m1` で確認(U-11)
+- リポジトリの設定を workflow.md §7 に合わせる(U-10、人)
