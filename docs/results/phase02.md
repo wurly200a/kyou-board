@@ -94,6 +94,7 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 |---|---|---|
 | prompt | #13 | 文書のみ |
 | Step 0 | #14 | 文書のみ |
+| Step 1 | #15 | 追加のみ |
 
 ## REQ 達成状況
 
