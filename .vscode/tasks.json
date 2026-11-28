@@ -1,0 +1,39 @@
+{
+  // すべて scripts/run.sh 経由。ログは logs/<task>.log に残り、エージェントが読める。
+  // タスクを追加したら、ここにも同じ形で足す(または "run task" を使う)。
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ci",
+      "type": "shell",
+      "command": "scripts/run.sh ci",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "check",
+      "type": "shell",
+      "command": "scripts/run.sh check",
+      "problemMatcher": []
+    },
+    {
+      "label": "builder-info",
+      "type": "shell",
+      "command": "scripts/run.sh builder-info",
+      "problemMatcher": []
+    },
+    {
+      "label": "run task",
+      "type": "shell",
+      "command": "scripts/run.sh ${input:task}",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "task",
+      "type": "promptString",
+      "description": "task name (scripts/run.sh list)"
+    }
+  ]
+}

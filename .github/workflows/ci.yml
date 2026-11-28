@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    # ビルダーイメージを変える場合はここ(または repository variables)で上書きする
+    env:
+      BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5
+    steps:
+      - uses: actions/checkout@v4
+
+      # CI は run.sh ci を呼ぶだけ。中身は scripts/tasks/ci.sh で管理する。
+      - name: run ci
+        run: scripts/run.sh ci
+
+      - name: upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: logs/*.log

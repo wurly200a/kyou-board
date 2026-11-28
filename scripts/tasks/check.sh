@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# desc: ハーネスの整合チェック(必須ファイル、REQ/ADR の属性、フェーズ文書の対応)
+# エラー: 作法が壊れている(CI 失敗)。警告: ずれ(見える化のみ)。
+set -uo pipefail
+cd "$REPO_ROOT"
+
+err=0; warn=0
+E() { echo "ERROR: $*"; err=$((err+1)); }
+W() { echo "WARN:  $*"; warn=$((warn+1)); }
+
+# 1. 必須ファイル
+for f in AGENTS.md docs/workflow.md docs/brief.md docs/roadmap.md docs/status.md \
+         docs/requirements/_template.md docs/prompts/_template.md docs/results/_template.md \
+         docs/architecture/book.yaml docs/hw/wiring.md; do
+  [[ -f "$f" ]] || E "missing $f"
+done
+
+fm() { # front matter の値を取得: fm <file> <key>
+  awk -v k="$2" 'NR==1&&$0!="---"{exit} NR>1&&$0=="---"{exit}
+    NR>1{ split($0,a,":"); if(a[1]==k){ sub("^[^:]*:[ ]*",""); sub("[ ]*#.*$",""); print; exit } }' "$1"
+}
+
+# 2. 要件
+valid_states=" proposed accepted planned implemented verified changed superseded rejected "
+declare -A seen
+declare -A count
+for f in docs/requirements/REQ-*.md; do
+  [[ -e "$f" ]] || continue
+  base="$(basename "$f" .md)"
+  id="$(fm "$f" id)"; st="$(fm "$f" state)"; ph="$(fm "$f" phase)"
+  [[ "$id" == "$base" ]] || E "$f: id '$id' does not match filename"
+  [[ -n "${seen[$id]:-}" ]] && E "$f: duplicate id $id"; seen[$id]=1
+  [[ "$valid_states" == *" $st "* ]] || E "$f: invalid state '$st'"
+  count[$st]=$(( ${count[$st]:-0} + 1 ))
+  case "$st" in
+    planned|implemented|verified) [[ -n "$ph" ]] || W "$f: state=$st but phase is empty" ;;
+  esac
+  [[ "$st" == superseded && -z "$(fm "$f" superseded_by)" ]] && W "$f: superseded without superseded_by"
+done
+
+# 3. ADR
+for f in docs/adr/[0-9]*.md; do
+  [[ -e "$f" ]] || continue
+  [[ -n "$(fm "$f" id)" ]] || E "$f: missing id"
+done
+
+# 4. 設計書の属性
+for f in docs/architecture/*.md; do
+  [[ -e "$f" ]] || continue
+  [[ -n "$(fm "$f" state)" ]] || W "$f: missing state in front matter"
+done
+
+# 5. フェーズ文書の対応(results があるのに prompt がない = 契約なしの作業)
+for r in docs/results/phase*.md; do
+  [[ -e "$r" ]] || continue
+  p="docs/prompts/$(basename "$r")"
+  [[ -f "$p" ]] || E "$r exists but $p does not"
+done
+for p in docs/prompts/phase*.md; do
+  [[ -e "$p" ]] || continue
+  n="$(basename "$p" .md)"; n="${n#phase}"
+  if grep -Eq "^\| *0*${n#0} *\|.*\| *done *\|" docs/roadmap.md 2>/dev/null || \
+     grep -Eq "^\| *${n} *\|.*\| *done *\|" docs/roadmap.md 2>/dev/null; then
+    [[ -f "docs/results/phase$n.md" ]] || W "roadmap says phase$n done but results/phase$n.md missing"
+  fi
+done
+
+# 6. REQ 集計
+echo "--- requirements:"
+for s in proposed accepted planned implemented verified changed superseded rejected; do
+  printf '  %-12s %s\n' "$s" "${count[$s]:-0}"
+done
+echo "--- check: $err error(s), $warn warning(s)"
+[[ $err -eq 0 ]]

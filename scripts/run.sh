@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# 実行の唯一の窓口。規約は docs/workflow.md の「5. 実行の窓口」。
+#
+#   scripts/run.sh list            タスク一覧
+#   scripts/run.sh <task> [args]   実行(ログは logs/<task>.log)
+#   scripts/run.sh stop <task>     常駐タスクの停止(direct バックエンド)
+#
+# RUN_BACKEND=direct(既定)| herdr
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TASK_DIR="$ROOT/scripts/tasks"
+LOG_DIR="$ROOT/logs"
+mkdir -p "$LOG_DIR"
+
+# 個人設定(git 管理外)
+if [[ -f "$ROOT/.env.local" ]]; then
+  set -a; # shellcheck disable=SC1091
+  source "$ROOT/.env.local"; set +a
+fi
+BACKEND="${RUN_BACKEND:-direct}"
+export REPO_ROOT="$ROOT"
+
+usage() { sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+list_tasks() {
+  local f name desc
+  for f in "$TASK_DIR"/*.sh; do
+    [[ -e "$f" ]] || continue
+    name="$(basename "$f" .sh)"
+    desc="$(sed -n 's/^# desc: //p' "$f" | head -1)"
+    if [[ "$name" == *.daemon ]]; then
+      printf '  %-16s %s (常駐)\n' "${name%.daemon}" "$desc"
+    else
+      printf '  %-16s %s\n' "$name" "$desc"
+    fi
+  done
+}
+
+find_task() {
+  local t="$1"
+  if   [[ -f "$TASK_DIR/$t.sh" ]];        then echo "$TASK_DIR/$t.sh"
+  elif [[ -f "$TASK_DIR/$t.daemon.sh" ]]; then echo "$TASK_DIR/$t.daemon.sh"
+  else return 1; fi
+}
+
+stop_task() {
+  local pidf="$LOG_DIR/$1.pid"
+  if [[ -f "$pidf" ]]; then
+    kill "$(cat "$pidf")" 2>/dev/null && echo "stopped: $1"
+    rm -f "$pidf"
+  else
+    echo "not running (no $pidf)"; return 1
+  fi
+}
+
+cmd="${1:-}"
+case "$cmd" in
+  ""|-h|--help) usage; echo; echo "tasks:"; list_tasks; exit 0 ;;
+  list)         list_tasks; exit 0 ;;
+  stop)         shift; stop_task "${1:?task name}"; exit $? ;;
+esac
+
+shift
+TASK_FILE="$(find_task "$cmd")" || {
+  echo "unknown task: $cmd" >&2
+  echo "define it as scripts/tasks/$cmd.sh (see docs/workflow.md)" >&2
+  exit 2
+}
+LOG="$LOG_DIR/$cmd.log"
+IS_DAEMON=0; [[ "$TASK_FILE" == *.daemon.sh ]] && IS_DAEMON=1
+export RUN_TASK="$cmd" RUN_LOG="$LOG" RUN_IS_DAEMON="$IS_DAEMON"
+
+case "$BACKEND" in
+  direct)
+    {
+      echo "# task: $cmd  backend: direct  start: $(date '+%Y-%m-%d %H:%M:%S')"
+    } > "$LOG"
+    if [[ $IS_DAEMON -eq 1 ]]; then
+      nohup bash "$TASK_FILE" "$@" >> "$LOG" 2>&1 &
+      echo $! > "$LOG_DIR/$cmd.pid"
+      echo "started: $cmd (pid $(cat "$LOG_DIR/$cmd.pid")), log: logs/$cmd.log"
+      exit 0
+    fi
+    bash "$TASK_FILE" "$@" 2>&1 | tee -a "$LOG"
+    rc=${PIPESTATUS[0]}
+    echo "# exit: $rc  end: $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG"
+    exit "$rc"
+    ;;
+  herdr)
+    exec bash "$ROOT/scripts/backends/herdr.sh" "$cmd" "$TASK_FILE" "$LOG" "$@"
+    ;;
+  *)
+    echo "unknown RUN_BACKEND: $BACKEND (direct | herdr)" >&2; exit 2 ;;
+esac

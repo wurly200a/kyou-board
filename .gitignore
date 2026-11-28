@@ -1,0 +1,14 @@
+# 実行ログ(run.sh が書く)
+logs/*
+!logs/.gitkeep
+
+# 個人設定・秘密情報
+.env.local
+*.secret
+secrets/
+
+# ビルド成果物
+build/
+dist/
+sdkconfig.old
+managed_components/

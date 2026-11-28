@@ -1,0 +1,17 @@
+# アーキテクチャ設計書の結合順。上から順に結合する。
+# generated: true の章は生成スクリプトが build/doc/ に出力したものを使う(手で書かない)。
+title: "kyou-board アーキテクチャ設計書"
+chapters:
+  - file: 00-overview.md
+  - file: 01-requirements.md
+    generated: true
+  - file: 02-system.md
+  - file: 03-software.md
+  - file: 04-hardware.md
+  - file: 05-display-input.md
+  - file: 06-time-network.md
+  - file: 07-storage.md
+  - file: 08-build-test-ci.md
+  - file: 09-decisions.md
+  - file: 10-traceability.md
+    generated: true
