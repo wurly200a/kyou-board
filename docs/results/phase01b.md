@@ -1,7 +1,7 @@
 # Phase 01b 結果: 実機への書き込みとシリアルモニタ
 
 - 期間: 2026-11-28 〜
-- prompt: `docs/prompts/phase01b.md`(Addendum の有無: なし)
+- prompt: `docs/prompts/phase01b.md`(Addendum の有無: あり)
 - 親: `docs/prompts/phase01.md`(Step 0 の結果: `docs/results/phase01.md`)。直前の子: `docs/results/phase01a.md`
 
 ## Step 0 の結果

@@ -7,8 +7,8 @@
 - マイルストーン: **M1(試作機)**
 - フェーズ: **phase01b(in-progress)** — 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止
   - 親: phase01(`docs/prompts/phase01.md`、01a / 01b に分割)。phase01a は done(`docs/results/phase01a.md`)
-- 段階: phase01b の prompt 承認済み(2026-11-28 確定)/ **Step 0 完了・承認待ち**(ブランチ `phase/01b-device`、phase01a の上に積む)
-- 次にやること: Step 0 の結果(`docs/results/phase01b.md`、決定 1〜6)の承認 → Addendum → Step 1
+- 段階: phase01b の prompt 承認済み(2026-11-28 確定)/ Step 0 承認済み / **Step 1 着手**(ブランチ `phase/01b-device`、phase01a の上に積む)
+- 次にやること: Step 1(flash / monitor / backup-flash、ADR-0011)→ Step 2(承認: 実機への書き込み)
 
 ## ブロッカー
 

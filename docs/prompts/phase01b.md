@@ -67,3 +67,12 @@ phase01a で作ったファームウェアを、ビルダーコンテナから E
 - フラッシュの暗号化・セキュアブート
 
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する -->
+
+## Addendum 2026-11-28: Step 0 の承認
+
+- Step 0 の結果: `docs/results/phase01b.md`「Step 0 の結果」
+- 決定 1〜6 はすべて推奨の A:
+  ポートは `ESPPORT`(未設定なら by-id がちょうど 1 つのとき)/ モニタは pyserial の小さなスクリプト(行単位、ANSI を落とす、起動時リセット)/
+  `flash` はモニタが動いていれば止める / 書き込みは `esptool.py write_flash @flash_args` / フラッシュ容量は 4MB のまま / 書き込み前に 8MB をバックアップ(`captures/phase01b/backup/`)
+- ボード上の既存のファームウェア(Zephyr)は上書きしてよい(人が承認)
+- Step 1〜3 は本文のまま。分割しない
