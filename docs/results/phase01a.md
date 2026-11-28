@@ -1,7 +1,7 @@
 # Phase 01a 結果: ホスト・QEMU・CI で "hello"
 
 - 期間: 2026-11-28 〜
-- prompt: `docs/prompts/phase01a.md`(Addendum の有無: なし ※ Step 0 の承認後に追記)
+- prompt: `docs/prompts/phase01a.md`(Addendum の有無: あり)
 - 親: `docs/prompts/phase01.md`(Step 0 の結果: `docs/results/phase01.md`)
 
 ## Step 0 の結果
