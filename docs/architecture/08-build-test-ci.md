@@ -8,7 +8,7 @@ state: draft
 ## 実行の窓口
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
-- CI(GitHub Actions)は `scripts/run.sh ci` を呼ぶだけ。手元で通れば CI も通る。
+- CI(GitHub Actions)の各ステップは `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
 
 ## コンテナ
 

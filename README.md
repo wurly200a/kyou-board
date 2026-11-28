@@ -64,7 +64,7 @@ docs/
   adr/                    設計判断
   architecture/           アーキテクチャ設計書(book.yaml の順に結合して PDF)
   hw/                     配線(ブレッドボード配置)、写真、KiCad
-.github/workflows/ci.yml  run.sh ci を呼ぶだけ
+.github/workflows/ci.yml  ステップごとに run.sh <task>(並びは ci.sh と同じ)
 scripts/run.sh            実行の唯一の窓口
 scripts/lib/builder.sh    ビルダーコンテナ呼び出し(in_builder)
 facilitator/              進行役(人)専用。エージェントは読まない

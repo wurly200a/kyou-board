@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: ハーネスの整合チェック(必須ファイル、REQ/ADR の属性、フェーズ文書の対応)
+# desc: ハーネスの整合チェック(必須ファイル、REQ/ADR の属性、フェーズ文書の対応、CI のステップ)
 # エラー: 作法が壊れている(CI 失敗)。警告: ずれ(見える化のみ)。
 set -uo pipefail
 cd "$REPO_ROOT"
@@ -93,7 +93,20 @@ for f in docs/roadmap.md docs/prompts/phase*.md docs/results/phase*.md; do
   done < <(sed -E 's/\[REQ-[0-9]{3}\]\([^)]*\)//g' "$f" | grep -nE 'REQ-[0-9]{3}')
 done
 
-# 7. REQ 集計
+# 7. CI のステップ(.github/workflows/ci.yml)と scripts/tasks/ci.sh の steps が同じ並びか
+#    ci.yml の `run: scripts/run.sh <task>` の並び == ci.sh の steps=(...) / steps+=(...) の並び
+if [[ -f .github/workflows/ci.yml && -f scripts/tasks/ci.sh ]]; then
+  yml_steps="$(sed -nE 's/^[[:space:]]*(- )?run:[[:space:]]*scripts\/run\.sh[[:space:]]+([A-Za-z0-9_.-]+).*$/\2/p' .github/workflows/ci.yml | xargs)"
+  sh_steps="$(sed -nE 's/^[[:space:]]*steps\+?=\(([^)]*)\).*$/\1/p' scripts/tasks/ci.sh | xargs)"
+  if [[ "$yml_steps" != "$sh_steps" ]]; then
+    E "CI steps differ: ci.yml runs '$yml_steps', scripts/tasks/ci.sh has '$sh_steps' (keep them in the same order)"
+  fi
+  for t in $sh_steps; do
+    [[ -f "scripts/tasks/$t.sh" ]] || E "scripts/tasks/ci.sh: unknown task '$t'"
+  done
+fi
+
+# 8. REQ 集計
 echo "--- requirements:"
 for s in proposed accepted planned implemented verified changed superseded rejected; do
   printf '  %-12s %s\n' "$s" "${count[$s]:-0}"
