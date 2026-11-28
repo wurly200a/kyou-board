@@ -92,6 +92,18 @@
       "problemMatcher": []
     },
     {
+      "label": "trace",
+      "type": "shell",
+      "command": "scripts/run.sh trace",
+      "problemMatcher": []
+    },
+    {
+      "label": "doc",
+      "type": "shell",
+      "command": "scripts/run.sh doc",
+      "problemMatcher": []
+    },
+    {
       "label": "run task",
       "type": "shell",
       "command": "scripts/run.sh ${input:task}",

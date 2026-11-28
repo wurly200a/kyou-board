@@ -9,10 +9,11 @@ state: draft
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップは `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
-  ci の手順は `check` → `test` → `build` → `sim-test`(`scripts/tasks/ci.sh`)。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
+  ci の手順は `check` → `test` → `build` → `sim-test` → `trace` → `doc`(`scripts/tasks/ci.sh`)。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
+  所要時間の目安(2026-11-28、PR #21 の実行): イメージの取得 113 秒、build 65 秒、test 10 秒、doc 11 秒、sim-test 5 秒、合計 約 3.5 分。
   ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
 
-## タスク(phase01b 時点)
+## タスク(phase02 時点)
 
 | タスク | 内容 | 出力 |
 |---|---|---|
@@ -25,6 +26,8 @@ state: draft
 | `flash` | 実機に書き込む(`esptool.py write_flash @flash_args`、コンテナ内。再ビルドしない。モニタが動いていれば止める) | 終了コード |
 | `monitor`(常駐) | 実機のシリアルログを読み続ける(起動時にリセット。`--no-reset` も可)。停止は `run.sh stop monitor` | `logs/monitor.log` |
 | `backup-flash` | 実機のフラッシュを読み出す(読み取りのみ。既定 8MB) | `CAPTURE_DIR` の `.bin` |
+| `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
+| `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
 
 `build` 以外の実機のタスクは CI に入れない(ランナーに実機がない)。
 
@@ -39,7 +42,7 @@ state: draft
 | 用途 | イメージ | ADR |
 |---|---|---|
 | ファームウェアのビルド、ホストのビルド・単体テスト、QEMU、実機への書き込み・モニタ | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(QEMU・GoogleTest 入りの派生版) | 0001, 0010, 0011 |
-| 設計書の PDF 化 | pandoc を含む文書用イメージ(phase02 で決定) | 0008 |
+| 設計書の PDF 化 | `docker/doc/Dockerfile`(`pandoc/typst:3.14` + Noto CJK)。`doc` の実行時に `docker build`(公開しない) | 0008, 0012 |
 | 回路図の ERC・出力 | kicad-cli を含むイメージ(phase03 で決定) | 0009 |
 
 ## テストの種類
@@ -51,7 +54,17 @@ state: draft
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認 |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 
+## 設計書の PDF(ADR-0012)
+
+- 前処理(`scripts/tasks/doc.sh`): 各章の front matter を外し、`state: draft` の章は見出しの直後に「未確定(draft)」の注記を入れる。
+  `generated: true` の章(要求一覧、トレーサビリティ)は `scripts/lib/trace.sh` が `build/doc/` に生成したものを使う。
+- 表紙: 生成日時(JST)、git のリビジョン(`git describe --always --dirty`)、REQ の状態集計。
+- 見た目の調整(表の左揃え、セルの両端揃えなし、等幅フォント)は `docker/doc/header.typ` だけに書く。エンジンを変えるときは doc.sh の pandoc の引数とこのファイルを差し替える。
+- 図(mermaid など)はまだ扱わない(必要になったら SVG にする手順を足す)。
+
 ## 成果物
 
-- PR ごと: ログ、設計書 PDF(artifact)
-- マイルストーンのタグ: Release(ファームウェア、設計書 PDF)
+- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`)
+- Release(`.github/workflows/release.yml`。`ci.yml` を呼び、同じ実行の artifact を添付する):
+  - タグ `m*`(マイルストーン。例: `m1`)の push → 公開の Release。`kyou-board-architecture-<タグ>.pdf`、`kyou-board-firmware-<タグ>.zip`
+  - 手動実行(`workflow_dispatch`)→ draft の Release `draft-<実行番号>`(確認用。書き込み権限のある人にしか見えない)
