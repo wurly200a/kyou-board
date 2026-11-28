@@ -16,5 +16,5 @@
 3. `changed` にした場合
    - その REQ を参照している設計書(`reqs:`)、テスト名、進行中フェーズの prompt を洗い出し、影響箇所として人に示す
    - 進行中フェーズに影響するなら、prompt への Addendum を提案する
-4. `docs/status.md` の「取り込み待ちの要件」に追加する
+4. status.md は更新しない(proposed の件数は `scripts/run.sh check` の集計に出る。取り込みは start-phase で判断する)
 5. 人に登録内容を示す(実装には着手しない)
