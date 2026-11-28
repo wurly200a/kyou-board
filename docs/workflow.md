@@ -6,20 +6,20 @@
 
 ## 1. フェーズの一周
 
-```
-[要求の受付] ──(いつでも)──▶ docs/requirements/REQ-xxx.md (proposed)
-                                      │
-start-phase ─▶ 取り込む REQ を選ぶ ─▶ prompts/phaseXX.md を作成 ── 人の承認(確定)・コミット
-                                      │
-                         ┌────────────┴────────────┐
-                         ▼                          │
-                  Step 0: 調査・計画 → results に記録 │ 範囲変更は
-                         │   (大きければ分割案)     │ prompt 末尾に
-                  ── 人の承認ゲート ──              │ Addendum
-                         │                          │
-                  Step 1..N: 実装・検証(run.sh 経由)◀┘
-                         │   (1 Step 1 コミット以上)
-close-phase ─▶ results/phaseXX.md, REQ 状態更新, status.md, roadmap.md
+```mermaid
+flowchart TD
+    intake["要求の受付(いつでも)<br/>docs/requirements/REQ-xxx.md = proposed"]
+    start["start-phase<br/>取り込む REQ を選び、prompts/phaseXX.md を作成<br/>roadmap に prompt へのリンク"]
+    g1{{"人の承認<br/>(prompt 確定・コミット)"}}
+    s0["Step 0: 調査・計画<br/>results/phaseXX.md に記録(大きければ分割案)"]
+    g2{{"人の承認<br/>(Addendum に要約)"}}
+    impl["Step 1..N: 実装・検証<br/>run.sh 経由、1 Step 1 コミット以上"]
+    close["close-phase<br/>results 確定、REQ 状態、status、roadmap に results へのリンク"]
+
+    intake -.-> start
+    start --> g1 --> s0 --> g2 --> impl --> close
+    impl -. "範囲変更は prompt 末尾に Addendum" .-> impl
+    g2 -. "分割する場合: 子フェーズ phaseXXa の start-phase へ" .-> start
 ```
 
 手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`intake-requirement.md`。
@@ -51,7 +51,7 @@ close-phase ─▶ results/phaseXX.md, REQ 状態更新, status.md, roadmap.md
 - **子**: `phaseXXa.md`、`phaseXXb.md`。冒頭に親の prompt と親の results への参照を書き、親の Step 0 で決まったことは
   「前提・既知の事実」に書く。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)。
   results と close-phase は子ごと。
-- **roadmap・REQ・ブランチ**: roadmap の行を `03a` / `03b` に分ける。REQ の `phase:` は子の番号にする。ブランチも子ごと(`phase/03a-<slug>`)。
+- **roadmap・REQ・ブランチ**: roadmap に子の行 `03a` / `03b` を追加する(親の行 `03` は prompt・results へのリンクを持ったまま残し、子がすべて done になったら done にする)。REQ の `phase:` は子の番号にする。ブランチも子ごと(`phase/03a-<slug>`)。
 
 ### 確定
 - prompt は **人が承認した時点で確定**する。承認前なら、コミット・push 済みでも本文を直してよい。
@@ -85,13 +85,21 @@ prompt 末尾に追記する。既存部分は書き換えない。
 ### roadmap.md
 - マイルストーンごとにゴールと完了条件、その下にフェーズを並べる。
 - フェーズごとに **目的1行と対象 REQ の ID だけ**を書く(トラックがあれば列で示す)。要件本文は書かない。
+- 状態: `planned` / `in-progress` / `done` / `dropped`。
+- **Phase 列の番号の脇に、prompt と results へのリンクを、できた時点で付ける**:
+  ```markdown
+  | 01 [prompt](prompts/phase01.md) [results](results/phase01.md) | 開発基盤: ... | ... | done |
+  ```
+  - prompt のリンクは start-phase で prompt を作ったとき、results のリンクは results を作ったとき
+    (Step 0 の結果を書いたとき、または close-phase)に付ける。
+  - 分割した親の行(`01`)は親の prompt・results に、子の行(`01a`)は子のものにリンクする。
+  - `scripts/run.sh check` が、ファイルがあるのにリンクがないもの、リンク先が無いものをエラーにする。
 
 ### REQ-ID はリンクで書く
 - `docs/roadmap.md`、`docs/prompts/phase*.md`、`docs/results/phase*.md` では、REQ-ID を要件ファイルへのリンクで書く。
   roadmap からは `[REQ-101](requirements/REQ-101.md)`、prompts / results からは `[REQ-101](../requirements/REQ-101.md)`。
 - 範囲や省略(`REQ-101〜106`、`REQ-101, 102`)は使わず、1 件ずつリンクにする。
 - `scripts/run.sh check` が、リンクになっていない REQ-ID と、リンク先が無いものをエラーにする。
-- 状態: `planned` / `in-progress` / `done` / `dropped`。
 
 ### status.md
 - 「今」だけを書く。過去の経緯は results に任せる。
@@ -232,30 +240,34 @@ scripts/run.sh ci              # CI と同じ
 ## 7. Git
 
 - 1フェーズ = 1ブランチ(`phase/XX-<slug>`、子フェーズは `phase/XXa-<slug>`)を推奨。prompt のコミットを最初に置く。
+- phase ブランチは main に rebase して追従する(main を phase ブランチにマージしない)。rebase 後の push は `git push --force-with-lease`。
 - コミットメッセージは英語。PR 説明は英語+日本語。
 - 秘密情報(Wi-Fi パスワード、API トークン)はコミットしない。`.env.local` か CI の secrets を使う。
 
 ### ブランチの役割
 
-```
-harness ──●──●────●───────▶  キックオフ(phase01 の前)の状態 + ハーネスの改善
-           \  \    \
-main ───────●──●────●──────▶  プロジェクトの本線
-                \    \
-phase/01a ───────●────●───▶  フェーズの作業
+```mermaid
+flowchart LR
+    H["harness<br/>キックオフの状態 + ハーネスの改善"]
+    M["main<br/>本線(PR・CI・Release の基準)"]
+    P["phase/XX-slug<br/>フェーズの作業"]
+    H -- "merge" --> M
+    M -- "rebase の土台<br/>(phase を main の先端に付け替える)" --> P
+    P -- "PR" --> M
+    M -. "取り込まない" .-x H
 ```
 
 | ブランチ | 中身 | 取り込む向き |
 |---|---|---|
 | `harness` | キックオフの状態(brief、REQ、ADR、roadmap、設計書の骨格)と、ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の改善 | → main |
-| `main` | プロジェクトの本線。PR・CI・Release の基準 | harness から取り込む。→ phase |
-| `phase/XX-<slug>` | フェーズの作業 | main から取り込む。→ main(PR) |
+| `main` | プロジェクトの本線。PR・CI・Release の基準 | harness をマージで取り込む。→ phase(rebase の土台) |
+| `phase/XX-<slug>` | フェーズの作業 | main に **rebase** して追従する(main をマージしない)。→ main(PR) |
 
 - **harness には、フェーズの成果物を入れない**(prompt・results・コード・REQ の状態の変化・status の更新)。
   harness だけを checkout すれば、phase01 から試運転をやり直せる状態を保つ。
 - **ハーネスの変更は harness ブランチでコミットする**。メッセージは `harness:` で始める。
   フェーズの作業中に気づいた場合も、phase ブランチでは直さない。`git worktree add ../<repo>-harness harness` で
-  別のディレクトリに開いて直し、harness → main → phase の順に取り込む。
+  別のディレクトリに開いて直し、harness → main(マージ)→ phase(main に rebase)の順に取り込む。
 - フェーズの経験から出た改善でも、中身が「始める前に整っているべき作法」なら harness に入れてよい。
 - **取り込みは harness → main の一方向**。main から harness へは取り込まない。両方で触るファイル(roadmap.md、status.md など)の
   衝突は main 側で解決し、harness 側はキックオフの内容のまま残す。

@@ -57,14 +57,27 @@ for r in docs/results/phase*.md; do
   p="docs/prompts/$(basename "$r")"
   [[ -f "$p" ]] || E "$r exists but $p does not"
 done
+# roadmap の Phase 列: `| 01 [prompt](prompts/phase01.md) [results](results/phase01.md) | ...`
+#   ファイルがあるのにリンクがない / リンク先が無い → エラー。done なのに results がない → 警告。
+roadmap_row() { # roadmap_row <phase id>: その行(なければ空)
+  grep -E "^\| *$1( |\|)" docs/roadmap.md 2>/dev/null | head -1
+}
 for p in docs/prompts/phase*.md; do
   [[ -e "$p" ]] || continue
   n="$(basename "$p" .md)"; n="${n#phase}"
-  if grep -Eq "^\| *0*${n#0} *\|.*\| *done *\|" docs/roadmap.md 2>/dev/null || \
-     grep -Eq "^\| *${n} *\|.*\| *done *\|" docs/roadmap.md 2>/dev/null; then
-    [[ -f "docs/results/phase$n.md" ]] || W "roadmap says phase$n done but results/phase$n.md missing"
+  row="$(roadmap_row "$n")"
+  if [[ -z "$row" ]]; then W "$p exists but roadmap has no row for $n"; continue; fi
+  cell="$(echo "$row" | cut -d'|' -f2)"
+  [[ "$cell" == *"(prompts/phase$n.md)"* ]] || E "roadmap row $n: missing link [prompt](prompts/phase$n.md)"
+  if [[ -f "docs/results/phase$n.md" ]]; then
+    [[ "$cell" == *"(results/phase$n.md)"* ]] || E "roadmap row $n: missing link [results](results/phase$n.md)"
+  elif [[ "$row" =~ \|\ *done\ *\|\ *$ ]]; then
+    W "roadmap says phase$n done but results/phase$n.md missing"
   fi
 done
+while IFS= read -r target; do
+  [[ -f "docs/$target" ]] || E "docs/roadmap.md: broken phase link -> $target"
+done < <(sed -E 's/`[^`]*`//g' docs/roadmap.md | grep -oE '\]\((prompts|results)/[^)]*\)' | sed -E 's/^\]\(([^)#]*).*$/\1/')
 
 # 6. REQ-ID のリンク(roadmap / prompts / results)
 #    [REQ-xxx](<相対パス>) の形であること、リンク先が存在すること。テンプレートは対象外。

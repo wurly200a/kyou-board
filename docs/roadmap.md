@@ -2,7 +2,8 @@
 
 マイルストーン > トラック(並行する系統。必要なときだけ)> フェーズ(番号は通し)。
 フェーズごとに **目的1行と対象 REQ の ID** だけを書く。要件の本文は `docs/requirements/` を見る。
-REQ-ID は要件ファイルへのリンクで書く。フェーズを分割したら行を `01a` / `01b` に分ける(`docs/workflow.md` §1)。
+REQ-ID は要件ファイルへのリンクで書く。フェーズを分割したら子の行 `01a` / `01b` を追加する(`docs/workflow.md` §1)。
+Phase 列の番号の脇に、prompt と results ができ次第リンクを付ける(例: `01 [prompt](prompts/phase01.md) [results](results/phase01.md)`)。
 状態: `planned` / `in-progress` / `done` / `dropped`
 
 ---

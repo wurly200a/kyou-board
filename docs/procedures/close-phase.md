@@ -25,7 +25,7 @@
    - `implemented` にした REQ について、`docs/architecture/` や `docs/hw/` に反映されているか確認
    - 反映されていないものは `docs/status.md` の「文書の未反映リスト」に追加(ここで無理に書かなくてよい)
 6. 運用文書を更新する
-   - `docs/roadmap.md`: 該当フェーズを `done`、必要なら後続フェーズを追加・修正
+   - `docs/roadmap.md`: 該当フェーズを `done`。Phase 列に `[results](results/phaseXX.md)` がなければ付ける。必要なら後続フェーズを追加・修正
      (子フェーズの場合: 次の子があれば、その prompt を `docs/procedures/start-phase.md` で作る。最後の子なら親の行も `done`)
    - `docs/status.md`: 次のフェーズ、次にやること、取り込み待ち REQ、集計(`scripts/run.sh check` の出力)
 7. ハーネスの見直し

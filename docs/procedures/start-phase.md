@@ -23,7 +23,8 @@
    - 子フェーズの prompt は、冒頭に親の prompt と親の results(Step 0 の結果)への参照を書く。
      親の Step 0 で決まったことは「前提・既知の事実」に書き、Step 0 は残りの確認だけにする
 4. 運用文書を更新する
-   - `docs/roadmap.md`: 該当フェーズを `in-progress`、対象 REQ をリンクで記入
+   - `docs/roadmap.md`: 該当フェーズを `in-progress`、対象 REQ をリンクで記入。Phase 列の番号の脇に
+     `[prompt](prompts/phaseXX.md)` を付ける(`docs/workflow.md` §2「roadmap.md」)
    - `docs/status.md`: 現在フェーズ・段階(prompt 作成済み / Step 0 未着手)・次にやること
 5. 人に提示する
    - prompt の要点、取り込んだ REQ、決めてほしいことを示し、**承認を待つ**
@@ -32,13 +33,14 @@
 
 ## Step 0 を終えたとき
 
-1. 調査結果・選択肢と推奨・作業計画(Step 1 以降の一覧)を `docs/results/phaseXX.md` の「Step 0 の結果」に書く
+1. 調査結果・選択肢と推奨・作業計画(Step 1 以降の一覧)を `docs/results/phaseXX.md` の「Step 0 の結果」に書く。
+   roadmap の Phase 列に `[results](results/phaseXX.md)` を付ける
 2. **分割の判断**: 次のどちらかに当たる場合は、分割案(`phaseXXa` / `phaseXXb` …の範囲と REQ の割り振り)を出す
    - 承認後の Step が 6 つを超える
    - 別々に使える(別々に PR にできる)成果物が複数ある
 3. 人に提示して止まる
 4. 承認されたら、prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(承認内容の要約。分割する場合は分け方も)
-   - 分割する場合: roadmap の行を `01a` / `01b` …に分け、REQ の `phase:` を書き換え、
+   - 分割する場合: roadmap に子の行 `01a` / `01b` …を追加し(親の行 `01` は prompt・results のリンクを持ったまま残す)、REQ の `phase:` を書き換え、
      最初の子の prompt をこの手順の 3 から作る。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)
    - 分割しない場合: そのまま Step 1 に進む
 
