@@ -9,14 +9,14 @@
   - 直前: phase01 は done(子 01a・01b とも done。`docs/results/phase01.md`、`phase01a.md`、`phase01b.md`)
 - 段階: phase02 の prompt は未作成
 - 次にやること:
-  1. 人が PR をマージする(下の「オープン中の PR」。#2 → phase01 の PR の順)
+  1. 人が PR をマージする(下の「オープン中の PR」。#2 → #3 の順)
   2. マージ後、`docs/procedures/start-phase.md` で `docs/prompts/phase02.md` を作る(以後は workflow.md §7 の Step ごとの小さな PR)
 - 実機: ボードには kyou-board のファームウェアが入っている。書き込み・確認は `flash` → `monitor`(`docs/results/phase01.md`「実機確認の手順と結果」)
 
 ## オープン中の PR
 
 - #2 `harness` → main(ハーネスの変更 #1 の取り込み。マージコミット)
-- phase01 全体: `phase/01b-device` → main(phase01・01a・01b をまとめた長いブランチ。小さな PR の運用より前に作ったため、例外として 1 つの PR にする。#2 に依存)
+- #3 phase01 全体: `phase/01b-device` → main(phase01・01a・01b をまとめた長いブランチ。小さな PR の運用より前に作ったため、例外として 1 つの PR にする。#2 に依存)
 
 ## ブロッカー
 
