@@ -23,12 +23,39 @@
 6. push して PR を作る
    - `git push -u origin <ブランチ>`
    - タイトル: 英語。`<type>: <要約> (phaseXX step N)`。ハーネスは `harness: <要約>`。squash でそのまま main(harness)のコミットメッセージになる
-   - 説明: 英語と日本語。次を書く
+   - 説明: **英語の節のあとに、同じ内容の日本語の節**を置く(1 行ごとに英日を混ぜない)。書く内容は
      - 何を変えたか(1〜3 行)
      - マージ条件の型と、未完成の部分がどう到達不能になっているか
      - 確認したこと(`scripts/run.sh` のタスク、`captures/` のパス、確認手順)
      - prompt の Step と REQ へのリンク
-     - 積んでいる場合: 「Depends on #<番号> / #<番号> に依存」
+     - 積んでいる場合: 「Depends on #<番号>」/「#<番号> に依存します」(強調して冒頭近くに)
+     - 人に決めてほしいことがあれば、その一覧
+
+     形(見出しは英語の節と日本語の節で対応させる。不要な小見出しは省く):
+
+     ```markdown
+     ## Summary
+     <何を変えたか>
+
+     **Depends on #<番号>**
+
+     ### Merge condition
+     ### Verification
+     ### Decisions requested
+     ### Links
+
+     ## 概要(日本語)
+     <同じ内容の日本語>
+
+     **#<番号> に依存します。**
+
+     ### マージ条件
+     ### 確認したこと
+     ### 決めてほしいこと
+     ### リンク
+
+     🤖 <エージェントの署名など>
+     ```
    - `gh pr create --base <base> --title ... --body-file ...`。`gh` が使えない場合は、compare の URL
      (`https://github.com/<owner>/<repo>/compare/<base>...<ブランチ>`)とタイトル・説明を人に示す
 7. 次の作業に進む
