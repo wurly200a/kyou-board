@@ -21,6 +21,8 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
   prompt は人が承認した時点で確定する。
 - **推定は推定と書く。** 写真・ログ・資料から読み取れないことは「不明」と明記し、人に確認する。
 - **ずれは隠さず見える化。** 要件・設計・実装が一致していなくてよい。不一致は status.md に積む。
+- **main へは小さな PR で。** 1 Step = 1 PR が基本。main は常に CI が通る状態に保ち、未完成の部分は
+  main から到達できない形(未接続・既定で無効など)で入れる。エージェントは PR を作るが、**マージしない**(マージは人。workflow.md §7、§8)。
 
 ## コマンド実行
 
@@ -29,7 +31,8 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 - 新しい作業が必要になったら `scripts/tasks/<task>.sh` を追加する(規約は workflow.md)。
 - `run.sh` を経由しない直接実行は、短い確認コマンド(`ls`, `git status` 等)に限る。
 - 確認の証拠(シリアルログ、画面、写真、計測)は `captures/<名前>/` に置く(git 管理外。workflow.md §5)。
-- ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の変更は `harness` ブランチで行い、phase ブランチでは直さない(workflow.md §7)。
+- ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の変更は `harness` から切った `harness-change/<slug>` で行い、
+  harness への PR にする。フェーズの作業ブランチでは直さない(workflow.md §7)。
 
 ## 要件と文書
 
@@ -46,6 +49,7 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 |---|---|
 | 「次のフェーズを始めて」「phaseXX を開始」、Step 0 を終えたとき | `docs/procedures/start-phase.md` |
 | 「フェーズを閉じて」「phaseXX 完了」 | `docs/procedures/close-phase.md` |
+| Step を終えたとき、prompt・Step 0・close の文書やハーネスの変更をコミットしたとき、「PR にして」 | `docs/procedures/open-pr.md` |
 | 「こういう機能がほしい」「要件を追加」、作業中に新しい要求に気づいたとき | `docs/procedures/intake-requirement.md` |
 
 ## 読まないもの

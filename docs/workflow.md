@@ -9,12 +9,12 @@
 ```mermaid
 flowchart TD
     intake["要求の受付(いつでも)<br/>docs/requirements/REQ-xxx.md = proposed"]
-    start["start-phase<br/>取り込む REQ を選び、prompts/phaseXX.md を作成<br/>roadmap に prompt へのリンク"]
-    g1{{"人の承認<br/>(prompt 確定・コミット)"}}
-    s0["Step 0: 調査・計画<br/>results/phaseXX.md に記録(大きければ分割案)"]
-    g2{{"人の承認<br/>(Addendum に要約)"}}
-    impl["Step 1..N: 実装・検証<br/>run.sh 経由、1 Step 1 コミット以上"]
-    close["close-phase<br/>results 確定、REQ 状態、status、roadmap に results へのリンク"]
+    start["start-phase<br/>取り込む REQ を選び、prompts/phaseXX.md を作成<br/>roadmap に prompt へのリンク → prompt の PR"]
+    g1{{"人の承認<br/>(prompt の PR をマージ = 確定)"}}
+    s0["Step 0: 調査・計画<br/>results/phaseXX.md に記録(Step ごとのマージ条件、大きければ分割案)→ PR"]
+    g2{{"人の承認<br/>(Addendum を足して Step 0 の PR をマージ)"}}
+    impl["Step 1..N: 実装・検証<br/>run.sh 経由、Step ごとに小さな PR → main"]
+    close["close-phase<br/>results 確定、REQ 状態、status、roadmap に results へのリンク → close の PR"]
 
     intake -.-> start
     start --> g1 --> s0 --> g2 --> impl --> close
@@ -22,7 +22,9 @@ flowchart TD
     g2 -. "分割する場合: 子フェーズ phaseXXa の start-phase へ" .-> start
 ```
 
-手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`intake-requirement.md`。
+手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`open-pr.md`、`intake-requirement.md`。
+
+フェーズは**計画と記録の単位**で、ブランチの単位ではない。main へは Step ごとの小さな PR で入れる(§7、§8)。
 
 ### マイルストーン・トラック・フェーズ
 - **マイルストーン**(M1, M2, …): 順番に進む大きなまとまり。ゴールと完了条件を roadmap に書く。
@@ -34,24 +36,28 @@ flowchart TD
 
 ### Step
 - フェーズの中は Step で区切る。`Step 0: 調査・計画` と、承認後の `Step 1` 〜 `Step N`。
-- 各 Step には **完了確認**(`scripts/run.sh <task>` が通る、など)を書く。Step を終えたら 1 回以上コミットする。
+- 各 Step には **完了確認**(`scripts/run.sh <task>` が通る、など)と **マージ条件**(main を壊さずに入れる型。§8)を書く。
+- **1 Step = 1 PR が基本**。Step を終えたら `docs/procedures/open-pr.md` で PR を出す。
+  Step が目安(§7)より大きくなったら、Step の途中でもマージできる単位で PR にしてよい(PR 説明に「Step N の 1/2」と書く)。
 - 承認は Step 0 の後だけ。それ以外に人の確認で止まる Step は、見出しに「(承認)」と付ける
   (例: 実機への書き込み、配線の変更を人に頼む Step)。それ以外の Step は止まらずに進めてよい。
 - `docs/status.md` の「段階」には今の Step を書く(例: `Step 2 / 4 実施中`)。セッションをまたいで再開するため。
 
 ### Step 0 の結果
 - 調査結果・選択肢と推奨・作業計画は `docs/results/phaseXX.md` の「Step 0 の結果」に書く。
+  作業計画には Step ごとに **マージ条件**を書く。§8 の型に当てはまらない Step は、分け方を見直す(結合が強すぎるサイン)。
   prompt は契約なので、調査結果を書き足さない(承認の要約だけを Addendum に書く)。
 
 ### フェーズの分割
 最初はフェーズの作業量を見積もれないので、Step 0 の後に分割してよい(作業の途中で分かった場合も同じ)。
-- **目安**: 承認後の Step が 6 つを超える、または別々に使える(別々に PR にできる)成果物が複数ある。
+- **目安**: 承認後の Step が 6 つを超える、または別々に使える(別々に閉じられる)成果物が複数ある。
+  分割は計画と記録を分けるためのもので、ブランチや PR の大きさとは関係しない(PR は分割してもしなくても Step ごと)。
 - **親**: 最初の `phaseXX.md` は全体の傘として残す。末尾の Addendum「Step 0 の承認」に、子の範囲と REQ の割り振りを書く。
   親の results(`phaseXX.md`)には Step 0 の結果を書く。
 - **子**: `phaseXXa.md`、`phaseXXb.md`。冒頭に親の prompt と親の results への参照を書き、親の Step 0 で決まったことは
   「前提・既知の事実」に書く。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)。
   results と close-phase は子ごと。
-- **roadmap・REQ・ブランチ**: roadmap に子の行 `03a` / `03b` を追加する(親の行 `03` は prompt・results へのリンクを持ったまま残し、子がすべて done になったら done にする)。REQ の `phase:` は子の番号にする。ブランチも子ごと(`phase/03a-<slug>`)。
+- **roadmap・REQ**: roadmap に子の行 `03a` / `03b` を追加する(親の行 `03` は prompt・results へのリンクを持ったまま残し、子がすべて done になったら done にする)。REQ の `phase:` は子の番号にする。ブランチ名の `XX` も子の番号にする(§7)。
 
 ### 確定
 - prompt は **人が承認した時点で確定**する。承認前なら、コミット・push 済みでも本文を直してよい。
@@ -103,7 +109,8 @@ prompt 末尾に追記する。既存部分は書き換えない。
 
 ### status.md
 - 「今」だけを書く。過去の経緯は results に任せる。
-- 必須欄: 現在フェーズと段階、次にやること、ブロッカー、取り込み待ち REQ、文書未反映リスト。
+- 必須欄: 現在フェーズと段階、次にやること、ブロッカー、オープン中の PR(マージ待ち)、取り込み待ち REQ、文書未反映リスト。
+- 段階には PR の状態も書く(例: `Step 2 / 4 PR 作成済み・マージ待ち(Step 3 を積んで実施中)`)。
 - **コールドスタートテスト**: 新しいセッションが AGENTS.md と status.md だけで次の作業を始められること。
 
 ---
@@ -156,6 +163,7 @@ proposed → accepted → planned → implemented → verified
   `build/doc/` に出力し、PDF 化のときに差し込む。手で編集しない。
 - PDF には生成日時・git ハッシュ・REQ の状態集計を入れる。draft の章には「未確定」の印を付ける。
 - PR ごとに CI の artifact、マイルストーンの区切り(タグ)で Release に添付する。
+  未完成の章が main に入るのは前提(draft の印で区別する)。
 
 ### ADR
 - `docs/adr/0001-xxxx.md` から連番。テンプレートは `docs/adr/_template.md`。
@@ -259,36 +267,112 @@ scripts/run.sh ci              # CI と同じ
 
 ## 7. Git
 
-- 1フェーズ = 1ブランチ(`phase/XX-<slug>`、子フェーズは `phase/XXa-<slug>`)を推奨。prompt のコミットを最初に置く。
-- phase ブランチは main に rebase して追従する(main を phase ブランチにマージしない)。rebase 後の push は `git push --force-with-lease`。
-- コミットメッセージは英語。PR 説明は英語+日本語。
+### 基本
+- **main は常に `scripts/run.sh ci` が通る**。main へは PR でだけ入れる(直接 push しない)。
+- **PR は小さく、短命に**。1 Step = 1 PR が基本。目安は差分 400 行程度まで(生成物・lock ファイル・画像は数えない)、
+  ブランチの寿命は 1〜2 日。目安を超えそうなら、その時点でマージできる単位に切って PR を出す。
+- フェーズ全体のブランチは作らない。フェーズは計画と記録の単位で、ブランチは PR ごと。
+- 作業ブランチは main に rebase して追従する(main を作業ブランチにマージしない)。rebase 後の push は `git push --force-with-lease`。
+- コミットメッセージは英語。PR のタイトルは英語(squash で main のコミットメッセージになる)、説明は英語+日本語。
 - 秘密情報(Wi-Fi パスワード、API トークン)はコミットしない。`.env.local` か CI の secrets を使う。
+
+### ブランチ名
+
+`XX` はフェーズ番号(子フェーズは `01c` のように子の番号)。
+
+| 用途 | ブランチ | base | 中身 |
+|---|---|---|---|
+| prompt | `pXX/prompt` | main | prompt、roadmap・status・REQ の更新(start-phase) |
+| Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト、承認の Addendum |
+| Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える |
+| close | `pXX/close` | main | close-phase の更新 |
+| ハーネス | `harness-change/<slug>` | harness | ハーネスの変更(下の「ブランチの役割」) |
+
+### PR の作り方とマージ
+- **作るのはエージェント**(`docs/procedures/open-pr.md`)。**マージするのは人**。エージェントはマージしない。
+- 承認ゲートは PR のマージで表す。
+  - prompt の PR のマージ = prompt の確定。
+  - Step 0 の PR のマージ = Step 0 の承認(人の返答を Addendum にして同じ PR に足してからマージ)。
+  - 「(承認)」の Step は、人の確認を取ってから PR にする。
+- マージ方式:
+  - **作業ブランチ → main、`harness-change/*` → harness は Squash merge**。1 PR が main(harness)の 1 コミットになり、revert と bisect が楽。
+  - **harness → main は Create a merge commit**。harness の履歴を main の祖先に保つため(squash すると、次の取り込みで同じ変更が衝突する)。
+- マージ後のブランチは消す(GitHub の自動削除を使う)。
+- マージを待たせない。PR が溜まると、結局ブランチが長くなる。目安: CI が通った PR はその日のうちにマージかコメント。
+
+### 積む(stack)は 1 段まで
+- 次の作業が未マージの PR に依存しないなら、main から新しいブランチで続ける(これが基本)。
+- 依存するときだけ、その PR のブランチの上に **1 段だけ**積んでよい。PR の base は前のブランチにする。
+- 2 段目が必要になったら止まり、人にマージを頼む(status.md の「オープン中の PR」に書く)。
+  よく起きるなら、依存しない順序に計画し直す(§8)。
+- 前の PR が squash でマージされたら、積んだブランチを付け替える:
+  ```sh
+  git fetch origin
+  git rebase --onto origin/main <前のブランチ> <自分のブランチ>   # <前のブランチ> はマージ前の先端を指したままのローカルブランチ
+  git push --force-with-lease
+  ```
+  PR の base は、前のブランチが消えると GitHub が main に付け替える(付け替わらなければ `gh pr edit --base main`)。
 
 ### ブランチの役割
 
 ```mermaid
 flowchart LR
+    HC["harness-change/slug<br/>ハーネスの変更"]
     H["harness<br/>キックオフの状態 + ハーネスの改善"]
-    M["main<br/>本線(PR・CI・Release の基準)"]
-    P["phase/XX-slug<br/>フェーズの作業"]
-    H -- "merge" --> M
-    M -- "rebase の土台<br/>(phase を main の先端に付け替える)" --> P
-    P -- "PR" --> M
+    M["main<br/>本線(常に CI が通る。Release の基準)"]
+    W["pXX/sN-slug<br/>短命の作業ブランチ(PR ごと)"]
+    HC -- "PR(squash)" --> H
+    H -- "PR(merge commit)" --> M
+    M -- "切る / rebase の土台" --> W
+    W -- "PR(squash)" --> M
     M -. "取り込まない" .-x H
 ```
 
 | ブランチ | 中身 | 取り込む向き |
 |---|---|---|
-| `harness` | キックオフの状態(brief、REQ、ADR、roadmap、設計書の骨格)と、ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の改善 | → main |
-| `main` | プロジェクトの本線。PR・CI・Release の基準 | harness をマージで取り込む。→ phase(rebase の土台) |
-| `phase/XX-<slug>` | フェーズの作業 | main に **rebase** して追従する(main をマージしない)。→ main(PR) |
+| `harness` | キックオフの状態(brief、REQ、ADR、roadmap、設計書の骨格)と、ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の改善 | → main(PR、merge commit) |
+| `harness-change/<slug>` | ハーネスの 1 つの変更 | → harness(PR、squash) |
+| `main` | プロジェクトの本線。PR・CI・Release の基準 | harness をマージで取り込む。→ 作業ブランチ(切る・rebase の土台) |
+| `pXX/...` | 1 つの PR 分の作業 | main に **rebase** して追従する(main をマージしない)。→ main(PR、squash) |
 
 - **harness には、フェーズの成果物を入れない**(prompt・results・コード・REQ の状態の変化・status の更新)。
   harness だけを checkout すれば、phase01 から試運転をやり直せる状態を保つ。
-- **ハーネスの変更は harness ブランチでコミットする**。メッセージは `harness:` で始める。
-  フェーズの作業中に気づいた場合も、phase ブランチでは直さない。`git worktree add ../<repo>-harness harness` で
-  別のディレクトリに開いて直し、harness → main(マージ)→ phase(main に rebase)の順に取り込む。
+- **ハーネスの変更は `harness-change/<slug>` で行い、harness への PR にする**。タイトル(= harness のコミットメッセージ)は `harness:` で始める。
+  フェーズの作業中に気づいた場合も、作業ブランチでは直さない。
+  `git worktree add -b harness-change/<slug> ../<repo>-harness origin/harness` で別のディレクトリに開いて直し、
+  harness への PR → harness → main の PR → 作業ブランチを main に rebase、の順に取り込む。
 - フェーズの経験から出た改善でも、中身が「始める前に整っているべき作法」なら harness に入れてよい。
 - **取り込みは harness → main の一方向**。main から harness へは取り込まない。両方で触るファイル(roadmap.md、status.md など)の
   衝突は main 側で解決し、harness 側はキックオフの内容のまま残す。
 - タグ `kickoff-v0` は最初のキックオフ(ハーネス改善前)。改善の前後を比べるときに使う。
+
+### リポジトリの設定(人が一度だけ行う)
+- Pull Requests: 「Allow squash merging」と「Allow merge commits」を有効、「Allow rebase merging」は無効。
+  「Automatically delete head branches」を有効。
+- Branch protection(または ruleset)を `main` と `harness` に: PR を必須にし、CI(`ci`)の成功を必須にする。
+
+---
+
+## 8. main を壊さずに小さく入れる
+
+**main を壊さない ≠ main の動作を変えない**。PR の時点で main が CI を通り、一貫していればよい。
+動作が変わる PR は、その PR の中で完結していればよい。完結しない途中の作業は、**main から到達できない形**で入れる。
+
+### マージ条件の型
+prompt の各 Step と Step 0 の作業計画に、次のどれで main に入れるかを「マージ条件」として書く。
+
+| 型 | やり方 | 例 |
+|---|---|---|
+| 追加のみ | 新しいモジュール・関数・型を足し、テストからだけ呼ぶ。既存コードからの呼び出し・初期化への組み込みは、最後の小さな PR で行う | 表示ドライバを足すが `app_main` からはまだ呼ばない |
+| 無効の裏 | ビルド設定(CMake の option、Kconfig、`#if`)や実行時の設定の裏に置き、既定は無効。CI では有効にしたビルドも通す | `CONFIG_KB_CLOUD_SYNC`(既定 n) |
+| 差し替え | 既存の実装を置き換えるとき。1) インターフェースを挟んで既存実装をその裏に移す(動作は変わらない)→ 2) 新しい実装を足す → 3) 切り替える → 4) 古い実装を消す。それぞれ別の PR | 時刻の取得を RTC から NTP に |
+| 段階変更 | データ形式・保存形式・API・メッセージを変えるとき。1) 新旧の両方を受け付ける → 2) 使う側を移す → 3) 旧形式を消す | 保存データの版上げ、デバイスとクラウドのメッセージ |
+| 機械的変更 | リネーム・移動・フォーマット。中身の変更と混ぜず、単独の PR にする。差分の目安の例外。PR 説明に再現のコマンドを書く | ディレクトリ構成の変更 |
+| 動作変更 | その PR の中で完結し、テストや確認手順で新しい動作を示せる | ボタンで「済み」にできる |
+| 文書のみ | prompt、results、設計書、ADR | close-phase |
+
+- 保存データやデバイスとクラウドのように**同時に更新できないもの**では、段階変更が必須。
+- **準備のリファクタは先に単独の PR にする**(変更しやすくしてから、簡単な変更をする)。
+- **計画の時点で決める**。作業の途中で切れ目を探すのは難しい。型に当てはまらない Step は、分け方を見直す。
+- **未接続・無効のまま放置しない**。接続・有効化(または削除)の PR を計画に含める。
+  フェーズを閉じる時点で残っていれば、results と status.md に書く。
