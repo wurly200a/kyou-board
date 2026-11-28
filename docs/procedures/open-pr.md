@@ -1,15 +1,16 @@
 # 手順: PR を出す(open-pr)
 
 > きっかけ: Step(または Step の一部)が完了確認を満たしたとき。prompt を作ったとき、Step 0 の結果を書いたとき、
-> フェーズを閉じたとき(文書の PR)。ハーネスを変えたとき(base は harness)。
+> フェーズを閉じたとき(文書の PR)。ハーネスを変えたとき(base は harness ブランチがあれば harness、なければ main)。
 > 目的: main を壊さない小さな PR を出し、人がすぐマージできる状態にする。
 > 規約の正本は `docs/workflow.md`(§7 Git、§8 main を壊さずに小さく入れる)。この文書は手順だけを書く。
 
 ## 手順
 
 1. ブランチを確認する
-   - main(積む場合は前の PR のブランチ、ハーネスなら harness)から切った、§7 の名前のブランチにいる
-   - 古ければ base に rebase する(`git fetch origin && git rebase origin/main`)
+   - main(積む場合は前の PR のブランチ、ハーネスで harness ブランチがあれば harness)から切った、§7 の名前のブランチにいる
+   - 古ければ base に rebase する(`git fetch origin && git rebase origin/<base>`)
+   - harness → main の取り込みはこの手順の対象外(§7「任意: harness ブランチを持つ運用」)
 2. マージ条件を確認する
    - prompt の Step(または Step 0 の作業計画)に書いたマージ条件の型(§8)のとおりになっている
    - 未完成の部分は main から到達できない(未接続、または既定で無効)。無効の裏に置いた場合は、有効にしたビルドも通る
