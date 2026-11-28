@@ -81,3 +81,10 @@
 - ハーネスの改善(気づいたら results に書き、harness ブランチで直す)
 
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する -->
+
+## Addendum 2026-11-28: Step 0 の承認
+
+- Step 0 の結果: `docs/results/phase01a.md`「Step 0 の結果」
+- uid が 1000 以外でも今の `in_builder` で IDF のビルドと QEMU が動くことを確認。`in_builder` は変更しない
+- `BUILDER_IMAGE` の既定値(`scripts/lib/builder.sh`、`.github/workflows/ci.yml`)は **phase ブランチで変える**(案 A)。harness の既定値は元のまま
+- Step 1〜5 は本文のまま。分割しない
