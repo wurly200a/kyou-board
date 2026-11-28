@@ -31,6 +31,8 @@
      (子フェーズの場合: 次の子があれば、その prompt を `docs/procedures/start-phase.md` で作る。最後の子なら親の行も `done`)
    - `docs/status.md`: 次のフェーズ、次にやること、取り込み待ち REQ、集計(`scripts/run.sh check` の出力)
 7. ハーネスの見直し
+   - results の「ハーネスの観点」を書く。PR の本数と大きさは、PR タイトルの `(phaseXX step N)` で
+     `gh pr list --state merged --search "phaseXX in:title"` から数えられる
    - このフェーズで分かった、どのフェーズでも使う手順・環境の知見を `docs/workflow.md` か `docs/procedures/` に反映する
      (反映不要と判断した場合もそれでよい。ハーネスの変更は `harness-change/<slug>` で harness への PR にし、タイトルを `harness:` で始める。
      `docs/workflow.md` §7「ブランチの役割」)
