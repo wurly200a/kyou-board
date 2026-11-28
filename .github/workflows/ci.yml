@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     # ビルダーイメージを変える場合はここ(または repository variables)で上書きする
     env:
-      BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5
+      BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5
     steps:
       - uses: actions/checkout@v4
 

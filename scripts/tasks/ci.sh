@@ -4,8 +4,8 @@
 set -euo pipefail
 RUN="$REPO_ROOT/scripts/run.sh"
 
-steps=(check)
-# 例: steps+=(build test sim-test doc)
+steps=(check test build sim-test)
+# 今後の例: steps+=(doc)
 
 for s in "${steps[@]}"; do
   echo "=== ci: $s"
