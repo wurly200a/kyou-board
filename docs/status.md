@@ -7,8 +7,8 @@
 - マイルストーン: **M1(試作機)**
 - フェーズ: **phase01a(in-progress)** — ホスト・QEMU・CI で "hello"(ブランチ `phase/01a-host-qemu-ci`)
   - 親: phase01(`docs/prompts/phase01.md`、Step 0 完了・承認済み、01a / 01b に分割)。phase01b は 01a を閉じてから prompt を作る
-- 段階: phase01a の prompt 作成済み(`docs/prompts/phase01a.md`、**未承認**)/ Step 0 未着手
-- 次にやること: phase01a の prompt の承認を得る → Step 0(CI と同じ uid での動作確認、`BUILDER_IMAGE` の変更先)を行い、`docs/results/phase01a.md` に書いて承認を待つ
+- 段階: phase01a の prompt 承認済み(2026-11-28 確定)/ Step 0 完了・**承認待ち**(結果: `docs/results/phase01a.md`)
+- 次にやること: Step 0 の承認(`BUILDER_IMAGE` の変更先)を得て prompt に Addendum を書き、Step 1 に進む
 
 ## ブロッカー
 
@@ -30,7 +30,7 @@
 
 ## 未確定事項(プロジェクト全体)
 
-- ハーネスの改善候補(phase01 Step 0 で発見、harness ブランチで直すか未決): `in_builder` が `-u` で entrypoint を通らない / `builder-info` の QEMU 検出(`docs/results/phase01.md`)
+- ハーネスの改善候補: `builder-info` の QEMU 検出(新イメージでは PATH 上にあるので実害なし)。`in_builder` の `-u` は phase01a Step 0 で問題なしと確認
 - 設計書 PDF のエンジン(phase02)
 - KiCad 用コンテナイメージ(phase03)
 - 保存形式(phase08)
