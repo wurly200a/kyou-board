@@ -16,5 +16,7 @@ state: agreed
 | 0007 | ホスト単体テストは GoogleTest、テスト名に REQ ID |
 | 0008 | 設計書の PDF 化は pandoc(文書用の別コンテナ) |
 | 0009 | 回路図を電気的な接続の正、wiring.md はブレッドボード配置 |
+| 0010 | ビルダーイメージは QEMU・GoogleTest 入りの派生 `esp-idf-v5.5-qemu` |
+| 0011 | 実機への書き込みとシリアルモニタはビルダーコンテナ内(esptool + pyserial) |
 
 > この表は将来 `docs/adr/` から自動生成してよい。
