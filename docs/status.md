@@ -29,3 +29,14 @@
   - [REQ-108](requirements/REQ-108.md) は implemented。タグでの Release は `m1` で確認する(U-11)。
   - 持ち越し・新しい課題: U-10(リポジトリの設定が workflow.md §7 と違う。人が直す)、U-12(harness 運用を任意として書き分ける)。U-2 はクローズ済み。
   - 次: U-12 の harness の PR → `docs/procedures/start-phase.md` で phase03(表示: LVGL、画面スナップショット、回路図と ERC)の prompt を作る。
+
+## 2026-11-29 時点(セッションの区切り)
+
+- phase02 の close(#26)はマージ済み。ここでセッションを区切る。
+- **次のセッションは U-12 から始める**: ハーネスの改善候補。harness ブランチの運用を「任意」として書き分け、
+  衝突があるときはマージ用のブランチで main 側で解決してマージコミットで入れること(#12・#23 の形)を workflow.md §7 に明記する。
+  `harness` から `harness-change/<slug>` を切り、harness への PR にする(案は roadmap の U-12)。
+  - 書き分けの案: 基本は harness ブランチを持たず、ハーネスの変更も main への普通の PR(タイトル `harness:`、squash)。
+    harness ブランチを持つ運用(このリポジトリの今の運用)は任意の節にまとめる。AGENTS.md と手順書は「harness ブランチがあれば harness、なければ main」と書き分ける。
+- U-10(リポジトリの設定が workflow.md §7 と違う)は保留。設定の意味を人が理解してから、直すかを決める。
+- U-12 の後: `docs/procedures/start-phase.md` で phase03(表示: LVGL、画面スナップショット、回路図と ERC)の prompt を作る。
