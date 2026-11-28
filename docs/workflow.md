@@ -183,8 +183,9 @@ scripts/run.sh ci              # CI と同じ
 - タスクは `scripts/tasks/<task>.sh`。1行目のコメント `# desc: ...` が一覧に出る。
 - タスクは **標準出力にすべてを出し、終了コードで成否を返す**。ログ保存は run.sh が行う。
 - 常駐タスク(シミュレータ、モニタ等)はファイル名を `<task>.daemon.sh` にする。
-  `direct` バックエンドではバックグラウンドで起動し、PID を `logs/<task>.pid` に書く。
-  停止は `scripts/run.sh stop <task>`。
+  `direct` バックエンドではバックグラウンドで起動し、PID を `logs/<task>.pid` に書く(`herdr` ではタスク名のペインで前面に動かし、同じく PID を書く)。
+  停止はどちらも `scripts/run.sh stop <task>`。
+- `.env.local` の値より、コマンドラインで渡した環境変数(例: `RUN_BACKEND=direct scripts/run.sh ci`)が優先される。
 - 人が手で実行する場合も run.sh を経由する(エージェントがログを読めるように)。
 - CI(`.github/workflows/ci.yml`)は `scripts/run.sh ci` を呼ぶだけにする。
   **手元で `run.sh ci` が通れば CI も通る**状態を保つ。
@@ -195,9 +196,23 @@ scripts/run.sh ci              # CI と同じ
 | 値 | 動き | 想定 |
 |---|---|---|
 | `direct`(既定) | その場で実行し、ログをファイルにも出す | CI、VS Code tasks、そのまま |
-| `herdr` | `scripts/backends/herdr.sh` に委譲(ペインで実行) | ターミナル派の個人環境 |
+| `herdr` | `scripts/backends/herdr.sh` に委譲(herdr のペインで実行) | ターミナル派の個人環境 |
 
 `RUN_BACKEND` は各自のシェル設定か `.env.local`(git 管理外)で設定する。
+
+#### herdr バックエンド
+- herdr の中(`HERDR_ENV=1`)で動く。ペインの操作は `scripts/backends/hpane.sh`(kybotos の hpane.sh を移植したもの)。
+  ペインはラベルで探し、なければ呼び出し元のペインと同じタブに分割で作る。
+- ペインの中では `RUN_BACKEND=direct RUN_FOREGROUND=1 scripts/run.sh <task>` が動く。
+  そのため、ログ・`# exit:` 行・`.env.local`・PID・`stop` は direct と同じ。
+- 通常のタスクはペイン `run` で実行し、**完了を待って終了コードを返す**(上限は `HPANE_TIMEOUT_MS`、既定 30 分)。
+  エージェントは direct のときと同じように、戻ってきた終了コードと `logs/<task>.log` で判断すればよい。
+- 常駐タスクはタスク名のペイン(`sim`、`monitor` など)で起動し、すぐに戻る。
+- レイアウト(既定): プロンプトの下に `run`、その右に `sim`、その下に `monitor`。表にないペインは `run` の右。
+  変えるときは `hpane.sh` 先頭の `ANCHOR_OF` / `DIRECTION_OF` / `ALL_LABELS` を直す(ハーネスの変更)。
+- ペインは新しいシェルなので、呼び出し側で一時的に付けた環境変数は `RUN_PASS_ENV`(既定 `BUILDER_IMAGE BUILDER_DOCKER_OPTS CAPTURE_DIR`)に
+  名前があるものだけが渡る。常に使う値は `.env.local` に書く。
+- ペインの片付け: `scripts/backends/hpane.sh close-all`。herdr の外で `RUN_BACKEND=herdr` のときはエラーで止まる(direct で実行し直す)。
 
 ### 証拠の置き場 `captures/`
 - 確認の証拠(シリアルログ、画面のキャプチャ、写真・録画、計測の csv、実験で消したコードのパッチ、人に選んでもらう案の画像)は

@@ -3,7 +3,7 @@
 #
 #   scripts/run.sh list            タスク一覧
 #   scripts/run.sh <task> [args]   実行(ログは logs/<task>.log)
-#   scripts/run.sh stop <task>     常駐タスクの停止(direct バックエンド)
+#   scripts/run.sh stop <task>     常駐タスクの停止(logs/<task>.pid。direct / herdr 共通)
 #
 # タスクには REPO_ROOT, RUN_TASK, RUN_LOG, CAPTURE_DIR(既定 captures/<task>)を渡す。
 # RUN_BACKEND=direct(既定)| herdr
@@ -14,10 +14,12 @@ TASK_DIR="$ROOT/scripts/tasks"
 LOG_DIR="$ROOT/logs"
 mkdir -p "$LOG_DIR"
 
-# 個人設定(git 管理外)
+# 個人設定(git 管理外)。コマンドラインで渡した環境変数(例: RUN_BACKEND=direct scripts/run.sh ...)を優先する
 if [[ -f "$ROOT/.env.local" ]]; then
+  _env_saved="$(export -p)"
   set -a; # shellcheck disable=SC1091
   source "$ROOT/.env.local"; set +a
+  eval "$_env_saved"; unset _env_saved
 fi
 BACKEND="${RUN_BACKEND:-direct}"
 export REPO_ROOT="$ROOT"
@@ -80,6 +82,16 @@ case "$BACKEND" in
     {
       echo "# task: $cmd  backend: direct  start: $(date '+%Y-%m-%d %H:%M:%S')"
     } > "$LOG"
+    if [[ $IS_DAEMON -eq 1 && "${RUN_FOREGROUND:-0}" == "1" ]]; then
+      # 前面で動かす(herdr のペインの中など)。出力は画面とログの両方。PID は stop 用
+      bash "$TASK_FILE" "$@" > >(tee -a "$LOG") 2>&1 &
+      pid=$!; echo "$pid" > "$LOG_DIR/$cmd.pid"
+      echo "started: $cmd (pid $pid, foreground), log: logs/$cmd.log"
+      wait "$pid"; rc=$?
+      rm -f "$LOG_DIR/$cmd.pid"
+      echo "# exit: $rc  end: $(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG"
+      exit "$rc"
+    fi
     if [[ $IS_DAEMON -eq 1 ]]; then
       nohup bash "$TASK_FILE" "$@" >> "$LOG" 2>&1 &
       echo $! > "$LOG_DIR/$cmd.pid"

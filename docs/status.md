@@ -33,4 +33,3 @@
 - 設計書 PDF のエンジン(phase02)
 - KiCad 用コンテナイメージ(phase03)
 - 保存形式(phase08)
-- herdr バックエンドの起動部分(`scripts/backends/herdr.sh`、各自の環境で設定)

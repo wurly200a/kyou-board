@@ -1,31 +1,56 @@
 #!/usr/bin/env bash
-# herdr バックエンド: タスクを herdr のペインで実行し、ログを logs/<task>.log に残す。
+# herdr バックエンド: タスクを herdr のペインで実行する。ペインの操作は scripts/backends/hpane.sh。
 #
-#   引数: <task> <task_file> <log_file> [args...]
+#   引数: <task> <task_file> <log_file> [args...]   (run.sh から呼ばれる)
 #
-# 約束(どのバックエンドでも同じ):
-#   - ログは $LOG に書かれること(エージェントはこれを読む)
-#   - 終了時にログ末尾へ "# exit: <rc>" を書くこと(完了判定に使う)
+# ペインの中では `RUN_BACKEND=direct RUN_FOREGROUND=1 scripts/run.sh <task>` を実行する。
+# そのため、ログ(logs/<task>.log)、末尾の "# exit: <rc>"、.env.local の読み込み、
+# 常駐タスクの PID(logs/<task>.pid)と `run.sh stop` は direct と同じになる。
 #
-# TODO(各自): 下の launch_in_pane を自分の herdr 運用に合わせて実装する。
-#   kybotos の scripts/hpane.sh 相当をここに移植するか、
-#   HERDR_LAUNCHER に既存スクリプトのパスを設定して委譲する。
+#   通常のタスク: ペイン `run`(HPANE_RUN_PANE)で実行し、完了を待って終了コードを返す
+#   常駐タスク:   タスク名のペイン(sim, monitor など)で起動し、すぐに戻る
+#
+# 環境変数:
+#   HPANE_RUN_PANE   通常のタスクを流すペインのラベル(既定 run)
+#   HPANE_TIMEOUT_MS 通常のタスクの完了待ちの上限(既定 30 分)
+#   RUN_PASS_ENV     ペインへ引き継ぐ環境変数の名前(空白区切り)。ペインは新しいシェルなので、
+#                    呼び出し側で一時的に設定した変数は、ここに書いたものだけが渡る。
+#                    .env.local に書いた変数はペインの run.sh が読み直すので不要。
+#   HERDR_LAUNCHER   自前のランチャーに委譲する場合(引数: <task> <ペインで実行するコマンド文字列>)
 set -uo pipefail
 
 TASK="$1"; TASK_FILE="$2"; LOG="$3"; shift 3
+HPANE="$REPO_ROOT/scripts/backends/hpane.sh"
+: "${RUN_PASS_ENV:=BUILDER_IMAGE BUILDER_DOCKER_OPTS CAPTURE_DIR}"
 
-# ペイン内で実行されるコマンド本体(ログ出力と終了コード記録を含む)
-# ペインには環境変数が引き継がれないことがあるので、タスクが使う変数は明示して渡す
-INNER="export REPO_ROOT='$REPO_ROOT' RUN_TASK='$RUN_TASK' RUN_LOG='$RUN_LOG' CAPTURE_DIR='$CAPTURE_DIR'; { echo '# task: $TASK  backend: herdr  start: '\$(date '+%F %T'); \
-bash '$TASK_FILE' $*; rc=\$?; echo \"# exit: \$rc  end: \$(date '+%F %T')\"; } 2>&1 | tee '$LOG'"
+# ペインで実行するコマンド(シェルに打ち込まれる文字列なので、すべて %q で引用する)
+inner="cd $(printf '%q' "$REPO_ROOT") && env"
+for v in $RUN_PASS_ENV; do
+  [[ -n "${!v+x}" ]] && inner+=" $(printf '%q' "$v=${!v}")"
+done
+inner+=" RUN_BACKEND=direct RUN_FOREGROUND=1 scripts/run.sh $(printf '%q' "$TASK")"
+for a in "$@"; do inner+=" $(printf '%q' "$a")"; done
 
 if [[ -n "${HERDR_LAUNCHER:-}" ]]; then
-  # 例: HERDR_LAUNCHER=~/bin/hpane.sh  → hpane.sh <pane名> <コマンド文字列>
-  exec "$HERDR_LAUNCHER" "$TASK" "$INNER"
+  exec "$HERDR_LAUNCHER" "$TASK" "$inner"
 fi
 
-echo "herdr backend is not configured." >&2
-echo "  - set HERDR_LAUNCHER to your pane launcher script, or" >&2
-echo "  - implement launch in scripts/backends/herdr.sh" >&2
-echo "fallback: RUN_BACKEND=direct scripts/run.sh $TASK" >&2
-exit 3
+if [[ "${HERDR_ENV:-}" != "1" ]]; then
+  echo "herdr backend: not inside herdr (HERDR_ENV != 1)." >&2
+  echo "fallback: RUN_BACKEND=direct scripts/run.sh $TASK" >&2
+  exit 3
+fi
+
+if [[ "${RUN_IS_DAEMON:-0}" == "1" ]]; then
+  "$HPANE" send "$TASK" "$inner" >/dev/null
+  echo "started: $TASK in herdr pane '$TASK', log: logs/$TASK.log (stop: scripts/run.sh stop $TASK)"
+  exit 0
+fi
+
+pane="${HPANE_RUN_PANE:-run}"
+echo "running: $TASK in herdr pane '$pane', log: logs/$TASK.log"
+"$HPANE" run "$pane" "$inner" "${HPANE_TIMEOUT_MS:-1800000}"
+rc=$?
+# 結果を呼び出し側(エージェント)にも見せる
+[[ -f "$LOG" ]] && tail -n 40 "$LOG"
+exit "$rc"
