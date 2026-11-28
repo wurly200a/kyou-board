@@ -1,6 +1,6 @@
 # Phase 01 結果: 開発基盤(3 ターゲットで "hello")
 
-- 期間: 2026-11-28 〜
+- 期間: 2026-11-28 〜 2026-11-28
 - prompt: `docs/prompts/phase01.md`(Addendum の有無: あり)
 - 子フェーズ: `docs/prompts/phase01a.md`、`docs/prompts/phase01b.md`(01a を閉じてから作成)。results と close-phase は子ごと
 
@@ -125,23 +125,47 @@
 
 ## 要約
 
-(close-phase で記入)
+3 ターゲット(ホスト・QEMU・実機)で同じ共通コアの hello をログに出せるようになった。ビルド・テスト・QEMU・書き込み・モニタはすべて
+ビルダーコンテナ内の run.sh タスクで、手元と CI が同じ `scripts/run.sh ci` を通る。作業は 01a(ホスト・QEMU・CI)と 01b(実機)に分けた。
 
 ## REQ 達成状況
 
-(close-phase で記入)
+子フェーズの results に根拠を書いた。ここでは一覧だけ。
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-101](../requirements/REQ-101.md) | 一部達成・持ち越し(planned、phase 03) | `docs/results/phase01a.md`(SDL ウィンドウ以外は達成) |
+| [REQ-102](../requirements/REQ-102.md) | verified | `docs/results/phase01a.md` |
+| [REQ-103](../requirements/REQ-103.md) | verified | `docs/results/phase01b.md` |
+| [REQ-104](../requirements/REQ-104.md) | verified | `docs/results/phase01b.md` |
+| [REQ-105](../requirements/REQ-105.md) | verified | `docs/results/phase01a.md` |
+| [REQ-106](../requirements/REQ-106.md) | verified | `docs/results/phase01a.md` |
+| [REQ-109](../requirements/REQ-109.md) | verified | `docs/results/phase01a.md` |
+
+### 実機確認の手順と結果(完了条件)
+
+1. ボードを USB で接続(`/dev/serial/by-id/` に CP2102N が 1 つ出る。複数なら `ESPPORT` を設定)
+2. `scripts/run.sh backup-flash`(任意。上書き前の控え)
+3. `scripts/run.sh build` → `scripts/run.sh flash`
+4. `scripts/run.sh monitor` → `logs/monitor.log` に `kyou-board hello target=esp32 version=<VERSION>`
+5. `scripts/run.sh stop monitor`
+
+2026-11-28 に上の手順で確認(`docs/results/phase01b.md`)。
 
 ## 判断と理由
 
-(close-phase で記入)
+- Step 0 の決定 1〜7(この prompt の Addendum)。分割は 01a / 01b
+- [ADR-0010](../adr/0010-builder-image-qemu.md)(QEMU・GoogleTest 入りの派生イメージ)、[ADR-0011](../adr/0011-flash-monitor.md)(書き込み・モニタはコンテナ内)
+- 子ごとの判断は各 results
 
 ## 設計書・文書の更新
 
-(close-phase で記入)
+- 子フェーズの results を参照(03・04・08・09、ADR-0010・0011)
+- 未反映: `docs/workflow.md` §5 の既定イメージの記述(status.md の未反映リスト)
 
 ## 新規提案 REQ
 
-(close-phase で記入)
+- なし
 
 ## 証拠
 
@@ -150,8 +174,15 @@
 
 ## 問題・学び
 
-(close-phase で記入)
+- ハーネスに反映したこと: `harness:` コミット(workflow の図を mermaid に、roadmap に prompt・results のリンク、herdr バックエンドと hpane.sh、`RUN_BACKEND=auto`)
+
+- 最初の Step 0 で、ビルダーイメージに QEMU が無いことが分かった。親で調査して決め、子に分けたことで、01a・01b の Step 0 は残りの確認だけで済んだ
+- phase ブランチに main をマージしてしまい、rebase に直した(workflow.md §7)
+- 推定で手順を足した(CI のディスク掃除)が、測ったら不要だった
+- phase ブランチから main へのマージの時期は未決(人が別途決める)
 
 ## 次フェーズへの申し送り
 
-(close-phase で記入)
+- phase02: 設計書の PDF 化と Release、要件の突き合わせ
+- [REQ-101](../requirements/REQ-101.md) の SDL ウィンドウは phase03
+- phase ブランチ(01、01a、01b)は main にまだ入っていない。マージの運用は人が決める

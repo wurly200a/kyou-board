@@ -1,6 +1,6 @@
 # Phase 01b 結果: 実機への書き込みとシリアルモニタ
 
-- 期間: 2026-11-28 〜
+- 期間: 2026-11-28 〜 2026-11-28
 - prompt: `docs/prompts/phase01b.md`(Addendum の有無: あり)
 - 親: `docs/prompts/phase01.md`(Step 0 の結果: `docs/results/phase01.md`)。直前の子: `docs/results/phase01a.md`
 
@@ -69,33 +69,50 @@ Step は 3 つで、成果物はひとつながりなので分割しない。
 
 ## 要約
 
-(close-phase で記入)
+ビルダーコンテナから ESP32-DevKitC-VE に書き込み(`flash`)、シリアルログを常駐タスク `monitor` で `logs/monitor.log` に残せるようになった。
+実機で `kyou-board hello target=esp32 version=0.1.0` を確認。書き込み前の 8MB のバックアップ(`backup-flash`)も取れる。
 
 ## REQ 達成状況
 
-(close-phase で記入)
+| REQ | 結果状態 | 根拠(テスト名・確認手順・ログ) |
+|---|---|---|
+| [REQ-103](../requirements/REQ-103.md) | verified | `scripts/run.sh build` → `scripts/run.sh flash`(write_flash、`Hash of data verified.`)→ `scripts/run.sh monitor` で `logs/monitor.log` の 61 行目に `kyou-board hello target=esp32 version=0.1.0`(2026-11-28、控え `captures/phase01b/flash.log`・`captures/phase01b/monitor.log`) |
+| [REQ-104](../requirements/REQ-104.md) | verified | ログ: ホスト `logs/run-host.log`、QEMU `logs/sim.log` / `logs/sim-test.log`(phase01a)、実機 `logs/monitor.log`。常駐タスクの起動・停止: `run.sh monitor` / `run.sh stop monitor` で、停止後にコンテナと `logs/monitor.pid` が残らないことを確認(`sim` は phase01a で確認)。`flash` はモニタ動作中でも先に止めてから書く(`captures/phase01b/flash.log` の 3〜4 行目) |
 
 ## 判断と理由
 
-(close-phase で記入)
+- 書き込み・モニタはコンテナ内の esptool と pyserial のスクリプト。デバイスは `--device` と `--group-add` で渡す。[ADR-0011](../adr/0011-flash-monitor.md)
+- ポートは `ESPPORT`、未設定なら by-id がちょうど 1 つのときだけ自動。USB の番号の入れ替わりで別の機器に書くのを防ぐ
+- フラッシュ容量の設定は 4MB のまま(実物は 8MB。phase08 で見直す)
+- 既存の Zephyr のファームウェアは、人の承認を得て上書きした。上書き前に全体をバックアップした
 
 ## 設計書・文書の更新
 
-(close-phase で記入)
+- 更新: `docs/architecture/08-build-test-ci.md`(タスク表、実機との接続、reqs に [REQ-103](../requirements/REQ-103.md))、`docs/architecture/04-hardware.md`(チップ、フラッシュ、USB-UART)、`docs/architecture/09-decisions.md`(ADR-0010・0011 を追加。0010 は phase01a での追加漏れ)、[ADR-0011](../adr/0011-flash-monitor.md)、`.vscode/tasks.json`
+- 未反映: なし(既存の項目のまま)
 
 ## 新規提案 REQ
 
-(close-phase で記入)
+- なし
 
 ## 証拠
 
 - `captures/phase01b/step0/`: probe-serial、probe-serial-read のログ(git 管理外)
-- 出し直しに使うスクリプト: `scripts/tasks/probe-serial.sh`、`scripts/tasks/probe-serial-read.sh`
+- `captures/phase01b/flash.log`、`captures/phase01b/monitor.log`: 実機の確認(git 管理外)
+- `captures/phase01b/backup/`: 書き込み前のフラッシュ全体(git 管理外)
+- コミットした証拠: なし(写真・画像はない。ログはタスクの再実行で出し直せる)
+- 出し直しに使うスクリプト: `scripts/tasks/probe-serial.sh`、`scripts/tasks/probe-serial-read.sh`、`scripts/tasks/flash.sh`、`scripts/tasks/monitor.daemon.sh`、`scripts/tasks/backup-flash.sh`
 
 ## 問題・学び
 
-(close-phase で記入)
+- ハーネスに反映したこと: なし(このフェーズの途中では。phase01 全体では `harness:` コミットで RUN_BACKEND=auto ほか)
+
+- `in_builder` は uid 指定で起動するため、デバイスのグループを `--group-add` で渡さないと権限エラーになる
+- 常駐タスクの停止は bash を kill するだけなので、コンテナは trap で消す形(`sim.daemon` と同じ)がそのまま使えた
+- 既定の auto バックエンドで、`monitor` は herdr の `monitor` ペインに出た。レイアウトの都合で、空の `sim` ペインも先に作られる
 
 ## 次フェーズへの申し送り
 
-(close-phase で記入)
+- ボードには kyou-board のファームウェアが入っている。元の Zephyr のイメージは `captures/phase01b/backup/flash-20261128-200427.bin`(git 管理外、sha256 `050678…e78a`。戻すときは `esptool.py write_flash 0 <file>`)
+- phase03 以降で表示・入力を足すときも、確認は `flash` → `monitor` の流れ。`monitor --no-reset` でリセットせずに途中から読める
+- フラッシュ 8MB を使うかは phase08(保存)で決める

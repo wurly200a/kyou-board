@@ -20,9 +20,9 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
-| 01 [prompt](prompts/phase01.md) [results](results/phase01.md) | 開発基盤: 3 ターゲットで "hello" をログに出す。run.sh タスク・ビルダー・QEMU・CI を整える | [REQ-101](requirements/REQ-101.md), [REQ-102](requirements/REQ-102.md), [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | in-progress |
+| 01 [prompt](prompts/phase01.md) [results](results/phase01.md) | 開発基盤: 3 ターゲットで "hello" をログに出す。run.sh タスク・ビルダー・QEMU・CI を整える | [REQ-101](requirements/REQ-101.md), [REQ-102](requirements/REQ-102.md), [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
 | 01a [prompt](prompts/phase01a.md) [results](results/phase01a.md) | ビルダー対応(QEMU・GoogleTest)、ホスト・FW ビルド、QEMU スモークテスト、CI | [REQ-101](requirements/REQ-101.md)(SDL 以外), [REQ-102](requirements/REQ-102.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
-| 01b [prompt](prompts/phase01b.md) [results](results/phase01b.md) | 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 | [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md) | in-progress |
+| 01b [prompt](prompts/phase01b.md) [results](results/phase01b.md) | 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 | [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md) | done |
 | 02 | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | planned |
 | 03 | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット、回路図(OLED まで)と ERC | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md), [REQ-112](requirements/REQ-112.md) | planned |
 | 04 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |

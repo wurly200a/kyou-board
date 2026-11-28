@@ -5,10 +5,13 @@
 ## 現在
 
 - マイルストーン: **M1(試作機)**
-- フェーズ: **phase01b(in-progress)** — 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止
-  - 親: phase01(`docs/prompts/phase01.md`、01a / 01b に分割)。phase01a は done(`docs/results/phase01a.md`)
-- 段階: phase01b の prompt 承認済み(2026-11-28 確定)/ Step 0 承認済み / **Step 1 着手**(ブランチ `phase/01b-device`、phase01a の上に積む)
-- 次にやること: Step 1(flash / monitor / backup-flash、ADR-0011)→ Step 2(承認: 実機への書き込み)
+- フェーズ: **phase02(planned)** — 設計書の PDF 化と Release、要件の突き合わせ
+  - 直前: phase01 は done(子 01a・01b とも done。`docs/results/phase01.md`、`phase01a.md`、`phase01b.md`)
+- 段階: phase02 の prompt は未作成
+- 次にやること:
+  1. phase ブランチ(`phase/01-dev-foundation`、`phase/01a-host-qemu-ci`、`phase/01b-device`。この順に積んである)を main に入れる方法を人が決める
+  2. `docs/procedures/start-phase.md` で `docs/prompts/phase02.md` を作る(ブランチは 1 の決定に従う)
+- 実機: ボードには kyou-board のファームウェアが入っている。書き込み・確認は `flash` → `monitor`(`docs/results/phase01.md`「実機確認の手順と結果」)
 
 ## ブロッカー
 
@@ -20,7 +23,7 @@
 
 ## 要件の状態集計
 
-`scripts/run.sh check` の出力を参照(現時点: planned 14、verified 4)。
+`scripts/run.sh check` の出力を参照(現時点: planned 12、verified 6)。
 
 ## 文書の未反映リスト
 
@@ -31,7 +34,7 @@
 ## 未確定事項(プロジェクト全体)
 
 - ハーネスの改善候補: `builder-info` の QEMU 検出(新イメージでは PATH 上にあるので実害なし)
-- 実機の USB シリアルをビルダーコンテナに渡す方法(phase01b の Step 0)
+- phase ブランチを main に入れる時期と方式(人が決める)
 - 設計書 PDF のエンジン(phase02)
 - KiCad 用コンテナイメージ(phase03)
 - 保存形式(phase08)
