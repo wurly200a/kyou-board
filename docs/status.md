@@ -6,12 +6,12 @@
 
 - マイルストーン: **M1(試作機)**
 - フェーズ: **phase01(in-progress)** — 開発基盤(ブランチ `phase/01-dev-foundation`)
-- 段階: prompt 作成済み(`docs/prompts/phase01.md`、push 済み・**未承認**)/ Step 0 未着手
-- 次にやること: prompt の承認を得る(承認で確定)→ Step 0(調査・計画)を行い、結果を `docs/results/phase01.md` に書いて、分割の判断とあわせて再度承認を待つ
+- 段階: prompt 承認済み(2026-11-28 確定)/ Step 0 完了・**承認待ち**(結果: `docs/results/phase01.md`「Step 0 の結果」)
+- 次にやること: Step 0 の承認(分割 01a / 01b、決定 1〜6、特にビルダーイメージの補い方)を得て、prompt に Addendum を書く。分割なら roadmap に 01a / 01b を追加し、REQ の `phase:` を書き換え、phase01a の prompt を作る
 
 ## ブロッカー
 
-- なし(prompt の承認待ち)
+- なし
 
 ## 取り込み待ちの要件(proposed)
 
@@ -29,7 +29,7 @@
 
 ## 未確定事項(プロジェクト全体)
 
-- ビルダーイメージに QEMU が含まれるか(phase01 Step 0 で `scripts/run.sh builder-info` で確認)
+- ビルダーイメージへの QEMU・GoogleTest の補い方(phase01 Step 0 で確認済み: どちらもイメージに無い。方式は承認待ち)
 - 設計書 PDF のエンジン(phase02)
 - KiCad 用コンテナイメージ(phase03)
 - 保存形式(phase08)
