@@ -3,6 +3,10 @@
 - 期間: YYYY-MM-DD 〜 YYYY-MM-DD
 - prompt: `docs/prompts/phaseXX.md`(Addendum の有無: あり/なし)
 
+## Step 0 の結果
+
+<調査結果、選択肢と推奨、作業計画(Step 1 以降)、分割案。人の承認内容は prompt の Addendum に書く>
+
 ## 要約
 
 <何ができるようになったか、3行以内>
@@ -11,7 +15,7 @@
 
 | REQ | 結果状態 | 根拠(テスト名・確認手順・ログ) |
 |---|---|---|
-| REQ-xxx | implemented / verified / 持ち越し | `test_reqxxx_...`, `logs/test.log` |
+| [REQ-xxx](../requirements/REQ-xxx.md) | implemented / verified / 持ち越し | `test_reqxxx_...`, `logs/test.log`, `captures/<名前>/...` |
 
 ## 判断と理由
 
@@ -24,9 +28,17 @@
 
 ## 新規提案 REQ
 
-- <作業中に見つかった要求・制約。REQ-xxx として proposed 登録済み>
+- <作業中に見つかった要求・制約。proposed として登録した REQ をリンクで>
+
+## 証拠
+
+- `captures/<名前>/`: <何があるか>(git 管理外)
+- コミットした証拠: <`docs/images/...`、`docs/hw/photos/...`>
+- 出し直しに使うスクリプト: <`scripts/...`>
 
 ## 問題・学び
+
+- ハーネスに反映したこと: <`harness:` コミット、または「なし」>
 
 - <うまくいかなかったこと、次に活かすこと>
 

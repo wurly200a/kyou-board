@@ -11,7 +11,8 @@ W() { echo "WARN:  $*"; warn=$((warn+1)); }
 # 1. 必須ファイル
 for f in AGENTS.md docs/workflow.md docs/brief.md docs/roadmap.md docs/status.md \
          docs/requirements/_template.md docs/prompts/_template.md docs/results/_template.md \
-         docs/architecture/book.yaml docs/hw/wiring.md; do
+         docs/architecture/book.yaml docs/hw/wiring.md \
+         docs/procedures/start-phase.md docs/procedures/close-phase.md docs/procedures/intake-requirement.md; do
   [[ -f "$f" ]] || E "missing $f"
 done
 
@@ -65,7 +66,20 @@ for p in docs/prompts/phase*.md; do
   fi
 done
 
-# 6. REQ 集計
+# 6. REQ-ID のリンク(roadmap / prompts / results)
+#    [REQ-xxx](<相対パス>) の形であること、リンク先が存在すること。テンプレートは対象外。
+for f in docs/roadmap.md docs/prompts/phase*.md docs/results/phase*.md; do
+  [[ -e "$f" ]] || continue
+  dir="$(dirname "$f")"
+  while IFS= read -r target; do
+    [[ -f "$dir/$target" ]] || E "$f: broken REQ link -> $target"
+  done < <(grep -oE '\[REQ-[0-9]{3}\]\([^)]*\)' "$f" | sed -E 's/^\[REQ-[0-9]{3}\]\(([^)#]*).*$/\1/')
+  while IFS= read -r hit; do
+    E "$f:${hit%%:*}: REQ-ID without link (write [REQ-xxx](.../requirements/REQ-xxx.md))"
+  done < <(sed -E 's/\[REQ-[0-9]{3}\]\([^)]*\)//g' "$f" | grep -nE 'REQ-[0-9]{3}')
+done
+
+# 7. REQ 集計
 echo "--- requirements:"
 for s in proposed accepted planned implemented verified changed superseded rejected; do
   printf '  %-12s %s\n' "$s" "${count[$s]:-0}"

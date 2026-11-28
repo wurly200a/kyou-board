@@ -15,7 +15,8 @@ set -uo pipefail
 TASK="$1"; TASK_FILE="$2"; LOG="$3"; shift 3
 
 # ペイン内で実行されるコマンド本体(ログ出力と終了コード記録を含む)
-INNER="{ echo '# task: $TASK  backend: herdr  start: '\$(date '+%F %T'); \
+# ペインには環境変数が引き継がれないことがあるので、タスクが使う変数は明示して渡す
+INNER="export REPO_ROOT='$REPO_ROOT' RUN_TASK='$RUN_TASK' RUN_LOG='$RUN_LOG' CAPTURE_DIR='$CAPTURE_DIR'; { echo '# task: $TASK  backend: herdr  start: '\$(date '+%F %T'); \
 bash '$TASK_FILE' $*; rc=\$?; echo \"# exit: \$rc  end: \$(date '+%F %T')\"; } 2>&1 | tee '$LOG'"
 
 if [[ -n "${HERDR_LAUNCHER:-}" ]]; then

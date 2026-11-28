@@ -5,6 +5,7 @@
 #   scripts/run.sh <task> [args]   実行(ログは logs/<task>.log)
 #   scripts/run.sh stop <task>     常駐タスクの停止(direct バックエンド)
 #
+# タスクには REPO_ROOT, RUN_TASK, RUN_LOG, CAPTURE_DIR(既定 captures/<task>)を渡す。
 # RUN_BACKEND=direct(既定)| herdr
 set -uo pipefail
 
@@ -69,7 +70,10 @@ TASK_FILE="$(find_task "$cmd")" || {
 }
 LOG="$LOG_DIR/$cmd.log"
 IS_DAEMON=0; [[ "$TASK_FILE" == *.daemon.sh ]] && IS_DAEMON=1
-export RUN_TASK="$cmd" RUN_LOG="$LOG" RUN_IS_DAEMON="$IS_DAEMON"
+# 証拠の置き場(git 管理外)。作るのはタスク側(mkdir -p "$CAPTURE_DIR")
+CAPTURE_DIR="${CAPTURE_DIR:-$ROOT/captures/$cmd}"
+[[ "$CAPTURE_DIR" = /* ]] || CAPTURE_DIR="$ROOT/$CAPTURE_DIR"
+export RUN_TASK="$cmd" RUN_LOG="$LOG" RUN_IS_DAEMON="$IS_DAEMON" CAPTURE_DIR
 
 case "$BACKEND" in
   direct)

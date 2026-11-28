@@ -2,6 +2,9 @@
 logs/*
 !logs/.gitkeep
 
+# 確認の証拠(docs/workflow.md §5。残すものは docs/ にコミットする)
+captures/
+
 # 個人設定・秘密情報
 .env.local
 *.secret

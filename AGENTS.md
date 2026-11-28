@@ -13,11 +13,12 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 
 ## 原則
 
-- **契約が先、作業が後。** フェーズの作業は `docs/prompts/phaseXX.md` がコミットされてから始める。
+- **契約が先、作業が後。** フェーズの作業は `docs/prompts/phaseXX.md` が人に承認され、コミットされてから始める。
   範囲が変わったら、prompt 末尾に日付付きの「追記(Addendum)」を書いてから進める。
-- **承認ゲート。** 各フェーズは「調査・計画 → 人の承認 → 実装」の順。承認前に実装しない。
+- **承認ゲート。** 各フェーズは「Step 0: 調査・計画 → 人の承認 → Step 1〜N: 実装」の順。承認前に実装しない。
   外部に影響する判断(依存追加、データ形式、ピン割り当て、外部サービス利用)は特に承認を取る。
 - **履歴は書き換えない。** `docs/prompts/` と `docs/results/` は、確定後に内容を変えない(訂正は追記)。
+  prompt は人が承認した時点で確定する。
 - **推定は推定と書く。** 写真・ログ・資料から読み取れないことは「不明」と明記し、人に確認する。
 - **ずれは隠さず見える化。** 要件・設計・実装が一致していなくてよい。不一致は status.md に積む。
 
@@ -27,23 +28,29 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
   **必ず `scripts/run.sh <task>` 経由**で実行し、結果は `logs/<task>.log` を読む。
 - 新しい作業が必要になったら `scripts/tasks/<task>.sh` を追加する(規約は workflow.md)。
 - `run.sh` を経由しない直接実行は、短い確認コマンド(`ls`, `git status` 等)に限る。
+- 確認の証拠(シリアルログ、画面、写真、計測)は `captures/<名前>/` に置く(git 管理外。workflow.md §5)。
 
 ## 要件と文書
 
-- 新しい要求・気づきは `intake-requirement` スキルで `docs/requirements/REQ-xxx.md` に `proposed` として登録する。
+- 新しい要求・気づきは `docs/procedures/intake-requirement.md` に従って `docs/requirements/REQ-xxx.md` に `proposed` として登録する。
 - アーキテクチャ設計書(`docs/architecture/`)は「現在の正」。各ファイル先頭の `reqs:` と `state:` を保つ。
 - 設計判断は `docs/adr/` に ADR として残し、関係する REQ ID を書く。
+- roadmap・prompt・results の REQ-ID は要件ファイルへのリンクで書く(`run.sh check` が検査する)。
 
-## スキル
+## 手順書(`docs/procedures/`)
 
-- `start-phase` — フェーズ開始(要件取り込み、prompt 作成・承認待ち)
-- `close-phase` — フェーズ終了(results、要件状態、status、roadmap、文書未反映の記録)
-- `intake-requirement` — 要求・変更の受付
+次のように頼まれたら、対応する手順書を読んでから従う。手順書はエージェントの種類に依存しない普通の文書。
+
+| 頼まれたこと | 読む手順書 |
+|---|---|
+| 「次のフェーズを始めて」「phaseXX を開始」、Step 0 を終えたとき | `docs/procedures/start-phase.md` |
+| 「フェーズを閉じて」「phaseXX 完了」 | `docs/procedures/close-phase.md` |
+| 「こういう機能がほしい」「要件を追加」、作業中に新しい要求に気づいたとき | `docs/procedures/intake-requirement.md` |
 
 ## 読まないもの
 
 - `facilitator/` は進行役(人)専用。エージェントは読まない・参照しない。
-- `logs/` は実行ログ。必要な task のログだけを読む。
+- `logs/` は実行ログ。必要な task のログだけを読む。`captures/` も必要なものだけを読む。
 
 ## 言語
 

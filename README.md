@@ -47,6 +47,7 @@ scripts/run.sh builder-info  # ビルダーコンテナの確認
 ```
 
 - ログは必ず `logs/<task>.log` に出る。エージェントはこれを読む。
+- 確認の証拠(シリアルログ、画面、写真、計測)は `captures/<名前>/` に残す(タスクには `CAPTURE_DIR` が渡る)。
 - 実行先は `RUN_BACKEND` で切替(`direct` 既定 / `herdr`)。VS Code からは `.vscode/tasks.json` 経由で同じ `run.sh` を呼ぶ。
 
 ## ディレクトリ
@@ -55,6 +56,7 @@ scripts/run.sh builder-info  # ビルダーコンテナの確認
 AGENTS.md                 エージェントの入口(CLAUDE.md はこれを参照)
 docs/
   workflow.md             作法の正本
+  procedures/             手順書(start-phase / close-phase / intake-requirement)
   brief.md                最初の要求
   roadmap.md / status.md  計画と現在地
   prompts/ results/       フェーズの契約と記録
@@ -62,10 +64,11 @@ docs/
   adr/                    設計判断
   architecture/           アーキテクチャ設計書(book.yaml の順に結合して PDF)
   hw/                     配線(ブレッドボード配置)、写真、KiCad
-.github/skills/           start-phase / close-phase / intake-requirement
 .github/workflows/ci.yml  run.sh ci を呼ぶだけ
 scripts/run.sh            実行の唯一の窓口
 scripts/lib/builder.sh    ビルダーコンテナ呼び出し(in_builder)
 facilitator/              進行役(人)専用。エージェントは読まない
 contrib/                  個人の実行環境の設定例(herdr 用指示など)
+logs/                     各タスクの最新の実行ログ(git 管理外)
+captures/                 確認の証拠(git 管理外。残すものは docs/ にコミット)
 ```

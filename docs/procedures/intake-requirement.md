@@ -1,11 +1,8 @@
----
-name: intake-requirement
-description: 新しい要求・変更要求・作業中の気づきを docs/requirements/REQ-xxx.md に proposed として登録する。「こういう機能がほしい」「要件を追加」「変更カード」と言われたとき、または実装中に新しい要求・制約を見つけたときに使う。
----
+# 手順: 要求を受け付ける(intake-requirement)
 
-# intake-requirement
-
-要求を**受け付けるだけ**のスキル。取り込み判断(accepted 以降)は start-phase で行う。
+> きっかけ: 「こういう機能がほしい」「要件を追加」「変更カード」と言われたとき、
+> または実装・調査中に新しい要求・制約を見つけたとき。
+> 目的: 要求を**受け付けるだけ**。取り込み判断(accepted 以降)は `docs/procedures/start-phase.md` で行う。
 
 ## 手順
 

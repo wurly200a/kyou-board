@@ -2,6 +2,7 @@
 
 マイルストーン > トラック(並行する系統。必要なときだけ)> フェーズ(番号は通し)。
 フェーズごとに **目的1行と対象 REQ の ID** だけを書く。要件の本文は `docs/requirements/` を見る。
+REQ-ID は要件ファイルへのリンクで書く。フェーズを分割したら行を `01a` / `01b` に分ける(`docs/workflow.md` §1)。
 状態: `planned` / `in-progress` / `done` / `dropped`
 
 ---
@@ -12,20 +13,20 @@
 アーキテクチャ設計書(回路図・画面スナップショット込み)が PDF で出る。
 
 **完了条件**
-- REQ-001〜006、REQ-101〜112 が implemented 以上
+- 下の表の対象 REQ がすべて implemented 以上
 - `scripts/run.sh ci` が通り、CI も通る
 - タグ `m1` で Release が作られ、設計書 PDF が添付されている
 
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
-| 01 | 開発基盤: 3 ターゲットで "hello" をログに出す。run.sh タスク・ビルダー・QEMU・CI を整える | REQ-101, 102, 103, 104, 105, 106, 109 | planned |
-| 02 | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | REQ-108 | planned |
-| 03 | 表示: LVGL を 3 ターゲットで動かす、画面スナップショット、回路図(OLED まで)と ERC | REQ-111, 112 | planned |
-| 04 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | REQ-107(REQ-003 の入力部分) | planned |
-| 05 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | REQ-004 | planned |
-| 06 | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | REQ-005, 110 | planned |
-| 07 | リマインダーの統合: 表示・通知・「済み」 | REQ-001, 002, 003 | planned |
-| 08 | 保存: 設定・状態の永続化と再起動からの復帰 | REQ-006 | planned |
+| 01 | 開発基盤: 3 ターゲットで "hello" をログに出す。run.sh タスク・ビルダー・QEMU・CI を整える | [REQ-101](requirements/REQ-101.md), [REQ-102](requirements/REQ-102.md), [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | planned |
+| 02 | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | planned |
+| 03 | 表示: LVGL を 3 ターゲットで動かす、画面スナップショット、回路図(OLED まで)と ERC | [REQ-111](requirements/REQ-111.md), [REQ-112](requirements/REQ-112.md) | planned |
+| 04 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
+| 05 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
+| 06 | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | planned |
+| 07 | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
+| 08 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
 
 ---
 
