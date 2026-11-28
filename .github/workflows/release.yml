@@ -1,0 +1,51 @@
+name: release
+
+# 設計書 PDF とファームウェアを Release に添付する(ADR-0012、REQ-108)。
+# - タグ `m*`(マイルストーン。例: m1)の push: その名前の Release を公開する
+# - 手動実行(workflow_dispatch): 確認用。draft の Release を作る(書き込み権限のある人にしか見えない。確かめたら消す)
+# ビルドとテストは ci.yml をそのまま呼ぶ(同じ run の artifact を受け取る)。
+on:
+  push:
+    tags: ['m*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: package
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then label="$GITHUB_REF_NAME"; else label="draft-$GITHUB_RUN_NUMBER"; fi
+          echo "LABEL=$label" >> "$GITHUB_ENV"
+          mkdir -p out
+          cp dist/design-doc/kyou-board-architecture.pdf "out/kyou-board-architecture-$label.pdf"
+          (cd dist/firmware && zip -r "$GITHUB_WORKSPACE/out/kyou-board-firmware-$label.zip" .)
+          ls -l out
+
+      - name: create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          notes="設計書 PDF とファームウェア(commit ${GITHUB_SHA::7})。ファームウェアの書き込みの引数は zip 内の flasher_args.json。"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            gh release create "$LABEL" out/* --verify-tag --title "$LABEL" --notes "$notes"
+          else
+            gh release create "$LABEL" out/* --draft --target "$GITHUB_SHA" --title "$LABEL (draft)" --notes "$notes"
+          fi

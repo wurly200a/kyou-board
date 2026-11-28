@@ -96,6 +96,8 @@ PDF とページ画像は `captures/phase02/engines/`(git 管理外)。
 | Step 0 | #14 | 文書のみ |
 | Step 1 | #15 | 追加のみ |
 | Step 2 | #16(Step 1 のブランチへ)→ #19(main へ入れ直し) | 追加のみ |
+| Step 3 | #21 | 動作変更 |
+| Step 4 | (この PR) | 動作変更(タグ `m*` の push か手動実行でしか動かない) |
 
 ## REQ 達成状況
 
