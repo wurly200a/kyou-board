@@ -52,6 +52,27 @@
 7. **[REQ-101](../requirements/REQ-101.md) の SDL ウィンドウ** — 人の承認済み(2026-11-28): phase01 ではログ出力のみとし、SDL は phase03 に回す。
    [REQ-101](../requirements/REQ-101.md) は本フェーズでは一部達成として扱う
 
+### 追加調査: ビルダーイメージを拡張したときのサイズ(2026-11-28、決定 2 = A の確認)
+
+出し直し: `scripts/run.sh probe-image-size`(公開中のイメージに追加分を重ねた派生イメージを作って測り、最後に消す)。
+
+| 追加するもの | 展開後 | gzip 圧縮(pull 時の目安) |
+|---|---|---|
+| qemu-xtensa(esp_develop_9.2.2_20260417、dist の tar.xz は削除) | 74.3MB | 約 23MB |
+| libsdl2-2.0-0 + libslirp0(依存のうちベースに無いもの) | 11.8MB | 未計測(展開後の値から 5MB 前後と**推定**) |
+| libgtest-dev | 7.7MB | 約 1.1MB |
+| 合計 | **約 94MB** | **約 30MB(推定)** |
+
+- 元のイメージは展開後で約 16GB(NuttX 用のツール群なども含む)。増分は 0.6% 程度
+- 導入後、`export.sh` を読むと `qemu-system-xtensa` が PATH に載る(確認済み)
+- builder-esp32 は「公開済みのパッチ版は作り直さない」運用(`esp-idf-versions.json` の `_comment`)。
+  既存の `esp-idf-v5.5:5.5.5` に足すには force rebuild が要るため、**派生ステージ `esp-idf-v5.5-qemu` を追加し、
+  `esp-idf-versions.json` に `"esp-idf-v5.5-qemu": ["5.5.5"]` を足す**案を作った(既存の CI のマトリクスにそのまま乗る)。
+  案は Dockerfile・esp-idf-versions.json・README.md の 3 ファイル(このリポジトリには含めない。人が builder-esp32 に反映する)
+- ステージ全体(IDF の clone から)のビルドは手元では試していない(ディスクの空きが 13GB で、イメージが約 16GB のため)。
+  追加ステージの RUN は、公開中のイメージの上で同じコマンドを実行して確認した
+- 反映後の `BUILDER_IMAGE` は `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(タグで固定)とする予定
+
 ### ハーネスの気づき(harness ブランチで直す候補。phase ブランチでは直していない)
 
 - `scripts/lib/builder.sh` の `in_builder` が `-u` と `HOME=/tmp` で起動しており、イメージのエントリポイント(uid 合わせ・デバイスのグループ参加)を使っていない。
@@ -115,8 +136,8 @@
 
 ## 証拠
 
-- `captures/phase01/step0/`: builder-info・probe-builder・probe-qemu-hello のログ(git 管理外)
-- 出し直しに使うスクリプト: `scripts/tasks/probe-builder.sh`、`scripts/tasks/probe-qemu-hello.sh`
+- `captures/phase01/step0/`: builder-info・probe-builder・probe-qemu-hello・probe-image-size のログ(git 管理外)
+- 出し直しに使うスクリプト: `scripts/tasks/probe-builder.sh`、`scripts/tasks/probe-qemu-hello.sh`、`scripts/tasks/probe-image-size.sh`
 
 ## 問題・学び
 
