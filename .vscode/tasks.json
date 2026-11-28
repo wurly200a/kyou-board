@@ -25,6 +25,49 @@
       "problemMatcher": []
     },
     {
+      "label": "build-host",
+      "type": "shell",
+      "command": "scripts/run.sh build-host",
+      "problemMatcher": []
+    },
+    {
+      "label": "run-host",
+      "type": "shell",
+      "command": "scripts/run.sh run-host",
+      "problemMatcher": []
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "scripts/run.sh test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "scripts/run.sh build",
+      "problemMatcher": []
+    },
+    {
+      "label": "sim-test",
+      "type": "shell",
+      "command": "scripts/run.sh sim-test",
+      "problemMatcher": []
+    },
+    {
+      "label": "sim",
+      "type": "shell",
+      "command": "scripts/run.sh sim",
+      "problemMatcher": []
+    },
+    {
+      "label": "stop sim",
+      "type": "shell",
+      "command": "scripts/run.sh stop sim",
+      "problemMatcher": []
+    },
+    {
       "label": "run task",
       "type": "shell",
       "command": "scripts/run.sh ${input:task}",
