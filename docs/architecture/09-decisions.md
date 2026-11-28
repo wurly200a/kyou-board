@@ -18,5 +18,6 @@ state: agreed
 | 0009 | 回路図を電気的な接続の正、wiring.md はブレッドボード配置 |
 | 0010 | ビルダーイメージは QEMU・GoogleTest 入りの派生 `esp-idf-v5.5-qemu` |
 | 0011 | 実機への書き込みとシリアルモニタはビルダーコンテナ内(esptool + pyserial) |
+| 0012 | 設計書の PDF エンジンは Typst(pandoc/typst + Noto CJK) |
 
 > この表は将来 `docs/adr/` から自動生成してよい。
