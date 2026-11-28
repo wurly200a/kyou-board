@@ -33,8 +33,8 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 - 新しい作業が必要になったら `scripts/tasks/<task>.sh` を追加する(規約は workflow.md)。
 - `run.sh` を経由しない直接実行は、短い確認コマンド(`ls`, `git status` 等)に限る。
 - 確認の証拠(シリアルログ、画面、写真、計測)は `captures/<名前>/` に置く(git 管理外。workflow.md §5)。
-- ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の変更は `harness` から切った `harness-change/<slug>` で行い、
-  harness への PR にする。フェーズの作業ブランチでは直さない(workflow.md §7)。
+- ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の変更は `harness-change/<slug>` で行い、フェーズの作業ブランチでは直さない。
+  `harness` ブランチがあればそこから切って harness への PR に、なければ main から切って main への PR にする(workflow.md §7)。
 
 ## 要件と文書
 

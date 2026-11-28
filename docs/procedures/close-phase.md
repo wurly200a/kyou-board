@@ -36,7 +36,7 @@
    - results の「ハーネスの観点」を書く。PR の本数と大きさは、PR タイトルの `(phaseXX step N)` で
      `gh pr list --state merged --search "phaseXX in:title"` から数えられる
    - このフェーズで分かった、どのフェーズでも使う手順・環境の知見を `docs/workflow.md` か `docs/procedures/` に反映する
-     (反映不要と判断した場合もそれでよい。ハーネスの変更は `harness-change/<slug>` で harness への PR にし、タイトルを `harness:` で始める。
+     (反映不要と判断した場合もそれでよい。ハーネスの変更は `harness-change/<slug>` で、harness ブランチがあれば harness への、なければ main への PR にし、タイトルを `harness:` で始める。
      `docs/workflow.md` §7「ブランチの役割」)
 8. コールドスタートテスト
    - 「AGENTS.md と status.md の末尾の節だけで次の作業が分かるか」を自分で確認し、不足があればその節を補う(まだ PR の中なので直してよい)
