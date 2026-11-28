@@ -7,7 +7,7 @@
 ## 手順
 
 1. 現状を読む
-   - `docs/status.md`(現在地、未反映リスト、取り込み待ち REQ)
+   - `docs/status.md` の末尾の節(現在地)と、`docs/roadmap.md` の「フェーズ未割当の課題」(このフェーズで扱えるもの)
    - `docs/roadmap.md`(次のフェーズの目的と対象 REQ)
    - 直前フェーズの `docs/results/phaseXX.md`(申し送り)
    - 子フェーズ(`phaseXXa` など)を始める場合は、親の prompt と親の results(Step 0 の結果)も読む
@@ -26,7 +26,8 @@
 4. 運用文書を更新する
    - `docs/roadmap.md`: 該当フェーズを `in-progress`、対象 REQ をリンクで記入。Phase 列の番号の脇に
      `[prompt](prompts/phaseXX.md)` を付ける(`docs/workflow.md` §2「roadmap.md」)
-   - `docs/status.md`: 現在フェーズ・段階(prompt 作成済み / Step 0 未着手)・次にやること
+   - `docs/roadmap.md` の「フェーズ未割当の課題」: このフェーズで扱うものを「➡ phaseXX へ移した」にし、prompt に書く
+   - `docs/status.md`: 末尾に `## YYYY-MM-DD 時点(phaseXX 開始)` の節を足す(目的、対象 REQ、次にやること)
 5. PR にして人に提示する
    - main から `pXX/prompt` を切ってコミットし(`docs: add phaseXX prompt`)、`docs/procedures/open-pr.md` で PR を出す
    - prompt の要点、取り込んだ REQ、決めてほしいことを示し、**承認を待つ**
@@ -44,6 +45,7 @@
    - 別々に使える(別々に閉じられる)成果物が複数ある
 3. `pXX/s0-<slug>` で `docs/procedures/open-pr.md` に従って PR を出し、人に提示して止まる
 4. 承認されたら、prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(承認内容の要約。分割する場合は分け方も)。
+   `docs/status.md` の末尾に `## YYYY-MM-DD 時点(phaseXX Step 0 承認)` の節(決まったことと作業計画の要点、次にやること)を足す。
    同じ PR にコミットして push し、人のマージを待つ。**マージされたら Step 1 へ**(main から `pXX/s1-<slug>` を切る)
    - 分割する場合: roadmap に子の行 `01a` / `01b` …を追加し(親の行 `01` は prompt・results のリンクを持ったまま残す)、REQ の `phase:` を書き換え、
      最初の子の prompt をこの手順の 3 から作る。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)
