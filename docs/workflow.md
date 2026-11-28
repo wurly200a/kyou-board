@@ -195,8 +195,11 @@ scripts/run.sh ci              # CI と同じ
   停止はどちらも `scripts/run.sh stop <task>`。
 - `.env.local` の値より、コマンドラインで渡した環境変数(例: `RUN_BACKEND=direct scripts/run.sh ci`)が優先される。
 - 人が手で実行する場合も run.sh を経由する(エージェントがログを読めるように)。
-- CI(`.github/workflows/ci.yml`)は `scripts/run.sh ci` を呼ぶだけにする。
-  **手元で `run.sh ci` が通れば CI も通る**状態を保つ。
+- CI(`.github/workflows/ci.yml`)の各ステップは `scripts/run.sh <task>` にし、並びは `scripts/tasks/ci.sh` の `steps` と同じにする。
+  手元では `scripts/run.sh ci` が同じ並びで実行するので、**手元で `run.sh ci` が通れば CI も通る**。
+  ステップを分けるのは、GitHub Actions の履歴でどこで落ちたか・何分かかったかを見えるようにし、ステップごとの `if:` やキャッシュを使えるようにするため。
+  並びの一致は `scripts/run.sh check` が検査する(ずれるとエラー)。ci.yml は `workflow_call` でほかの workflow からも呼べる。
+- CI のジョブは 1 つにする(ステップは分けるが、ジョブは分けない)。ジョブを分けるとビルダーイメージの取得と成果物の受け渡しがジョブごとに要り、遅くなる。
 
 ### バックエンド(実行先)
 環境変数 `RUN_BACKEND` で切り替える。リポジトリの作法は同じで、実行先だけが変わる。

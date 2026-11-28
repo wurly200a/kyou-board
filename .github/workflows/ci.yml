@@ -5,6 +5,8 @@ on:
   push:
     branches: [main, harness]
   pull_request:
+  # ほかの workflow(Release など)から呼べるようにする
+  workflow_call:
 
 jobs:
   ci:
@@ -15,9 +17,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # CI は run.sh ci を呼ぶだけ。中身は scripts/tasks/ci.sh で管理する。
-      - name: run ci
-        run: scripts/run.sh ci
+      # 各ステップは scripts/run.sh <task>。並びは scripts/tasks/ci.sh の steps と同じにする
+      # (手元では scripts/run.sh ci が同じ並びで実行する。並びの一致は scripts/run.sh check が検査する)。
+      # イメージの取得(約 16GB)は別ステップにして、時間を分けて見る
+      - name: pull builder image
+        run: docker pull "$BUILDER_IMAGE"
+
+      - name: check
+        run: scripts/run.sh check
+
+      - name: test
+        run: scripts/run.sh test
+
+      - name: build
+        run: scripts/run.sh build
+
+      - name: sim-test
+        run: scripts/run.sh sim-test
 
       - name: upload logs and captures
         if: always()
