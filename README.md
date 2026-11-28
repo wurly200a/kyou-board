@@ -56,7 +56,7 @@ scripts/run.sh builder-info  # ビルダーコンテナの確認
 AGENTS.md                 エージェントの入口(CLAUDE.md はこれを参照)
 docs/
   workflow.md             作法の正本
-  procedures/             手順書(start-phase / close-phase / intake-requirement)
+  procedures/             手順書(start-phase / close-phase / open-pr / intake-requirement)
   brief.md                最初の要求
   roadmap.md / status.md  計画と現在地
   prompts/ results/       フェーズの契約と記録

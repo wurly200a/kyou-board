@@ -8,7 +8,9 @@
 
 1. 完了条件を確認する
    - `docs/prompts/phaseXX.md` の完了条件と Addendum を読む
-   - `scripts/run.sh ci` を実行し、`logs/ci.log` で成功を確認する(失敗なら閉じずに報告)
+   - このフェーズの Step の PR がすべて main にマージされている(未マージがあれば閉じずに報告)
+   - main から `pXX/close` を切り、`scripts/run.sh ci` を実行し、`logs/ci.log` で成功を確認する(失敗なら閉じずに報告)
+   - 未接続・無効の裏に置いたままのコード(`docs/workflow.md` §8)が残っていないか確認する。残すなら results と status.md に書く
 2. results を書く
    - `docs/results/_template.md` を元に `docs/results/phaseXX.md` を作成(Step 0 の結果を書いたファイルがあれば、それに追記する)
    - REQ ごとの結果状態と **根拠**(テスト名、ログ、`captures/` のパス、確認手順)を書く。REQ-ID はリンクで書く
@@ -30,13 +32,15 @@
    - `docs/status.md`: 次のフェーズ、次にやること、取り込み待ち REQ、集計(`scripts/run.sh check` の出力)
 7. ハーネスの見直し
    - このフェーズで分かった、どのフェーズでも使う手順・環境の知見を `docs/workflow.md` か `docs/procedures/` に反映する
-     (反映不要と判断した場合もそれでよい。ハーネスの変更は `harness` ブランチでコミットし、メッセージを `harness:` で始める。
+     (反映不要と判断した場合もそれでよい。ハーネスの変更は `harness-change/<slug>` で harness への PR にし、タイトルを `harness:` で始める。
      `docs/workflow.md` §7「ブランチの役割」)
 8. コールドスタートテスト
    - 「AGENTS.md と status.md だけで次の作業が分かるか」を自分で確認し、不足があれば status.md を補う
-9. 人に要約を提示し、コミットする(`docs: close phaseXX`)
+9. コミットし(`docs: close phaseXX`)、`docs/procedures/open-pr.md` で PR を出して、人に要約を提示する。
+   results の確定は PR のマージ時点
 
 ## してはいけないこと
 
 - 確定した prompt の本文を書き換える(訂正は Addendum)
 - 根拠なしに REQ を implemented / verified にする
+- close の PR をエージェントがマージする

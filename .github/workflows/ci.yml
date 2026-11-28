@@ -1,7 +1,9 @@
 name: ci
 
 on:
+  # 作業ブランチは PR で CI を回す(push と二重に走らせない)。main・harness はマージ後にも回す
   push:
+    branches: [main, harness]
   pull_request:
 
 jobs:

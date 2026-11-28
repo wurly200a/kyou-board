@@ -16,7 +16,8 @@
    - 取り込むものは `accepted` → `planned`(`phase:` を記入)にする(人の同意後)
 3. prompt を作る
    - `docs/prompts/_template.md` を元に `docs/prompts/phaseXX.md` を作成
-   - 「Step 0: 調査・計画」と、承認後の `Step 1` 以降を分けて書く(各 Step に完了確認を書く)
+   - 「Step 0: 調査・計画」と、承認後の `Step 1` 以降を分けて書く(各 Step に完了確認を書く。
+     マージ条件は分かる範囲で書き、Step 0 の作業計画で確定する。`docs/workflow.md` §8)
    - 「設計書更新範囲」を書く(なしでもよいが明記する)
    - 前フェーズまでに分かっている事実は「前提・既知の事実」に書き、再調査させない
    - REQ-ID は `[REQ-xxx](../requirements/REQ-xxx.md)` のリンクで書く(`run.sh check` が検査する)
@@ -26,20 +27,24 @@
    - `docs/roadmap.md`: 該当フェーズを `in-progress`、対象 REQ をリンクで記入。Phase 列の番号の脇に
      `[prompt](prompts/phaseXX.md)` を付ける(`docs/workflow.md` §2「roadmap.md」)
    - `docs/status.md`: 現在フェーズ・段階(prompt 作成済み / Step 0 未着手)・次にやること
-5. 人に提示する
+5. PR にして人に提示する
+   - main から `pXX/prompt` を切ってコミットし(`docs: add phaseXX prompt`)、`docs/procedures/open-pr.md` で PR を出す
    - prompt の要点、取り込んだ REQ、決めてほしいことを示し、**承認を待つ**
-   - 承認されたら prompt は確定。最初のコミットとしてコミットする(`docs: add phaseXX prompt`)。
-     承認前に途中経過をコミット・push してもよいが、その場合も承認までは本文を直してよい
+   - 承認までは PR の中で本文を直してよい。**人が PR をマージした時点で prompt は確定**
+   - Step 0 は、マージ後に main から `pXX/s0-<slug>` を切って始める
 
 ## Step 0 を終えたとき
 
 1. 調査結果・選択肢と推奨・作業計画(Step 1 以降の一覧)を `docs/results/phaseXX.md` の「Step 0 の結果」に書く。
    roadmap の Phase 列に `[results](results/phaseXX.md)` を付ける
+   - 作業計画には Step ごとに **マージ条件**(`docs/workflow.md` §8 の型)と、依存する Step を書く。
+     型に当てはまらない Step、長い依存の連鎖(積むのが 2 段以上になる並び)は、分け方・順序を見直す
 2. **分割の判断**: 次のどちらかに当たる場合は、分割案(`phaseXXa` / `phaseXXb` …の範囲と REQ の割り振り)を出す
    - 承認後の Step が 6 つを超える
-   - 別々に使える(別々に PR にできる)成果物が複数ある
-3. 人に提示して止まる
-4. 承認されたら、prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(承認内容の要約。分割する場合は分け方も)
+   - 別々に使える(別々に閉じられる)成果物が複数ある
+3. `pXX/s0-<slug>` で `docs/procedures/open-pr.md` に従って PR を出し、人に提示して止まる
+4. 承認されたら、prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(承認内容の要約。分割する場合は分け方も)。
+   同じ PR にコミットして push し、人のマージを待つ。**マージされたら Step 1 へ**(main から `pXX/s1-<slug>` を切る)
    - 分割する場合: roadmap に子の行 `01a` / `01b` …を追加し(親の行 `01` は prompt・results のリンクを持ったまま残す)、REQ の `phase:` を書き換え、
      最初の子の prompt をこの手順の 3 から作る。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)
    - 分割しない場合: そのまま Step 1 に進む
@@ -48,3 +53,4 @@
 
 - prompt の承認前に実装を始める
 - 人の同意なしに REQ の状態を `accepted` 以上にする
+- prompt や Step 0 の PR をエージェントがマージする(マージが承認)
