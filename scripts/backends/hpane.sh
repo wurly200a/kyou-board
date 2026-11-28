@@ -26,6 +26,7 @@
 #   run = 通常のタスク(ビルド・テスト)を順に流すペイン。プロンプトのペインから down で作る「ルート」。
 #   sim / monitor = 常駐タスク。sim は run から right、monitor は sim から down。
 #   表にないラベルは run から right に作る。
+#   `<ラベル>-<N>`(run-2, run-3 …。herdr.sh が run の使用中に使う)は、<ラベル>-<N-1>(N=2 なら <ラベル>)の down に作る。
 #   ensure_pane は未作成のアンカーを先に作るので、どのラベルから呼んでも同じ配置になる。
 
 set -euo pipefail
@@ -81,6 +82,22 @@ print(matches[0])
 ' "$1"
 }
 
+# 引数のラベルに `-<N>` が付いたラベル(run-2 など)を、番号の大きい順に表示する
+_py_numbered_labels() {
+python3 -c '
+import sys, json, re
+bases = set(sys.argv[1:])
+data = json.load(sys.stdin)
+found = []
+for p in data.get("result", {}).get("panes", []):
+    m = re.fullmatch(r"(.+)-([0-9]+)", p.get("label") or "")
+    if m and m.group(1) in bases:
+        found.append((int(m.group(2)), p["label"]))
+for _, label in sorted(found, reverse=True):
+    print(label)
+' "$@"
+}
+
 _py_pane_id() {
 python3 -c '
 import sys, json
@@ -103,6 +120,11 @@ ensure_pane() {
     if [[ -v "ANCHOR_OF[$label]" ]]; then
         anchor_label="${ANCHOR_OF[$label]}"
         direction="${DIRECTION_OF[$label]:-}"
+    elif [[ "$label" =~ ^(.+)-([0-9]+)$ ]] && (( BASH_REMATCH[2] >= 2 )); then
+        # 同じ役割の追加のペイン: 1 つ前の番号の下に積む
+        local base="${BASH_REMATCH[1]}" n="${BASH_REMATCH[2]}"
+        if (( n == 2 )); then anchor_label="$base"; else anchor_label="$base-$((n - 1))"; fi
+        direction="down"
     else
         anchor_label="$DEFAULT_ANCHOR"
         direction="$DEFAULT_DIRECTION"
@@ -140,6 +162,10 @@ case "$CMD" in
     for label in "${ALL_LABELS[@]}"; do ensure_pane "$label"; done
     exit 0 ;;
   close-all)
+    # 追加のペイン(run-2 など)を先に閉じ、レイアウトの全ラベルを閉じる
+    for label in $(herdr pane list --workspace "$WORKSPACE" 2>/dev/null | _py_numbered_labels "${ALL_LABELS[@]}"); do
+        close_pane "$label"
+    done
     for label in "${ALL_LABELS[@]}"; do close_pane "$label"; done
     exit 0 ;;
 esac
