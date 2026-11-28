@@ -343,6 +343,7 @@ flowchart LR
   フェーズの作業中に気づいた場合も、作業ブランチでは直さない。
   `git worktree add -b harness-change/<slug> ../<repo>-harness origin/harness` で別のディレクトリに開いて直し、
   harness への PR → harness → main の PR → 作業ブランチを main に rebase、の順に取り込む。
+  worktree の操作(git・magit)は `docs/guides/git-worktree.md`。
 - フェーズの経験から出た改善でも、中身が「始める前に整っているべき作法」なら harness に入れてよい。
 - **取り込みは harness → main の一方向**。main から harness へは取り込まない。両方で触るファイル(roadmap.md、status.md など)の
   衝突は main 側で解決し、harness 側はキックオフの内容のまま残す。
