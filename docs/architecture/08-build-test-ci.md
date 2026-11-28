@@ -9,6 +9,19 @@ state: draft
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)は `scripts/run.sh ci` を呼ぶだけ。手元で通れば CI も通る。
+  ci の手順は `check` → `test` → `build` → `sim-test`(`scripts/tasks/ci.sh`)。
+  GitHub Actions では、その前にランナーの不要なツールを消してディスクを空ける(ビルダーイメージが約 16GB のため)。
+
+## タスク(phase01a 時点)
+
+| タスク | 内容 | 出力 |
+|---|---|---|
+| `build-host` | ホスト用にビルド(CMake + Ninja、コンテナ内) | `build/host/` |
+| `run-host` | ホストの実行ファイルを実行 | ログに hello の行 |
+| `test` | ホストの単体テスト(GoogleTest、ctest) | テスト結果 |
+| `build` | ファームウェアのビルド(`idf.py`、コンテナ内) | `build/firmware/` |
+| `sim`(常駐) | QEMU でファームウェアを動かし続ける。停止は `run.sh stop sim` | `logs/sim.log` |
+| `sim-test` | QEMU のスモークテスト(フラッシュイメージを作って起動し、hello の行が出たら成功) | 終了コード |
 
 ## コンテナ
 
@@ -22,8 +35,8 @@ state: draft
 
 | 種類 | ターゲット | 例 |
 |---|---|---|
-| 単体テスト | ホスト | 収集ルールの計算(GoogleTest) |
-| スモークテスト | QEMU | 起動してログに期待文字列が出る |
+| 単体テスト | ホスト | 収集ルールの計算(GoogleTest。テスト名に REQ ID: `Req101_HelloMessage`) |
+| スモークテスト | QEMU | 起動してログに期待文字列が出る(`sim-test`、既定のタイムアウト 30 秒) |
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認 |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 
