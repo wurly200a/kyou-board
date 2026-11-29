@@ -71,3 +71,4 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | U-10 | リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった | `docs/results/phase02.md`「問題・学び」 | 保留(設定の意味を人が理解してから、直すかを判断する。2026-11-29) |
 | U-11 | [REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み) | `docs/results/phase02.md` | M1 の完了時(`m1`) |
 | ~~U-12~~ | **✅ クローズ(2026-11-29、harness #28、main へは #29)。** ~~ハーネスの改善候補: harness ブランチの運用を「任意」として書き分ける。衝突があるときはマージ用のブランチで main 側で解決し、マージコミットで入れること(#12・#23 の形)を workflow.md §7 に明記する~~ | phase02 の作業中(#18・#23 の議論) | — |
+| U-13 | ハーネスの改善候補: 並行する PR の衝突を減らす。(1) results の「PR」の表は Step ごとの PR では足さず、close でまとめて書く(open-pr.md の手順 5)。(2) CMake などで並べるソースは 1 ファイル 1 行にする。#34・#35・#36 で、results の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した(マージ方式に関係なく起きる) | phase03 の作業中(#35・#36) | phase03 の close まで |
