@@ -49,6 +49,7 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 
 | 頼まれたこと | 読む手順書 |
 |---|---|
+| 「キックオフして」「このリポジトリにハーネスを入れて始めたい」(phase01 より前に 1 回) | `docs/procedures/kickoff.md` |
 | 「次のフェーズを始めて」「phaseXX を開始」、Step 0 を終えたとき | `docs/procedures/start-phase.md` |
 | 「フェーズを閉じて」「phaseXX 完了」 | `docs/procedures/close-phase.md` |
 | Step を終えたとき、prompt・Step 0・close の文書やハーネスの変更をコミットしたとき、「PR にして」 | `docs/procedures/open-pr.md` |

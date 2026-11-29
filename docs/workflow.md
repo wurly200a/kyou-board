@@ -23,6 +23,7 @@ flowchart TD
 ```
 
 手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`open-pr.md`、`intake-requirement.md`。
+phase01 より前に 1 回だけ、`docs/procedures/kickoff.md` で brief・REQ・ADR・roadmap・status・設計書の骨格を作る(既存の資料があれば取り込む)。
 
 フェーズは**計画と記録の単位**で、ブランチの単位ではない。main へは Step ごとの小さな PR で入れる(§7、§8)。
 
@@ -342,6 +343,7 @@ scripts/run.sh ci              # CI と同じ
 
 | 用途 | ブランチ | base | 中身 |
 |---|---|---|---|
+| キックオフ | `kickoff/<slug>` | main | brief、REQ、ADR、設計書の骨格、roadmap、status(kickoff。phase01 より前) |
 | prompt | `pXX/prompt` | main | prompt、roadmap・status・REQ の更新(start-phase) |
 | Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト |
 | Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える。Step 1 は最初のコミットに Step 0 の承認の Addendum |
