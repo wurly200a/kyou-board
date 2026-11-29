@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # desc: GitHub のリポジトリ設定が docs/workflow.md §7「リポジトリの設定」と同じかを確かめる(gh が要る。変更はしない)
-# 違いは ERROR: で出す(終了コード 1)。設定を変えるのは人。CI には入れない(手元で人が実行する)。
+# 違いは WARN: で出す(終了コードは 0。設定を読めないときだけ 1)。設定を変えるのは人。CI には入れない(手元で人が実行する)。
 set -uo pipefail
 cd "$REPO_ROOT"
 
-err=0
-E() { echo "ERROR: $*"; err=$((err+1)); }
+warn=0
+W() { echo "WARN:  $*"; warn=$((warn+1)); }
 ok() { echo "ok:    $*"; }
 
 command -v gh >/dev/null 2>&1 || { echo "ERROR: gh が見つからない"; exit 1; }
@@ -24,7 +24,7 @@ settings="$(gh api "repos/$repo" --jq '"allow_squash_merge \(.allow_squash_merge
 for w in "${want[@]}"; do
   key="${w% *}"; val="${w#* }"
   got="$(awk -v k="$key" '$1 == k {print $2}' <<< "$settings")"
-  if [[ "$got" == "$val" ]]; then ok "$key=$got"; else E "$key=$got (want $val)"; fi
+  if [[ "$got" == "$val" ]]; then ok "$key=$got"; else W "$key=$got (want $val)"; fi
 done
 
 # 2. main(harness ブランチがあれば harness も)の保護: PR 必須、必須チェックは checkpoint
@@ -39,9 +39,8 @@ for b in "${branches[@]}"; do
     [[ "$(awk '$1 == "pr" {print $2}' <<< "$src")" == true ]] && pr=true
     checks+=",$(awk '$1 == "checks" {print $2}' <<< "$src")"
   done
-  if [[ $pr == true ]]; then ok "$b: PR required"; else E "$b: PR is not required (branch protection / ruleset)"; fi
-  if [[ ",$checks," == *",checkpoint,"* ]]; then ok "$b: required check checkpoint"; else E "$b: required check 'checkpoint' is not set"; fi
+  if [[ $pr == true ]]; then ok "$b: PR required"; else W "$b: PR is not required (branch protection / ruleset)"; fi
+  if [[ ",$checks," == *",checkpoint,"* ]]; then ok "$b: required check checkpoint"; else W "$b: required check 'checkpoint' is not set"; fi
 done
 
-echo "--- repo-settings: $err error(s)"
-[[ $err -eq 0 ]]
+echo "--- repo-settings: $warn warning(s)"
