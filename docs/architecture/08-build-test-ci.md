@@ -10,8 +10,8 @@ state: draft
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップは `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
   ci の手順は `check` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc`(`scripts/tasks/ci.sh`)。
-  PR では、変更のあった領域のステップだけが走る(`.github/ci-areas`、docs/workflow.md §5「CI の領域」)。プログラム(`src/` など)はビルダーの取得から `sim-test` とファームウェアのアップロードまで、
-  文書(`docs/` と、テスト名を読む `src/`)は `trace`・`doc`・PDF のアップロード。`check` は常に走る。main への push と Release では全部が走る。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
+  ジョブは領域ごと(`.github/ci-areas`、docs/workflow.md §5「CI の領域」): `areas` → `check`(常に)/ `program`(ビルダーの取得、`test`〜`sim-test`、ファームウェア)/ `doc`(`trace`・`doc`・PDF。ビルダーは使わない)。
+  PR では変更のあった領域のジョブだけが走り、ほかは skipped になる。main への push と Release では全部が走る。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
   所要時間の目安(2026-11-29、PR #36 の実行): イメージの取得 115 秒、build 111 秒、test 47 秒、sim-test 10 秒、doc 9 秒、合計 約 5 分
   (phase02 の #21 では build 65 秒・test 10 秒で約 3.5 分。phase03 で LVGL のビルドが増えた)。
   ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
