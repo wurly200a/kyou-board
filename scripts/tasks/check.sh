@@ -114,6 +114,26 @@ if [[ -f .github/workflows/ci.yml ]]; then
   done
 fi
 
+#    checkpoint のジョブ(マージ条件)が、ほかの全ジョブを needs と判定(needs.<ジョブ>.result)に入れているか(docs/workflow.md §5)
+if [[ -f .github/workflows/ci.yml ]]; then
+  cp_report="$(awk '
+    /^[[:space:]]*#/ { next }
+    /^jobs:/ { injobs = 1; next }
+    injobs && /^[^ ]/ { injobs = 0 }
+    injobs && match($0, /^  [A-Za-z0-9_-]+:[[:space:]]*$/) { cur = substr($0, 3); sub(/:.*/, "", cur); jobs[cur] = 1; next }
+    injobs && cur == "checkpoint" && /^    needs:/ { line = $0; sub(/^    needs:[[:space:]]*\[?/, "", line); sub(/\].*$/, "", line)
+      n = split(line, a, /[ ,]+/); for (i = 1; i <= n; i++) if (a[i] != "") needs[a[i]] = 1 }
+    injobs && cur == "checkpoint" { while (match($0, /needs\.[A-Za-z0-9_-]+\.result/)) { r = substr($0, RSTART + 6, RLENGTH - 13); res[r] = 1; $0 = substr($0, RSTART + RLENGTH) } }
+    END {
+      if (!("checkpoint" in jobs)) { print "ci.yml has no checkpoint job (the merge condition)"; exit }
+      for (j in jobs) if (j != "checkpoint") {
+        if (!(j in needs)) print "checkpoint does not need job \x27" j "\x27"
+        if (!(j in res)) print "checkpoint does not check needs." j ".result"
+      }
+    }' .github/workflows/ci.yml)"
+  while IFS= read -r line; do [[ -n "$line" ]] && E "ci.yml: $line"; done <<< "$cp_report"
+fi
+
 # 8. REQ 集計
 echo "--- requirements:"
 for s in proposed accepted planned implemented verified changed superseded rejected; do
