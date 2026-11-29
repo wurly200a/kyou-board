@@ -19,6 +19,12 @@
       "problemMatcher": []
     },
     {
+      "label": "repo-settings",
+      "type": "shell",
+      "command": "scripts/run.sh repo-settings",
+      "problemMatcher": []
+    },
+    {
       "label": "builder-info",
       "type": "shell",
       "command": "scripts/run.sh builder-info",
