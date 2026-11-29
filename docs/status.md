@@ -57,3 +57,12 @@
   - 作業計画は 6 Step(分割しない): 1 LVGL と HAL(ホスト)→ 2 snapshot / 3 SDL ウィンドウ → 4 QEMU → 5 実機(承認)→ 6 設計書への取り込み。
   - 未定: SDL 入りのビルダーのタグ(builder-esp32)を誰が作るか。Step 3 の前に人に確認する。
   - 次: Step 1(`p03/s1-lvgl-host`)の PR のマージ後、Step 2 と Step 3 を main から並べて進める。
+
+## 2026-11-29 時点(phase03 完了)
+
+- **phase03(表示: LVGL を 3 ターゲットで、画面スナップショット)完了**。詳細は `docs/results/phase03.md`。
+  - LVGL 9.6.0 の同じ画面のコード(`ui/`)で、ホスト(`run-host` の SDL ウィンドウ)・QEMU(仮想パネル)・実機(OLED、SSD1315、I2C 0x3C)に同じ仮の画面が出る。表示の HAL は 1bit のフレームの出力先(ADR-0013)。ホスト用のビルダーは SDL 入りの派生イメージ(ADR-0014)。
+  - `scripts/run.sh snapshot` で画面を PNG にし、設計書の PDF の 6 章に図として入る。`sim-test` は QEMU の画面とスナップショットを画素単位で比べる。
+  - [REQ-101](requirements/REQ-101.md)・[REQ-111](requirements/REQ-111.md) は verified。CI は約 5 分(LVGL のビルドで増えた。doc は 1 ジョブのまま、U-8)。
+  - 持ち越し・新しい課題: U-13(並行 PR の衝突を減らす。ハーネス)、U-14(wiring.md の I2C アドレス。phase04)、U-10(#33 でも再発。リポジトリの設定、人)。
+  - 次: **人がハーネスの改善を先に行う**。phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt は、その指示があるまで作らない。

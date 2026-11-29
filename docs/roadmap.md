@@ -24,7 +24,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 01a [prompt](prompts/phase01a.md) [results](results/phase01a.md) | ビルダー対応(QEMU・GoogleTest)、ホスト・FW ビルド、QEMU スモークテスト、CI | [REQ-101](requirements/REQ-101.md)(SDL 以外), [REQ-102](requirements/REQ-102.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
 | 01b [prompt](prompts/phase01b.md) [results](results/phase01b.md) | 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 | [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md) | done |
 | 02 [prompt](prompts/phase02.md) [results](results/phase02.md) | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | done |
-| 03 [prompt](prompts/phase03.md) [results](results/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | in-progress |
+| 03 [prompt](prompts/phase03.md) [results](results/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | done |
 | 04 | 回路図: OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | planned |
 | 05 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
 | 06 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
@@ -68,7 +68,8 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | U-7 | [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase08 まで |
 | U-8 | **➡ phase03 へ移した(2026-11-29)。** CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り。phase03 で測り直し(#36: doc 9 秒、全体 約 5 分。増えたのは build・test の LVGL)、doc を分けても縮むのは数秒なので 1 ジョブのまま | PR #21、phase03 Step 6 | phase04(回路図が入るときに再度測る) |
 | U-9 | `doc`・`trace`・生成スクリプトを harness に移すか(ハーネスの作法だけに依存していて、他のプロジェクトでも使える) | `docs/results/phase02.md` Step 0 の決定 5 | phase02 の close で判断 |
-| U-10 | リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった | `docs/results/phase02.md`「問題・学び」 | 保留(設定の意味を人が理解してから、直すかを判断する。2026-11-29) |
+| U-10 | リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった。phase03 でも #33 が同じ理由で入らず #34 で出し直した | `docs/results/phase02.md`「問題・学び」 | 保留(設定の意味を人が理解してから、直すかを判断する。2026-11-29) |
 | U-11 | [REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み) | `docs/results/phase02.md` | M1 の完了時(`m1`) |
 | ~~U-12~~ | **✅ クローズ(2026-11-29、harness #28、main へは #29)。** ~~ハーネスの改善候補: harness ブランチの運用を「任意」として書き分ける。衝突があるときはマージ用のブランチで main 側で解決し、マージコミットで入れること(#12・#23 の形)を workflow.md §7 に明記する~~ | phase02 の作業中(#18・#23 の議論) | — |
 | U-13 | ハーネスの改善候補: 並行する PR の衝突を減らす。(1) results の「PR」の表は Step ごとの PR では足さず、close でまとめて書く(open-pr.md の手順 5)。(2) CMake などで並べるソースは 1 ファイル 1 行にする。#34・#35・#36 で、results の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した(マージ方式に関係なく起きる) | phase03 の作業中(#35・#36) | phase03 の close まで |
+| U-14 | `docs/hw/wiring.md` の「不明・未確認」の OLED の I2C アドレスを 0x3C に直す(phase03 Step 5 で実機の I2C スキャンで確認。プルアップ抵抗の有無は不明のまま) | `docs/results/phase03.md` | phase04(回路図と合わせて) |
