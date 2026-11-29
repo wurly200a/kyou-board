@@ -1,5 +1,5 @@
 # ESP-IDF の component manager が読む依存(ファームウェア。ADR-0013)。
-# LVGL の版はホストの ui/CMakeLists.txt の KYOU_LVGL_VERSION と同じにする(違えば CMake が止まる)
+# LVGL の版はホストの src/ui/CMakeLists.txt の KYOU_LVGL_VERSION と同じにする(違えば CMake が止まる)
 dependencies:
   idf: ">=5.5"
   lvgl/lvgl: "~9.6.0"

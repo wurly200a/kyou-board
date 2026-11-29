@@ -7,17 +7,17 @@ state: draft
 
 ## 表示(ADR-0003)
 
-- UI は LVGL 9.6.0(ADR-0013)。論理解像度 128×64、白黒。画面のコードは `ui/` にあり、3 ターゲットで同じ。
+- UI は LVGL 9.6.0(ADR-0013)。論理解像度 128×64、白黒。画面のコードは `src/ui/` にあり、3 ターゲットで同じ。
 - LVGL の表示は I1(1bit)で作り、画面全体を 1 枚のバッファ(1KB)に描く。描き終わると、1bit のフレーム
   (行ごとに 16 バイト、MSB が左、1 = 点灯)を表示の HAL `kyou::ui::DisplaySink::present()` に渡す。
 - 表示の HAL の実装(すべて同じ 1bit のフレームを受け取るので、3 ターゲットの画面は画素単位で一致する):
 
 | 実装 | ターゲット | 変換 | 場所 |
 |---|---|---|---|
-| `MemoryDisplay` | ホスト(単体テスト・スナップショット) | なし | `host/display_memory.hpp` |
-| `SdlDisplay` | ホスト(`run-host`) | 4 倍に拡大して SDL ウィンドウへ(LVGL の SDL ドライバは使わない) | `host/display_sdl.*` |
-| `QemuDisplay` | QEMU | RGB565 の 4 倍にして仮想パネル(`esp_lcd_qemu_rgb`)へ | `firmware/main/display_qemu.*` |
-| `OledDisplay` | 実機 | SSD1306 のページ形式(縦 8 画素 = 1 バイト)にして I2C で転送。左右・上下とも反転 | `firmware/main/display_oled.*` |
+| `MemoryDisplay` | ホスト(単体テスト・スナップショット) | なし | `src/host/display_memory.hpp` |
+| `SdlDisplay` | ホスト(`run-host`) | 4 倍に拡大して SDL ウィンドウへ(LVGL の SDL ドライバは使わない) | `src/host/display_sdl.*` |
+| `QemuDisplay` | QEMU | RGB565 の 4 倍にして仮想パネル(`esp_lcd_qemu_rgb`)へ | `src/firmware/main/display_qemu.*` |
+| `OledDisplay` | 実機 | SSD1306 のページ形式(縦 8 画素 = 1 バイト)にして I2C で転送。左右・上下とも反転 | `src/firmware/main/display_oled.*` |
 
 - ファームウェアは QEMU と実機で同じ。起動時に QEMU の仮想パネルを試し(実機ではドライバが `ESP_ERR_NOT_SUPPORTED` を返す)、
   なければ I2C をスキャンして OLED(0x3C / 0x3D)を使う。起動ログに `kyou-board display: ...` の行を出す。

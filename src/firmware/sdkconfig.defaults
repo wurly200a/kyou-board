@@ -1,7 +1,7 @@
 CONFIG_IDF_TARGET="esp32"
 # ESP32-DevKitC-VE(ESP32-WROVER-E)は 4MB 以上のフラッシュ。QEMU のフラッシュイメージも 4MB にする
 CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
-# LVGL: 設定は ui/lv_conf.h を使う(Kconfig の値ではなく)。examples・demos はビルドしない
+# LVGL: 設定は src/ui/lv_conf.h を使う(Kconfig の値ではなく)。examples・demos はビルドしない
 CONFIG_LV_CONF_SKIP=n
 CONFIG_LV_BUILD_EXAMPLES=n
 CONFIG_LV_BUILD_DEMOS=n

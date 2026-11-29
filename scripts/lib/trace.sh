@@ -7,7 +7,7 @@
 # 材料: REQ の front matter(id・title・state・phase)、設計書の reqs:、テスト名の REQ ID(ReqNNN_…)、results の REQ リンク。
 # ずれは警告だけ(終了コードは 0)。
 
-TRACE_TEST_DIRS=(host firmware)   # テスト名を探す場所(git 管理下のソース)
+TRACE_TEST_DIRS=(src/host src/firmware)   # テスト名を探す場所(git 管理下のソース)
 
 trace_generate() {
   local out="$1"; mkdir -p "$out"
