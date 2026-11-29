@@ -69,7 +69,7 @@ scripts/run.sh            実行の唯一の窓口
 scripts/lib/builder.sh    ビルダーコンテナ呼び出し(in_builder)
 .harness/                 ハーネスのプロジェクトごとの設定(必須ファイルなど)
 facilitator/              進行役(人)専用。エージェントは読まない
-contrib/                  個人の実行環境の設定例(herdr 用指示など)
+contrib/                  個人の実行環境の設定例(herdr 用指示など)、ハーネスの導入の指示書の雛形
 logs/                     各タスクの最新の実行ログ(git 管理外)
 captures/                 確認の証拠(git 管理外。残すものは docs/ にコミット)
 ```

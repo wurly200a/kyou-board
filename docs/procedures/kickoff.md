@@ -21,6 +21,7 @@
      - workflow.md の題材に依存する箇所(§4「ハードウェア文書」、§8 の例など)は、このプロジェクトに合わないなら直す・削る
    - `scripts/run.sh check` と `scripts/run.sh ci` が通ることを確かめる
    - 人に `scripts/run.sh repo-settings` を実行してもらい、違いがあれば設定を頼む(workflow.md §7「リポジトリの設定」)
+   - 既存の資料があるリポジトリに入れる場合は、`contrib/harness-adoption/harness-adoption.md` を導入先にコピーし、前提を埋めて使ってよい
    - ここまでで 1 つの PR にする(`harness-change/import`、マージ条件は「機械的変更」。PR 説明に参照元のコミットと、変えた箇所の一覧)
 3. brief を書く(`docs/brief.md`)
    - 何を・なぜ・誰のため・制約・最初のゴール。人の言葉と既存の資料から書き、出どころを書く
