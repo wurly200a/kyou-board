@@ -44,12 +44,16 @@
    - 承認後の Step が 6 つを超える
    - 別々に使える(別々に閉じられる)成果物が複数ある
 3. `pXX/s0-<slug>` で `docs/procedures/open-pr.md` に従って PR を出し、人に提示して止まる
-4. 承認されたら、prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(承認内容の要約。分割する場合は分け方も)。
-   `docs/status.md` の末尾に `## YYYY-MM-DD 時点(phaseXX Step 0 承認)` の節(決まったことと作業計画の要点、次にやること)を足す。
-   同じ PR にコミットして push し、人のマージを待つ。**マージされたら Step 1 へ**(main から `pXX/s1-<slug>` を切る)
-   - 分割する場合: roadmap に子の行 `01a` / `01b` …を追加し(親の行 `01` は prompt・results のリンクを持ったまま残す)、REQ の `phase:` を書き換え、
-     最初の子の prompt をこの手順の 3 から作る。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)
-   - 分割しない場合: そのまま Step 1 に進む
+4. 人の返答を待つ
+   - 修正の指示があれば、Step 0 の PR の中で results を直して push する(まだマージ前なので直してよい)
+   - **人が Step 0 の PR をマージした時点で承認**。エージェントは承認の記録を Step 0 の PR に足すためにマージを待たせない
+5. マージされたら、承認の記録を**次の PR の最初のコミット**に入れる
+   - prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(人の返答の要約。分割する場合は分け方も)
+   - `docs/status.md` の末尾に `## YYYY-MM-DD 時点(phaseXX Step 0 承認)` の節(決まったことと作業計画の要点、次にやること)を足す
+   - 分割しない場合: 次の PR は Step 1(main から `pXX/s1-<slug>` を切る)。コミットは `docs: phaseXX addendum — step 0 approval`
+   - 分割する場合: 次の PR は最初の子の prompt(`pXXa/prompt`)。roadmap に子の行 `01a` / `01b` …を追加し(親の行 `01` は prompt・results のリンクを持ったまま残す)、
+     REQ の `phase:` を書き換え、最初の子の prompt をこの手順の 3 から作る。2 つ目以降の子は、前の子を閉じてから作る(見積もりが良くなるため)
+   - 承認の返答が PR のコメントではなく会話などで来た場合も同じ(マージが承認。返答の要点を Addendum に書く)
 
 ## してはいけないこと
 
