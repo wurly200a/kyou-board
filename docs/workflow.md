@@ -217,7 +217,11 @@ scripts/run.sh ci              # CI と同じ
   手元では `scripts/run.sh ci` が同じ並びで実行するので、**手元で `run.sh ci` が通れば CI も通る**。
   ステップを分けるのは、GitHub Actions の履歴でどこで落ちたか・何分かかったかを見えるようにし、ステップごとの `if:` やキャッシュを使えるようにするため。
   並びの一致は `scripts/run.sh check` が検査する(ずれるとエラー)。ci.yml は `workflow_call` でほかの workflow からも呼べる。
-- CI のジョブは 1 つにする(ステップは分けるが、ジョブは分けない)。ジョブを分けるとビルダーイメージの取得と成果物の受け渡しがジョブごとに要り、遅くなる。
+- CI のジョブは **領域(下の「CI の領域」)ごと**に分ける: `areas`(変更のあった領域を出す)→ `check` と各領域のジョブ(例: `program`、`doc`)。
+  PR の画面にジョブごとのチェックが並び、run の Summary にジョブのつながりの図が出るので、どこで落ちたか・何分かかったかが一目で分かる。
+  変更のない領域のジョブは skipped になる(GitHub は skipped のジョブを必須チェックの成功として扱う)。
+  ジョブの中ではステップを `scripts/run.sh <task>` に分ける。ジョブごとに準備(checkout、イメージの取得)が要るので、
+  **同じ大きなイメージ(ビルダー)を使うタスクは同じジョブに入れる**。ジョブの間で成果物を受け渡さずに済むよう、領域を分ける。
 
 ### ディレクトリの置き方
 - 最上位には、役割ごとのディレクトリを置く。**プロジェクトのソース(ビルドされるもの)は `src/` の下**にまとめる(例: `src/core/`、`src/firmware/`)。
@@ -229,8 +233,9 @@ scripts/run.sh ci              # CI と同じ
   main への push・ほかの workflow からの呼び出し(Release)・手動実行では、全部を走らせる(main は常に全部が通る状態を保つ)。
 - 領域とパスは `.github/ci-areas` に書く(`<領域> <パス>...`。パスは先頭一致)。`all` に当たるパス(既定は `.github/` と `scripts/`)が変わると全領域を走らせる。
   ある領域の出力が別の領域のパスを読むなら、そのパスも両方に書く(例: 設計書がソースのテスト名や画面を読むなら、`doc` にも `src/` を書く)。
-- ci.yml の最初に `scripts/lib/ci_areas.sh` のステップ(`id: areas`)を置き、領域に属するステップに `if: steps.areas.outputs.<領域> == 'true'` を付ける。
-  `check` は常に走らせる。ci.yml が参照する領域が `.github/ci-areas` にあるかは `scripts/run.sh check` が検査する。
+- ci.yml の最初のジョブ `areas` で `scripts/lib/ci_areas.sh` を動かし、領域を job の outputs に出す。各領域のジョブは `needs: areas` と
+  `if: needs.areas.outputs.<領域> == 'true'` を付ける。`check` のジョブは常に走らせる。
+  ci.yml が参照する領域が `.github/ci-areas` にあるかは `scripts/run.sh check` が検査する。
 - ワークフロー全体を `paths:` で飛ばさない。必須チェック(§7「リポジトリの設定」)のワークフローが走らないと、PR が待ちのまま止まる。
 - 手元の `scripts/run.sh ci` は常に全部を走らせる(CI のステップの並びと同じ)。
 
