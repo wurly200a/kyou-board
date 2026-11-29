@@ -14,6 +14,8 @@
 
 ## PR
 
+<!-- close-phase でまとめて書く(Step ごとの PR では書かない)。材料: gh pr list --state merged --search "phaseXX in:title" -->
+
 | Step | PR | マージ条件 |
 |---|---|---|
 | prompt | #<番号> | 文書のみ |

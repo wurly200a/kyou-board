@@ -12,8 +12,8 @@ flowchart TD
     start["start-phase<br/>取り込む REQ を選び、prompts/phaseXX.md を作成<br/>roadmap に prompt へのリンク → prompt の PR"]
     g1{{"人の承認<br/>(prompt の PR をマージ = 確定)"}}
     s0["Step 0: 調査・計画<br/>results/phaseXX.md に記録(Step ごとのマージ条件、大きければ分割案)→ PR"]
-    g2{{"人の承認<br/>(Addendum を足して Step 0 の PR をマージ)"}}
-    impl["Step 1..N: 実装・検証<br/>run.sh 経由、Step ごとに小さな PR → main"]
+    g2{{"人の承認<br/>(Step 0 の PR をマージ = 承認)"}}
+    impl["Step 1..N: 実装・検証<br/>Step 1 の PR の最初のコミットに承認の Addendum<br/>run.sh 経由、Step ごとに小さな PR → main"]
     close["close-phase<br/>results 確定、REQ 状態、status、roadmap に results へのリンク → close の PR"]
 
     intake -.-> start
@@ -23,6 +23,7 @@ flowchart TD
 ```
 
 手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`open-pr.md`、`intake-requirement.md`。
+phase01 より前に 1 回だけ、`docs/procedures/kickoff.md` で brief・REQ・ADR・roadmap・status・設計書の骨格を作る(既存の資料があれば取り込む)。
 
 フェーズは**計画と記録の単位**で、ブランチの単位ではない。main へは Step ごとの小さな PR で入れる(§7、§8)。
 
@@ -41,7 +42,8 @@ flowchart TD
   Step が目安(§7)より大きくなったら、Step の途中でもマージできる単位で PR にしてよい(PR 説明に「Step N の 1/2」と書く)。
 - 承認は Step 0 の後だけ。それ以外に人の確認で止まる Step は、見出しに「(承認)」と付ける
   (例: 実機への書き込み、配線の変更を人に頼む Step)。それ以外の Step は止まらずに進めてよい。
-- 進行中の Step は、PR(`gh pr list`)と results の「PR」の表で分かるようにする。status.md には Step ごとの節を足さない。
+- 進行中の Step は、PR(`gh pr list`)で分かるようにする(PR タイトルの `(phaseXX step N)`)。status.md には Step ごとの節を足さない。
+  results の「PR」の表は Step ごとには書かず、close-phase でまとめて書く(§7「並行する PR の衝突を減らす」)。
 
 ### Step 0 の結果
 - 調査結果・選択肢と推奨・作業計画は `docs/results/phaseXX.md` の「Step 0 の結果」に書く。
@@ -66,7 +68,8 @@ flowchart TD
 ### 承認ゲート
 - prompt の承認(確定)と、Step 0 の後の承認の 2 回。加えて「(承認)」と付けた Step。
 - Step 0 の出力(調査結果、選択肢と推奨、作業計画、必要なら分割案)を人に提示して止まる。
-- 人の返答(承認・修正指示)は prompt の Addendum に要約して残す。
+- 人の返答(承認・修正指示)は prompt の Addendum に要約して残す。Step 0 の承認の Addendum は、Step 0 の PR のマージ後、
+  次の PR(Step 1、分割したら最初の子の prompt)の最初のコミットに入れる(`docs/procedures/start-phase.md`)。
 
 ### Addendum(追記)
 prompt 末尾に追記する。既存部分は書き換えない。
@@ -102,7 +105,9 @@ prompt 末尾に追記する。既存部分は書き換えない。
   - `scripts/run.sh check` が、ファイルがあるのにリンクがないもの、リンク先が無いものをエラーにする。
 - 末尾に **「フェーズ未割当の課題」** の表(`| # | 課題 | 出所 | 温度感 |`)を置く。
   - フェーズに割り当てていない課題、作業中に見つけたずれ(要件・設計・実装の不一致、文書の未反映)、未確定事項、ハーネスの改善候補を `U-<番号>` で積む。
-  - 番号は振り直さない。クローズした課題は行を消さず、取り消し線と経緯(日付・どのフェーズで・何をしたか)を残す。
+  - 番号は最大番号 + 1。並行する PR で同じ番号を取ったら、**後からマージする側が rebase のときに振り直す**
+    (マージされていない番号は確定していないので振り直してよい。§7「並行する PR の衝突を減らす」)。
+  - マージされた番号は振り直さない。クローズした課題は行を消さず、取り消し線と経緯(日付・どのフェーズで・何をしたか)を残す。
     フェーズに移したときも同じく取り消し線で「➡ phaseXX へ移した」と書く。
   - 「出所」は見つけた場所(results、REQ、ADR、PR など)。「温度感」はいつまでに・何の前に扱うか。
 
@@ -116,7 +121,7 @@ prompt 末尾に追記する。既存部分は書き換えない。
 - 見出しは `# 現在地`。その下に **`## YYYY-MM-DD 時点(<出来事>)` の節を、末尾に足していく**(例: `## 2026-12-05 時点(phase03 完了)`)。
 - **日付ごとの節は当時のスナップショットで、書き換えない**(誤りは新しい節で訂正する)。最新の現在地は末尾の節。
 - 節を足すとき: フェーズを始めたとき(prompt の確定)、Step 0 が承認されたとき、フェーズを閉じたとき、
-  計画が変わったとき・ブロッカーが生じたとき。**PR ごと・Step ごとには足さない**(進み具合は PR と results の「PR」の表で分かる)。
+  計画が変わったとき・ブロッカーが生じたとき。**PR ごと・Step ごとには足さない**(進み具合は PR で分かる)。
 - 節の中身(箇条書き。詳細は results に任せて、要点だけ):
   ```markdown
   ## 2026-12-05 時点(phase03 完了)
@@ -226,12 +231,17 @@ scripts/run.sh ci              # CI と同じ
 ### ディレクトリの置き方
 - 最上位には、役割ごとのディレクトリを置く。**プロジェクトのソース(ビルドされるもの)は `src/` の下**にまとめる(例: `src/core/`、`src/firmware/`)。
 - 文書は `docs/`、タスクと共通の関数は `scripts/`、コンテナの定義は `docker/`、CI は `.github/`。
+- ハーネスに対するプロジェクトごとの設定は `.harness/` に置く(ハーネスのスクリプトを書き換えずに済むようにするため)。
+  - `.harness/required-files`: プロジェクトで必須にするファイル(1 行に 1 つ)。`scripts/run.sh check` が、ハーネスの必須ファイルに加えて検査する。
 - 置き方を揃えるのは、人が迷わないためと、CI の領域(下)をパスの先頭だけで決められるようにするため。
+- **並べるものは 1 項目 1 行にする**: ビルドのソースの一覧(CMake など)、依存・統合するリポジトリの一覧、`book.yaml` の章、
+  `.github/ci-areas` のパス、`ci.sh` の `steps` など。項目を足す変更が、既存の行を変えずに行を足すだけで済むようにする
+  (並行する PR が同じ行を変えて衝突しないため。§7「並行する PR の衝突を減らす」)。
 
 ### CI の領域(変更箇所でステップを絞る)
 - PR の CI は、変更のあった**領域**のステップだけを走らせる。文書だけの PR でファームウェアのビルドを待たないため。
   main への push・ほかの workflow からの呼び出し(Release)・手動実行では、全部を走らせる(main は常に全部が通る状態を保つ)。
-- 領域とパスは `.github/ci-areas` に書く(`<領域> <パス>...`。パスは先頭一致)。`all` に当たるパス(既定は `.github/` と `scripts/`)が変わると全領域を走らせる。
+- 領域とパスは `.github/ci-areas` に書く(`<領域> <パス>` を 1 行に 1 つ。パスは先頭一致)。`all` に当たるパス(既定は `.github/` と `scripts/`)が変わると全領域を走らせる。
   ある領域の出力が別の領域のパスを読むなら、そのパスも両方に書く(例: 設計書がソースのテスト名や画面を読むなら、`doc` にも `src/` を書く)。
 - ci.yml の最初のジョブ `areas` で `scripts/lib/ci_areas.sh` を動かし、領域を job の outputs に出す。各領域のジョブは `needs: areas` と
   `if: needs.areas.outputs.<領域> == 'true'` を付ける。`check` のジョブは常に走らせる。
@@ -333,9 +343,10 @@ scripts/run.sh ci              # CI と同じ
 
 | 用途 | ブランチ | base | 中身 |
 |---|---|---|---|
+| キックオフ | `kickoff/<slug>` | main | brief、REQ、ADR、設計書の骨格、roadmap、status(kickoff。phase01 より前) |
 | prompt | `pXX/prompt` | main | prompt、roadmap・status・REQ の更新(start-phase) |
-| Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト、承認の Addendum |
-| Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える |
+| Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト |
+| Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える。Step 1 は最初のコミットに Step 0 の承認の Addendum |
 | close | `pXX/close` | main | close-phase の更新 |
 | ハーネス | `harness-change/<slug>` | main(harness ブランチがあれば harness) | ハーネスの変更(下の「ブランチの役割」) |
 | 取り込み | `merge/<slug>` | main | harness ブランチがあるときだけ。harness → main の衝突の解決(下の「任意: harness ブランチを持つ運用」) |
@@ -344,13 +355,24 @@ scripts/run.sh ci              # CI と同じ
 - **作るのはエージェント**(`docs/procedures/open-pr.md`)。**マージするのは人**。エージェントはマージしない。
 - 承認ゲートは PR のマージで表す。
   - prompt の PR のマージ = prompt の確定。
-  - Step 0 の PR のマージ = Step 0 の承認(人の返答を Addendum にして同じ PR に足してからマージ)。
+  - Step 0 の PR のマージ = Step 0 の承認(修正の指示はマージ前に同じ PR に反映する。承認の Addendum は次の PR に入れる)。
   - 「(承認)」の Step は、人の確認を取ってから PR にする。
 - マージ方式:
   - **作業ブランチ・`harness-change/*` → main(または harness)は Squash merge**。1 PR が main(harness)の 1 コミットになり、revert と bisect が楽。
   - harness ブランチがあるとき: **harness → main と `merge/*` → main は Create a merge commit**。harness の履歴を main の祖先に保つため(squash すると、次の取り込みで同じ変更が衝突する)。
 - マージ後のブランチは消す(GitHub の自動削除を使う)。
 - マージを待たせない。PR が溜まると、結局ブランチが長くなる。目安: CI が通った PR はその日のうちにマージかコメント。
+
+### 並行する PR の衝突を減らす
+並行する PR は、マージ方式に関係なく、同じ行を変えると衝突する。衝突しやすい場所を、作法の側で避ける。
+- **フェーズの記録に PR 番号を書き戻さない**。results の「PR」の表は close-phase でまとめて書く
+  (材料は `gh pr list --state merged --search "phaseXX in:title"`。そのため PR タイトルに `(phaseXX step N)` を必ず付ける)。
+  PR 番号を書くためだけのコミットは作らない。
+- **並べるものは 1 項目 1 行**(§5「ディレクトリの置き方」)。
+- **roadmap の課題番号(U-番号)が重なったら、後からマージする側が振り直す**(§2「roadmap.md」)。
+  番号を取った PR は早めにマージしてもらう。
+- status.md の節はフェーズの境界でだけ足す(§2「status.md」)ので、Step の PR どうしでは衝突しない。
+- それでも衝突したら、後からマージする側が main に rebase して解決する(作業ブランチに main をマージしない)。
 
 ### 積む(stack)は 1 段まで
 - 次の作業が未マージの PR に依存しないなら、main から新しいブランチで続ける(これが基本)。
@@ -428,6 +450,8 @@ flowchart LR
 - Pull Requests: 「Allow squash merging」と「Allow merge commits」を有効、「Allow rebase merging」は無効。
   「Automatically delete head branches」を有効。
 - Branch protection(または ruleset)を `main`(harness ブランチがあれば `harness` にも)に: PR を必須にし、CI の **`checkpoint` のジョブ**の成功を必須にする(§5「CI の領域」)。
+- 設定が上と同じかは `scripts/run.sh repo-settings` で確かめる(`gh` を使う。読むだけで変更しない。違いは警告で出す。CI には入れない)。
+  設定が違うと、積んだ PR の base が付け替わらずに main に入らない、といった事故になる。リポジトリを作ったときと、PR の動きがおかしいときに実行する。
 
 ---
 
