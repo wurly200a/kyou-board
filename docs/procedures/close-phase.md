@@ -13,6 +13,8 @@
    - 未接続・無効の裏に置いたままのコード(`docs/workflow.md` §8)が残っていないか確認する。残すなら results に書き、roadmap の「フェーズ未割当の課題」に積む
 2. results を書く
    - `docs/results/_template.md` を元に `docs/results/phaseXX.md` を作成(Step 0 の結果を書いたファイルがあれば、それに追記する)
+   - 「PR」の表を書く。材料は `gh pr list --state merged --search "phaseXX in:title" --json number,title,mergedAt`
+     (タイトルの `(phaseXX ...)` で拾う。子フェーズは子の番号で)。マージ条件の型は Step 0 の作業計画から写す
    - REQ ごとの結果状態と **根拠**(テスト名、ログ、`captures/` のパス、確認手順)を書く。REQ-ID はリンクで書く
    - 判断と理由。重要な判断は ADR にしてリンク
    - 作業中に見つけた要求・制約は「新規提案 REQ」に書き、`docs/procedures/intake-requirement.md` に従って登録する

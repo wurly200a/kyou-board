@@ -1,7 +1,8 @@
 # CI の領域とパス(scripts/lib/ci_areas.sh が読む。docs/workflow.md §5「CI の領域」)
-#   <領域> <パス>...   パスは先頭一致(ディレクトリは / で終える)
+#   <領域> <パス>   パスは先頭一致(ディレクトリは / で終える)。1 行に 1 つ(同じ領域を複数行に書いてよい)
 #   all に当たるパスが変わると、すべての領域を走らせる(CI・タスクの仕組みそのものの変更)
 # PR では、変更のあった領域のステップだけを走らせる。main への push・Release・手動実行では全部を走らせる
-all      .github/ scripts/
+all      .github/
+all      scripts/
 program  src/
 doc      docs/
