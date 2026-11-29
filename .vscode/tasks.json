@@ -37,6 +37,12 @@
       "problemMatcher": []
     },
     {
+      "label": "snapshot",
+      "type": "shell",
+      "command": "scripts/run.sh snapshot",
+      "problemMatcher": []
+    },
+    {
       "label": "test",
       "type": "shell",
       "command": "scripts/run.sh test",

@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111]
 state: draft
 ---
 
@@ -10,24 +10,26 @@ state: draft
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップは `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
   ci の手順は `check` → `test` → `build` → `sim-test` → `trace` → `doc`(`scripts/tasks/ci.sh`)。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
-  所要時間の目安(2026-11-28、PR #21 の実行): イメージの取得 113 秒、build 65 秒、test 10 秒、doc 11 秒、sim-test 5 秒、合計 約 3.5 分。
+  所要時間の目安(2026-11-29、PR #36 の実行): イメージの取得 115 秒、build 111 秒、test 47 秒、sim-test 10 秒、doc 9 秒、合計 約 5 分
+  (phase02 の #21 では build 65 秒・test 10 秒で約 3.5 分。phase03 で LVGL のビルドが増えた)。
   ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
 
-## タスク(phase02 時点)
+## タスク(phase03 時点)
 
 | タスク | 内容 | 出力 |
 |---|---|---|
-| `build-host` | ホスト用にビルド(CMake + Ninja、コンテナ内) | `build/host/` |
-| `run-host` | ホストの実行ファイルを実行 | ログに hello の行 |
+| `build-host` | ホスト用にビルド(CMake + Ninja、ホスト用のビルダー内) | `build/host/` |
+| `run-host` | ホストの実行ファイルを実行。開発機では SDL のウィンドウに画面を出す(X を渡す。`--seconds N` で自動で閉じる) | ログに hello の行 |
 | `test` | ホストの単体テスト(GoogleTest、ctest) | テスト結果 |
+| `snapshot` | 画面スナップショット(各画面を 4 倍の 1bit PNG に) | `build/doc/screens/<名前>.png` |
 | `build` | ファームウェアのビルド(`idf.py`、コンテナ内) | `build/firmware/` |
-| `sim`(常駐) | QEMU でファームウェアを動かし続ける。停止は `run.sh stop sim` | `logs/sim.log` |
-| `sim-test` | QEMU のスモークテスト(フラッシュイメージを作って起動し、hello の行が出たら成功) | 終了コード |
+| `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。停止は `run.sh stop sim` | `logs/sim.log` |
+| `sim-test` | QEMU のスモークテスト(hello の行が出て、仮想パネルの screendump が `snapshot` と画素単位で一致したら成功) | 終了コード、`captures/sim-test/screen.png` |
 | `flash` | 実機に書き込む(`esptool.py write_flash @flash_args`、コンテナ内。再ビルドしない。モニタが動いていれば止める) | 終了コード |
 | `monitor`(常駐) | 実機のシリアルログを読み続ける(起動時にリセット。`--no-reset` も可)。停止は `run.sh stop monitor` | `logs/monitor.log` |
 | `backup-flash` | 実機のフラッシュを読み出す(読み取りのみ。既定 8MB) | `CAPTURE_DIR` の `.bin` |
 | `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
-| `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
+| `doc` | `trace` の生成と `snapshot` を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
 
 `build` 以外の実機のタスクは CI に入れない(ランナーに実機がない)。
 
@@ -41,7 +43,8 @@ state: draft
 
 | 用途 | イメージ | ADR |
 |---|---|---|
-| ファームウェアのビルド、ホストのビルド・単体テスト、QEMU、実機への書き込み・モニタ | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(QEMU・GoogleTest 入りの派生版) | 0001, 0010, 0011 |
+| ファームウェアのビルド、QEMU、実機への書き込み・モニタ | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(QEMU・GoogleTest 入りの派生版) | 0001, 0010, 0011 |
+| ホストのビルド・実行・単体テスト・スナップショット | `docker/builder-host/Dockerfile`(上のビルダー + `libsdl2-dev`)。実行時に `docker build`(公開しない) | 0014 |
 | 設計書の PDF 化 | `docker/doc/Dockerfile`(`pandoc/typst:3.14` + Noto CJK)。`doc` の実行時に `docker build`(公開しない) | 0008, 0012 |
 | 回路図の ERC・出力 | kicad-cli を含むイメージ(phase04 で決定) | 0009 |
 
@@ -50,7 +53,7 @@ state: draft
 | 種類 | ターゲット | 例 |
 |---|---|---|
 | 単体テスト | ホスト | 収集ルールの計算(GoogleTest。テスト名に REQ ID: `Req101_HelloMessage`) |
-| スモークテスト | QEMU | 起動してログに期待文字列が出る(`sim-test`、既定のタイムアウト 30 秒) |
+| スモークテスト | QEMU | 起動してログに期待文字列が出て、画面がホストのスナップショットと一致する(`sim-test`、既定のタイムアウト 30 秒) |
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認 |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 
@@ -60,6 +63,7 @@ state: draft
   `generated: true` の章(要求一覧、トレーサビリティ)は `scripts/lib/trace.sh` が `build/doc/` に生成したものを使う。
 - 表紙: 生成日時(JST)、git のリビジョン(`git describe --always --dirty`)、REQ の状態集計。
 - 見た目の調整(表の左揃え、セルの両端揃えなし、等幅フォント)は `docker/doc/header.typ` だけに書く。エンジンを変えるときは doc.sh の pandoc の引数とこのファイルを差し替える。
+- 画像: 章から `screens/<名前>.png` のように書き、pandoc の `--resource-path=.:build/doc` で生成物を読む(画面スナップショット)。
 - 図(mermaid など)はまだ扱わない(必要になったら SVG にする手順を足す)。
 
 ## 成果物
