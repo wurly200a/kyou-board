@@ -102,6 +102,7 @@
 | Step 0 | #31 | 文書のみ(調査用のタスクを含む) |
 | Step 1 | #32 | 追加のみ |
 | Step 2 | #34(#33 は base が `p03/s1-lvgl-host` のままマージされ main に入らなかったため出し直し) | 追加のみ |
+| Step 3 | #35 | 動作変更 |
 
 ## REQ 達成状況
 
@@ -113,6 +114,7 @@
 
 ## 証拠
 
+- Step 3: `scripts/run.sh run-host` のウィンドウ(黒地に白の枠と 3 行)が見えることを人が目視で確認した(2026-11-29)。スクリーンショットはなし
 - `captures/probe-lvgl-host/`: ホストの画面の PNG(2 回分、同一)
 - `captures/probe-lvgl-qemu/`: QEMU の screendump(PPM・PNG)とシリアルログ
 - `captures/probe-doc-image/`: 画像を入れた PDF とページ画像
