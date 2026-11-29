@@ -1,0 +1,4 @@
+# このプロジェクトで必須にするファイル(scripts/tasks/check.sh が検査する。1 行に 1 つ)。
+# ハーネスのファイルは check.sh 側にあるので、ここにはプロジェクト固有のものだけを書く。
+docs/architecture/book.yaml
+docs/hw/wiring.md
