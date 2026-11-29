@@ -56,7 +56,7 @@ scripts/run.sh builder-info  # ビルダーコンテナの確認
 AGENTS.md                 エージェントの入口(CLAUDE.md はこれを参照)
 docs/
   workflow.md             作法の正本
-  procedures/             手順書(start-phase / close-phase / open-pr / intake-requirement)
+  procedures/             手順書(kickoff / start-phase / close-phase / open-pr / intake-requirement)
   brief.md                最初の要求
   roadmap.md / status.md  計画と現在地
   prompts/ results/       フェーズの契約と記録
@@ -67,6 +67,7 @@ docs/
 .github/workflows/ci.yml  ステップごとに run.sh <task>(並びは ci.sh と同じ)
 scripts/run.sh            実行の唯一の窓口
 scripts/lib/builder.sh    ビルダーコンテナ呼び出し(in_builder)
+.harness/                 ハーネスのプロジェクトごとの設定(必須ファイルなど)
 facilitator/              進行役(人)専用。エージェントは読まない
 contrib/                  個人の実行環境の設定例(herdr 用指示など)
 logs/                     各タスクの最新の実行ログ(git 管理外)
