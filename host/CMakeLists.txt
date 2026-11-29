@@ -1,5 +1,6 @@
 # ホスト(Linux)用のビルド: 実行ファイル kyou-host と単体テスト host_tests(GoogleTest, ADR-0007)
-# 画面(../ui、LVGL)はまだ kyou-host から呼ばない。単体テストと画面スナップショット kyou-snapshot だけが使う
+# kyou-host は SDL のウィンドウに画面(../ui、LVGL)を出す。kyou-snapshot は画面を PNG に書く
+# SDL2 の開発用パッケージはホスト用のビルダーにある(ADR-0014)
 cmake_minimum_required(VERSION 3.16)
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../VERSION" KYOU_VERSION LIMIT_COUNT 1)
 project(kyou_host VERSION ${KYOU_VERSION} LANGUAGES C CXX)

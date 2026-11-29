@@ -114,6 +114,7 @@
 
 ## 証拠
 
+- Step 3: `scripts/run.sh run-host` のウィンドウ(黒地に白の枠と 3 行)が見えることを人が目視で確認した(2026-11-29)。スクリーンショットはなし
 - `captures/probe-lvgl-host/`: ホストの画面の PNG(2 回分、同一)
 - `captures/probe-lvgl-qemu/`: QEMU の screendump(PPM・PNG)とシリアルログ
 - `captures/probe-doc-image/`: 画像を入れた PDF とページ画像
