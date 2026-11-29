@@ -236,6 +236,11 @@ scripts/run.sh ci              # CI と同じ
 - ci.yml の最初のジョブ `areas` で `scripts/lib/ci_areas.sh` を動かし、領域を job の outputs に出す。各領域のジョブは `needs: areas` と
   `if: needs.areas.outputs.<領域> == 'true'` を付ける。`check` のジョブは常に走らせる。
   ci.yml が参照する領域が `.github/ci-areas` にあるかは `scripts/run.sh check` が検査する。
+- 最後に **`checkpoint` のジョブ**を置き、**マージ条件(必須チェック)にはこれだけを指定する**。`if: always()` で全ジョブを待ち、
+  `areas`・`check` は success、領域のジョブは success(その領域が変わっていなくて飛ばしたときだけ skipped も可)なら成功にする。
+  ほかの結果(failure、cancelled、`areas` の失敗で後ろが skipped になった場合など)は失敗にする。各ジョブの結果は run の Summary に表で出す。
+  ジョブを足したら、checkpoint の `needs` と判定の一覧にも足す(漏れは `scripts/run.sh check` がエラーにする)。
+  ジョブ名や領域を変えても、必須チェックの設定(`checkpoint`)は変えずに済む。
 - ワークフロー全体を `paths:` で飛ばさない。必須チェック(§7「リポジトリの設定」)のワークフローが走らないと、PR が待ちのまま止まる。
 - 手元の `scripts/run.sh ci` は常に全部を走らせる(CI のステップの並びと同じ)。
 
@@ -422,7 +427,7 @@ flowchart LR
 ### リポジトリの設定(人が一度だけ行う)
 - Pull Requests: 「Allow squash merging」と「Allow merge commits」を有効、「Allow rebase merging」は無効。
   「Automatically delete head branches」を有効。
-- Branch protection(または ruleset)を `main`(harness ブランチがあれば `harness` にも)に: PR を必須にし、CI(`ci`)の成功を必須にする。
+- Branch protection(または ruleset)を `main`(harness ブランチがあれば `harness` にも)に: PR を必須にし、CI の **`checkpoint` のジョブ**の成功を必須にする(§5「CI の領域」)。
 
 ---
 
