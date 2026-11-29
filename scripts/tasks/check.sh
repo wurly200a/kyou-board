@@ -106,9 +106,9 @@ if [[ -f .github/workflows/ci.yml && -f scripts/tasks/ci.sh ]]; then
   done
 fi
 
-#    ci.yml の if: が参照する領域(steps.areas.outputs.<領域>)は .github/ci-areas に定義されているか(docs/workflow.md §5「CI の領域」)
+#    ci.yml の if: が参照する領域(needs.areas.outputs.<領域> / steps.areas.outputs.<領域>)は .github/ci-areas に定義されているか(docs/workflow.md §5「CI の領域」)
 if [[ -f .github/workflows/ci.yml ]]; then
-  for a in $(grep -oE 'steps\.areas\.outputs\.[A-Za-z0-9_-]+' .github/workflows/ci.yml | sed 's/.*\.//' | sort -u); do
+  for a in $(grep -oE '(needs|steps)\.areas\.outputs\.[A-Za-z0-9_-]+' .github/workflows/ci.yml | sed 's/.*\.//' | sort -u); do
     awk -v a="$a" '!/^[[:space:]]*#/ && $1 == a {f=1} END {exit !f}' .github/ci-areas 2>/dev/null \
       || E "ci.yml uses area '$a', which is not defined in .github/ci-areas"
   done

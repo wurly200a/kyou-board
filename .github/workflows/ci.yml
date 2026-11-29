@@ -8,39 +8,57 @@ on:
   # ほかの workflow(Release など)から呼べるようにする
   workflow_call:
 
+# ジョブは領域ごと(docs/workflow.md §5「CI の領域」): areas → check と各領域のジョブ。
+# 各ジョブのステップは scripts/run.sh <task>。ジョブとステップの並び(上から)は scripts/tasks/ci.sh の steps と同じにする
+# (手元では scripts/run.sh ci が同じ並びで全部を実行する。並びの一致は scripts/run.sh check が検査する)。
 jobs:
-  ci:
+  # 変更のあった領域(.github/ci-areas)を出す。PR 以外ではすべて true
+  areas:
     runs-on: ubuntu-latest
-    # ビルダーイメージを変える場合はここ(または repository variables)で上書きする
-    env:
-      BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5
+    outputs:
+      program: ${{ steps.areas.outputs.program }}
+      doc: ${{ steps.areas.outputs.doc }}
     steps:
       # 2 = PR のマージコミットとその親(base)。ci_areas.sh が変更箇所を見るのに使う
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-
-      # 変更のあった領域(.github/ci-areas)を出す。PR 以外ではすべて true。docs/workflow.md §5「CI の領域」
-      - name: areas
-        id: areas
+      - id: areas
         run: scripts/lib/ci_areas.sh "${{ github.event_name }}" >> "$GITHUB_OUTPUT"
 
-      # 各ステップは scripts/run.sh <task>。並びは scripts/tasks/ci.sh の steps と同じにする
-      # (手元では scripts/run.sh ci が同じ並びで実行する。並びの一致は scripts/run.sh check が検査する)。
-      # ビルダーコンテナを使うステップを足したら、その前にイメージの取得を別ステップにすると時間が見やすい:
-      #   - name: pull builder image
-      #     if: steps.areas.outputs.program == 'true'
-      #     run: docker pull "$BUILDER_IMAGE"
-      # 領域に属するステップには if: を付ける(例: if: steps.areas.outputs.program == 'true')。check は常に走らせる
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: check
         run: scripts/run.sh check
-
-      - name: upload logs and captures
+      - name: upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs
-          path: |
-            logs/*.log
-            captures/
+          name: logs-check
+          path: logs/*.log
           if-no-files-found: ignore
+
+  # 領域のジョブの例(プロジェクトで足す)。ビルダーを使うタスクは同じジョブに入れる:
+  # program:
+  #   needs: areas
+  #   if: needs.areas.outputs.program == 'true'
+  #   runs-on: ubuntu-latest
+  #   env:
+  #     BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5   # scripts/lib/builder.sh の既定値と揃える
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: pull builder image
+  #       run: docker pull "$BUILDER_IMAGE"
+  #     - name: test
+  #       run: scripts/run.sh test
+  #     - name: upload logs and captures
+  #       if: always()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: logs-program
+  #         path: |
+  #           logs/*.log
+  #           captures/
+  #         if-no-files-found: ignore
