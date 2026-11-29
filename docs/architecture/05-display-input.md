@@ -25,11 +25,13 @@ state: draft
 
 ### 画面スナップショット(REQ-111)
 
-- `scripts/run.sh snapshot` が、ホストで各画面を描いて `build/doc/screens/<名前>.png`(4 倍、1bit)に書く。同じ入力からは同じバイト列。
-- 設計書の PDF(`scripts/run.sh doc`)は、生成の前に snapshot を作り、この章の画像として取り込む。
-- QEMU の画面は `sim-test` がスナップショットと画素単位で比べる。
+- `scripts/run.sh snapshot` が、ホストで各画面を描いて `docs/images/screens/<名前>.png`(4 倍、1bit)に書く。同じ入力からは同じバイト列。
+  画面を変えたら実行してコミットする(ADR-0015)。
+- CI の `snapshot-check` が、コミット済みの PNG と今のソースで描いたものをバイト単位で比べる(違えば失敗)。
+- 設計書の PDF(`scripts/run.sh doc`)は、コミット済みの PNG をこの章の画像として取り込む(ビルドは要らない)。
+- QEMU の画面は `sim-test` がコミット済みの PNG と画素単位で比べる。
 
-![仮の画面(phase03。ホストで描画、128×64 を 4 倍)](screens/placeholder.png){width=50%}
+![仮の画面(phase03。ホストで描画、128×64 を 4 倍)](../images/screens/placeholder.png){width=50%}
 
 ## 入力(ADR-0005)
 
