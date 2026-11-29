@@ -12,6 +12,16 @@ int Frame::lit_count() const {
     return n;
 }
 
+void to_ssd1306_pages(const Frame& frame, uint8_t* out) {
+    for (int page = 0; page < kHeight / 8; page++)
+        for (int x = 0; x < kWidth; x++) {
+            uint8_t v = 0;
+            for (int bit = 0; bit < 8; bit++)
+                if (frame.lit(x, page * 8 + bit)) v |= 1 << bit;
+            out[page * kWidth + x] = v;
+        }
+}
+
 namespace {
 // LVGL の I1 のバッファは先頭 8 バイトがパレット、続いて行ごとに kStride バイト(MSB が左)
 constexpr std::size_t kPaletteBytes = 8;

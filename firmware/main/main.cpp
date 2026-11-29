@@ -1,7 +1,9 @@
 #include <cstdio>
 
+#include "display_oled.hpp"
 #include "display_qemu.hpp"
 #include "esp_app_desc.h"
+#include "esp_log.h"
 #include "kyou/hello.hpp"
 #include "kyou/ui/ui.hpp"
 
@@ -10,15 +12,27 @@ extern "C" void app_main(void) {
     const esp_app_desc_t* app = esp_app_get_description();
     std::printf("%s\n", kyou::hello_message("esp32", app->version).c_str());
 
-    // 表示: QEMU の仮想パネルがあればそれを使う。実機の OLED は phase03 Step 5
+    // 表示: QEMU の仮想パネルがあればそれ、なければ実機の OLED(phase03 Step 0 の決定 5)
     static kyou::fw::QemuDisplay qemu;
-    if (!qemu.open()) {
+    static kyou::fw::OledDisplay oled;
+    kyou::ui::DisplaySink* sink = nullptr;
+    // 実機では QEMU のパネルのドライバが「qemu panel is not available」のエラーログを出す。想定どおりなので、試す間は止める
+    esp_log_level_set("lcd_qemu.rgb", ESP_LOG_NONE);
+    const bool on_qemu = qemu.open();
+    esp_log_level_set("lcd_qemu.rgb", ESP_LOG_INFO);
+    if (on_qemu) {
+        sink = &qemu;
+        std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,
+                    kyou::ui::kHeight * kyou::fw::QemuDisplay::kScale, kyou::fw::QemuDisplay::kScale);
+    } else if (oled.open()) {
+        sink = &oled;
+        std::printf("kyou-board display: oled ssd1306 i2c 0x%02x (scl=%d sda=%d)\n", oled.address(),
+                    kyou::fw::OledDisplay::kSclGpio, kyou::fw::OledDisplay::kSdaGpio);
+    } else {
         std::printf("kyou-board display: none\n");
         return;
     }
-    static kyou::ui::Ui ui(qemu);
+    static kyou::ui::Ui ui(*sink);
     ui.show_placeholder(app->version);
     ui.refresh();
-    std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,
-                kyou::ui::kHeight * kyou::fw::QemuDisplay::kScale, kyou::fw::QemuDisplay::kScale);
 }
