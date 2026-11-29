@@ -448,6 +448,8 @@ flowchart LR
 - Pull Requests: 「Allow squash merging」と「Allow merge commits」を有効、「Allow rebase merging」は無効。
   「Automatically delete head branches」を有効。
 - Branch protection(または ruleset)を `main`(harness ブランチがあれば `harness` にも)に: PR を必須にし、CI の **`checkpoint` のジョブ**の成功を必須にする(§5「CI の領域」)。
+- 設定が上と同じかは `scripts/run.sh repo-settings` で確かめる(`gh` を使う。読むだけで変更しない。CI には入れない)。
+  設定が違うと、積んだ PR の base が付け替わらずに main に入らない、といった事故になる。リポジトリを作ったときと、PR の動きがおかしいときに実行する。
 
 ---
 
