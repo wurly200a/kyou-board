@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU でファームウェアを動かし続ける(停止: scripts/run.sh stop sim)
+# desc: QEMU でファームウェアを動かし続ける(開発機では仮想パネルのウィンドウも出す。停止: scripts/run.sh stop sim)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -12,5 +12,13 @@ cleanup() { docker rm -f "$name" >/dev/null 2>&1; echo "sim: stopped"; }
 trap 'trap - EXIT; cleanup; exit 143' TERM INT
 trap cleanup EXIT
 
-BUILDER_DOCKER_OPTS="--name $name ${BUILDER_DOCKER_OPTS:-}" in_builder "$QEMU_RUN" &
+# 開発機では仮想パネルをウィンドウに出す(X の受け渡しは run-host と同じ)。画面がなければ offscreen のまま
+opts="--name $name"
+if [[ -n "${DISPLAY:-}" && -d /tmp/.X11-unix ]]; then
+  opts="$opts -e SDL_VIDEODRIVER=x11 -e LIBGL_ALWAYS_SOFTWARE=1 -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix"
+  if [[ -n "${XAUTHORITY:-}" && -f "$XAUTHORITY" ]]; then
+    opts="$opts -e XAUTHORITY=/tmp/.Xauthority -v $XAUTHORITY:/tmp/.Xauthority:ro"
+  fi
+fi
+BUILDER_DOCKER_OPTS="$opts ${BUILDER_DOCKER_OPTS:-}" in_builder "$QEMU_RUN" &
 wait $!

@@ -1,0 +1,7 @@
+# ESP-IDF の component manager が読む依存(ファームウェア。ADR-0013)。
+# LVGL の版はホストの ui/CMakeLists.txt の KYOU_LVGL_VERSION と同じにする(違えば CMake が止まる)
+dependencies:
+  idf: ">=5.5"
+  lvgl/lvgl: "~9.6.0"
+  # QEMU の仮想パネル(実機では ESP_ERR_NOT_SUPPORTED を返す。phase03 Step 0 の調査 4)
+  espressif/esp_lcd_qemu_rgb: "^1.0.2"
