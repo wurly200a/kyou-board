@@ -23,3 +23,18 @@ in_builder() {
     "$BUILDER_IMAGE" \
     bash -lc "$*"
 }
+
+# ホスト用(build-host・run-host・test)は、ビルダーに SDL2 の開発用パッケージを足した派生イメージで動かす(ADR-0014)。
+# 派生イメージは docker/builder-host/Dockerfile から毎回 docker build する(2 回目以降はキャッシュ)。
+: "${HOST_BUILDER_IMAGE:=kyou-board/builder-host:local}"
+
+host_builder_image() {
+  docker build -q --build-arg BUILDER_IMAGE="$BUILDER_IMAGE" -t "$HOST_BUILDER_IMAGE" \
+    "$REPO_ROOT/docker/builder-host" >/dev/null
+}
+
+in_host_builder() {
+  host_builder_image
+  BUILDER_IMAGE="$HOST_BUILDER_IMAGE" in_builder "$@"
+}
+
