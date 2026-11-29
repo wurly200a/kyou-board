@@ -5,8 +5,10 @@
 set -euo pipefail
 RUN="$REPO_ROOT/scripts/run.sh"
 
-steps=(check)
-# 例: steps=(check test build sim-test doc)
+# 1 行に 1 つ(並行する PR が同じ行を変えないため。docs/workflow.md §7「並行する PR の衝突を減らす」)
+steps=()
+steps+=(check)
+# 例: steps+=(test)
 
 for s in "${steps[@]}"; do
   echo "=== ci: $s"
