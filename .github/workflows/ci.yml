@@ -30,29 +30,41 @@ jobs:
       # 領域に属するステップには if: を付ける(例: if: steps.areas.outputs.program == 'true')。check は常に走らせる
       # イメージの取得(約 16GB)は別ステップにして、時間を分けて見る
       - name: pull builder image
+        if: steps.areas.outputs.program == 'true'
         run: docker pull "$BUILDER_IMAGE"
 
       - name: check
         run: scripts/run.sh check
 
       - name: test
+        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh test
 
+      # コミット済みの画面スナップショット(docs/images/screens/)が今のソースと同じか(ADR-0015)
+      - name: snapshot-check
+        if: steps.areas.outputs.program == 'true'
+        run: scripts/run.sh snapshot-check
+
       - name: build
+        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh build
 
       - name: sim-test
+        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh sim-test
 
       # 要求一覧・トレーサビリティの生成。ずれは警告だけ(失敗にしない)
       - name: trace
+        if: steps.areas.outputs.doc == 'true'
         run: scripts/run.sh trace
 
       # 設計書の PDF(文書用イメージは docker/doc/Dockerfile から作る。ADR-0012)
       - name: doc
+        if: steps.areas.outputs.doc == 'true'
         run: scripts/run.sh doc
 
       - name: upload design doc
+        if: steps.areas.outputs.doc == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: design-doc
@@ -61,6 +73,7 @@ jobs:
 
       # 書き込みに要るもの一式(esptool の引数は flasher_args.json)
       - name: upload firmware
+        if: steps.areas.outputs.program == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: firmware

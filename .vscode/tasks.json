@@ -43,6 +43,12 @@
       "problemMatcher": []
     },
     {
+      "label": "snapshot-check",
+      "type": "shell",
+      "command": "scripts/run.sh snapshot-check",
+      "problemMatcher": []
+    },
+    {
       "label": "test",
       "type": "shell",
       "command": "scripts/run.sh test",

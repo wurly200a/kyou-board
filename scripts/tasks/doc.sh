@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: アーキテクチャ設計書を book.yaml の順で 1 つの PDF にする(build/doc/kyou-board-architecture.pdf。文書用コンテナ。画面スナップショットも作って入れる)
+# desc: アーキテクチャ設計書を book.yaml の順で 1 つの PDF にする(build/doc/kyou-board-architecture.pdf。文書用コンテナ)
 set -euo pipefail
 source "$REPO_ROOT/scripts/lib/doc.sh"
 source "$REPO_ROOT/scripts/lib/trace.sh"
@@ -32,8 +32,8 @@ done
 # 章: front matter を外し、draft の章は見出しの直後に「未確定」の注記を入れる。
 # generated: true の章は trace_generate が build/doc/<file> に書いたものを使う
 trace_generate "$out"
-# 画面スナップショット(REQ-111): 章からは screens/<名前>.png で参照し、pandoc の --resource-path で build/doc から読む
-"$REPO_ROOT/scripts/tasks/snapshot.sh"
+# 画像は章のファイルからの相対パスで書く(例: ../images/screens/placeholder.png)。前処理した章は build/doc/src にあるので、
+# pandoc の --resource-path に docs/architecture を足して、元の章の場所から探させる
 inputs=()
 while IFS=$'\t' read -r file generated; do
   from="docs/architecture/$file"
@@ -51,7 +51,7 @@ while IFS=$'\t' read -r file generated; do
 done < <(doc_chapters)
 
 doc_image
-in_doc "${inputs[@]}" --metadata-file="$src/meta.yaml" --toc --resource-path=.:build/doc \
+in_doc "${inputs[@]}" --metadata-file="$src/meta.yaml" --toc --resource-path=.:docs/architecture \
   --pdf-engine=typst -V "mainfont=Noto Sans CJK JP" -V papersize=a4 -H docker/doc/header.typ \
   -o "$pdf"
 echo "pdf: $pdf ($(stat -c %s "$pdf" | numfmt --to=iec), git $git_rev)"

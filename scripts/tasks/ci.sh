@@ -5,7 +5,7 @@
 set -euo pipefail
 RUN="$REPO_ROOT/scripts/run.sh"
 
-steps=(check test build sim-test trace doc)
+steps=(check test snapshot-check build sim-test trace doc)
 
 for s in "${steps[@]}"; do
   echo "=== ci: $s"
