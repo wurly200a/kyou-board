@@ -8,72 +8,69 @@ on:
   # ほかの workflow(Release など)から呼べるようにする
   workflow_call:
 
+# ジョブは領域ごと(docs/workflow.md §5「CI の領域」、.github/ci-areas): areas → check / program / doc。
+# 変更のない領域のジョブは skipped になる。main への push・Release・手動実行では全部が走る。
+# 各ジョブのステップは scripts/run.sh <task>。ジョブとステップの並び(上から)は scripts/tasks/ci.sh の steps と同じにする
+# (手元では scripts/run.sh ci が同じ並びで全部を実行する。並びの一致は scripts/run.sh check が検査する)。
 jobs:
-  ci:
+  # 変更のあった領域を出す。PR 以外ではすべて true
+  areas:
     runs-on: ubuntu-latest
-    # ビルダーイメージを変える場合はここ(または repository variables)で上書きする
-    env:
-      BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5
+    outputs:
+      program: ${{ steps.areas.outputs.program }}
+      doc: ${{ steps.areas.outputs.doc }}
     steps:
       # 2 = PR のマージコミットとその親(base)。ci_areas.sh が変更箇所を見るのに使う
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-
-      # 変更のあった領域(.github/ci-areas)を出す。PR 以外ではすべて true。docs/workflow.md §5「CI の領域」
-      - name: areas
-        id: areas
+      - id: areas
         run: scripts/lib/ci_areas.sh "${{ github.event_name }}" >> "$GITHUB_OUTPUT"
 
-      # 各ステップは scripts/run.sh <task>。並びは scripts/tasks/ci.sh の steps と同じにする
-      # (手元では scripts/run.sh ci が同じ並びで実行する。並びの一致は scripts/run.sh check が検査する)。
-      # 領域に属するステップには if: を付ける(例: if: steps.areas.outputs.program == 'true')。check は常に走らせる
-      # イメージの取得(約 16GB)は別ステップにして、時間を分けて見る
-      - name: pull builder image
-        if: steps.areas.outputs.program == 'true'
-        run: docker pull "$BUILDER_IMAGE"
-
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: check
         run: scripts/run.sh check
+      - name: upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-check
+          path: logs/*.log
+          if-no-files-found: ignore
+
+  # プログラム: ホストの単体テスト、画面スナップショットの確認、ファームウェアのビルド、QEMU(すべてビルダーを使う)
+  program:
+    needs: areas
+    if: needs.areas.outputs.program == 'true'
+    runs-on: ubuntu-latest
+    # ビルダーイメージを変える場合はここ(または repository variables)で上書きする
+    env:
+      BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5
+    steps:
+      - uses: actions/checkout@v4
+
+      # イメージの取得(約 16GB)は別ステップにして、時間を分けて見る
+      - name: pull builder image
+        run: docker pull "$BUILDER_IMAGE"
 
       - name: test
-        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh test
 
       # コミット済みの画面スナップショット(docs/images/screens/)が今のソースと同じか(ADR-0015)
       - name: snapshot-check
-        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh snapshot-check
 
       - name: build
-        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh build
 
       - name: sim-test
-        if: steps.areas.outputs.program == 'true'
         run: scripts/run.sh sim-test
-
-      # 要求一覧・トレーサビリティの生成。ずれは警告だけ(失敗にしない)
-      - name: trace
-        if: steps.areas.outputs.doc == 'true'
-        run: scripts/run.sh trace
-
-      # 設計書の PDF(文書用イメージは docker/doc/Dockerfile から作る。ADR-0012)
-      - name: doc
-        if: steps.areas.outputs.doc == 'true'
-        run: scripts/run.sh doc
-
-      - name: upload design doc
-        if: steps.areas.outputs.doc == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: design-doc
-          path: build/doc/kyou-board-architecture.pdf
-          if-no-files-found: error
 
       # 書き込みに要るもの一式(esptool の引数は flasher_args.json)
       - name: upload firmware
-        if: steps.areas.outputs.program == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: firmware
@@ -88,8 +85,38 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs
+          name: logs-program
           path: |
             logs/*.log
             captures/
+          if-no-files-found: ignore
+
+  # 文書: 要求一覧・トレーサビリティと設計書の PDF(ビルダーは使わない。文書用イメージは docker/doc/Dockerfile。ADR-0012、ADR-0015)
+  doc:
+    needs: areas
+    if: needs.areas.outputs.doc == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ずれは警告だけ(失敗にしない)
+      - name: trace
+        run: scripts/run.sh trace
+
+      - name: doc
+        run: scripts/run.sh doc
+
+      - name: upload design doc
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-doc
+          path: build/doc/kyou-board-architecture.pdf
+          if-no-files-found: error
+
+      - name: upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-doc
+          path: logs/*.log
           if-no-files-found: ignore
