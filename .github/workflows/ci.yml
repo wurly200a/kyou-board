@@ -15,13 +15,23 @@ jobs:
     env:
       BUILDER_IMAGE: ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5
     steps:
+      # 2 = PR のマージコミットとその親(base)。ci_areas.sh が変更箇所を見るのに使う
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # 変更のあった領域(.github/ci-areas)を出す。PR 以外ではすべて true。docs/workflow.md §5「CI の領域」
+      - name: areas
+        id: areas
+        run: scripts/lib/ci_areas.sh "${{ github.event_name }}" >> "$GITHUB_OUTPUT"
 
       # 各ステップは scripts/run.sh <task>。並びは scripts/tasks/ci.sh の steps と同じにする
       # (手元では scripts/run.sh ci が同じ並びで実行する。並びの一致は scripts/run.sh check が検査する)。
       # ビルダーコンテナを使うステップを足したら、その前にイメージの取得を別ステップにすると時間が見やすい:
       #   - name: pull builder image
+      #     if: steps.areas.outputs.program == 'true'
       #     run: docker pull "$BUILDER_IMAGE"
+      # 領域に属するステップには if: を付ける(例: if: steps.areas.outputs.program == 'true')。check は常に走らせる
       - name: check
         run: scripts/run.sh check
 
