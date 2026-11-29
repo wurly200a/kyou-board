@@ -19,5 +19,6 @@ state: agreed
 | 0010 | ビルダーイメージは QEMU・GoogleTest 入りの派生 `esp-idf-v5.5-qemu` |
 | 0011 | 実機への書き込みとシリアルモニタはビルダーコンテナ内(esptool + pyserial) |
 | 0012 | 設計書の PDF エンジンは Typst(pandoc/typst + Noto CJK) |
+| 0013 | LVGL 9.6.0 の取り込み方と、表示の HAL を「1bit のフレームの出力先」にする |
 
 > この表は将来 `docs/adr/` から自動生成してよい。

@@ -1,0 +1,31 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+namespace kyou::ui {
+
+// 論理解像度(ADR-0003)。実機の OLED と同じ 128x64 の白黒
+constexpr int kWidth = 128;
+constexpr int kHeight = 64;
+constexpr int kStride = kWidth / 8;  // 1 行のバイト数
+
+// 1bit のフレームバッファ。行ごとに kStride バイト、各バイトの MSB が左。1 = 点灯(白)
+struct Frame {
+    std::array<uint8_t, kStride * kHeight> bits{};
+
+    bool lit(int x, int y) const { return (bits[y * kStride + x / 8] >> (7 - x % 8)) & 1; }
+    int lit_count() const;
+};
+
+// 表示の HAL(ADR-0002、ADR-0013)。ターゲットごとに実装する:
+//   ホストのメモリ(テスト・スナップショット)、ホストの SDL、QEMU の仮想パネル、実機の SSD1315
+class DisplaySink {
+public:
+    virtual ~DisplaySink() = default;
+    // 画面全体が描き終わるたびに呼ばれる
+    virtual void present(const Frame& frame) = 0;
+};
+
+}  // namespace kyou::ui

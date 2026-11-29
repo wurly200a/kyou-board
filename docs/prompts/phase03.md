@@ -110,3 +110,19 @@ LVGL v9 の同じ UI コードで、ホスト(SDL ウィンドウ)・QEMU(仮想
 - mermaid などの図の扱い([REQ-108](../requirements/REQ-108.md) の未確定事項のまま)
 
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する -->
+
+## Addendum 2026-11-29: Step 0 の承認
+
+人の返答(2026-11-29): 「提案通り進めてください」。Step 0 の PR(#31)は、この Addendum を足す前にマージされたため、Step 1 の PR で追記する。
+
+承認された内容(詳細は `docs/results/phase03.md`「Step 0 の結果」):
+
+1. LVGL は 9.6.0 に固定。ファームウェアは component manager、ホストは FetchContent でタグの tarball(URL と SHA256 を固定)。`lv_conf.h` は共有
+2. 表示の HAL は「128×64 の 1bit のフレームを受け取る出力先」。LVGL との接続は共通コード。LVGL の SDL ドライバは使わない
+3. SDL の開発用パッケージは、ADR-0010 のとおりビルダーの派生イメージに `libsdl2-dev` を足した新しいタグを作る(A)。builder-esp32 での作業を誰が行うかは未定(Step 3 の前に確認する)
+4. QEMU は `-display sdl`、画面のない環境では `SDL_VIDEODRIVER=offscreen`。`sim-test` は screendump とホストのスナップショットを画素単位で比べる
+5. 同じファームウェアで、起動時に QEMU の仮想パネルを試し、`ESP_ERR_NOT_SUPPORTED` なら SSD1315(I2C、SCL=GPIO22、SDA=GPIO23)。起動ログに I2C スキャン
+6. `snapshot` タスクが `build/doc/screens/<名前>.png` を出し、05 章から `--resource-path` で参照する
+7. 実機の書き込みは人の承認の後。人が OLED を見て写真を撮り、`monitor` のログを残す
+
+作業計画は Step 1〜6(分割しない)。Step の内容は results の作業計画を正とする(本文の見込みの Step と同じ並び)。
