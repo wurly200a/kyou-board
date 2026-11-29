@@ -46,3 +46,21 @@ TEST(Req111_Framebuffer, SameInputSameFrame) {
 TEST(Req111_Framebuffer, VersionIsDrawn) {
     EXPECT_NE(render_placeholder("0.1.0").bits, render_placeholder("0.2.0").bits);
 }
+
+// 実機の OLED(SSD1315)へ送るページ形式: 8 行で 1 ページ、1 バイトが縦 8 画素(LSB が上)
+TEST(Req111_Framebuffer, Ssd1306Pages) {
+    kyou::ui::Frame f;
+    auto set = [&](int x, int y) { f.bits[y * kyou::ui::kStride + x / 8] |= 0x80 >> (x % 8); };
+    set(0, 0);
+    set(0, 7);
+    set(5, 9);
+    set(127, 63);
+    uint8_t pages[kWidth * kHeight / 8] = {};
+    kyou::ui::to_ssd1306_pages(f, pages);
+    EXPECT_EQ(pages[0], 0x81);                       // (0,0) と (0,7)
+    EXPECT_EQ(pages[1 * kWidth + 5], 0x02);          // (5,9): ページ 1 の bit 1
+    EXPECT_EQ(pages[7 * kWidth + 127], 0x80);        // (127,63): ページ 7 の bit 7
+    int lit = 0;
+    for (uint8_t b : pages) lit += __builtin_popcount(b);
+    EXPECT_EQ(lit, 4);
+}

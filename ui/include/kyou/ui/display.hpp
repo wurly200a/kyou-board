@@ -19,6 +19,10 @@ struct Frame {
     int lit_count() const;
 };
 
+// SSD1306 / SSD1315 の GDDRAM の形(ページ形式)に変える。8 行で 1 ページ、各ページは kWidth バイトで、
+// 1 バイトが縦 8 画素(LSB が上)。out は kWidth * kHeight / 8 バイト
+void to_ssd1306_pages(const Frame& frame, uint8_t* out);
+
 // 表示の HAL(ADR-0002、ADR-0013)。ターゲットごとに実装する:
 //   ホストのメモリ(テスト・スナップショット)、ホストの SDL、QEMU の仮想パネル、実機の SSD1315
 class DisplaySink {
