@@ -66,7 +66,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | ~~U-5~~ | **✅ クローズ(2026-11-28、harness #5)。** ~~`docs/workflow.md` §5 の既定のビルダーイメージの記述が元のイメージのまま~~。値を書かず `scripts/lib/builder.sh` と `ci.yml` を参照する書き方にした | phase01 | — |
 | U-6 | ハーネスの改善候補: `builder-info` の QEMU の検出(今のイメージでは PATH 上にあるので実害なし) | `docs/results/phase01a.md` | 低い |
 | U-7 | [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase08 まで |
-| U-8 | **➡ phase03 へ移した(2026-11-29)。** CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り | PR #21 | phase03(画面スナップショットが文書に入るとき測り直す。回路図が入る phase04 でも測る) |
+| U-8 | **➡ phase03 へ移した(2026-11-29)。** CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り。phase03 で測り直し(#36: doc 9 秒、全体 約 5 分。増えたのは build・test の LVGL)、doc を分けても縮むのは数秒なので 1 ジョブのまま | PR #21、phase03 Step 6 | phase04(回路図が入るときに再度測る) |
 | U-9 | `doc`・`trace`・生成スクリプトを harness に移すか(ハーネスの作法だけに依存していて、他のプロジェクトでも使える) | `docs/results/phase02.md` Step 0 の決定 5 | phase02 の close で判断 |
 | U-10 | リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった | `docs/results/phase02.md`「問題・学び」 | 保留(設定の意味を人が理解してから、直すかを判断する。2026-11-29) |
 | U-11 | [REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み) | `docs/results/phase02.md` | M1 の完了時(`m1`) |
