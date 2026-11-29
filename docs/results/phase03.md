@@ -1,7 +1,7 @@
 # Phase 03 結果: 表示(LVGL を 3 ターゲットで)と画面スナップショット
 
-- 期間: 2026-11-29 〜
-- prompt: `docs/prompts/phase03.md`(Addendum の有無: なし)
+- 期間: 2026-11-29 〜 2026-11-29
+- prompt: `docs/prompts/phase03.md`(Addendum の有無: あり。Step 0 の承認、SDL の開発用パッケージの入れ方を B に変更)
 
 ## Step 0 の結果
 
@@ -94,6 +94,9 @@
 
 ## 要約
 
+- LVGL 9.6.0 の同じ画面のコード(`ui/`)で、ホスト(SDL ウィンドウ)・QEMU(仮想パネル)・実機(OLED、SSD1315)に同じ画面が出る。表示の HAL は「128×64 の 1bit のフレームの出力先」(ADR-0013)
+- `scripts/run.sh snapshot` で画面を PNG にし、設計書の PDF(6 章)に図として入る。`sim-test` は QEMU の画面とスナップショットを画素単位で比べる
+
 ## PR
 
 | Step | PR | マージ条件 |
@@ -106,31 +109,80 @@
 | Step 4 | #36 | 動作変更 |
 | Step 5 | #38 | 動作変更 |
 | Step 6 | #40 | 動作変更 + 文書 |
+| close | #41 | 文書のみ |
+
+このほか: #37(roadmap に U-13 を追加)、#39(OLED の写真の追加と、全写真の EXIF などの削除。人の指示)。
 
 ## REQ 達成状況
 
+| REQ | 結果状態 | 根拠(テスト名・確認手順・ログ) |
+|---|---|---|
+| [REQ-101](../requirements/REQ-101.md) | verified | SDL ウィンドウ: `scripts/run.sh run-host` を人が目視で確認(2026-11-29)、`Req101_SdlWindow.ShowsTheFrameScaled`(dummy ドライバで 4 倍のウィンドウの画素を読み返す)。単体テスト・run.sh のタスクは phase01a で確認済み |
+| [REQ-111](../requirements/REQ-111.md) | verified | PNG: `scripts/run.sh snapshot`(2 回で同じ sha256、`captures/phase03/step2/`)、`Req111_Png.*`、`Req111_Framebuffer.*`。PDF: `scripts/run.sh doc` の 6 章の図、CI の artifact の PDF で確認(#40、run 46209843798、6 ページに 512×256 の画像) |
+
+- 3 ターゲットで同じ画面(prompt の完了条件、ADR-0003): ホスト(SDL、人が目視)、QEMU(`sim-test` で `differing pixels 0`、`captures/sim-test/screen.png`)、実機(OLED、人が目視と写真 `docs/hw/photos/2026-11-29-01-oled-placeholder.jpg`)
+- `scripts/run.sh ci` は手元で通り、GitHub Actions も通る(#40 の run 46209843798、5 分 25 秒)
+
 ## 判断と理由
+
+- LVGL の取り込みと表示の HAL: [ADR-0013](../adr/0013-lvgl-import-display-hal.md)。LVGL の SDL ドライバは使わず、全ターゲットで同じ 1bit のフレームを HAL に渡す。そのため QEMU の画面とスナップショットが画素単位で一致する
+- ホストの SDL: [ADR-0014](../adr/0014-host-builder-sdl.md)。Step 0 では A(ビルダーの新しいタグ)を推奨して承認されたが、人の判断で B(このリポジトリの Dockerfile から実行時に派生イメージ)に変えた(prompt の Addendum)
+- QEMU は `-display sdl`(画面がなければ `SDL_VIDEODRIVER=offscreen`)。`-display none` では仮想パネルの更新が戻らない(Step 0 の調査 4)
+- QEMU と実機は同じファームウェアのまま。起動時に QEMU の仮想パネルを試し、なければ I2C をスキャンして OLED を使う
+- OLED の向きは左右・上下とも反転(推定で決め、実機で人が確認)
 
 - U-8(doc を別ジョブにするか): 測り直した(#36 の CI: 取得 115 秒、build 111 秒、test 47 秒、sim-test 10 秒、doc 9 秒、全体 約 5 分)。増えたのは LVGL のビルド(build・test)で、doc を分けても縮むのは数秒なので 1 ジョブのまま。回路図が入る phase04 で再度測る
 - 画面スナップショットは CI の独立したステップにせず、`sim-test`(比べる相手)と `doc`(取り込み)がそれぞれ `snapshot` を呼ぶ(ホストは `test` でビルド済みなので速い)
 
 ## 設計書・文書の更新
 
+- 更新: `docs/architecture/05-display-input.md`(6 章: 表示の HAL と実装、起動時の選び方、OLED、スナップショットの節と図)、`03-software.md`(ディレクトリ構成)、`08-build-test-ci.md`(タスク、ホスト用のビルダー、CI の時間)、`09-decisions.md`、[ADR-0013](../adr/0013-lvgl-import-display-hal.md)、[ADR-0014](../adr/0014-host-builder-sdl.md)、`.vscode/tasks.json`、`docs/hw/photos/`
+- 未反映(roadmap の「フェーズ未割当の課題」へ): `docs/hw/wiring.md` の「不明・未確認」の OLED の I2C アドレス(0x3C と確認済み)。phase03 の設計書更新範囲の外なので、回路図を作る phase04 で直す(U-14)
+
 ## 新規提案 REQ
+
+- なし
 
 ## 証拠
 
 - Step 5(実機、人の承認の後に書き込み): 起動ログ `kyou-board i2c scan: 0x3c` → `display: oled ssd1306 i2c 0x3c (scl=22 sda=23)`(`captures/phase03/step5/monitor-2.log`)。
-  OLED に仮の画面が正しい向き(左右・上下とも反転の設定)で出ることを人が目視と写真で確認した(2026-11-29、`captures/phase03/step5/oled-placeholder.jpg`。EXIF などを消して `docs/hw/photos/2026-11-29-01-oled-placeholder.jpg` にコミット)。
+  OLED に仮の画面が正しい向き(左右・上下とも反転の設定)で出ることを人が目視と写真で確認した(2026-11-29、`docs/hw/photos/2026-11-29-01-oled-placeholder.jpg`。EXIF などのメタデータは消してある。元は `captures/phase03/step5/oled-placeholder.jpg`)。
   wiring.md で不明だった I2C アドレスは 0x3C(プルアップ抵抗の有無は不明のまま。内部プルアップも有効にして 400kHz で動いた)
 - Step 3: `scripts/run.sh run-host` のウィンドウ(黒地に白の枠と 3 行)が見えることを人が目視で確認した(2026-11-29)。スクリーンショットはなし
+- Step 4: `captures/sim-test/screen.png`(QEMU の screendump。スナップショットと差 0 画素)
+- Step 6: `captures/phase03/step6-page-*.png`(PDF のページ画像。6 章の図)
 - `captures/probe-lvgl-host/`: ホストの画面の PNG(2 回分、同一)
 - `captures/probe-lvgl-qemu/`: QEMU の screendump(PPM・PNG)とシリアルログ
 - `captures/probe-doc-image/`: 画像を入れた PDF とページ画像
+- コミットした証拠: `docs/hw/photos/2026-11-29-01-oled-placeholder.jpg`
 - 出し直しに使うスクリプト: `scripts/tasks/probe-display.sh`、`probe-lvgl-host.sh`、`probe-lvgl-sdl.sh`、`probe-lvgl-qemu.sh`、`probe-doc-image.sh`、`scripts/probe/lvgl-host/`、`scripts/probe/lvgl-qemu/`
 
 ## 問題・学び
 
+- **#33(Step 2)が main に入らなかった**(phase02 の #16 と同じ): Step 1 のブランチに積んだ #33 が、#32 の main へのマージの 30 秒後に、base が `p03/s1-lvgl-host` のままマージされた。
+  リポジトリの設定は今も `delete_branch_on_merge=false`(2026-11-29 に `gh api` で確認)なので、base が付け替わらない。#34 として main に出し直した(U-10)
+- #32 は squash ではなくマージコミットで入った(実害なし)
+- Step 0 の承認の Addendum を、#31 のマージ前に足せなかった(phase02 と同じ)。Step 1 の PR(#32)で追記した
+- 並行する PR(#34・#35・#36)が、results の PR の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した。マージ方式に関係なく起きる(U-13)
+- **sim-test が CI でだけ不安定だった**: ファームウェアが画面を出し終えたあとでも、QEMU の screendump が真っ黒のことがあった(#36 以降の CI 約 16 回のうち 3 回。この close の #41 も)。
+  手元では 8 回とも成功。原因は画面への反映の遅れと推定(QEMU の中は未確認)。一致するまで 1 秒おきに取り直し、何回目で一致したかをログに出すようにした(#43)
+- LVGL 9.6 の CMake: 設定ファイルは `LV_BUILD_CONF_PATH`(`LV_CONF_PATH` ではない)。examples・demos・ThorVG を既定でビルドする(975 ステップ → 止めて 515)。`lv_conf.h` の include guard は `LV_CONF_H` でないと「読めていない」警告が出る
+- SDL は画面のない環境で見えないドライバ(offscreen)を選ぶことがある。明示されていなければウィンドウなしとして終わるようにした
+- 開発機は Wayland(XWayland)。コンテナに X のソケットと `XAUTHORITY` を渡せばウィンドウが出る。GPU は渡さないので `LIBGL_ALWAYS_SOFTWARE=1` で Mesa の警告を抑えた
+
 ### ハーネスの観点
 
+- PR: 11 本(prompt、Step 0〜6、Step 2 の出し直し、U-13、写真、close。最大の差分 +498 行(#31、調査用のタスクとソースを含む)、積んだ段数の最大 1)
+- マージ待ちで止まった回数: 9 回(prompt、Step 0、Step 1+2、Step 3、Step 4、Step 5、写真、Step 6、close)。長かったもの: なし
+- 承認ゲート以外で人の介入が必要だった場面: 回路図を phase04 に分ける指示(#30)、SDL の入れ方の判断の変更(A → B)、SDL ウィンドウと OLED の目視・写真、写真の EXIF の削除の指示、並行 PR の衝突とマージ方式の質問
+- 手順書どおりにいかなかった箇所: open-pr の「積む」(#33 の base が付け替わらなかった)、start-phase の Step 0 の Addendum(マージが先)、open-pr の手順 5(results の PR の表)で並行 PR が衝突し、PR 番号を書くための追加のコミットも毎回要った
+- ハーネスに反映したこと: harness #28(harness ブランチの運用を任意に、衝突時はマージ用のブランチ。U-12、main へは #29)
+- 反映しなかった改善候補: 並行 PR の衝突を減らす(U-13)、積んだ PR の base の付け替え(U-10、リポジトリの設定)。人がハーネスの改善を先に行う予定(2026-11-29)
+
 ## 次フェーズへの申し送り
+
+- phase04(回路図): kicad-cli のイメージ(U-3)。回路図が文書に入るときに CI の時間を測り直す(U-8)。wiring.md の OLED の I2C アドレスを 0x3C に直す(U-14)。
+  回路図の画像は、画面スナップショットと同じく章から `<名前>.svg` などで参照し、`doc` の `--resource-path` で `build/doc` から読める
+- 実機の OLED: SSD1315 は ESP-IDF の SSD1306 ドライバで動く(0x3C、400kHz、内部プルアップ有効)。モジュール上のプルアップ抵抗の有無は不明のまま
+- 画面レイアウト・日本語フォント([REQ-001](../requirements/REQ-001.md))は phase08。今の画面は確認用の仮の画面(`Ui::show_placeholder`)
+- [REQ-108](../requirements/REQ-108.md) のタグでの Release は `m1` で確認(U-11)。リポジトリの設定(U-10、人)
