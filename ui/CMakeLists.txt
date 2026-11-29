@@ -1,6 +1,6 @@
 # ui: LVGL v9 による画面と、表示の HAL(DisplaySink)への接続。3 ターゲットで同じコード(ADR-0003、ADR-0013)。
 #   - ホストからは普通の CMake ライブラリ kyou_ui(host/ の add_subdirectory)
-#   - ESP-IDF からのコンポーネント化は phase03 Step 4 で行う(それまではファームウェアから参照しない)
+#   - ESP-IDF からはコンポーネント(firmware/ の EXTRA_COMPONENT_DIRS)。LVGL は component manager(idf_component.yml)
 #
 # LVGL の版。ファームウェアの idf_component.yml(Step 4)と同じ版にする。
 set(KYOU_LVGL_VERSION "9.6.0")
@@ -9,7 +9,14 @@ set(KYOU_LVGL_SHA256 "b20ee3acc1bba13c62d854f9ebd62e4c51e0b443b1e0225892e86442de
 set(KYOU_UI_SRCS src/lvgl_display.cpp src/screens.cpp)
 
 if(ESP_PLATFORM)
-  message(FATAL_ERROR "ui: ESP-IDF のコンポーネント化は phase03 Step 4 で行う")
+  # idf_component.yml の LVGL の版がホストと同じか(「~9.6.0」の形で書く)
+  file(READ "${CMAKE_CURRENT_LIST_DIR}/idf_component.yml" _manifest)
+  if(NOT _manifest MATCHES "lvgl/lvgl: \"~${KYOU_LVGL_VERSION}\"")
+    message(FATAL_ERROR "ui/idf_component.yml の lvgl/lvgl は \"~${KYOU_LVGL_VERSION}\" にする(ホストと同じ版)")
+  endif()
+  # lv_conf.h(ui/)は firmware/CMakeLists.txt が全体の include パスに足す(LVGL のコンポーネントからも読むため)
+  idf_component_register(SRCS ${KYOU_UI_SRCS} INCLUDE_DIRS include REQUIRES lvgl__lvgl)
+  return()
 endif()
 
 # 設定は ui/lv_conf.h の 1 つ(ホストとファームウェアで共有する)
