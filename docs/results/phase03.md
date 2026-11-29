@@ -164,6 +164,8 @@
 - #32 は squash ではなくマージコミットで入った(実害なし)
 - Step 0 の承認の Addendum を、#31 のマージ前に足せなかった(phase02 と同じ)。Step 1 の PR(#32)で追記した
 - 並行する PR(#34・#35・#36)が、results の PR の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した。マージ方式に関係なく起きる(U-13)
+- **sim-test が CI でだけ不安定だった**: ファームウェアが画面を出し終えたあとでも、QEMU の screendump が真っ黒のことがあった(#36 以降の CI 約 16 回のうち 3 回。この close の #41 も)。
+  手元では 8 回とも成功。原因は画面への反映の遅れと推定(QEMU の中は未確認)。一致するまで 1 秒おきに取り直し、何回目で一致したかをログに出すようにした(#43)
 - LVGL 9.6 の CMake: 設定ファイルは `LV_BUILD_CONF_PATH`(`LV_CONF_PATH` ではない)。examples・demos・ThorVG を既定でビルドする(975 ステップ → 止めて 515)。`lv_conf.h` の include guard は `LV_CONF_H` でないと「読めていない」警告が出る
 - SDL は画面のない環境で見えないドライバ(offscreen)を選ぶことがある。明示されていなければウィンドウなしとして終わるようにした
 - 開発機は Wayland(XWayland)。コンテナに X のソケットと `XAUTHORITY` を渡せばウィンドウが出る。GPU は渡さないので `LIBGL_ALWAYS_SOFTWARE=1` で Mesa の警告を抑えた
