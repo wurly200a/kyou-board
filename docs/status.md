@@ -49,3 +49,11 @@
   - 目的: LVGL v9 の同じ UI コードでホスト(SDL)・QEMU・実機の OLED に画面を出す。ホストから画面の PNG を撮り、設計書の PDF に取り込む。
   - 対象 REQ: [REQ-101](requirements/REQ-101.md)(SDL ウィンドウ)、[REQ-111](requirements/REQ-111.md)。移した課題: U-8(doc を別ジョブにするかの測り直し)。
   - 次: prompt の PR が人にマージされたら、main から `p03/s0-<slug>` を切って Step 0(調査・計画)を始める。
+
+## 2026-11-29 時点(phase03 Step 0 承認)
+
+- phase03 の Step 0(#31)を承認(提案どおり)。承認内容は `docs/prompts/phase03.md` の Addendum、詳細は `docs/results/phase03.md`「Step 0 の結果」。
+  - LVGL 9.6.0 を全ターゲットで共有し、表示の HAL は 1bit のフレームの出力先。QEMU は SDL の offscreen で画面を取り、ホストのスナップショットと比べる。実機は同じファームウェアで OLED に切り替える。
+  - 作業計画は 6 Step(分割しない): 1 LVGL と HAL(ホスト)→ 2 snapshot / 3 SDL ウィンドウ → 4 QEMU → 5 実機(承認)→ 6 設計書への取り込み。
+  - 未定: SDL 入りのビルダーのタグ(builder-esp32)を誰が作るか。Step 3 の前に人に確認する。
+  - 次: Step 1(`p03/s1-lvgl-host`)の PR のマージ後、Step 2 と Step 3 を main から並べて進める。

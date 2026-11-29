@@ -1,0 +1,29 @@
+#pragma once
+
+#include <string_view>
+
+#include "kyou/ui/display.hpp"
+
+namespace kyou::ui {
+
+// LVGL の表示(I1、128x64)を 1 つ作り、描き終わった画面を DisplaySink に渡す。
+// LVGL は全体で 1 つの状態を持つので、同時に作れる Ui は 1 つだけ。
+class Ui {
+public:
+    explicit Ui(DisplaySink& sink);
+    ~Ui();
+    Ui(const Ui&) = delete;
+    Ui& operator=(const Ui&) = delete;
+
+    // 仮の画面(phase03)。3 ターゲットで同じ内容にする(ターゲット名は出さない)
+    void show_placeholder(std::string_view version);
+
+    // 変更があれば今すぐ描いて sink に渡す
+    void refresh();
+
+private:
+    struct Impl;
+    Impl* impl_;
+};
+
+}  // namespace kyou::ui
