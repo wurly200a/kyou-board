@@ -117,7 +117,7 @@
 ## 証拠
 
 - Step 5(実機、人の承認の後に書き込み): 起動ログ `kyou-board i2c scan: 0x3c` → `display: oled ssd1306 i2c 0x3c (scl=22 sda=23)`(`captures/phase03/step5/monitor-2.log`)。
-  OLED に仮の画面が正しい向き(左右・上下とも反転の設定)で出ることを人が目視と写真で確認した(2026-11-29、`captures/phase03/step5/oled-placeholder.jpg`)。
+  OLED に仮の画面が正しい向き(左右・上下とも反転の設定)で出ることを人が目視と写真で確認した(2026-11-29、`captures/phase03/step5/oled-placeholder.jpg`。EXIF などを消して `docs/hw/photos/2026-11-29-01-oled-placeholder.jpg` にコミット)。
   wiring.md で不明だった I2C アドレスは 0x3C(プルアップ抵抗の有無は不明のまま。内部プルアップも有効にして 400kHz で動いた)
 - Step 3: `scripts/run.sh run-host` のウィンドウ(黒地に白の枠と 3 行)が見えることを人が目視で確認した(2026-11-29)。スクリーンショットはなし
 - `captures/probe-lvgl-host/`: ホストの画面の PNG(2 回分、同一)
