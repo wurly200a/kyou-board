@@ -9,12 +9,32 @@ E() { echo "ERROR: $*"; err=$((err+1)); }
 W() { echo "WARN:  $*"; warn=$((warn+1)); }
 
 # 1. 必須ファイル
-for f in AGENTS.md docs/workflow.md docs/brief.md docs/roadmap.md docs/status.md \
-         docs/requirements/_template.md docs/prompts/_template.md docs/results/_template.md \
-         docs/architecture/book.yaml docs/hw/wiring.md \
-         docs/procedures/start-phase.md docs/procedures/close-phase.md docs/procedures/open-pr.md \
-         docs/procedures/intake-requirement.md; do
-  [[ -f "$f" ]] || E "missing $f"
+#    ハーネスのファイルはここに書く(どのプロジェクトでも同じ)。
+#    プロジェクトで必須にしたいファイルは .harness/required-files に 1 行に 1 つ書く(# はコメント)。
+harness_files=(
+  AGENTS.md
+  docs/workflow.md
+  docs/brief.md
+  docs/roadmap.md
+  docs/status.md
+  docs/requirements/_template.md
+  docs/prompts/_template.md
+  docs/results/_template.md
+  docs/adr/_template.md
+  docs/procedures/start-phase.md
+  docs/procedures/close-phase.md
+  docs/procedures/open-pr.md
+  docs/procedures/intake-requirement.md
+)
+project_files=()
+if [[ -f .harness/required-files ]]; then
+  while IFS= read -r line; do
+    line="${line%%#*}"; line="$(echo "$line" | xargs)"
+    [[ -n "$line" ]] && project_files+=("$line")
+  done < .harness/required-files
+fi
+for f in "${harness_files[@]}" "${project_files[@]}"; do
+  [[ -e "$f" ]] || E "missing $f"
 done
 
 fm() { # front matter の値を取得: fm <file> <key>
@@ -121,7 +141,11 @@ if [[ -f .github/workflows/ci.yml ]]; then
     /^jobs:/ { injobs = 1; next }
     injobs && /^[^ ]/ { injobs = 0 }
     injobs && match($0, /^  [A-Za-z0-9_-]+:[[:space:]]*$/) { cur = substr($0, 3); sub(/:.*/, "", cur); jobs[cur] = 1; next }
-    injobs && cur == "checkpoint" && /^    needs:/ { line = $0; sub(/^    needs:[[:space:]]*\[?/, "", line); sub(/\].*$/, "", line)
+    injobs && /^    [A-Za-z_-]+:/ { inneeds = 0 }
+    injobs && cur == "checkpoint" && inneeds && match($0, /^      -[[:space:]]*[A-Za-z0-9_-]+/) { v = $0; sub(/^      -[[:space:]]*/, "", v); sub(/[[:space:]#].*$/, "", v); needs[v] = 1; next }
+    injobs && cur == "checkpoint" && /^    needs:/ { line = $0; sub(/^    needs:[[:space:]]*/, "", line)
+      if (line == "" || line ~ /^#/) { inneeds = 1; next }
+      sub(/^\[/, "", line); sub(/\].*$/, "", line)
       n = split(line, a, /[ ,]+/); for (i = 1; i <= n; i++) if (a[i] != "") needs[a[i]] = 1 }
     injobs && cur == "checkpoint" { while (match($0, /needs\.[A-Za-z0-9_-]+\.result/)) { r = substr($0, RSTART + 6, RLENGTH - 13); res[r] = 1; $0 = substr($0, RSTART + RLENGTH) } }
     END {

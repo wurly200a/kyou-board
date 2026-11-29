@@ -67,6 +67,7 @@ docs/
 .github/workflows/ci.yml  ステップごとに run.sh <task>(並びは ci.sh と同じ)
 scripts/run.sh            実行の唯一の窓口
 scripts/lib/builder.sh    ビルダーコンテナ呼び出し(in_builder)
+.harness/                 ハーネスのプロジェクトごとの設定(必須ファイルなど)
 facilitator/              進行役(人)専用。エージェントは読まない
 contrib/                  個人の実行環境の設定例(herdr 用指示など)
 logs/                     各タスクの最新の実行ログ(git 管理外)
