@@ -12,8 +12,8 @@ flowchart TD
     start["start-phase<br/>取り込む REQ を選び、prompts/phaseXX.md を作成<br/>roadmap に prompt へのリンク → prompt の PR"]
     g1{{"人の承認<br/>(prompt の PR をマージ = 確定)"}}
     s0["Step 0: 調査・計画<br/>results/phaseXX.md に記録(Step ごとのマージ条件、大きければ分割案)→ PR"]
-    g2{{"人の承認<br/>(Addendum を足して Step 0 の PR をマージ)"}}
-    impl["Step 1..N: 実装・検証<br/>run.sh 経由、Step ごとに小さな PR → main"]
+    g2{{"人の承認<br/>(Step 0 の PR をマージ = 承認)"}}
+    impl["Step 1..N: 実装・検証<br/>Step 1 の PR の最初のコミットに承認の Addendum<br/>run.sh 経由、Step ごとに小さな PR → main"]
     close["close-phase<br/>results 確定、REQ 状態、status、roadmap に results へのリンク → close の PR"]
 
     intake -.-> start
@@ -67,7 +67,8 @@ flowchart TD
 ### 承認ゲート
 - prompt の承認(確定)と、Step 0 の後の承認の 2 回。加えて「(承認)」と付けた Step。
 - Step 0 の出力(調査結果、選択肢と推奨、作業計画、必要なら分割案)を人に提示して止まる。
-- 人の返答(承認・修正指示)は prompt の Addendum に要約して残す。
+- 人の返答(承認・修正指示)は prompt の Addendum に要約して残す。Step 0 の承認の Addendum は、Step 0 の PR のマージ後、
+  次の PR(Step 1、分割したら最初の子の prompt)の最初のコミットに入れる(`docs/procedures/start-phase.md`)。
 
 ### Addendum(追記)
 prompt 末尾に追記する。既存部分は書き換えない。
@@ -340,8 +341,8 @@ scripts/run.sh ci              # CI と同じ
 | 用途 | ブランチ | base | 中身 |
 |---|---|---|---|
 | prompt | `pXX/prompt` | main | prompt、roadmap・status・REQ の更新(start-phase) |
-| Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト、承認の Addendum |
-| Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える |
+| Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト |
+| Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える。Step 1 は最初のコミットに Step 0 の承認の Addendum |
 | close | `pXX/close` | main | close-phase の更新 |
 | ハーネス | `harness-change/<slug>` | main(harness ブランチがあれば harness) | ハーネスの変更(下の「ブランチの役割」) |
 | 取り込み | `merge/<slug>` | main | harness ブランチがあるときだけ。harness → main の衝突の解決(下の「任意: harness ブランチを持つ運用」) |
@@ -350,7 +351,7 @@ scripts/run.sh ci              # CI と同じ
 - **作るのはエージェント**(`docs/procedures/open-pr.md`)。**マージするのは人**。エージェントはマージしない。
 - 承認ゲートは PR のマージで表す。
   - prompt の PR のマージ = prompt の確定。
-  - Step 0 の PR のマージ = Step 0 の承認(人の返答を Addendum にして同じ PR に足してからマージ)。
+  - Step 0 の PR のマージ = Step 0 の承認(修正の指示はマージ前に同じ PR に反映する。承認の Addendum は次の PR に入れる)。
   - 「(承認)」の Step は、人の確認を取ってから PR にする。
 - マージ方式:
   - **作業ブランチ・`harness-change/*` → main(または harness)は Squash merge**。1 PR が main(harness)の 1 コミットになり、revert と bisect が楽。
