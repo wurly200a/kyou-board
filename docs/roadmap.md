@@ -54,10 +54,12 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 roadmap のフェーズに属さない作業(ハーネスの改善、リポジトリの設定、単発の作業)。ID は `task-YYYYMMDD-<slug>`(`docs/workflow.md` §1「フェーズ外作業」)。
 ID の脇に、prompt と results ができ次第リンクを付ける。状態はフェーズと同じ。
+「公開」はこのプロジェクト固有の列で、種類が `ハーネス` の task を harness ブランチに移したか(`—` 対象外 / `未` / 移した PR の番号)。
+移し方は `docs/harness-publishing.md`、移していないものの一覧は `scripts/run.sh harness-sync`。
 
-| ID | 目的 | 出所 | 状態 |
-|---|---|---|---|
-| task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | in-progress |
+| ID | 種類 | 目的 | 出所 | 公開 | 状態 |
+|---|---|---|---|---|---|
+| task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) | ハーネス | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | 未 | in-progress |
 
 ---
 
