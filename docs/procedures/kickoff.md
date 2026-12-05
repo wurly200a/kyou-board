@@ -52,7 +52,7 @@
    - 2 の後の文書は `kickoff/<slug>` で、`docs: kickoff ...` の PR にする(`docs/procedures/open-pr.md`)。
      大きければ分ける(例: brief と REQ → ADR と設計書の骨格 → roadmap と status)。どれもマージ条件は「文書のみ」
    - **人がマージした時点でキックオフの内容が確定**。次は `docs/procedures/start-phase.md` で phase01
-   - キックオフの状態を残したいなら、最後の PR のマージ後にタグ(例: `kickoff-v0`)を人に頼む(任意。workflow.md §7「任意: harness ブランチを持つ運用」)
+   - キックオフの状態を残したいなら、最後の PR のマージ後にタグ(例: `kickoff-v0`)を人に頼む(任意。改善の前後を比べるときに使う)
 
 ## してはいけないこと
 

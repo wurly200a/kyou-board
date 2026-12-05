@@ -1,7 +1,7 @@
 # task-YYYYMMDD-<slug>: <タイトル>
 
 - 作成日: YYYY-MM-DD
-- 種類: ハーネスの改善 / リポジトリの設定 / 調査 / 保守 / その他(<内容>)
+- 種類: ハーネス / 設定 / 調査 / 保守 / その他(roadmap の表の「種類」と同じ)
 - 出所: U-<番号> / <PR、results、会話など>
 - 関係する REQ: なし / [REQ-xxx](../requirements/REQ-xxx.md)
 
@@ -24,13 +24,13 @@
 
 <!-- 1 PR = 1 項目が基本。ハーネスの変更は harness-change/<slug>、それ以外は t/<slug>/<作業の slug> -->
 
-1. <やること>(ブランチ: `harness-change/<slug>` / `t/<slug>/<作業の slug>`、PR の base: harness / main)
+1. <やること>(ブランチ: `harness-change/<slug>` / `t/<slug>/<作業の slug>`)
    - 完了確認: `scripts/run.sh <task>` が通る / <確認手順>
 
 ## 完了条件
 
 - <何が満たされたら閉じるか>
-- 作業がすべて main に入っている(harness ブランチがあれば、harness → main の取り込みまで)
+- 作業がすべて main に入っている
 - `scripts/run.sh ci` が通る
 
 ## 範囲外
