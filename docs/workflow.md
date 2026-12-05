@@ -102,6 +102,8 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
 - **roadmap**: 「フェーズ外作業」の表に 1 行を足し、種類を書き、ID の脇に prompt と results へのリンクを付ける(§2「roadmap.md」)。
   U-番号の課題から始めたら、出所にその U-番号を書き、閉じるときに U の行をクローズして task の ID を書く。
 - **status.md**: prompt の確定時と、閉じたときに節を足す(§2「status.md」)。
+- **close**: 基本は作業の PR と別の PR で閉じる。種類がハーネスでなく、作業が 1 PR で、マージ後に確かめることがない task は、
+  作業の PR に close を含めてよい(`docs/procedures/task.md`「作業の PR に close を含める場合」)。
 
 ---
 
