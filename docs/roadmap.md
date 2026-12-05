@@ -60,6 +60,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ID | 種類 | 目的 | 出所 | 公開 | 状態 |
 |---|---|---|---|---|---|
 | task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) [results](results/task-20261205-harness-from-main.md) | ハーネス | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | #65 | done |
+| task-20261205-combine-close [prompt](prompts/task-20261205-combine-close.md) | ハーネス | ハーネス以外の task で、作業の PR に close を含めてよい条件を作法に書く | 会話(2026-12-05) | 未 | in-progress |
 
 ---
 

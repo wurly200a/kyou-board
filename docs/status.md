@@ -83,3 +83,10 @@
   - 確かめ: 各 PR で `scripts/run.sh ci`、マージ後の `harness-sync` で未移行 0。
   - 持ち越し: U-15(merge commit の設定と `repo-settings.sh` の見直し。人の判断)。
   - 次: 人の指示で、phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt を `docs/procedures/start-phase.md` で作る。
+
+## 2026-12-05 時点(task-20261205-combine-close 開始)
+
+- **task-20261205-combine-close 開始**。prompt は `docs/prompts/task-20261205-combine-close.md`。
+  - 目的: ハーネス以外の task で、作業が 1 PR でマージ後に確かめることがなければ、作業の PR に close(results・roadmap・status)を含めてよい、と作法に書く。
+  - 次: prompt の PR が人にマージされたら、main から `harness-change/combine-close` を切って task.md と workflow.md §1 に書き足す。
+  - その後: 人の指示で phase04 の prompt(前の節のとおり)。
