@@ -16,7 +16,7 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 - **契約が先、作業が後。** フェーズの作業は `docs/prompts/phaseXX.md` が人に承認され、コミットされてから始める。
   範囲が変わったら、prompt 末尾に日付付きの「追記(Addendum)」を書いてから進める。
   フェーズに属さない作業(ハーネスの改善、リポジトリの設定、単発の作業)も、契約が要るものは
-  フェーズ外作業として `docs/prompts/task-YYYYMMDD-<slug>.md` を作る(prompt・results は main にだけ置く。workflow.md §1)。
+  フェーズ外作業として `docs/prompts/task-YYYYMMDD-<slug>.md` を作る(workflow.md §1)。
 - **承認ゲート。** 各フェーズは「Step 0: 調査・計画 → 人の承認 → Step 1〜N: 実装」の順。承認前に実装しない。
   外部に影響する判断(依存追加、データ形式、ピン割り当て、外部サービス利用)は特に承認を取る。
 - **履歴は書き換えない。** `docs/prompts/` と `docs/results/` は、確定後に内容を変えない(訂正は追記)。
@@ -35,8 +35,8 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 - 新しい作業が必要になったら `scripts/tasks/<task>.sh` を追加する(規約は workflow.md)。
 - `run.sh` を経由しない直接実行は、短い確認コマンド(`ls`, `git status` 等)に限る。
 - 確認の証拠(シリアルログ、画面、写真、計測)は `captures/<名前>/` に置く(git 管理外。workflow.md §5)。
-- ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の変更は `harness-change/<slug>` で行い、フェーズの作業ブランチでは直さない。
-  `harness` ブランチがあればそこから切って harness への PR に、なければ main から切って main への PR にする(workflow.md §7)。
+- ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の変更は、main から切った `harness-change/<slug>` で行い、main への PR にする。
+  フェーズの作業ブランチでは直さない(workflow.md §7)。
 
 ## 要件と文書
 
