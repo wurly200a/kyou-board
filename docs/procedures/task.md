@@ -35,6 +35,7 @@
 - PR のタイトルの末尾に `(task-YYYYMMDD-<slug>)` を付ける(閉じるときに PR の一覧を作る材料)。PR を出す手順は `docs/procedures/open-pr.md`
 - Step 0 を書いた場合は、`docs/procedures/start-phase.md`「Step 0 を終えたとき」と同じく、results の「Step 0 の結果」を PR にして承認を待つ
 - 範囲が変わったら、prompt 末尾に Addendum を書いてから進める
+- 作業が 1 PR で済む小さな task は、作業の PR に close を含めてよい場合がある(下の「作業の PR に close を含める場合」)
 
 ## 閉じる
 
@@ -51,6 +52,20 @@
    - `docs/status.md`: 末尾に `## YYYY-MM-DD 時点(task-YYYYMMDD-<slug> 完了)` の節を足す(何ができたか、持ち越し、次にやること)
 4. コミットし(`docs: close task-YYYYMMDD-<slug>`)、`docs/procedures/open-pr.md` で PR を出す。
    タイトルの末尾に `(task-YYYYMMDD-<slug> close)` を付ける。results の確定は PR のマージ時点
+
+### 作業の PR に close を含める場合
+
+次の**すべて**を満たす task は、close の PR を別に作らず、作業の PR に close を含めてよい。
+- 種類が `ハーネス` ではない(ハーネスの変更とプロジェクトの記録を 1 つの PR に混ぜない。`docs/workflow.md` §7「ブランチの役割」)
+- 作業が 1 つの PR で済む
+- マージ後に確かめることがない(人による設定の変更、main での確認など)
+
+例: 調べた結果そのものが results になる調査、1 PR で済む保守。満たさないときや迷うときは、上の手順どおり close の PR を分ける。
+
+含めるときは、上の手順 1〜3 を作業のブランチ(`t/<slug>/<作業の slug>`)の上で行う。
+- 手順 1 の「作業の PR がすべて main に入っている」は、「この PR だけで作業が終わる」と読み替える。`scripts/run.sh ci` はこのブランチで通す
+- results の「PR」の表には、この PR を「作業と close」として書く。番号は PR を作った後に書き足して push する
+- PR のタイトルの末尾は `(task-YYYYMMDD-<slug> close)`。results の確定は PR のマージ時点
 
 ## してはいけないこと
 
