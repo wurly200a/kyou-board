@@ -74,3 +74,12 @@
   - 目的: ハーネスの変更を main に先に入れ、harness ブランチへは main の `harness:` コミットを cherry-pick で一方向に移す(harness はハーネスの公開用)。
   - 次: prompt の PR が人にマージされたら、main から `harness-change/harness-from-main` を切って作法を書き換える。その後 `harness-port/harness-from-main` で harness に移す。
   - phase04(回路図)の prompt は、この task の後に人の指示で作る。
+
+## 2026-12-05 時点(task-20261205-harness-from-main 完了)
+
+- **task-20261205-harness-from-main 完了**。詳細は `docs/results/task-20261205-harness-from-main.md`。
+  - ハーネスの変更は、ほかの作業と同じく main から切った `harness-change/<slug>` で main に入れる(#64)。harness → main の取り込みと `merge/<slug>` はなくなった。
+  - harness ブランチへの公開はこのプロジェクト固有の運用: 手順は `docs/harness-publishing.md`、移していないものは `scripts/run.sh harness-sync` と roadmap の task の表の「公開」の列(#63)。最初の移しは #65。
+  - 確かめ: 各 PR で `scripts/run.sh ci`、マージ後の `harness-sync` で未移行 0。
+  - 持ち越し: U-15(merge commit の設定と `repo-settings.sh` の見直し。人の判断)。
+  - 次: 人の指示で、phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt を `docs/procedures/start-phase.md` で作る。
