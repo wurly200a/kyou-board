@@ -58,3 +58,22 @@ main で入ったハーネスの変更だけを cherry-pick で受け取る(main
 - 過去の prompt・results・status の記述(当時の向きで書かれたもの)の書き換え。
 
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更は Addendum として末尾に追記する -->
+
+## Addendum 2026-12-05: prompt の PR(#62)での回答と、範囲の変更
+
+- 移すブランチの名前は `harness-port/<slug>` でよい(人の回答)。
+- **harness の公開はこのプロジェクト固有の運用**(人の回答)。このハーネスを使うほかのプロジェクトには不要なので、
+  harness 側(汎用の作法)には、task がハーネスの改善だと識別できること(roadmap の表の「種類」の列)までを入れ、公開の手順は入れない。
+  - やること 1 を変える: workflow.md §7 には cherry-pick での移し方を書かない。「任意: harness ブランチを持つ運用」の節、
+    `merge/<slug>`、merge commit での取り込みは消し、ハーネスの変更は常に main から切った `harness-change/<slug>` → main とする。
+    roadmap の「フェーズ外作業」の表に「種類」の列を足す(プロジェクトが列を足すときは「状態」の前に)。
+  - 公開の手順は main にだけ置く `docs/harness-publishing.md` に書く。roadmap の表の説明から指す。
+    この文書、`harness-sync`、roadmap の「公開」の列の変更は `harness:` で始めない PR にする(移す対象にしない)。
+- やること 2 は作る。管理はフェーズ外作業の一覧で行う(人の回答)。
+  - roadmap の表に、このプロジェクト固有の「公開」の列(`—` / `未` / 移した PR の番号)を足す(人の同意)。
+  - `scripts/run.sh harness-sync`(main にだけ置く)は、(1) 種類が `ハーネス` で公開が `未` の task、
+    (2) task にしなかった小さな変更も拾うため、main の `harness:` コミットのうち harness の祖先でなく、harness 側に
+    `(cherry picked from commit <hash>)` の trailer もないもの、を一覧にする(人の同意)。
+  - prompt にあった「ハーネス専用のファイルの main と harness の差」は出さない(harness 側は汎用の形に直すので、差が出続けて役に立たない)。
+- 移す単位は task ごとに 1 本の `harness-port/<task の slug>`。task にしなかった小さな変更は何件かまとめて 1 本にしてよい。
+- PR の分け方: 汎用の書き換え(`harness-change/harness-from-main`、`harness:`)と、このプロジェクト固有の部分(`t/harness-from-main/publishing`。この Addendum を含む)の 2 本にする。
