@@ -30,6 +30,9 @@
 ## 作業する
 
 - ハーネスの変更: `harness-change/<slug>` で行う(harness ブランチがあれば harness から切って harness への PR、なければ main への PR。`docs/workflow.md` §7)
+  - harness から切ったブランチには、task の prompt がない(harness は main を取り込まない)。prompt は main から読む:
+    `git show origin/main:docs/prompts/task-YYYYMMDD-<slug>.md`。**prompt・results・roadmap・status をこのブランチにコピーしたり書いたりしない**
+  - harness ブランチがあるときの順序: prompt の PR(→ main)→ `harness-change/<slug>` の PR(→ harness)→ harness → main の取り込み → close の PR(→ main)
 - それ以外: main から `t/<slug>/<作業の slug>` を切る
 - PR のタイトルの末尾に `(task-YYYYMMDD-<slug>)` を付ける(閉じるときに PR の一覧を作る材料)。PR を出す手順は `docs/procedures/open-pr.md`
 - Step 0 を書いた場合は、`docs/procedures/start-phase.md`「Step 0 を終えたとき」と同じく、results の「Step 0 の結果」を PR にして承認を待つ
