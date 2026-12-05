@@ -66,3 +66,11 @@
   - [REQ-101](requirements/REQ-101.md)・[REQ-111](requirements/REQ-111.md) は verified。CI は約 5 分(LVGL のビルドで増えた。doc は 1 ジョブのまま、U-8)。
   - 持ち越し・新しい課題: U-13(並行 PR の衝突を減らす。ハーネス)、U-14(wiring.md の I2C アドレス。phase04)、U-10(#33 でも再発。リポジトリの設定、人)。
   - 次: **人がハーネスの改善を先に行う**。phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt は、その指示があるまで作らない。
+
+## 2026-12-05 時点(task-20261205-harness-from-main 開始)
+
+- フェーズ外作業(task)の仕組みを入れた(harness #60、main へは #61)。roadmap に「フェーズ外作業」の表を足した。harness → main の取り込みは #61 を最後にする。
+- **task-20261205-harness-from-main 開始**。prompt は `docs/prompts/task-20261205-harness-from-main.md`。
+  - 目的: ハーネスの変更を main に先に入れ、harness ブランチへは main の `harness:` コミットを cherry-pick で一方向に移す(harness はハーネスの公開用)。
+  - 次: prompt の PR が人にマージされたら、main から `harness-change/harness-from-main` を切って作法を書き換える。その後 `harness-port/harness-from-main` で harness に移す。
+  - phase04(回路図)の prompt は、この task の後に人の指示で作る。

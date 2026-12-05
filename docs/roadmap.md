@@ -50,6 +50,17 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 ---
 
+## フェーズ外作業
+
+roadmap のフェーズに属さない作業(ハーネスの改善、リポジトリの設定、単発の作業)。ID は `task-YYYYMMDD-<slug>`(`docs/workflow.md` §1「フェーズ外作業」)。
+ID の脇に、prompt と results ができ次第リンクを付ける。状態はフェーズと同じ。
+
+| ID | 目的 | 出所 | 状態 |
+|---|---|---|---|
+| task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | in-progress |
+
+---
+
 ## フェーズ未割当の課題
 
 **番号を振り直さずに課題を置いておく場所。** 作業中に見つけたずれ(要件・設計・実装の不一致、文書の未反映)、
