@@ -1,16 +1,15 @@
 # 手順: PR を出す(open-pr)
 
 > きっかけ: Step(または Step の一部)が完了確認を満たしたとき。prompt を作ったとき、Step 0 の結果を書いたとき、
-> フェーズを閉じたとき(文書の PR)。フェーズ外作業(task)の prompt・作業・close。ハーネスを変えたとき(base は harness ブランチがあれば harness、なければ main)。
+> フェーズを閉じたとき(文書の PR)。フェーズ外作業(task)の prompt・作業・close。ハーネスを変えたとき。
 > 目的: main を壊さない小さな PR を出し、人がすぐマージできる状態にする。
 > 規約の正本は `docs/workflow.md`(§7 Git、§8 main を壊さずに小さく入れる)。この文書は手順だけを書く。
 
 ## 手順
 
 1. ブランチを確認する
-   - main(積む場合は前の PR のブランチ、ハーネスで harness ブランチがあれば harness)から切った、§7 の名前のブランチにいる
+   - main(積む場合は前の PR のブランチ)から切った、§7 の名前のブランチにいる
    - 古ければ base に rebase する(`git fetch origin && git rebase origin/<base>`)
-   - harness → main の取り込みはこの手順の対象外(§7「任意: harness ブランチを持つ運用」)
 2. マージ条件を確認する
    - prompt の Step(または Step 0 の作業計画)に書いたマージ条件の型(§8)のとおりになっている
    - 未完成の部分は main から到達できない(未接続、または既定で無効)。無効の裏に置いた場合は、有効にしたビルドも通る
@@ -28,7 +27,7 @@
    - タイトル: 英語。`<type>: <要約> (phaseXX step N)`。prompt・Step 0・close も `(phaseXX prompt)` `(phaseXX step 0)` `(phaseXX close)` を付ける
      (close-phase で results の「PR」の表を作る材料になる)。ハーネスは `harness: <要約>`。
      フェーズ外作業(task)は末尾に `(task-YYYYMMDD-<slug>)`、prompt と close は `(task-YYYYMMDD-<slug> prompt)` `(task-YYYYMMDD-<slug> close)` を付ける
-     (ハーネスの変更なら `harness: <要約> (task-YYYYMMDD-<slug>)`)。squash でそのまま main(harness)のコミットメッセージになる
+     (ハーネスの変更なら `harness: <要約> (task-YYYYMMDD-<slug>)`)。squash でそのまま main のコミットメッセージになる
    - 説明: **英語の節のあとに、同じ内容の日本語の節**を置く(1 行ごとに英日を混ぜない)。書く内容は
      - 何を変えたか(1〜3 行)
      - マージ条件の型と、未完成の部分がどう到達不能になっているか
@@ -75,7 +74,7 @@
 ## してはいけないこと
 
 - PR をマージする(マージは人)
-- main や harness に直接 push する
+- main に直接 push する
 - 2 段以上積む
 - CI が通らない状態でレビューを頼む
 - マージ条件に当てはまらない(main から到達できる未完成の)変更を PR にする
