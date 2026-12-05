@@ -59,7 +59,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 
 | ID | 種類 | 目的 | 出所 | 公開 | 状態 |
 |---|---|---|---|---|---|
-| task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) | ハーネス | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | 未 | in-progress |
+| task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) [results](results/task-20261205-harness-from-main.md) | ハーネス | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | #65 | done |
 
 ---
 
@@ -86,3 +86,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ~~U-12~~ | **✅ クローズ(2026-11-29、harness #28、main へは #29)。** ~~ハーネスの改善候補: harness ブランチの運用を「任意」として書き分ける。衝突があるときはマージ用のブランチで main 側で解決し、マージコミットで入れること(#12・#23 の形)を workflow.md §7 に明記する~~ | phase02 の作業中(#18・#23 の議論) | — |
 | ~~U-13~~ | **✅ クローズ(2026-11-29、harness #52、main へは #57)。** ~~ハーネスの改善候補: 並行する PR の衝突を減らす。(1) results の「PR」の表は Step ごとの PR では足さず、close でまとめて書く(open-pr.md の手順 5)。(2) CMake などで並べるソースは 1 ファイル 1 行にする。#34・#35・#36 で、results の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した(マージ方式に関係なく起きる)~~。(1) results の「PR」の表は close でまとめて書く、(2) 並べるものは 1 項目 1 行、に加えて U-番号の重なりは後からマージする側が振り直す、を workflow.md §7「並行する PR の衝突を減らす」に書いた | phase03 の作業中(#35・#36) | — |
 | U-14 | `docs/hw/wiring.md` の「不明・未確認」の OLED の I2C アドレスを 0x3C に直す(phase03 Step 5 で実機の I2C スキャンで確認。プルアップ抵抗の有無は不明のまま) | `docs/results/phase03.md` | phase04(回路図と合わせて) |
+| U-15 | ハーネスの改善候補: 汎用のハーネスでは merge commit を使わなくなった(task-20261205-harness-from-main)。workflow.md §7「リポジトリの設定」の「Allow merge commits を有効」と、`scripts/tasks/repo-settings.sh` のその確認・harness ブランチの保護の確認を見直すか | `docs/results/task-20261205-harness-from-main.md`、#64 | 人の判断。急がない |
