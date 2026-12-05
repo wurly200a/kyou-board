@@ -32,7 +32,7 @@ AI エージェント(GitHub Copilot CLI / VS Code / Claude Code など)と一�
 |---|---|---|
 | 要求(何を・なぜ) | `docs/brief.md`, `docs/requirements/` | いつでも届く・変わる |
 | 設計(今どうなっているか) | `docs/architecture/`(アーキテクチャ設計書), `docs/adr/`, `docs/hw/` | 常に「現在の正」。PDF の元 |
-| 経過記録(何をしたか) | `docs/prompts/`, `docs/results/` | 書いたら変えない履歴 |
+| 経過記録(何をしたか) | `docs/prompts/`, `docs/results/` | 書いたら変えない履歴(フェーズと、フェーズ外作業 `task-*`) |
 | 運用状態(計画と現在地) | `docs/roadmap.md`, `docs/status.md` | 計画と、今どこにいるか |
 
 要求・設計・実装はずれていて当たり前。**禁止せず、見えるようにする**。
@@ -56,10 +56,10 @@ scripts/run.sh builder-info  # ビルダーコンテナの確認
 AGENTS.md                 エージェントの入口(CLAUDE.md はこれを参照)
 docs/
   workflow.md             作法の正本
-  procedures/             手順書(kickoff / start-phase / close-phase / open-pr / intake-requirement)
+  procedures/             手順書(kickoff / start-phase / close-phase / task / open-pr / intake-requirement)
   brief.md                最初の要求
   roadmap.md / status.md  計画と現在地
-  prompts/ results/       フェーズの契約と記録
+  prompts/ results/       契約と記録(phaseXX: フェーズ、task-YYYYMMDD-<slug>: フェーズ外作業)
   requirements/           REQ-xxx.md(1 要件 1 ファイル)
   adr/                    設計判断
   architecture/           アーキテクチャ設計書(book.yaml の順に結合して PDF)

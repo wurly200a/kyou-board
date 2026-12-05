@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: ハーネスの整合チェック(必須ファイル、REQ/ADR の属性、フェーズ文書の対応、CI のステップ)
+# desc: ハーネスの整合チェック(必須ファイル、REQ/ADR の属性、フェーズ・フェーズ外作業の文書の対応、CI のステップ)
 # エラー: 作法が壊れている(CI 失敗)。警告: ずれ(見える化のみ)。
 set -uo pipefail
 cd "$REPO_ROOT"
@@ -20,11 +20,14 @@ harness_files=(
   docs/requirements/_template.md
   docs/prompts/_template.md
   docs/results/_template.md
+  docs/prompts/_template-task.md
+  docs/results/_template-task.md
   docs/adr/_template.md
   docs/procedures/start-phase.md
   docs/procedures/close-phase.md
   docs/procedures/open-pr.md
   docs/procedures/intake-requirement.md
+  docs/procedures/task.md
 )
 project_files=()
 if [[ -f .harness/required-files ]]; then
@@ -96,13 +99,38 @@ for p in docs/prompts/phase*.md; do
     W "roadmap says phase$n done but results/phase$n.md missing"
   fi
 done
+# フェーズ外作業(docs/workflow.md §1): ファイル名は task-YYYYMMDD-<slug>.md、results には prompt があること、
+#   roadmap の「フェーズ外作業」の行(先頭の列が ID)に prompt・results へのリンクがあること。
+task_re='^task-[0-9]{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$'
+for f in docs/prompts/task-*.md docs/results/task-*.md; do
+  [[ -e "$f" ]] || continue
+  [[ "$(basename "$f")" =~ $task_re ]] || E "$f: name must be task-YYYYMMDD-<slug>.md (slug: a-z, 0-9, -)"
+done
+for r in docs/results/task-*.md; do
+  [[ -e "$r" ]] || continue
+  p="docs/prompts/$(basename "$r")"
+  [[ -f "$p" ]] || E "$r exists but $p does not"
+done
+for p in docs/prompts/task-*.md; do
+  [[ -e "$p" ]] || continue
+  n="$(basename "$p" .md)"
+  row="$(roadmap_row "$n")"
+  if [[ -z "$row" ]]; then E "$p exists but roadmap has no row for $n (table フェーズ外作業)"; continue; fi
+  cell="$(echo "$row" | cut -d'|' -f2)"
+  [[ "$cell" == *"(prompts/$n.md)"* ]] || E "roadmap row $n: missing link [prompt](prompts/$n.md)"
+  if [[ -f "docs/results/$n.md" ]]; then
+    [[ "$cell" == *"(results/$n.md)"* ]] || E "roadmap row $n: missing link [results](results/$n.md)"
+  elif [[ "$row" =~ \|\ *done\ *\|\ *$ ]]; then
+    W "roadmap says $n done but results/$n.md missing"
+  fi
+done
 while IFS= read -r target; do
   [[ -f "docs/$target" ]] || E "docs/roadmap.md: broken phase link -> $target"
 done < <(sed -E 's/`[^`]*`//g' docs/roadmap.md | grep -oE '\]\((prompts|results)/[^)]*\)' | sed -E 's/^\]\(([^)#]*).*$/\1/')
 
-# 6. REQ-ID のリンク(roadmap / prompts / results)
+# 6. REQ-ID のリンク(roadmap / prompts / results。フェーズとフェーズ外作業)
 #    [REQ-xxx](<相対パス>) の形であること、リンク先が存在すること。テンプレートは対象外。
-for f in docs/roadmap.md docs/prompts/phase*.md docs/results/phase*.md; do
+for f in docs/roadmap.md docs/prompts/phase*.md docs/results/phase*.md docs/prompts/task-*.md docs/results/task-*.md; do
   [[ -e "$f" ]] || continue
   dir="$(dirname "$f")"
   while IFS= read -r target; do

@@ -23,6 +23,7 @@ flowchart TD
 ```
 
 手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`open-pr.md`、`intake-requirement.md`。
+フェーズに属さない作業は、下の「フェーズ外作業(task)」で同じ型を軽くして回す(`docs/procedures/task.md`)。
 phase01 より前に 1 回だけ、`docs/procedures/kickoff.md` で brief・REQ・ADR・roadmap・status・設計書の骨格を作る(既存の資料があれば取り込む)。
 
 フェーズは**計画と記録の単位**で、ブランチの単位ではない。main へは Step ごとの小さな PR で入れる(§7、§8)。
@@ -80,6 +81,30 @@ prompt 末尾に追記する。既存部分は書き換えない。
 - 理由: 配線の空きが足りないため
 ```
 
+### フェーズ外作業(task)
+roadmap のフェーズに属さない作業(ハーネスの改善、リポジトリの設定、単発の調査や保守)にも、契約と記録を残す。
+フェーズと同じく「契約が先、作業が後」で進め、prompt と results の 2 ファイルを作る。手順書は `docs/procedures/task.md`。
+
+- **契約を作る作業**: 次のどれかに当たるもの。当たらない小さな修正(誤字、リンク切れなど)は PR だけでよい。
+  - ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の振る舞いを変える
+  - 外部に影響する(依存の追加、リポジトリの設定、外部サービスの利用)
+  - 2 つ以上の PR にまたがる
+
+  製品の機能はフェーズ外作業にしない(REQ にしてフェーズで扱う)。
+- **ID**: `task-YYYYMMDD-<slug>`。日付は prompt を作った日、slug は英小文字・数字・`-`。
+  連番にしないのは、並行する PR で番号が重ならないようにするため(§7「並行する PR の衝突を減らす」)。
+- **ファイル**: フェーズと同じディレクトリに、ID をファイル名にして置く。
+  `docs/prompts/task-YYYYMMDD-<slug>.md`、`docs/results/task-YYYYMMDD-<slug>.md`。
+  テンプレートは `docs/prompts/_template-task.md`、`docs/results/_template-task.md`。確定と Addendum の決まりはフェーズと同じ。
+- **置き場所は main だけ**。harness ブランチを持つ運用でも、task の prompt・results は harness に入れない
+  (harness にはプロジェクト固有の記録を入れない。§7「任意: harness ブランチを持つ運用」)。
+  ハーネスの変更そのものは、いつもどおり `harness-change/<slug>` で入れる(harness ブランチがあれば harness → main の取り込みまで)。
+- **承認ゲート**: prompt の PR のマージ(確定)が承認。Step 0 は既定では置かない。
+  調べてから決めることがある場合だけ prompt に Step 0 を書き、フェーズと同じく Step 0 の PR のマージを承認とする。
+- **roadmap**: 「フェーズ外作業」の表に 1 行を足し、ID の脇に prompt と results へのリンクを付ける(§2「roadmap.md」)。
+  U-番号の課題から始めたら、出所にその U-番号を書き、閉じるときに U の行をクローズして task の ID を書く。
+- **status.md**: prompt の確定時と、閉じたときに節を足す(§2「status.md」)。
+
 ---
 
 ## 2. 文書の4分類と更新ルール
@@ -88,7 +113,7 @@ prompt 末尾に追記する。既存部分は書き換えない。
 |---|---|---|---|
 | 要求 | `docs/brief.md`, `docs/requirements/` | いつでも | 状態・内容とも更新可(履歴は本文末に追記) |
 | 設計 | `docs/architecture/`, `docs/adr/`, `docs/hw/` | 必要時(フェーズと非同期でよい) | architecture/hw は更新可。ADR は置き換え時に新 ADR |
-| 経過記録 | `docs/prompts/`, `docs/results/` | フェーズ開始・終了時 | 確定後は不可(追記のみ) |
+| 経過記録 | `docs/prompts/`, `docs/results/` | フェーズ・フェーズ外作業の開始・終了時 | 確定後は不可(追記のみ) |
 | 運用状態 | `docs/roadmap.md`, `docs/status.md` | フェーズ境界・随時 | roadmap は更新可。status は節を末尾に足し、過去の節は書き換えない |
 
 ### roadmap.md
@@ -103,6 +128,13 @@ prompt 末尾に追記する。既存部分は書き換えない。
     (Step 0 の結果を書いたとき、または close-phase)に付ける。
   - 分割した親の行(`01`)は親の prompt・results に、子の行(`01a`)は子のものにリンクする。
   - `scripts/run.sh check` が、ファイルがあるのにリンクがないもの、リンク先が無いものをエラーにする。
+- フェーズの後、「フェーズ未割当の課題」の前に **「フェーズ外作業」** の表を置く(最初の task を作るときに足す。§1「フェーズ外作業」)。
+  ID の脇のリンクと状態はフェーズの行と同じ。check も同じく検査する。
+  ```markdown
+  | ID | 目的 | 出所 | 状態 |
+  |---|---|---|---|
+  | task-20261205-offphase-work [prompt](prompts/task-20261205-offphase-work.md) [results](results/task-20261205-offphase-work.md) | ... | U-15 | done |
+  ```
 - 末尾に **「フェーズ未割当の課題」** の表(`| # | 課題 | 出所 | 温度感 |`)を置く。
   - フェーズに割り当てていない課題、作業中に見つけたずれ(要件・設計・実装の不一致、文書の未反映)、未確定事項、ハーネスの改善候補を `U-<番号>` で積む。
   - 番号は最大番号 + 1。並行する PR で同じ番号を取ったら、**後からマージする側が rebase のときに振り直す**
@@ -112,7 +144,7 @@ prompt 末尾に追記する。既存部分は書き換えない。
   - 「出所」は見つけた場所(results、REQ、ADR、PR など)。「温度感」はいつまでに・何の前に扱うか。
 
 ### REQ-ID はリンクで書く
-- `docs/roadmap.md`、`docs/prompts/phase*.md`、`docs/results/phase*.md` では、REQ-ID を要件ファイルへのリンクで書く。
+- `docs/roadmap.md`、`docs/prompts/`・`docs/results/` の `phase*.md` と `task-*.md` では、REQ-ID を要件ファイルへのリンクで書く。
   roadmap からは `[REQ-101](requirements/REQ-101.md)`、prompts / results からは `[REQ-101](../requirements/REQ-101.md)`。
 - 範囲や省略(`REQ-101〜106`、`REQ-101, 102`)は使わず、1 件ずつリンクにする。
 - `scripts/run.sh check` が、リンクになっていない REQ-ID と、リンク先が無いものをエラーにする。
@@ -121,7 +153,7 @@ prompt 末尾に追記する。既存部分は書き換えない。
 - 見出しは `# 現在地`。その下に **`## YYYY-MM-DD 時点(<出来事>)` の節を、末尾に足していく**(例: `## 2026-12-05 時点(phase03 完了)`)。
 - **日付ごとの節は当時のスナップショットで、書き換えない**(誤りは新しい節で訂正する)。最新の現在地は末尾の節。
 - 節を足すとき: フェーズを始めたとき(prompt の確定)、Step 0 が承認されたとき、フェーズを閉じたとき、
-  計画が変わったとき・ブロッカーが生じたとき。**PR ごと・Step ごとには足さない**(進み具合は PR で分かる)。
+  フェーズ外作業を始めたとき・閉じたとき、計画が変わったとき・ブロッカーが生じたとき。**PR ごと・Step ごとには足さない**(進み具合は PR で分かる)。
 - 節の中身(箇条書き。詳細は results に任せて、要点だけ):
   ```markdown
   ## 2026-12-05 時点(phase03 完了)
@@ -348,6 +380,7 @@ scripts/run.sh ci              # CI と同じ
 | Step 0 | `pXX/s0-<slug>` | main | Step 0 の results、調査用のスクリプト |
 | Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える。Step 1 は最初のコミットに Step 0 の承認の Addendum |
 | close | `pXX/close` | main | close-phase の更新 |
+| フェーズ外作業 | `t/<slug>/prompt`、`t/<slug>/<作業の slug>`、`t/<slug>/close` | main | task の prompt、作業(ハーネス以外)、results(§1「フェーズ外作業」。`<slug>` は ID の slug) |
 | ハーネス | `harness-change/<slug>` | main(harness ブランチがあれば harness) | ハーネスの変更(下の「ブランチの役割」) |
 | 取り込み | `merge/<slug>` | main | harness ブランチがあるときだけ。harness → main の衝突の解決(下の「任意: harness ブランチを持つ運用」) |
 
@@ -367,7 +400,7 @@ scripts/run.sh ci              # CI と同じ
 並行する PR は、マージ方式に関係なく、同じ行を変えると衝突する。衝突しやすい場所を、作法の側で避ける。
 - **フェーズの記録に PR 番号を書き戻さない**。results の「PR」の表は close-phase でまとめて書く
   (材料は `gh pr list --state merged --search "phaseXX in:title"`。そのため PR タイトルに `(phaseXX step N)` を必ず付ける)。
-  PR 番号を書くためだけのコミットは作らない。
+  PR 番号を書くためだけのコミットは作らない。フェーズ外作業も同じ(PR タイトルに `(task-YYYYMMDD-<slug>)` を付け、閉じるときにまとめて書く)。
 - **並べるものは 1 項目 1 行**(§5「ディレクトリの置き方」)。
 - **roadmap の課題番号(U-番号)が重なったら、後からマージする側が振り直す**(§2「roadmap.md」)。
   番号を取った PR は早めにマージしてもらう。
@@ -433,6 +466,7 @@ flowchart LR
 | `merge/<slug>` | harness を main に取り込むときの衝突の解決。`origin/main` から切る | → main(PR、merge commit) |
 
 - **harness には、フェーズの成果物を入れない**(prompt・results・コード・REQ の状態の変化・status の更新)。
+  ハーネスの改善のフェーズ外作業でも、task の prompt・results は main にだけ置く(§1「フェーズ外作業」)。
 - フェーズの作業中に気づいた場合は、`git worktree add -b harness-change/<slug> ../<repo>-harness origin/harness` で開いて直し、
   harness への PR → harness → main の PR → 作業ブランチを main に rebase、の順に取り込む。
 - フェーズの経験から出た改善でも、中身が「始める前に整っているべき作法」なら harness に入れてよい。

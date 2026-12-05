@@ -1,7 +1,7 @@
 # 手順: PR を出す(open-pr)
 
 > きっかけ: Step(または Step の一部)が完了確認を満たしたとき。prompt を作ったとき、Step 0 の結果を書いたとき、
-> フェーズを閉じたとき(文書の PR)。ハーネスを変えたとき(base は harness ブランチがあれば harness、なければ main)。
+> フェーズを閉じたとき(文書の PR)。フェーズ外作業(task)の prompt・作業・close。ハーネスを変えたとき(base は harness ブランチがあれば harness、なければ main)。
 > 目的: main を壊さない小さな PR を出し、人がすぐマージできる状態にする。
 > 規約の正本は `docs/workflow.md`(§7 Git、§8 main を壊さずに小さく入れる)。この文書は手順だけを書く。
 
@@ -20,13 +20,15 @@
    - 1 つの PR に、無関係な変更(ついでの修正、フォーマット)を混ぜない
 4. `scripts/run.sh ci` を実行し、`logs/ci.log` で成功を確認する(失敗なら PR にしない)
 5. フェーズの記録は PR ごとには更新しない
-   - results の「PR」の表は close-phase でまとめて書く(PR 番号を書き戻すコミットは作らない。`docs/workflow.md` §7「並行する PR の衝突を減らす」)
+   - results の「PR」の表は close-phase(フェーズ外作業は task の close)でまとめて書く(PR 番号を書き戻すコミットは作らない。`docs/workflow.md` §7「並行する PR の衝突を減らす」)
    - status.md も PR ごとには更新しない(節を足すのはフェーズの境界など。`docs/workflow.md` §2「status.md」)
    - roadmap に課題(U-番号)を足した場合、先にマージされた PR と番号が重なっていれば rebase のときに振り直す
 6. push して PR を作る
    - `git push -u origin <ブランチ>`
    - タイトル: 英語。`<type>: <要約> (phaseXX step N)`。prompt・Step 0・close も `(phaseXX prompt)` `(phaseXX step 0)` `(phaseXX close)` を付ける
-     (close-phase で results の「PR」の表を作る材料になる)。ハーネスは `harness: <要約>`。squash でそのまま main(harness)のコミットメッセージになる
+     (close-phase で results の「PR」の表を作る材料になる)。ハーネスは `harness: <要約>`。
+     フェーズ外作業(task)は末尾に `(task-YYYYMMDD-<slug>)`、prompt と close は `(task-YYYYMMDD-<slug> prompt)` `(task-YYYYMMDD-<slug> close)` を付ける
+     (ハーネスの変更なら `harness: <要約> (task-YYYYMMDD-<slug>)`)。squash でそのまま main(harness)のコミットメッセージになる
    - 説明: **英語の節のあとに、同じ内容の日本語の節**を置く(1 行ごとに英日を混ぜない)。書く内容は
      - 何を変えたか(1〜3 行)
      - マージ条件の型と、未完成の部分がどう到達不能になっているか

@@ -6,7 +6,7 @@
 ## セッション開始時に必ず読む
 
 1. `docs/status.md` の末尾の節 — 今どのフェーズの、どの段階にいるか(オープン中の PR は `gh pr list`)
-2. 進行中フェーズの `docs/prompts/phaseXX.md` — 今回の契約
+2. 進行中フェーズの `docs/prompts/phaseXX.md`(フェーズ外作業なら `docs/prompts/task-YYYYMMDD-<slug>.md`)— 今回の契約
 3. 必要に応じて `docs/workflow.md`, `docs/roadmap.md`
 
 status.md と prompt だけで次の作業が分からない場合は、推測で進めずに人に確認する。
@@ -15,6 +15,8 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 
 - **契約が先、作業が後。** フェーズの作業は `docs/prompts/phaseXX.md` が人に承認され、コミットされてから始める。
   範囲が変わったら、prompt 末尾に日付付きの「追記(Addendum)」を書いてから進める。
+  フェーズに属さない作業(ハーネスの改善、リポジトリの設定、単発の作業)も、契約が要るものは
+  フェーズ外作業として `docs/prompts/task-YYYYMMDD-<slug>.md` を作る(prompt・results は main にだけ置く。workflow.md §1)。
 - **承認ゲート。** 各フェーズは「Step 0: 調査・計画 → 人の承認 → Step 1〜N: 実装」の順。承認前に実装しない。
   外部に影響する判断(依存追加、データ形式、ピン割り当て、外部サービス利用)は特に承認を取る。
 - **履歴は書き換えない。** `docs/prompts/` と `docs/results/` は、確定後に内容を変えない(訂正は追記)。
@@ -53,6 +55,7 @@ status.md と prompt だけで次の作業が分からない場合は、推測�
 | 「次のフェーズを始めて」「phaseXX を開始」、Step 0 を終えたとき | `docs/procedures/start-phase.md` |
 | 「フェーズを閉じて」「phaseXX 完了」 | `docs/procedures/close-phase.md` |
 | Step を終えたとき、prompt・Step 0・close の文書やハーネスの変更をコミットしたとき、「PR にして」 | `docs/procedures/open-pr.md` |
+| 「単発でこれをやりたい」「ハーネスを改善したい」など、フェーズに属さない作業を始める・閉じるとき | `docs/procedures/task.md` |
 | 「こういう機能がほしい」「要件を追加」、作業中に新しい要求に気づいたとき | `docs/procedures/intake-requirement.md` |
 
 ## 読まないもの
