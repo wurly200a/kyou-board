@@ -96,12 +96,10 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
 - **ファイル**: フェーズと同じディレクトリに、ID をファイル名にして置く。
   `docs/prompts/task-YYYYMMDD-<slug>.md`、`docs/results/task-YYYYMMDD-<slug>.md`。
   テンプレートは `docs/prompts/_template-task.md`、`docs/results/_template-task.md`。確定と Addendum の決まりはフェーズと同じ。
-- **置き場所は main だけ**。harness ブランチを持つ運用でも、task の prompt・results は harness に入れない
-  (harness にはプロジェクト固有の記録を入れない。§7「任意: harness ブランチを持つ運用」)。
-  ハーネスの変更そのものは、いつもどおり `harness-change/<slug>` で入れる(harness ブランチがあれば harness → main の取り込みまで)。
+- **ハーネスの改善**: roadmap の表の「種類」を `ハーネス` にする。ハーネスの変更そのものは `harness-change/<slug>` で main に入れる(§7「ブランチの役割」)。
 - **承認ゲート**: prompt の PR のマージ(確定)が承認。Step 0 は既定では置かない。
   調べてから決めることがある場合だけ prompt に Step 0 を書き、フェーズと同じく Step 0 の PR のマージを承認とする。
-- **roadmap**: 「フェーズ外作業」の表に 1 行を足し、ID の脇に prompt と results へのリンクを付ける(§2「roadmap.md」)。
+- **roadmap**: 「フェーズ外作業」の表に 1 行を足し、種類を書き、ID の脇に prompt と results へのリンクを付ける(§2「roadmap.md」)。
   U-番号の課題から始めたら、出所にその U-番号を書き、閉じるときに U の行をクローズして task の ID を書く。
 - **status.md**: prompt の確定時と、閉じたときに節を足す(§2「status.md」)。
 
@@ -130,11 +128,13 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
   - `scripts/run.sh check` が、ファイルがあるのにリンクがないもの、リンク先が無いものをエラーにする。
 - フェーズの後、「フェーズ未割当の課題」の前に **「フェーズ外作業」** の表を置く(最初の task を作るときに足す。§1「フェーズ外作業」)。
   ID の脇のリンクと状態はフェーズの行と同じ。check も同じく検査する。
+  「種類」は `ハーネス` / `設定` / `調査` / `保守` / `その他`。
   ```markdown
-  | ID | 目的 | 出所 | 状態 |
-  |---|---|---|---|
-  | task-20261205-offphase-work [prompt](prompts/task-20261205-offphase-work.md) [results](results/task-20261205-offphase-work.md) | ... | U-15 | done |
+  | ID | 種類 | 目的 | 出所 | 状態 |
+  |---|---|---|---|---|
+  | task-20261205-offphase-work [prompt](prompts/task-20261205-offphase-work.md) [results](results/task-20261205-offphase-work.md) | ハーネス | ... | U-15 | done |
   ```
+  - プロジェクトで列を足すときは「状態」より前に足す(check は最後の列を状態として読む)。
 - 末尾に **「フェーズ未割当の課題」** の表(`| # | 課題 | 出所 | 温度感 |`)を置く。
   - フェーズに割り当てていない課題、作業中に見つけたずれ(要件・設計・実装の不一致、文書の未反映)、未確定事項、ハーネスの改善候補を `U-<番号>` で積む。
   - 番号は最大番号 + 1。並行する PR で同じ番号を取ったら、**後からマージする側が rebase のときに振り直す**
@@ -381,8 +381,7 @@ scripts/run.sh ci              # CI と同じ
 | Step N | `pXX/sN-<slug>` | main(積むときは前の PR のブランチ) | その Step の実装・テスト・文書。Step 内で分けたら slug を変える。Step 1 は最初のコミットに Step 0 の承認の Addendum |
 | close | `pXX/close` | main | close-phase の更新 |
 | フェーズ外作業 | `t/<slug>/prompt`、`t/<slug>/<作業の slug>`、`t/<slug>/close` | main | task の prompt、作業(ハーネス以外)、results(§1「フェーズ外作業」。`<slug>` は ID の slug) |
-| ハーネス | `harness-change/<slug>` | main(harness ブランチがあれば harness) | ハーネスの変更(下の「ブランチの役割」) |
-| 取り込み | `merge/<slug>` | main | harness ブランチがあるときだけ。harness → main の衝突の解決(下の「任意: harness ブランチを持つ運用」) |
+| ハーネス | `harness-change/<slug>` | main | ハーネスの変更(下の「ブランチの役割」) |
 
 ### PR の作り方とマージ
 - **作るのはエージェント**(`docs/procedures/open-pr.md`)。**マージするのは人**。エージェントはマージしない。
@@ -391,8 +390,7 @@ scripts/run.sh ci              # CI と同じ
   - Step 0 の PR のマージ = Step 0 の承認(修正の指示はマージ前に同じ PR に反映する。承認の Addendum は次の PR に入れる)。
   - 「(承認)」の Step は、人の確認を取ってから PR にする。
 - マージ方式:
-  - **作業ブランチ・`harness-change/*` → main(または harness)は Squash merge**。1 PR が main(harness)の 1 コミットになり、revert と bisect が楽。
-  - harness ブランチがあるとき: **harness → main と `merge/*` → main は Create a merge commit**。harness の履歴を main の祖先に保つため(squash すると、次の取り込みで同じ変更が衝突する)。
+  - **作業ブランチ・`harness-change/*` → main は Squash merge**。1 PR が main の 1 コミットになり、revert と bisect が楽。
 - マージ後のブランチは消す(GitHub の自動削除を使う)。
 - マージを待たせない。PR が溜まると、結局ブランチが長くなる。目安: CI が通った PR はその日のうちにマージかコメント。
 
@@ -422,68 +420,25 @@ scripts/run.sh ci              # CI と同じ
 
 ### ブランチの役割
 
-基本は **main と短命の作業ブランチだけ**で進める。ハーネスの変更も main への普通の PR にする。
-キックオフの状態を別に保ちたいプロジェクトは、任意で `harness` ブランチを持つ(下の「任意: harness ブランチを持つ運用」)。
-どちらの運用かは、`harness` ブランチがあるか(`git ls-remote --heads origin harness`)で決まる。
+**main と短命の作業ブランチだけ**で進める。ハーネスの変更も main への普通の PR にする。
 
 | ブランチ | 中身 | 取り込む向き |
 |---|---|---|
 | `main` | プロジェクトの本線。PR・CI・Release の基準 | → 作業ブランチ(切る・rebase の土台) |
-| `pXX/...` | 1 つの PR 分の作業 | main に **rebase** して追従する(main をマージしない)。→ main(PR、squash) |
-| `harness-change/<slug>` | ハーネスの 1 つの変更 | → main(PR、squash)。harness ブランチがあれば → harness |
+| `pXX/...`、`t/...` | 1 つの PR 分の作業 | main に **rebase** して追従する(main をマージしない)。→ main(PR、squash) |
+| `harness-change/<slug>` | ハーネスの 1 つの変更。main から切る | → main(PR、squash) |
 
 - **ハーネスの変更は `harness-change/<slug>` で行う**。タイトル(= コミットメッセージ)は `harness:` で始める。
   フェーズの作業ブランチでは直さない(ハーネスの変更とフェーズの成果物を 1 つの PR に混ぜない)。
   フェーズの作業中に気づいた場合は、`git worktree add -b harness-change/<slug> ../<repo>-harness origin/main`
   で別のディレクトリに開いて直し、マージされたら作業ブランチを main に rebase する。
-
-### 任意: harness ブランチを持つ運用
-
-`harness` ブランチに、キックオフの状態とハーネスの改善だけを保つ運用。
-harness だけを checkout すれば phase01 から試運転をやり直せ、ハーネスを他のプロジェクトに持ち出しやすい。
-その代わり、取り込みの PR(harness → main)が 1 本増え、両方で触るファイルの衝突を解決する手間がかかる。
-
-```mermaid
-flowchart LR
-    HC["harness-change/slug<br/>ハーネスの変更"]
-    H["harness<br/>キックオフの状態 + ハーネスの改善"]
-    MG["merge/slug<br/>取り込み(衝突の解決)"]
-    M["main<br/>本線(常に CI が通る。Release の基準)"]
-    W["pXX/sN-slug<br/>短命の作業ブランチ(PR ごと)"]
-    HC -- "PR(squash)" --> H
-    H -- "PR(merge commit)" --> M
-    H -. "衝突があるとき" .-> MG
-    MG -- "PR(merge commit)" --> M
-    M -- "切る / rebase の土台" --> W
-    W -- "PR(squash)" --> M
-    M -. "取り込まない" .-x H
-```
-
-| ブランチ | 中身 | 取り込む向き |
-|---|---|---|
-| `harness` | キックオフの状態(brief、REQ、ADR、roadmap、設計書の骨格)と、ハーネス(作法・手順書・テンプレート・run.sh・check・CI)の改善 | → main(PR、merge commit) |
-| `harness-change/<slug>` | ハーネスの 1 つの変更。`origin/harness` から切る | → harness(PR、squash) |
-| `merge/<slug>` | harness を main に取り込むときの衝突の解決。`origin/main` から切る | → main(PR、merge commit) |
-
-- **harness には、フェーズの成果物を入れない**(prompt・results・コード・REQ の状態の変化・status の更新)。
-  ハーネスの改善のフェーズ外作業でも、task の prompt・results は main にだけ置く(§1「フェーズ外作業」)。
-- フェーズの作業中に気づいた場合は、`git worktree add -b harness-change/<slug> ../<repo>-harness origin/harness` で開いて直し、
-  harness への PR → harness → main の PR → 作業ブランチを main に rebase、の順に取り込む。
-- フェーズの経験から出た改善でも、中身が「始める前に整っているべき作法」なら harness に入れてよい。
-- **取り込みは harness → main の一方向**。main から harness へは取り込まない。
-- harness → main の取り込み:
-  - 衝突がなければ、`harness` を head、`main` を base にした PR にする。
-  - **衝突があれば、main 側で解決する**。`origin/main` から `merge/<slug>` を切り、`git merge origin/harness` で衝突を解決してコミットし
-    (マージコミット。rebase や squash にしない)、`merge/<slug>` → main の PR にする。harness 側はキックオフの内容のまま残す。
-    両方で触るファイル(roadmap.md、status.md、ci.sh など)で起きやすい。
-  - どちらの PR も「Create a merge commit」でマージする(squash すると harness の履歴が main の祖先にならず、次の取り込みで同じ変更が衝突する)。
-    PR の説明に、取り込む harness の PR 番号と、衝突をどう解決したかを書く。
-- タグ `kickoff-v0` は最初のキックオフ(ハーネス改善前)。改善の前後を比べるときに使う。
+- ハーネスの変更には、プロジェクト固有の内容(REQ、U-番号、このプロジェクトのファイル名など)を混ぜない。例は汎用に書く
+  (ハーネスをほかのプロジェクトに持ち出すときに、そのまま使えるようにするため)。
 
 ### リポジトリの設定(人が一度だけ行う)
 - Pull Requests: 「Allow squash merging」と「Allow merge commits」を有効、「Allow rebase merging」は無効。
   「Automatically delete head branches」を有効。
-- Branch protection(または ruleset)を `main`(harness ブランチがあれば `harness` にも)に: PR を必須にし、CI の **`checkpoint` のジョブ**の成功を必須にする(§5「CI の領域」)。
+- Branch protection(または ruleset)を `main`(ほかに保護するブランチがあればそれにも)に: PR を必須にし、CI の **`checkpoint` のジョブ**の成功を必須にする(§5「CI の領域」)。
 - 設定が上と同じかは `scripts/run.sh repo-settings` で確かめる(`gh` を使う。読むだけで変更しない。違いは警告で出す。CI には入れない)。
   設定が違うと、積んだ PR の base が付け替わらずに main に入らない、といった事故になる。リポジトリを作ったときと、PR の動きがおかしいときに実行する。
 

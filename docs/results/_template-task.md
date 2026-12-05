@@ -17,11 +17,10 @@
 
 <!-- 閉じるときにまとめて書く。材料: gh pr list --state merged --search "task-YYYYMMDD-<slug> in:title" -->
 
-| 内容 | PR | base |
-|---|---|---|
-| prompt | #<番号> | main |
-| <やること> | #<番号> | harness / main |
-| harness → main の取り込み | #<番号> | main |
+| 内容 | PR |
+|---|---|
+| prompt | #<番号> |
+| <やること> | #<番号> |
 
 ## 判断と理由
 
