@@ -13,7 +13,7 @@
    - 一覧と、取り込み方の案(下の 3〜6)を人に示し、合意してから進む。分からないことは「不明」のままでよい(推測で埋めない)
 2. ハーネスを入れる(ハーネスがまだないリポジトリのとき)
    - 参照元のハーネス(作法・手順書・テンプレート・`scripts/run.sh`・`scripts/tasks/check.sh`・`ci.sh`・CI)を持ってくる。
-     参照元の題材(brief、REQ、ADR、設計書、roadmap・status の中身、`facilitator/` の中身)は持ってこない
+     参照元の題材(README、brief、REQ、ADR、設計書、roadmap・status の中身、`facilitator/` の中身)は持ってこない(README はプロジェクトのもの。`docs/workflow.md` §2「README.md」)
    - プロジェクトに合わせる:
      - `.harness/required-files`: このプロジェクトで必須にするファイル(なければ空)
      - `.github/ci-areas`: 最初は `all`(`.github/`、`scripts/`)と、今ある領域だけ(例: `doc docs/`)。ソースや統合するリポジトリが入ったら足す
@@ -23,9 +23,11 @@
    - 人に `scripts/run.sh repo-settings` を実行してもらい、違いがあれば設定を頼む(workflow.md §7「リポジトリの設定」)
    - 既存の資料があるリポジトリに入れる場合は、`contrib/harness-adoption/harness-adoption.md` を導入先にコピーし、前提を埋めて使ってよい
    - ここまでで 1 つの PR にする(`harness-change/import`、マージ条件は「機械的変更」。PR 説明に参照元のコミットと、変えた箇所の一覧)
-3. brief を書く(`docs/brief.md`)
+3. brief と README を書く(`docs/brief.md`、`README.md`)
    - 何を・なぜ・誰のため・制約・最初のゴール。人の言葉と既存の資料から書き、出どころを書く
    - 既存の資料から読み取ったことで確かでないものは「推定」と書く
+   - `README.md` を書く: brief から製品の説明を短く書き、`AGENTS.md` と `docs/workflow.md` へのリンクを置く。
+     ハーネスの説明(文書の分類、実行の窓口、ディレクトリ)は書かない(`docs/workflow.md` §2「README.md」)。既存の README があれば消さずに、ハーネスへのリンクを足す
 4. 要件にする(`docs/requirements/REQ-xxx.md`)
    - brief と既存の資料から、1 要件 1 ファイルで作る(`_template.md`)。`state: proposed`、`source:` に出どころ
      (既存の資料なら、文書名と節)。受け入れ基準は分かる範囲で、分からないことは「未確定事項」に書く
@@ -52,7 +54,7 @@
      成果物が無いなら「無し」と理由を書く。決まらない箇所は `<!-- 未記入 -->` の印を残してよい(check が警告を出す)。決まるまで roadmap の「フェーズ未割当の課題」に積む
 9. PR にする
    - 2 の後の文書は `kickoff/<slug>` で、`docs: kickoff ...` の PR にする(`docs/procedures/open-pr.md`)。
-     大きければ分ける(例: brief と REQ → ADR と設計書の骨格 → roadmap・status・成果物定義)。どれもマージ条件は「文書のみ」
+     大きければ分ける(例: brief・README と REQ → ADR と設計書の骨格 → roadmap・status・成果物定義)。どれもマージ条件は「文書のみ」
    - **人がマージした時点でキックオフの内容が確定**。次は `docs/procedures/start-phase.md` で phase01
    - キックオフの状態を残したいなら、最後の PR のマージ後にタグ(例: `kickoff-v0`)を人に頼む(任意。改善の前後を比べるときに使う)
 

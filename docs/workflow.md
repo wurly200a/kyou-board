@@ -1,6 +1,46 @@
 # 開発の作法(workflow)
 
-この文書が作法の正本です。`AGENTS.md` は入口と原則だけを持ち、細部はここを参照します。
+この文書が作法の正本です。[`AGENTS.md`](../AGENTS.md) は入口と原則だけを持ち、細部はここを参照します。
+ハーネス(作法・手順書・テンプレート・`scripts/run.sh`・check・CI)の説明はこの文書に置き、README には置かない(README はプロジェクトのもの。§2「README.md」)。
+
+---
+
+## 0. 全体像
+
+AI エージェントと一緒に、**フェーズ単位の契約(prompt)と記録(results)**で進める。
+
+- 一周の流れ: §1。計画の単位はマイルストーン → トラック(必要なときだけ)→ フェーズ(§1「マイルストーン・トラック・フェーズ」)
+- 文書の分類と置き場所: §2(表から各ファイル・ディレクトリに飛べる)
+- 実行の窓口 `scripts/run.sh`: §5
+- Git と PR: §7、§8
+
+### ディレクトリ(ハーネスのもの)
+
+プロジェクト固有のもの(ソース、`docs/hw/` など)は README に書く。
+
+| 場所 | 中身 |
+|---|---|
+| [`AGENTS.md`](../AGENTS.md) | エージェントの入口(`CLAUDE.md` はこれを参照) |
+| [`docs/workflow.md`](workflow.md) | 作法の正本(この文書) |
+| [`docs/procedures/`](procedures/) | 手順書(kickoff / start-phase / close-phase / task / open-pr / intake-requirement) |
+| [`docs/brief.md`](brief.md) | 最初の要求 |
+| [`docs/roadmap.md`](roadmap.md)、[`docs/status.md`](status.md) | 計画と現在地 |
+| [`docs/deliverables.md`](deliverables.md) | 成果物定義(何を・どこに・いつ提供するか) |
+| [`docs/prompts/`](prompts/)、[`docs/results/`](results/) | 契約と記録(`phaseXX`: フェーズ、`task-YYYYMMDD-<slug>`: フェーズ外作業) |
+| [`docs/requirements/`](requirements/) | 要件(`REQ-xxx.md`。1 要件 1 ファイル) |
+| [`docs/adr/`](adr/) | 設計判断 |
+| [`docs/architecture/`](architecture/) | アーキテクチャ設計書(`book.yaml` の順に結合して PDF) |
+| [`scripts/run.sh`](../scripts/run.sh) | 実行の唯一の窓口 |
+| [`scripts/tasks/`](../scripts/tasks/) | タスク(`run.sh <task>` で呼ばれる) |
+| [`scripts/lib/`](../scripts/lib/) | タスクの共通の関数(ビルダーコンテナの呼び出し `builder.sh` など) |
+| [`scripts/backends/`](../scripts/backends/) | 実行先(バックエンド。§5「バックエンド」) |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)、[`.github/ci-areas`](../.github/ci-areas) | CI(ステップごとに `run.sh <task>`。並びは `ci.sh` と同じ)と、その領域(§5「CI の領域」) |
+| [`.harness/`](../.harness/) | ハーネスのプロジェクトごとの設定(必須ファイルなど) |
+| [`.vscode/tasks.json`](../.vscode/tasks.json) | VS Code から同じ `run.sh` を呼ぶ |
+| [`facilitator/`](../facilitator/) | 進行役(人)専用。エージェントは読まない |
+| [`contrib/`](../contrib/) | 個人の実行環境の設定例、ハーネスの導入の指示書の雛形 |
+| `logs/` | 各タスクの最新の実行ログ(git 管理外) |
+| `captures/` | 確認の証拠(git 管理外。残すものは `docs/` にコミット。§5「証拠の置き場」) |
 
 ---
 
@@ -111,10 +151,19 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
 
 | 種類 | 場所 | いつ更新 | 書き換え |
 |---|---|---|---|
-| 要求 | `docs/brief.md`, `docs/requirements/` | いつでも | 状態・内容とも更新可(履歴は本文末に追記) |
-| 設計 | `docs/architecture/`, `docs/adr/`, `docs/hw/` | 必要時(フェーズと非同期でよい) | architecture/hw は更新可。ADR は置き換え時に新 ADR |
-| 経過記録 | `docs/prompts/`, `docs/results/` | フェーズ・フェーズ外作業の開始・終了時 | 確定後は不可(追記のみ) |
-| 運用状態 | `docs/roadmap.md`, `docs/status.md`, `docs/deliverables.md` | フェーズ境界・随時 | roadmap・deliverables は更新可。status は節を末尾に足し、過去の節は書き換えない |
+| 要求(何を・なぜ) | [`docs/brief.md`](brief.md), [`docs/requirements/`](requirements/) | いつでも | 状態・内容とも更新可(履歴は本文末に追記) |
+| 設計(今どうなっているか。常に「現在の正」で PDF の元) | [`docs/architecture/`](architecture/), [`docs/adr/`](adr/), `docs/hw/` | 必要時(フェーズと非同期でよい) | architecture/hw は更新可。ADR は置き換え時に新 ADR |
+| 経過記録(何をしたか) | [`docs/prompts/`](prompts/), [`docs/results/`](results/) | フェーズ・フェーズ外作業の開始・終了時 | 確定後は不可(追記のみ) |
+| 運用状態(計画と現在地、何をいつ成果物として出すか) | [`docs/roadmap.md`](roadmap.md), [`docs/status.md`](status.md), [`docs/deliverables.md`](deliverables.md) | フェーズ境界・随時 | roadmap・deliverables は更新可。status は節を末尾に足し、過去の節は書き換えない |
+
+要求・設計・実装はずれていて当たり前。**禁止せず、見えるようにする**(ずれは roadmap の「フェーズ未割当の課題」に積む)。
+`docs/hw/` はハードウェアを扱うプロジェクトのとき(§4「ハードウェア文書」)。
+
+### README.md
+- **README はプロジェクトのもの**(ハーネスのファイルではない)。製品の説明(何か、今の姿、試し方)と、[`AGENTS.md`](../AGENTS.md)・この文書へのリンクを置く。
+- ハーネスの説明(文書の分類、実行の窓口、ディレクトリの構成)は README に書かず、この文書の該当する節(§0、§2、§5)にリンクする。
+  ハーネスを持ち出したり更新したりしても、README が変わらずに済むようにするため。
+- README に何を載せ、いつ更新するかは、プロジェクトが `docs/deliverables.md` に書く(下の「deliverables.md」)。
 
 ### roadmap.md
 - マイルストーンごとにゴールと完了条件、その下にフェーズを並べる。
@@ -273,8 +322,13 @@ proposed → accepted → planned → implemented → verified
 ```sh
 scripts/run.sh list            # タスク一覧
 scripts/run.sh <task> [args]   # 実行。ログは logs/<task>.log
+scripts/run.sh check           # 文書・要件の整合チェック
 scripts/run.sh ci              # CI と同じ
+scripts/run.sh builder-info    # ビルダーコンテナの確認
 ```
+- ログは必ず `logs/<task>.log` に出る。エージェントはこれを読む。
+- 確認の証拠は `captures/<名前>/` に残す(タスクには `CAPTURE_DIR` が渡る。下の「証拠の置き場」)。
+- 実行先は `RUN_BACKEND` で切り替える(下の「バックエンド」)。VS Code からは [`.vscode/tasks.json`](../.vscode/tasks.json) 経由で同じ `run.sh` を呼ぶ。
 
 ### 規約
 - タスクは `scripts/tasks/<task>.sh`。1行目のコメント `# desc: ...` が一覧に出る。
