@@ -111,3 +111,10 @@
   - 起きたことの記録では「人」ではなく、`@` を付けないユーザー名と根拠と日付を書く(#71。`docs/workflow.md` §2「人の書き方」)。作法の「人」は役割のまま。
   - 公開: 未(#68 の ce46f55 と #71 の 3cab3c9。`scripts/run.sh harness-sync` に出る。移すタイミングは wurly200a が決める)。
   - 次: wurly200a の指示で、phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt を `docs/procedures/start-phase.md` で作る。
+
+## 2026-12-06 時点(task-20261206-deliverables 開始)
+
+- **task-20261206-deliverables 開始**。prompt は `docs/prompts/task-20261206-deliverables.md`。
+  - 目的: 何を成果物として・いつ提供するかを、各プロジェクトが `docs/deliverables.md`(成果物定義)に書くことを必須にする。無いなら「無し」と書く。中身はプロジェクトが決める。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `harness-change/deliverables` を切って、骨組み・check の必須化と未記入の警告・作法と手順書の書き足しを 1 つの PR にする。
+  - その後: wurly200a の指示で phase04 の prompt。Step 1 でこのプロジェクトの成果物定義、組み立て・試し方のガイド(`docs/guide/`)、README の先頭の書き直し。その後に回路図(KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)。
