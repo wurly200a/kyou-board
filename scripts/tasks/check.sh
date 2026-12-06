@@ -14,6 +14,7 @@ W() { echo "WARN:  $*"; warn=$((warn+1)); }
 harness_files=(
   AGENTS.md
   docs/workflow.md
+  docs/README.md
   docs/brief.md
   docs/deliverables.md
   docs/roadmap.md
