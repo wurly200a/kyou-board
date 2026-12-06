@@ -24,7 +24,7 @@ flowchart TD
 
 手順書: `docs/procedures/start-phase.md`(Step 0 の終え方と分割を含む)、`close-phase.md`、`open-pr.md`、`intake-requirement.md`。
 フェーズに属さない作業は、下の「フェーズ外作業(task)」で同じ型を軽くして回す(`docs/procedures/task.md`)。
-phase01 より前に 1 回だけ、`docs/procedures/kickoff.md` で brief・REQ・ADR・roadmap・status・設計書の骨格を作る(既存の資料があれば取り込む)。
+phase01 より前に 1 回だけ、`docs/procedures/kickoff.md` で brief・REQ・ADR・roadmap・status・成果物定義・設計書の骨格を作る(既存の資料があれば取り込む)。
 
 フェーズは**計画と記録の単位**で、ブランチの単位ではない。main へは Step ごとの小さな PR で入れる(§7、§8)。
 
@@ -114,7 +114,7 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
 | 要求 | `docs/brief.md`, `docs/requirements/` | いつでも | 状態・内容とも更新可(履歴は本文末に追記) |
 | 設計 | `docs/architecture/`, `docs/adr/`, `docs/hw/` | 必要時(フェーズと非同期でよい) | architecture/hw は更新可。ADR は置き換え時に新 ADR |
 | 経過記録 | `docs/prompts/`, `docs/results/` | フェーズ・フェーズ外作業の開始・終了時 | 確定後は不可(追記のみ) |
-| 運用状態 | `docs/roadmap.md`, `docs/status.md` | フェーズ境界・随時 | roadmap は更新可。status は節を末尾に足し、過去の節は書き換えない |
+| 運用状態 | `docs/roadmap.md`, `docs/status.md`, `docs/deliverables.md` | フェーズ境界・随時 | roadmap・deliverables は更新可。status は節を末尾に足し、過去の節は書き換えない |
 
 ### roadmap.md
 - マイルストーンごとにゴールと完了条件、その下にフェーズを並べる。
@@ -169,6 +169,19 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
 - ずれ・未確定事項・改善候補は status.md ではなく roadmap の「フェーズ未割当の課題」に積む。
   取り込み待ちの REQ(proposed)は `scripts/run.sh check` の集計で分かる。オープン中の PR は `gh pr list` で分かる。
 - **コールドスタートテスト**: 新しいセッションが AGENTS.md、status.md の末尾の節、オープン中の PR だけで次の作業を始められること。
+
+### deliverables.md(成果物定義)
+- このプロジェクトが、何を成果物として、どこに・いつ提供(更新)し、どう確かめるかを書く。**何が成果物かはプロジェクトが決める**(ハーネスは決めない)。
+  例: README の製品紹介(写真・画面・今できること)、ユーザーマニュアル、組み立てガイド、リリース(バイナリ・文書)とそのタイミング。
+- 段階的に作るプロジェクトでも、途中の今の姿が外から分かるようにする。提供・更新の時期は、フェーズの close やマイルストーンなど、いつ起きるかが分かる形で書く。
+- **どのプロジェクトでも必須**(`scripts/run.sh check` が有無を検査する)。成果物が無いなら、表の代わりに「無し」と理由を書く。
+  必須にするのは、何を成果物にするかの判断を必ず通すため。
+- 読むとき:
+  - start-phase で prompt を作るとき: このフェーズで更新が要る成果物を Step に入れる(無ければ prompt の「成果物の更新」に「なし」)。
+  - close-phase: 更新すべき成果物を更新したかを確かめ、results の「成果物の更新」に書く(更新が無ければ「変更なし」)。
+- キックオフ直後は骨組み(ハーネスの形)。埋めていない箇所には `<!-- 未記入 -->` の印を置き、印が残っている間は `scripts/run.sh check` が**警告**を出す
+  (エラーにしないのは、骨組みのまま main に入れられるようにするため)。埋めたら印を消す。
+- 決めた・変えたときは、末尾の「決めた経緯」に、ユーザー名と根拠と日付を書き足す(下の「人の書き方」)。
 
 ### 人の書き方
 文書の「人」には 3 つの用法がある。誰が依頼・回答・判断・承認したかを記録から分かるように、用法で書き分ける。
