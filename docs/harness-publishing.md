@@ -43,6 +43,8 @@ flowchart LR
 3. main のコミットを古い順に載せる: `git cherry-pick -x <hash>...`(`-x` で trailer が付き、`harness-sync` が移したと分かる)
 4. 衝突とプロジェクト固有の内容を、汎用の形(キックオフの状態)に直す
    - main と harness で中身が違うファイル(README、roadmap、status、ci.sh、`.github/ci-areas` など)は衝突しやすい。harness 側の形に合わせる
+   - 最上位の `README.md` はプロジェクトのもので、harness には移さない(`docs/workflow.md` §2「README.md」。task-20261206-readme-ownership)。
+     ハーネスの説明は `docs/README.md`(文書の地図、ハーネスのもの)と `docs/workflow.md` にあるので、それらは移す
    - REQ、U-番号、このプロジェクトのファイル名などが例に入っていたら、汎用の例に書き換える
    - harness にないファイル(task の prompt など)への変更が混ざっていたら、その部分は外す
    - 直した内容は、cherry-pick のコミットに続けて別のコミットにする(何を直したかが PR で分かるように)
