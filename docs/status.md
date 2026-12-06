@@ -104,3 +104,10 @@
   - 目的: 起きたことの記録(回答・判断・承認・依頼)では「人」ではなく GitHub のユーザー名(`@` なし)と根拠を書く。作法の「人」は役割のまま。
   - 次: prompt の PR が wurly200a にマージされたら、main から `harness-change/human-attribution` を切って workflow.md・テンプレート・手順書に書き足す。
   - その後: wurly200a の指示で phase04 の prompt。
+
+## 2026-12-06 時点(task-20261206-human-attribution 完了)
+
+- **task-20261206-human-attribution 完了**。詳細は `docs/results/task-20261206-human-attribution.md`。
+  - 起きたことの記録では「人」ではなく、`@` を付けないユーザー名と根拠と日付を書く(#71。`docs/workflow.md` §2「人の書き方」)。作法の「人」は役割のまま。
+  - 公開: 未(#68 の ce46f55 と #71 の 3cab3c9。`scripts/run.sh harness-sync` に出る。移すタイミングは wurly200a が決める)。
+  - 次: wurly200a の指示で、phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt を `docs/procedures/start-phase.md` で作る。
