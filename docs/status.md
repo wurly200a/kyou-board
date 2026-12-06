@@ -128,3 +128,11 @@
   - 次: wurly200a の指示で、phase04 の prompt を `docs/procedures/start-phase.md` で作る。合意済みの範囲(会話、wurly200a、2026-12-06):
     - Step 1(ガイドが先): このプロジェクトの成果物定義(Release のタイミング `m*` を含む)、組み立て・試し方のガイド(`docs/guide/`。読者は電子工作の初心者で、esptool で書き込める人。手元の esptool での書き込みも正式な道にする)、README の先頭を製品の今の姿にする。使う人向けのマニュアルは phase08 から(成果物定義に書く)。
     - その後: 回路図(KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)。最後にガイドの接続表の正を回路図に切り替える。
+
+## 2026-12-06 時点(task-20261206-readme-ownership 開始)
+
+- **task-20261206-readme-ownership 開始**。prompt は `docs/prompts/task-20261206-readme-ownership.md`。
+  - 目的: README をプロジェクトのもの(製品の顔)にし、ハーネスの説明(文書の分類、実行の窓口、ディレクトリ)をリンク付きで `docs/workflow.md` に移す。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `harness-change/readme-ownership` を切って workflow.md と kickoff.md を書き足す。
+    そのマージ後に `t/readme-ownership/readme` で README からハーネスの説明を除き、リンクに置き換える。
+  - その後: wurly200a の指示で phase04 の prompt(前の節「task-20261206-deliverables 完了」の合意のとおり)。
