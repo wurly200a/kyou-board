@@ -13,7 +13,7 @@
    - 子フェーズ(`phaseXXa` など)を始める場合は、親の prompt と親の results(Step 0 の結果)も読む
 2. 要件を取り込む
    - `docs/requirements/` の `proposed` を一覧にし、それぞれ「今回取り込む / 後で / 却下を提案」を人に提案する
-   - 取り込むものは `accepted` → `planned`(`phase:` を記入)にする(人の同意後)
+   - 取り込むものは `accepted` → `planned`(`phase:` を記入)にする(人の同意後。同意は、誰がどこで同意したかをユーザー名と根拠で prompt に書く)
 3. prompt を作る
    - `docs/prompts/_template.md` を元に `docs/prompts/phaseXX.md` を作成
    - 「Step 0: 調査・計画」と、承認後の `Step 1` 以降を分けて書く(各 Step に完了確認を書く。
@@ -48,7 +48,8 @@
    - 修正の指示があれば、Step 0 の PR の中で results を直して push する(まだマージ前なので直してよい)
    - **人が Step 0 の PR をマージした時点で承認**。エージェントは承認の記録を Step 0 の PR に足すためにマージを待たせない
 5. マージされたら、承認の記録を**次の PR の最初のコミット**に入れる
-   - prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(人の返答の要約。分割する場合は分け方も)
+   - prompt 末尾に `## Addendum YYYY-MM-DD: Step 0 の承認` を書く(人の返答の要約。分割する場合は分け方も)。
+     返答した人とマージした人を、ユーザー名と根拠で書く(例: `(octocat の回答、#12 のコメント。octocat が #12 をマージ、2026-12-05)`。`docs/workflow.md` §2「人の書き方」)
    - `docs/status.md` の末尾に `## YYYY-MM-DD 時点(phaseXX Step 0 承認)` の節(決まったことと作業計画の要点、次にやること)を足す
    - 分割しない場合: 次の PR は Step 1(main から `pXX/s1-<slug>` を切る)。コミットは `docs: phaseXX addendum — step 0 approval`
    - 分割する場合: 次の PR は最初の子の prompt(`pXXa/prompt`)。roadmap に子の行 `01a` / `01b` …を追加し(親の行 `01` は prompt・results のリンクを持ったまま残す)、
