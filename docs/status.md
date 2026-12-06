@@ -136,3 +136,12 @@
   - 次: prompt の PR が wurly200a にマージされたら、main から `harness-change/readme-ownership` を切って workflow.md と kickoff.md を書き足す。
     そのマージ後に `t/readme-ownership/readme` で README からハーネスの説明を除き、リンクに置き換える。
   - その後: wurly200a の指示で phase04 の prompt(前の節「task-20261206-deliverables 完了」の合意のとおり)。
+
+## 2026-12-06 時点(task-20261206-readme-ownership 完了)
+
+- **task-20261206-readme-ownership 完了**。詳細は `docs/results/task-20261206-readme-ownership.md`。
+  - 最上位の README はプロジェクトのもの(製品の説明と、ハーネスへのリンク)。ハーネスの説明は、文書の地図 `docs/README.md`(ハーネスのもの。必須ファイル)と
+    `docs/workflow.md`(§0 は節の目次)に移した(#80、#82。範囲の変更は #81 の Addendum)。
+  - 公開: 未(#80 の 7311370。#77 の 6c51a1c と合わせて `scripts/run.sh harness-sync` に出る。移すタイミングは wurly200a が決める)。
+  - 次: wurly200a の指示で、phase04 の prompt を `docs/procedures/start-phase.md` で作る。範囲は「task-20261206-deliverables 完了」の節の合意のとおり
+    (Step 1 で成果物定義・組み立て・試し方のガイド・README の先頭、その後に回路図)。
