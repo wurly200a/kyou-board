@@ -152,4 +152,6 @@
   - 目的: 成果物定義(`docs/deliverables.md`)を書き、初心者が組み立て・書き込み(手元の esptool も正式な道)・試しができるガイド(`docs/guide/`)を作り、README の先頭を製品の今の姿にする。
     その後に OLED までの KiCad 回路図と CI の ERC、設計書への取り込み。最後にガイドの接続表の正を回路図に切り替える。
   - 対象 REQ: [REQ-112](requirements/REQ-112.md)。取り込む `proposed` の REQ はなし。移した課題: U-3、U-8、U-14。
-  - 次: prompt の PR が wurly200a にマージされたら、main から `p04/s0-<slug>` を切って Step 0(調査・計画)。
+  - 大きいので、Step 0 の承認後に 3 つの子フェーズに分ける予定(wurly200a の提案と回答、会話、2026-12-06):
+    04a 成果物定義・ガイド・README の先頭 / 04b KiCad のイメージ・OLED までの回路図・CI の ERC / 04c 回路図の設計書への取り込みとガイドの接続表の切り替え。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p04/s0-<slug>` を切って Step 0(全体の調査・計画と、04a〜04c ごとの作業計画)。

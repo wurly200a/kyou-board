@@ -4,8 +4,8 @@
 - 対象 REQ: [REQ-112](../requirements/REQ-112.md)
 - 設計書更新範囲: `docs/architecture/04-hardware.md`(回路図の取り込み、正とする情報)、`docs/architecture/08-build-test-ci.md`(KiCad のタスク・コンテナ・CI の領域・成果物)、
   `docs/architecture/book.yaml`(回路図の画像を取り込む場合)、ADR(KiCad のイメージ、ライブラリの入手、手元の esptool で書き込む道。[ADR-0009](../adr/0009-schematic-source.md)・[ADR-0011](../adr/0011-flash-monitor.md) は書き換えず、新しい ADR で補う)
-- 成果物の更新: `docs/deliverables.md` の中身を書く(Step 1)。その表に載せる成果物のうち、このフェーズで作る・更新するもの:
-  README の先頭(Step 1)、組み立て・試し方のガイド `docs/guide/`(Step 1 で作り、最後の Step で接続表の正を回路図に切り替える)、
+- 成果物の更新: `docs/deliverables.md` の中身を書く(04a)。その表に載せる成果物のうち、このフェーズで作る・更新するもの:
+  README の先頭(04a)、組み立て・試し方のガイド `docs/guide/`(04a で作り、04c で接続表の正を回路図に切り替える)、
   設計書 PDF(回路図が入る)
 - 親フェーズ: なし
 
@@ -17,7 +17,7 @@
 ## 前提・既知の事実
 
 - 範囲と順序は合意済み(wurly200a との会話、2026-12-06。`docs/status.md`「task-20261206-deliverables 完了」の節):
-  - ガイドが先。Step 1 で、このプロジェクトの成果物定義(Release のタイミング `m*` を含む)、組み立て・試し方のガイド(`docs/guide/`)、README の先頭を製品の今の姿にする
+  - ガイドが先。最初に、このプロジェクトの成果物定義(Release のタイミング `m*` を含む)、組み立て・試し方のガイド(`docs/guide/`)、README の先頭を製品の今の姿にする
   - ガイドの読者は電子工作の初心者で、esptool で書き込める人。**手元の esptool での書き込みも正式な道にする**(新しい ADR。[ADR-0011](../adr/0011-flash-monitor.md) はコンテナ内の esptool を `flash` タスクの道として決めたもので、ホストに esptool を入れない方針だった)
   - 使う人向けのマニュアルは phase08 から(成果物定義にそう書く)
   - その後に回路図(KiCad と ERC、[REQ-112](../requirements/REQ-112.md)、U-3)。最後にガイドの接続表の正を回路図に切り替える
@@ -84,43 +84,40 @@
   - U-8 を閉じるか、U-14 をどの Step で直すか
   - 実機・人の確認が要るもの(ガイドどおりの書き込み、回路図と実物の突き合わせ)
 - 結果は `docs/results/phase04.md` の「Step 0 の結果」に書く
-- 作業計画(Step 1 以降の一覧。Step ごとにマージ条件と依存する Step)を提示する。
-  Step が 6 つを超える、または別々に使える成果物が複数あるなら分割案も出す
-  (成果物定義・ガイドと回路図は別々に閉じられるので、分けるかどうかを判断して示す)
+- 作業計画を提示する。
+  下の「子フェーズへの分割(予定)」の 04a〜04c ごとに、範囲・REQ の割り振り・Step(マージ条件と依存する Step)を示す
 - PR を出して承認を待つ(マージが承認)
 
-<!-- 以下は見込み。Step 0 の作業計画で確定する -->
+## 子フェーズへの分割(予定)
 
-## Step 1: 成果物定義・ガイド・README の先頭(ガイドが先)
+このフェーズは大きいので、Step 0 の承認後に次の 3 つの子フェーズに分ける(wurly200a の提案と回答、会話、2026-12-06)。
+親の Step 0 で全体の調査と決定をまとめて行い、子の prompt にはその結果を「前提・既知の事実」として書く(子の Step 0 は残りの確認だけにする)。
+子の prompt は、前の子を閉じてから作る(`docs/procedures/start-phase.md`「Step 0 を終えたとき」)。
 
-- やること:
-  - `docs/deliverables.md` の中身(Release のタイミング `m*`、使う人向けのマニュアルは phase08 から、を含む)。決めた経緯。`<!-- 未記入 -->` を消す
-  - 組み立て・試し方のガイド `docs/guide/`(接続表の正は、この時点では `docs/hw/wiring.md`)。手元の esptool で書き込む道の ADR
-  - README の先頭を製品の今の姿にし、`## 成果物` の節(上の「前提・既知の事実」の文面)とガイドへのリンクを入れる
-  - 差分が大きければ、Step 0 で 2 つの PR(成果物定義と README / ガイドと ADR)に分ける
-- マージ条件: 文書のみ
-- 完了確認: `scripts/run.sh ci` が通り、check の未記入の警告が消える。ガイドのとおりの書き込みは人が実機で試す(承認を得てから。結果を `captures/phase04/`)
+<!-- 以下は見込み。範囲と各子の Step は親の Step 0 の作業計画で確定する -->
 
-## Step 2: KiCad のイメージと ERC のタスク
+### 04a: 成果物定義・ガイド・README の先頭(ガイドが先)
 
-- やること: kicad-cli のイメージ(U-3)、ERC と画像出力の run.sh タスク(例: `erc`、`schematic`)。ライブラリの入手
-- マージ条件: 追加のみ(新しいタスク。`ci` からはまだ呼ばない)
-- 完了確認: 空(または最小)の回路図で `scripts/run.sh erc` が通り、違反のある回路図で失敗する
+- `docs/deliverables.md` の中身(Release のタイミング `m*`、使う人向けのマニュアルは phase08 から、を含む)。決めた経緯。`<!-- 未記入 -->` を消す
+- 組み立て・試し方のガイド `docs/guide/`(接続表の正は、この時点では `docs/hw/wiring.md`)。手元の esptool で書き込む道の ADR
+- README の先頭を製品の今の姿にし、`## 成果物` の節(上の「前提・既知の事実」の文面)とガイドへのリンクを入れる
+- 使えるもの: 初心者がガイドのとおりに組み立て、手元の esptool で書き込み、仮の画面を試せる(人が実機で確かめる。書き込みは承認を得てから)。check の未記入の警告が消える
 
-## Step 3: OLED までの回路図と CI の ERC
+### 04b: KiCad のイメージ、OLED までの回路図、CI の ERC
 
-- やること: ESP32-DevKitC と OLED(I2C: GPIO22/23、3V3、GND)の回路図を `docs/hw/kicad/` に置く。CI で ERC
-- マージ条件: 動作変更(CI に ERC のステップが入る)
-- 完了確認: `scripts/run.sh ci` が通り、GitHub Actions でも ERC が通る。wiring.md と食い違いがない(人が確認)
+- kicad-cli のイメージ(U-3)、ERC と画像出力の run.sh タスク、ライブラリの入手
+- ESP32-DevKitC と OLED(I2C: GPIO22/23、3V3、GND)の回路図を `docs/hw/kicad/` に置き、CI で ERC を通す
+- 使えるもの: ERC が通る回路図。wiring.md と食い違いがない(人が確認)
 
-## Step 4: 回路図を設計書に取り込み、ガイドの接続表の正を回路図にする
+### 04c: 回路図の設計書への取り込みと、ガイドの接続表の切り替え
 
-- やること: 回路図の画像を `doc` に差し込む(`04-hardware.md`、`book.yaml`)。ガイドの接続表の正を回路図に切り替える。
-  wiring.md の整合(U-14)。U-8 の測り直し。設計書(04・08)、ADR、REQ の受け入れ基準と状態
-- マージ条件: 動作変更(PDF に回路図が入る)+ 文書
-- 完了確認: CI の artifact の PDF に回路図が入っている
+- 回路図の画像を `doc` に差し込む(`04-hardware.md`、`book.yaml`)。ガイドの接続表の正を回路図に切り替える
+- wiring.md の整合(U-14)。U-8 の測り直しと判断。設計書(04・08)、ADR、[REQ-112](../requirements/REQ-112.md) の受け入れ基準と状態
+- 使えるもの: CI の artifact の PDF に回路図が入り、[REQ-112](../requirements/REQ-112.md) の受け入れ基準を満たす
 
 ## 完了条件
+
+親の phase04 は、04a〜04c をすべて閉じたときに閉じる。
 
 - `docs/deliverables.md` が埋まり、check の未記入の警告が出ない
 - ガイドのとおりに、手元の esptool で実機に書き込み、仮の画面が出ることを人が確かめた
