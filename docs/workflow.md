@@ -1,6 +1,26 @@
 # 開発の作法(workflow)
 
-この文書が作法の正本です。`AGENTS.md` は入口と原則だけを持ち、細部はここを参照します。
+この文書が作法の正本です。[`AGENTS.md`](../AGENTS.md) は入口と原則だけを持ち、細部はここを参照します。
+**文書の置き場所と役割(文書の地図)は [`docs/README.md`](README.md)** にあります。GitHub で `docs/` を開くと表示されます。
+ハーネスの説明はこの文書と `docs/README.md` に置き、最上位の README には置かない(README はプロジェクトのもの。§2「README.md」)。
+
+---
+
+## 0. 全体像
+
+AI エージェントと一緒に、**フェーズ単位の契約(prompt)と記録(results)**で進める。
+
+| 節 | 内容 |
+|---|---|
+| [文書の地図](README.md) | 文書の 4 分類、各文書の役割とリンク、ディレクトリ(`docs/README.md`) |
+| [§1 フェーズの一周](#1-フェーズの一周) | 流れ、マイルストーン・トラック・フェーズ、Step、承認ゲート、フェーズ外作業(task) |
+| [§2 文書の更新ルール](#2-文書の4分類と更新ルール) | いつ更新し、書き換えてよいか。README、roadmap、status、deliverables、人の書き方 |
+| [§3 要件管理](#3-要件管理) | 1 要件 1 ファイル、状態、トレーサビリティ |
+| [§4 アーキテクチャ設計書と PDF](#4-アーキテクチャ設計書と-pdf) | 設計書の章と属性、ADR、ハードウェア文書 |
+| [§5 実行の窓口](#5-実行の窓口-scriptsrunsh) | `scripts/run.sh`、ログ、CI の領域、バックエンド、証拠の置き場、ビルダーコンテナ |
+| [§6 エディタ・エージェントごとの差](#6-エディタエージェントごとの差) | Copilot CLI / VS Code / Claude Code |
+| [§7 Git](#7-git) | ブランチ名、PR、ブランチの役割、リポジトリの設定 |
+| [§8 main を壊さずに小さく入れる](#8-main-を壊さずに小さく入れる) | マージ条件の型 |
 
 ---
 
@@ -109,12 +129,22 @@ roadmap のフェーズに属さない作業(ハーネスの改善、リポジ�
 
 ## 2. 文書の4分類と更新ルール
 
+各文書の役割とリンクは [文書の地図](README.md)(`docs/README.md`)。ここでは更新のルールを書く。
+
 | 種類 | 場所 | いつ更新 | 書き換え |
 |---|---|---|---|
-| 要求 | `docs/brief.md`, `docs/requirements/` | いつでも | 状態・内容とも更新可(履歴は本文末に追記) |
-| 設計 | `docs/architecture/`, `docs/adr/`, `docs/hw/` | 必要時(フェーズと非同期でよい) | architecture/hw は更新可。ADR は置き換え時に新 ADR |
-| 経過記録 | `docs/prompts/`, `docs/results/` | フェーズ・フェーズ外作業の開始・終了時 | 確定後は不可(追記のみ) |
-| 運用状態 | `docs/roadmap.md`, `docs/status.md`, `docs/deliverables.md` | フェーズ境界・随時 | roadmap・deliverables は更新可。status は節を末尾に足し、過去の節は書き換えない |
+| 要求 | [`docs/brief.md`](brief.md), [`docs/requirements/`](requirements/) | いつでも | 状態・内容とも更新可(履歴は本文末に追記) |
+| 設計 | [`docs/architecture/`](architecture/), [`docs/adr/`](adr/), `docs/hw/` | 必要時(フェーズと非同期でよい) | architecture/hw は更新可。ADR は置き換え時に新 ADR |
+| 経過記録 | [`docs/prompts/`](prompts/), [`docs/results/`](results/) | フェーズ・フェーズ外作業の開始・終了時 | 確定後は不可(追記のみ) |
+| 運用状態 | [`docs/roadmap.md`](roadmap.md), [`docs/status.md`](status.md), [`docs/deliverables.md`](deliverables.md) | フェーズ境界・随時 | roadmap・deliverables は更新可。status は節を末尾に足し、過去の節は書き換えない |
+
+### README.md
+- **最上位の `README.md` はプロジェクトのもの**(ハーネスのファイルではない)。製品の説明(何か、今の姿、試し方)と、
+  [`AGENTS.md`](../AGENTS.md)・[文書の地図](README.md)(`docs/README.md`)・この文書へのリンクを置く。
+- ハーネスの説明(文書の分類、実行の窓口、ディレクトリの構成)は最上位の README に書かず、文書の地図とこの文書(§5 など)にリンクする。
+  ハーネスを持ち出したり更新したりしても、README が変わらずに済むようにするため。
+- **`docs/README.md`(文書の地図)はハーネスのもの**(`scripts/run.sh check` が有無を検査する)。プロジェクト固有の文書は書かない(最上位の README に書く)。
+- README に何を載せ、いつ更新するかは、プロジェクトが `docs/deliverables.md` に書く(下の「deliverables.md」)。
 
 ### roadmap.md
 - マイルストーンごとにゴールと完了条件、その下にフェーズを並べる。
@@ -273,8 +303,13 @@ proposed → accepted → planned → implemented → verified
 ```sh
 scripts/run.sh list            # タスク一覧
 scripts/run.sh <task> [args]   # 実行。ログは logs/<task>.log
+scripts/run.sh check           # 文書・要件の整合チェック
 scripts/run.sh ci              # CI と同じ
+scripts/run.sh builder-info    # ビルダーコンテナの確認
 ```
+- ログは必ず `logs/<task>.log` に出る。エージェントはこれを読む。
+- 確認の証拠は `captures/<名前>/` に残す(タスクには `CAPTURE_DIR` が渡る。下の「証拠の置き場」)。
+- 実行先は `RUN_BACKEND` で切り替える(下の「バックエンド」)。VS Code からは [`.vscode/tasks.json`](../.vscode/tasks.json) 経由で同じ `run.sh` を呼ぶ。
 
 ### 規約
 - タスクは `scripts/tasks/<task>.sh`。1行目のコメント `# desc: ...` が一覧に出る。
