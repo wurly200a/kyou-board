@@ -17,6 +17,7 @@
 4. prompt を作る
    - `docs/prompts/_template-task.md` を元に `docs/prompts/task-YYYYMMDD-<slug>.md` を作成
    - 調べてから決めることがある場合だけ Step 0 を書く(なければ Step 0 の節を消す)
+   - 出所や前提に、誰の依頼・回答かをユーザー名と根拠で書く(`docs/workflow.md` §2「人の書き方」)
    - REQ-ID は `[REQ-xxx](../requirements/REQ-xxx.md)` のリンクで書く(`run.sh check` が検査する)
 5. 運用文書を更新する
    - `docs/roadmap.md` の「フェーズ外作業」の表に行を足す(表がなければ、フェーズの後・「フェーズ未割当の課題」の前に作る。形は `docs/workflow.md` §2「roadmap.md」)。
@@ -34,7 +35,7 @@
 - それ以外: main から `t/<slug>/<作業の slug>` を切る
 - PR のタイトルの末尾に `(task-YYYYMMDD-<slug>)` を付ける(閉じるときに PR の一覧を作る材料)。PR を出す手順は `docs/procedures/open-pr.md`
 - Step 0 を書いた場合は、`docs/procedures/start-phase.md`「Step 0 を終えたとき」と同じく、results の「Step 0 の結果」を PR にして承認を待つ
-- 範囲が変わったら、prompt 末尾に Addendum を書いてから進める
+- 範囲が変わったら、prompt 末尾に Addendum を書いてから進める(誰の指示・回答かを、ユーザー名と根拠で書く)
 - 作業が 1 PR で済む小さな task は、作業の PR に close を含めてよい場合がある(下の「作業の PR に close を含める場合」)
 
 ## 閉じる
@@ -46,6 +47,7 @@
 2. results を書く
    - `docs/results/_template-task.md` を元に `docs/results/task-YYYYMMDD-<slug>.md` を作成(Step 0 の結果を書いたファイルがあれば、それに追記する)
    - 「PR」の表の材料は `gh pr list --state merged --search "task-YYYYMMDD-<slug> in:title" --json number,title,mergedAt`
+   - 判断と理由で、人が決めたものはユーザー名と根拠を書く(`docs/workflow.md` §2「人の書き方」)。PR をマージした人は `gh pr view <番号> --json mergedBy` で分かる
 3. 運用文書を更新する
    - `docs/roadmap.md`: 「フェーズ外作業」の行を `done` にし、`[results](results/task-YYYYMMDD-<slug>.md)` を付ける。
      元の U-番号があればクローズする(取り消し線と経緯。経緯に task の ID を書く)。新しい課題があれば U-番号で積む

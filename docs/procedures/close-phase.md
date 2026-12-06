@@ -16,7 +16,7 @@
    - 「PR」の表を書く。材料は `gh pr list --state merged --search "phaseXX in:title" --json number,title,mergedAt`
      (タイトルの `(phaseXX ...)` で拾う。子フェーズは子の番号で)。マージ条件の型は Step 0 の作業計画から写す
    - REQ ごとの結果状態と **根拠**(テスト名、ログ、`captures/` のパス、確認手順)を書く。REQ-ID はリンクで書く
-   - 判断と理由。重要な判断は ADR にしてリンク
+   - 判断と理由。重要な判断は ADR にしてリンク。人が決めたものは、ユーザー名と根拠を書く(`docs/workflow.md` §2「人の書き方」)
    - 作業中に見つけた要求・制約は「新規提案 REQ」に書き、`docs/procedures/intake-requirement.md` に従って登録する
 3. 証拠を整理する
    - results から参照した `captures/` のうち、判断の根拠として**残すべきもの**(人が選んだ案の画像、配線の写真など)を
@@ -24,7 +24,7 @@
    - 数値の出し直しに使ったスクリプトが `scripts/` にコミットされていることを確認する
 4. 要件の状態を更新する
    - 根拠があるものだけ `implemented` / `verified` にする
-   - 持ち越しは `planned` のまま `phase:` を次フェーズに(人に確認)
+   - 持ち越しは `planned` のまま `phase:` を次フェーズに(人に確認し、確認した人をユーザー名と根拠で results に書く)
 5. 文書の未反映を記録する
    - `implemented` にした REQ について、`docs/architecture/` や `docs/hw/` に反映されているか確認
    - 反映されていないものは `docs/roadmap.md` の「フェーズ未割当の課題」に積む(ここで無理に書かなくてよい)
