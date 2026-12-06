@@ -11,7 +11,8 @@
    - 既存 REQ の変更にあたる場合は、新規作成ではなくその REQ を `changed` にし、本文末の変更履歴に追記する
 2. 新規の場合
    - 最大番号 + 1 で `docs/requirements/REQ-xxx.md` を `_template.md` から作成
-   - `state: proposed`、`source:` に出どころ(人の依頼 / 変更カード / phaseXX results)と日付
+   - `state: proposed`、`source:` に出どころ(依頼した人のユーザー名と根拠 / 変更カード / phaseXX results)と日付。
+     例: `source: octocat の依頼(会話) (2026-12-05)`。ユーザー名の書き方は `docs/workflow.md` §2「人の書き方」
    - 受け入れ基準は分かる範囲で。分からないことは「未確定事項」に書く(推測で埋めない)
 3. `changed` にした場合
    - その REQ を参照している設計書(`reqs:`)、テスト名、進行中フェーズの prompt を洗い出し、影響箇所として人に示す
