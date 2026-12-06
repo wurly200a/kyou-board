@@ -97,3 +97,10 @@
   - 種類がハーネスでなく、作業が 1 PR で、マージ後に確かめることがない task は、作業の PR に close を含めてよい(#68。`docs/procedures/task.md`)。
   - 公開: 未(#68 のコミット。`scripts/run.sh harness-sync` に出る。移すタイミングは人が決める)。
   - 次: 人の指示で、phase04(回路図: KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)の prompt を `docs/procedures/start-phase.md` で作る。
+
+## 2026-12-06 時点(task-20261206-human-attribution 開始)
+
+- **task-20261206-human-attribution 開始**。prompt は `docs/prompts/task-20261206-human-attribution.md`。
+  - 目的: 起きたことの記録(回答・判断・承認・依頼)では「人」ではなく GitHub のユーザー名(`@login`)と根拠を書く。作法の「人」は役割のまま。
+  - 次: prompt の PR が @wurly200a にマージされたら、main から `harness-change/human-attribution` を切って workflow.md・テンプレート・手順書に書き足す。
+  - その後: @wurly200a の指示で phase04 の prompt。
