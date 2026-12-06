@@ -62,8 +62,8 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) [results](results/task-20261205-harness-from-main.md) | ハーネス | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | #65 | done |
 | task-20261205-combine-close [prompt](prompts/task-20261205-combine-close.md) [results](results/task-20261205-combine-close.md) | ハーネス | ハーネス以外の task で、作業の PR に close を含めてよい条件を作法に書く | 会話(2026-12-05) | #73 | done |
 | task-20261206-human-attribution [prompt](prompts/task-20261206-human-attribution.md) [results](results/task-20261206-human-attribution.md) | ハーネス | 記録の「人」を GitHub のユーザー名(`@` なし)で書く(作法の「人」は役割のまま) | 会話(wurly200a、2026-12-06) | #74 | done |
-| task-20261206-deliverables [prompt](prompts/task-20261206-deliverables.md) [results](results/task-20261206-deliverables.md) | ハーネス | 成果物定義(`docs/deliverables.md`)を必須にし、フェーズの計画と close で読む | 会話(wurly200a、2026-12-06) | 未 | done |
-| task-20261206-readme-ownership [prompt](prompts/task-20261206-readme-ownership.md) [results](results/task-20261206-readme-ownership.md) | ハーネス | README をプロジェクトのものにし、ハーネスの説明をリンク付きで文書の地図(`docs/README.md`)と workflow.md に移す | 会話(wurly200a、2026-12-06) | 未 | done |
+| task-20261206-deliverables [prompt](prompts/task-20261206-deliverables.md) [results](results/task-20261206-deliverables.md) | ハーネス | 成果物定義(`docs/deliverables.md`)を必須にし、フェーズの計画と close で読む | 会話(wurly200a、2026-12-06) | #85 | done |
+| task-20261206-readme-ownership [prompt](prompts/task-20261206-readme-ownership.md) [results](results/task-20261206-readme-ownership.md) | ハーネス | README をプロジェクトのものにし、ハーネスの説明をリンク付きで文書の地図(`docs/README.md`)と workflow.md に移す | 会話(wurly200a、2026-12-06) | #86 | done |
 
 ---
 
