@@ -26,7 +26,7 @@
 3. brief と README を書く(`docs/brief.md`、`README.md`)
    - 何を・なぜ・誰のため・制約・最初のゴール。人の言葉と既存の資料から書き、出どころを書く
    - 既存の資料から読み取ったことで確かでないものは「推定」と書く
-   - `README.md` を書く: brief から製品の説明を短く書き、`AGENTS.md` と `docs/workflow.md` へのリンクを置く。
+   - `README.md` を書く: brief から製品の説明を短く書き、`AGENTS.md`、`docs/README.md`(文書の地図)、`docs/workflow.md` へのリンクを置く。
      ハーネスの説明(文書の分類、実行の窓口、ディレクトリ)は書かない(`docs/workflow.md` §2「README.md」)。既存の README があれば消さずに、ハーネスへのリンクを足す
 4. 要件にする(`docs/requirements/REQ-xxx.md`)
    - brief と既存の資料から、1 要件 1 ファイルで作る(`_template.md`)。`state: proposed`、`source:` に出どころ
