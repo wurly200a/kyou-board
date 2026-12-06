@@ -3,6 +3,7 @@
 - 作成日: YYYY-MM-DD
 - 対象 REQ: [REQ-xxx](../requirements/REQ-xxx.md), [REQ-yyy](../requirements/REQ-yyy.md)
 - 設計書更新範囲: <ファイル> / なし(実装先行を許可する場合は明記)
+- 成果物の更新: <`docs/deliverables.md` の成果物と、それを更新する Step> / なし
 - 親フェーズ: なし / `docs/prompts/phaseXX.md`(Step 0 の結果: `docs/results/phaseXX.md`) ← 子フェーズのときだけ
 
 ## 目的

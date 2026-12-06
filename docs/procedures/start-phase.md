@@ -19,6 +19,7 @@
    - 「Step 0: 調査・計画」と、承認後の `Step 1` 以降を分けて書く(各 Step に完了確認を書く。
      マージ条件は分かる範囲で書き、Step 0 の作業計画で確定する。`docs/workflow.md` §8)
    - 「設計書更新範囲」を書く(なしでもよいが明記する)
+   - 「成果物の更新」を書く: `docs/deliverables.md` を読み、このフェーズで更新が要る成果物を Step に入れる(なしでもよいが明記する。`docs/workflow.md` §2「deliverables.md」)
    - 前フェーズまでに分かっている事実は「前提・既知の事実」に書き、再調査させない
    - REQ-ID は `[REQ-xxx](../requirements/REQ-xxx.md)` のリンクで書く(`run.sh check` が検査する)
    - 子フェーズの prompt は、冒頭に親の prompt と親の results(Step 0 の結果)への参照を書く。
