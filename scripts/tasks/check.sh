@@ -15,6 +15,7 @@ harness_files=(
   AGENTS.md
   docs/workflow.md
   docs/brief.md
+  docs/deliverables.md
   docs/roadmap.md
   docs/status.md
   docs/requirements/_template.md
@@ -39,6 +40,10 @@ fi
 for f in "${harness_files[@]}" "${project_files[@]}"; do
   [[ -e "$f" ]] || E "missing $f"
 done
+# 成果物定義の未記入の印が残っていれば警告(骨組みのまま main に入れられるよう、エラーにはしない。docs/workflow.md §2「deliverables.md」)
+if [[ -f docs/deliverables.md ]] && grep -qF '<!-- 未記入 -->' docs/deliverables.md; then
+  W "docs/deliverables.md: unfilled sections remain (<!-- 未記入 -->)"
+fi
 
 fm() { # front matter の値を取得: fm <file> <key>
   awk -v k="$2" 'NR==1&&$0!="---"{exit} NR>1&&$0=="---"{exit}

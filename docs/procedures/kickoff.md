@@ -1,7 +1,7 @@
 # 手順: キックオフ(kickoff)
 
 > きっかけ: 「キックオフして」「このリポジトリにハーネスを入れて始めたい」と頼まれたとき。phase01 より前に 1 回だけ行う。
-> 目的: start-phase で phase01 を始められる状態(brief、REQ、ADR、roadmap、status、設計書の骨格、通る CI)を作る。
+> 目的: start-phase で phase01 を始められる状態(brief、REQ、ADR、roadmap、status、成果物定義、設計書の骨格、通る CI)を作る。
 > **キックオフでは実装しない。** 既存の資料(要件らしき文書、設計書の雛形、CI)がある場合は、捨てずに取り込む。
 > 規約の正本は `docs/workflow.md`。この文書は手順だけを書く。
 
@@ -43,14 +43,16 @@
    - 既存の CI の中身を `scripts/tasks/<task>.sh` に移し、ci.yml の領域のジョブから `scripts/run.sh <task>` で呼ぶ(workflow.md §5)
    - 既存のワークフローは、run.sh 経由で同じ結果が出ることを確かめてから消す(差し替えの型。workflow.md §8)。
      確かめる前に消さない。キックオフで終わらなければ、phase01 の Step にする
-8. roadmap と status を作る
+8. roadmap・status・成果物定義を作る
    - `docs/roadmap.md`: マイルストーン(ゴールと完了条件)、その下にフェーズ(目的 1 行と対象 REQ のリンク)。
      phase01 は「開発基盤」(ビルド・テスト・CI・文書の生成が run.sh で通る)にすることが多い。
      先のフェーズは粗くてよい(フェーズの分割は Step 0 の後で行う)。末尾に「フェーズ未割当の課題」(U-1 から)
    - `docs/status.md`: `# 現在地` と、`## YYYY-MM-DD 時点(キックオフ)` の節(作ったもの、未確定事項の U-番号、次: phase01 の start-phase)
+   - `docs/deliverables.md`: 何を成果物として、どこに・いつ提供(更新)し、どう確かめるかを人に聞いて書く(`docs/workflow.md` §2「deliverables.md」)。
+     成果物が無いなら「無し」と理由を書く。決まらない箇所は `<!-- 未記入 -->` の印を残してよい(check が警告を出す)。決まるまで roadmap の「フェーズ未割当の課題」に積む
 9. PR にする
    - 2 の後の文書は `kickoff/<slug>` で、`docs: kickoff ...` の PR にする(`docs/procedures/open-pr.md`)。
-     大きければ分ける(例: brief と REQ → ADR と設計書の骨格 → roadmap と status)。どれもマージ条件は「文書のみ」
+     大きければ分ける(例: brief と REQ → ADR と設計書の骨格 → roadmap・status・成果物定義)。どれもマージ条件は「文書のみ」
    - **人がマージした時点でキックオフの内容が確定**。次は `docs/procedures/start-phase.md` で phase01
    - キックオフの状態を残したいなら、最後の PR のマージ後にタグ(例: `kickoff-v0`)を人に頼む(任意。改善の前後を比べるときに使う)
 
