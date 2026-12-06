@@ -51,6 +51,6 @@
 | [`.harness/`](../.harness/) | ハーネスのプロジェクトごとの設定(必須ファイルなど) |
 | [`.vscode/tasks.json`](../.vscode/tasks.json) | VS Code から同じ `run.sh` を呼ぶ |
 | [`facilitator/`](../facilitator/) | 進行役(人)専用。エージェントは読まない |
-| [`contrib/`](../contrib/) | 個人の実行環境の設定例、ハーネスの導入の指示書の雛形 |
+| [`contrib/`](../contrib/) | 個人の実行環境の設定例、ハーネスの導入・更新の指示書の雛形(`harness-adoption/`) |
 | `logs/` | 各タスクの最新の実行ログ(git 管理外) |
 | `captures/` | 確認の証拠(git 管理外。残すものは `docs/` にコミット) |
