@@ -61,7 +61,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 |---|---|---|---|---|---|
 | task-20261205-harness-from-main [prompt](prompts/task-20261205-harness-from-main.md) [results](results/task-20261205-harness-from-main.md) | ハーネス | ハーネスの変更を main に先に入れ、harness へは main から cherry-pick で一方向に移す | 会話(2026-12-05)、#60 | #65 | done |
 | task-20261205-combine-close [prompt](prompts/task-20261205-combine-close.md) [results](results/task-20261205-combine-close.md) | ハーネス | ハーネス以外の task で、作業の PR に close を含めてよい条件を作法に書く | 会話(2026-12-05) | 未 | done |
-| task-20261206-human-attribution [prompt](prompts/task-20261206-human-attribution.md) | ハーネス | 記録の「人」を GitHub のユーザー名(`@` なし)で書く(作法の「人」は役割のまま) | 会話(wurly200a、2026-12-06) | 未 | in-progress |
+| task-20261206-human-attribution [prompt](prompts/task-20261206-human-attribution.md) [results](results/task-20261206-human-attribution.md) | ハーネス | 記録の「人」を GitHub のユーザー名(`@` なし)で書く(作法の「人」は役割のまま) | 会話(wurly200a、2026-12-06) | 未 | done |
 
 ---
 
