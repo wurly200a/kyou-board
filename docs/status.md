@@ -118,3 +118,13 @@
   - 目的: 何を成果物として・いつ提供するかを、各プロジェクトが `docs/deliverables.md`(成果物定義)に書くことを必須にする。無いなら「無し」と書く。中身はプロジェクトが決める。
   - 次: prompt の PR が wurly200a にマージされたら、main から `harness-change/deliverables` を切って、骨組み・check の必須化と未記入の警告・作法と手順書の書き足しを 1 つの PR にする。
   - その後: wurly200a の指示で phase04 の prompt。Step 1 でこのプロジェクトの成果物定義、組み立て・試し方のガイド(`docs/guide/`)、README の先頭の書き直し。その後に回路図(KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)。
+
+## 2026-12-06 時点(task-20261206-deliverables 完了)
+
+- **task-20261206-deliverables 完了**。詳細は `docs/results/task-20261206-deliverables.md`。
+  - `docs/deliverables.md`(成果物定義: 何を・どこに・いつ提供し、どう確かめるか)をどのプロジェクトでも必須にした(#77。`docs/workflow.md` §2「deliverables.md」)。
+    start-phase で prompt に「成果物の更新」を書き、close-phase で更新を確かめる。このリポジトリには骨組みだけがあり、check が未記入の警告を出す。
+  - 公開: 未(#77 の 6c51a1c。`scripts/run.sh harness-sync` に出る。移すタイミングは wurly200a が決める)。
+  - 次: wurly200a の指示で、phase04 の prompt を `docs/procedures/start-phase.md` で作る。合意済みの範囲(会話、wurly200a、2026-12-06):
+    - Step 1(ガイドが先): このプロジェクトの成果物定義(Release のタイミング `m*` を含む)、組み立て・試し方のガイド(`docs/guide/`。読者は電子工作の初心者で、esptool で書き込める人。手元の esptool での書き込みも正式な道にする)、README の先頭を製品の今の姿にする。使う人向けのマニュアルは phase08 から(成果物定義に書く)。
+    - その後: 回路図(KiCad と ERC、[REQ-112](requirements/REQ-112.md)、U-3)。最後にガイドの接続表の正を回路図に切り替える。
