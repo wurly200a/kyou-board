@@ -25,7 +25,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 01b [prompt](prompts/phase01b.md) [results](results/phase01b.md) | 実機への書き込み、シリアルモニタ、常駐タスクの起動・停止 | [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md) | done |
 | 02 [prompt](prompts/phase02.md) [results](results/phase02.md) | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | done |
 | 03 [prompt](prompts/phase03.md) [results](results/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | done |
-| 04 [prompt](prompts/phase04.md) | 成果物定義と組み立て・試し方のガイド、OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | in-progress |
+| 04 [prompt](prompts/phase04.md) [results](results/phase04.md) | 成果物定義と組み立て・試し方のガイド、OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | in-progress |
 | 05 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
 | 06 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
 | 07 | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | planned |
