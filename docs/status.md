@@ -170,3 +170,8 @@
 - **書き込みを Ubuntu native の今の環境(`scripts/run.sh build` → `flash`)に限定**(wurly200a の依頼、会話、2026-12-12)。手元の esptool の道、結合イメージ、プレリリースはやめる。
   04b・04c は変わらない。詳細は `docs/prompts/phase04.md`・`phase04a.md` の Addendum 2026-12-12。
   - 次: phase04a Step 0 の PR(#93)が wurly200a にマージされたら、main から `p04a/s1-<slug>` を切って Step 1(成果物定義と README の先頭)。
+
+## 2026-12-12 時点(phase04a Step 0 承認)
+
+- **phase04a Step 0 承認**(wurly200a が #93 をマージ、2026-12-12)。作業計画は `docs/results/phase04a.md`: Step 1 成果物定義と README の先頭 / Step 2 ガイドと U-14 / Step 3(承認)人がガイドどおりに試す。
+  - 次: Step 1 の PR(`p04a/s1-deliverables`)。マージ後に main から Step 2。
