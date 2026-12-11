@@ -26,7 +26,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 02 [prompt](prompts/phase02.md) [results](results/phase02.md) | 設計書の PDF 化と Release、要件の突き合わせ(要求一覧・トレーサビリティの自動生成) | [REQ-108](requirements/REQ-108.md) | done |
 | 03 [prompt](prompts/phase03.md) [results](results/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | done |
 | 04 [prompt](prompts/phase04.md) [results](results/phase04.md) | 成果物定義と組み立て・試し方のガイド、OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | in-progress |
-| 04a [prompt](prompts/phase04a.md) | 成果物定義、組み立て・試し方のガイド、README の先頭、プレリリース | — | in-progress |
+| 04a [prompt](prompts/phase04a.md) [results](results/phase04a.md) | 成果物定義、組み立て・試し方のガイド、README の先頭、プレリリース | — | in-progress |
 | 04b | KiCad のイメージ、OLED までの回路図、CI の ERC | [REQ-112](requirements/REQ-112.md)(ERC) | planned |
 | 04c | 回路図の設計書への取り込み、ガイドの接続表を回路図から生成 | [REQ-112](requirements/REQ-112.md)(設計書・wiring.md との整合) | planned |
 | 05 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
@@ -94,3 +94,5 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ~~U-13~~ | **✅ クローズ(2026-11-29、harness #52、main へは #57)。** ~~ハーネスの改善候補: 並行する PR の衝突を減らす。(1) results の「PR」の表は Step ごとの PR では足さず、close でまとめて書く(open-pr.md の手順 5)。(2) CMake などで並べるソースは 1 ファイル 1 行にする。#34・#35・#36 で、results の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した(マージ方式に関係なく起きる)~~。(1) results の「PR」の表は close でまとめて書く、(2) 並べるものは 1 項目 1 行、に加えて U-番号の重なりは後からマージする側が振り直す、を workflow.md §7「並行する PR の衝突を減らす」に書いた | phase03 の作業中(#35・#36) | — |
 | U-14 | **➡ phase04 へ移した(2026-12-06)。** `docs/hw/wiring.md` の「不明・未確認」の OLED の I2C アドレスを 0x3C に直す(phase03 Step 5 で実機の I2C スキャンで確認。プルアップ抵抗の有無は不明のまま) | `docs/results/phase03.md` | phase04(回路図と合わせて) |
 | U-15 | ハーネスの改善候補: 汎用のハーネスでは merge commit を使わなくなった(task-20261205-harness-from-main)。workflow.md §7「リポジトリの設定」の「Allow merge commits を有効」と、`scripts/tasks/repo-settings.sh` のその確認・harness ブランチの保護の確認を見直すか | `docs/results/task-20261205-harness-from-main.md`、#64 | 人の判断。急がない |
+| U-16 | ガイドの結合イメージ(0x0 から書く)は `nvs` の領域も 0xFF で上書きするので、保存を使い始めると更新のたびに設定が消える。更新用の書き込み方(アプリだけ 0x10000 に書くなど)を決める | `docs/results/phase04a.md` 調査 2 | phase07(Wi-Fi の設定を保存する前) |
+| U-17 | リポジトリは公開だが、kyou-board 自身の `LICENSE` がない | `docs/results/phase04a.md` 調査 3 | 人の判断 |
