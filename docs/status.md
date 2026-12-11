@@ -164,3 +164,9 @@
 - **phase04a 開始**。prompt は `docs/prompts/phase04a.md`。
   - 目的: 成果物定義、README の先頭、プレリリースの仕組み、組み立て・試し方のガイド。人がガイドどおりに書き込んで試す。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p04a/s0-<slug>` を切って Step 0(残りの確認)。
+
+## 2026-12-12 時点(phase04a の範囲の変更)
+
+- **書き込みを Ubuntu native の今の環境(`scripts/run.sh build` → `flash`)に限定**(wurly200a の依頼、会話、2026-12-12)。手元の esptool の道、結合イメージ、プレリリースはやめる。
+  04b・04c は変わらない。詳細は `docs/prompts/phase04.md`・`phase04a.md` の Addendum 2026-12-12。
+  - 次: phase04a Step 0 の PR(#93)が wurly200a にマージされたら、main から `p04a/s1-<slug>` を切って Step 1(成果物定義と README の先頭)。
