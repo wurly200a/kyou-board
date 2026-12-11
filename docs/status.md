@@ -155,3 +155,12 @@
   - 大きいので、Step 0 の承認後に 3 つの子フェーズに分ける予定(wurly200a の提案と回答、会話、2026-12-06):
     04a 成果物定義・ガイド・README の先頭 / 04b KiCad のイメージ・OLED までの回路図・CI の ERC / 04c 回路図の設計書への取り込みとガイドの接続表の切り替え。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p04/s0-<slug>` を切って Step 0(全体の調査・計画と、04a〜04c ごとの作業計画)。
+
+## 2026-12-06 時点(phase04 Step 0 承認)
+
+- **phase04 Step 0 承認**(wurly200a の回答、#91 のコメント。wurly200a が #91 をマージ、2026-12-06)。詳細は `docs/results/phase04.md`、決まったことは `docs/prompts/phase04.md` の Addendum。
+  - 04a / 04b / 04c に分割。プレリリースを子フェーズの close ごとに公開(例: `p04a`、結合イメージ付き)。ガイドの書き込みは esptool v5 の 1 行。
+    回路図は最初の版をエージェントがテキストで書き、以後は `.kicad_sch` が正(人が GUI で整えてよい)。
+- **phase04a 開始**。prompt は `docs/prompts/phase04a.md`。
+  - 目的: 成果物定義、README の先頭、プレリリースの仕組み、組み立て・試し方のガイド。人がガイドどおりに書き込んで試す。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p04a/s0-<slug>` を切って Step 0(残りの確認)。
