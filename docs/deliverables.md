@@ -9,7 +9,7 @@
 | 成果物 | 置き場所 | 提供・更新の時期 | 確かめ方 |
 |---|---|---|---|
 | 製品の紹介(何か、今の姿、今できること) | [`README.md`](../README.md) の先頭 | 外から見える動きが変わったフェーズの close | 写真・画面・「今できること」が、今の動きと一致するかを見る |
-| 組み立て・試し方のガイド(電子工作の初心者向け。Ubuntu native と Docker の環境) | `docs/guide/`(phase04a で作る) | 部品・配線・書き込み・試し方が変わったフェーズの close | 手順が今の配線・タスクと一致するかを見る。書き込みの手順が変わったら、人が実機で試す |
+| 組み立て・試し方のガイド(電子工作の初心者向け。Ubuntu native と Docker の環境) | [`docs/guide/`](guide/README.md) | 部品・配線・書き込み・試し方が変わったフェーズの close | 手順が今の配線・タスクと一致するかを見る。書き込みの手順が変わったら、人が実機で試す |
 | 回路図 | [`docs/hw/kicad/`](hw/kicad/)(phase04b で作る) | 配線が変わったフェーズの close | CI の ERC |
 | アーキテクチャ設計書(PDF) | CI の artifact `design-doc`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*` | Release に PDF が添付されているかを見る |
 | ファームウェア | CI の artifact `firmware`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*`。それより前は、ガイドのとおりに自分でビルドする | Release に zip が添付されているかを見る |
