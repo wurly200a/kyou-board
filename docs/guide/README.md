@@ -42,7 +42,7 @@ Docker が `permission denied` になるときは、`sudo usermod -aG docker $US
 |---|---|
 | ボードの赤い LED がつかない | すぐに USB を抜き、[接続の表](assemble.md#接続の表)と見比べる。特に 3V3 と GND |
 | 部品や線が熱い、焦げたにおいがする | **すぐに USB を抜く**。接続の表と見比べるまで挿さない |
-| `USB シリアルが見つかりません` | USB ケーブルがデータ通信できるものか。挿し直す |
+| `USB シリアルが見つかりません` | **まず別の USB ケーブルに替える**(データ通信ができるもの)。だめなら挿し直し、パソコンの別の口に直接挿す。`ls /dev/serial/by-id/` に `CP2102N` を含む名前が出れば、認識されている |
 | `USB シリアルが複数あります` | ほかの USB シリアル機器を抜く。または、表示されたものから選んで `ESPPORT=<パス> scripts/run.sh flash` |
 | `build/firmware がありません` | 先に `scripts/run.sh build` |
 | 書き込みの途中で失敗する(`Failed to connect` など) | ボードの Boot ボタンを押したまま、もう一度 `scripts/run.sh flash`。書き込みが始まったら離す |
