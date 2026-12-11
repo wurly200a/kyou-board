@@ -109,3 +109,7 @@ wurly200a の依頼(会話、2026-12-12)。親の Addendum 2026-12-12(`docs/prom
 - ガイドの読者は、Ubuntu native と Docker の環境がある電子工作の初心者。書き込みは `scripts/run.sh build` → `flash`
 - 完了条件の「手元の esptool で実機に書き込み」は「`scripts/run.sh flash` で実機に書き込み」と読み替える
 - Step は 3 つにする(`docs/results/phase04a.md`「作業計画」): 1 成果物定義と README / 2 ガイドと U-14 / 3(承認)人が試す
+
+## Addendum 2026-12-12: Step 0 の承認
+
+- wurly200a が #93 をマージ(2026-12-12)。範囲の変更と、`docs/results/phase04a.md`「Step 0 の結果」の作業計画(Step 3 つ)のとおりに進める
