@@ -175,3 +175,12 @@
 
 - **phase04a Step 0 承認**(wurly200a が #93 をマージ、2026-12-12)。作業計画は `docs/results/phase04a.md`: Step 1 成果物定義と README の先頭 / Step 2 ガイドと U-14 / Step 3(承認)人がガイドどおりに試す。
   - 次: Step 1 の PR(`p04a/s1-deliverables`)。マージ後に main から Step 2。
+
+## 2026-12-12 時点(phase04a 完了)
+
+- **phase04a 完了**。詳細は `docs/results/phase04a.md`。
+  - できたこと: 成果物定義(`docs/deliverables.md`)、組み立て・試し方のガイド(`docs/guide/`)、README の先頭。
+  - 確かめたこと: wurly200a が `scripts/run.sh flash` で実機に書き込み、OLED に仮の画面が出ることを目で確認(2026-12-12)。組み立てのページを最初から試すことはしていない。
+  - 課題: U-14 をクローズ。U-16(ライセンスの表示。`m1` の前)を追加。
+  - 次: main から `p04b/prompt` を切り、phase04b(KiCad のイメージ、OLED までの回路図、CI の ERC、[REQ-112](requirements/REQ-112.md))の prompt を `docs/procedures/start-phase.md` で作る。
+    範囲と決まったことは `docs/prompts/phase04.md` の Addendum と `docs/results/phase04.md`「作業計画」の 04b。
