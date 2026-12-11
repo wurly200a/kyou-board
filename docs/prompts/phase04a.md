@@ -100,3 +100,12 @@
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する。
      形: ## Addendum YYYY-MM-DD: <見出し> の下に箇条書き。回答・承認は「(<ユーザー名> の回答、#<PR> のコメント、YYYY-MM-DD)」のように、
      @ を付けないユーザー名と根拠を書く(docs/workflow.md §2「人の書き方」) -->
+
+## Addendum 2026-12-12: 書き込みを Ubuntu native の今の環境に限定
+
+wurly200a の依頼(会話、2026-12-12)。親の Addendum 2026-12-12(`docs/prompts/phase04.md`)のとおり。
+
+- やめること: Step 2(プレリリースと結合イメージ)、手元の esptool の ADR、close での `p04a` の公開、`08-build-test-ci.md` の更新
+- ガイドの読者は、Ubuntu native と Docker の環境がある電子工作の初心者。書き込みは `scripts/run.sh build` → `flash`
+- 完了条件の「手元の esptool で実機に書き込み」は「`scripts/run.sh flash` で実機に書き込み」と読み替える
+- Step は 3 つにする(`docs/results/phase04a.md`「作業計画」): 1 成果物定義と README / 2 ガイドと U-14 / 3(承認)人が試す
