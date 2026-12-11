@@ -16,6 +16,10 @@
 - 言語: C++(ESP-IDF 5.5)、UI: LVGL。Docker のビルダーコンテナでビルドする(手元と CI で同じイメージ)
 - 実機のほかに、**パソコンのウィンドウ(Linux + SDL)と QEMU** でも同じ画面が動く。ハードウェアがなくても `scripts/run.sh run-host` で試せる
 
+## 試作機を作って試す
+
+組み立てから書き込みまでの手順は [組み立て・試し方のガイド](docs/guide/README.md) を参照(Ubuntu と Docker が必要)。
+
 ## 成果物
 
 成果物の一覧、置き場所、リリースは [`docs/deliverables.md`](docs/deliverables.md) を参照。
@@ -44,6 +48,7 @@ AI エージェント(GitHub Copilot CLI / VS Code / Claude Code など)と一�
 |---|---|
 | [`src/`](src/) | ソース(`core/`、`ui/`、`firmware/`(ESP-IDF)、`host/`(Linux + SDL)) |
 | [`docker/`](docker/) | コンテナの定義(ビルダー、設計書 PDF) |
+| [`docs/guide/`](docs/guide/README.md) | 組み立て・試し方のガイド |
 | [`docs/hw/`](docs/hw/) | 配線(ブレッドボード配置)、写真、KiCad |
 | [`docs/images/`](docs/images/) | 画面スナップショット、判断の根拠にした画像 |
 | [`docs/harness-publishing.md`](docs/harness-publishing.md) | ハーネスの公開(harness ブランチへの移し方。このプロジェクト固有) |
