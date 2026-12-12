@@ -4,6 +4,7 @@
 #include "display_qemu.hpp"
 #include "esp_app_desc.h"
 #include "esp_log.h"
+#include "input.hpp"
 #include "kyou/hello.hpp"
 #include "kyou/ui/ui.hpp"
 
@@ -20,6 +21,8 @@ extern "C" void app_main(void) {
     esp_log_level_set("lcd_qemu.rgb", ESP_LOG_NONE);
     const bool on_qemu = qemu.open();
     esp_log_level_set("lcd_qemu.rgb", ESP_LOG_INFO);
+    // 入力: UART のコマンドは両方、BOOT ボタンは実機だけ(QEMU では GPIO を読まない。phase05a)
+    kyou::fw::start_input(!on_qemu);
     if (on_qemu) {
         sink = &qemu;
         std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,
