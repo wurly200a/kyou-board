@@ -184,3 +184,9 @@
   - 課題: U-14 をクローズ。U-16(ライセンスの表示。`m1` の前)を追加。
   - 次: main から `p04b/prompt` を切り、phase04b(KiCad のイメージ、OLED までの回路図、CI の ERC、[REQ-112](requirements/REQ-112.md))の prompt を `docs/procedures/start-phase.md` で作る。
     範囲と決まったことは `docs/prompts/phase04.md` の Addendum と `docs/results/phase04.md`「作業計画」の 04b。
+
+## 2026-12-12 時点(phase04b 開始)
+
+- **phase04b 開始**。prompt は `docs/prompts/phase04b.md`。
+  - 目的: ESP32-DevKitC と OLED の接続を KiCad の回路図にし、CI で ERC を通す([REQ-112](requirements/REQ-112.md) の 1 つ目の受け入れ基準)。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p04b/s0-<slug>` を切って Step 0(残りの確認: CI の uid、ファイル構成、描き方、CI の `hw` ジョブの形)。
