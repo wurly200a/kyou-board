@@ -1,7 +1,7 @@
 # Phase 04 結果: 成果物定義・組み立てと試し方のガイド、回路図(KiCad と ERC)
 
-- 期間: 2026-12-06 〜
-- prompt: `docs/prompts/phase04.md`(Addendum の有無: なし)
+- 期間: 2026-12-06 〜 2026-12-12
+- prompt: `docs/prompts/phase04.md`(Addendum の有無: あり。Step 0 の承認、書き込みを Ubuntu native の今の環境に限定)
 
 ## Step 0 の結果
 
@@ -139,3 +139,36 @@
 
 - 積むのは最大 1 段。どの子も Step は 4 つ以下
 - 調査用のタスク・ソース(`probe-esptool`、`probe-kicad`、`probe-doc-schematic`、`scripts/probe/kicad/`)は、これまでと同じく残す(出し直し用)
+
+## 要約
+
+成果物定義と、電子工作の初心者向けの組み立て・試し方のガイドを作り、README の先頭を製品の今の姿にした(04a)。OLED までの KiCad の回路図を作り、CI で ERC を通した(04b)。
+回路図の画像を設計書の PDF に入れ、ガイドの接続表を回路図から作って CI で確かめるようにした(04c)。作業は 04a・04b・04c に分けた。
+
+## REQ 達成状況
+
+子フェーズの results に根拠を書いた。ここでは一覧だけ。
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-112](../requirements/REQ-112.md) | verified | `docs/results/phase04b.md`(回路図と ERC)、`docs/results/phase04c.md`(設計書への取り込み、wiring.md との整合) |
+
+## 判断と理由
+
+- 大きいので 04a・04b・04c に分けた(wurly200a の提案と回答、会話、2026-12-06)
+- 書き込みを Ubuntu native の今の環境(`scripts/run.sh build` → `flash`)に限定し、手元の esptool の道とプレリリースをやめた(wurly200a の依頼、会話、2026-12-12。prompt の Addendum 2026-12-12)
+- 各子フェーズの判断は、それぞれの results と ADR-0016・ADR-0017
+
+## 成果物の更新
+
+- 更新: 製品の紹介(README の先頭)、組み立て・試し方のガイド(`docs/guide/`)、回路図(`docs/hw/kicad/`)、設計書 PDF(回路図)。成果物定義(`docs/deliverables.md`)を作った
+- 更新しなかったもの: Release(`m1` で出す)
+
+## 問題・学び
+
+- 子フェーズの results の「問題・学び」を参照。親として: 子に分けたことで、子ごとの Step は 2〜3 つに収まり、どの PR も 1 回の確認でマージできた
+
+## 次フェーズへの申し送り
+
+- phase05(入力と LED): 回路図にボタン・LED を足す(`scripts/run.sh schematic` で画像とガイドの表を書き直してコミット)。ガイドの接続表の生成を、J1 以外の部品にも広げる(`docs/results/phase04c.md`)
+- U-16(ライセンスの表示)は `m1` の前に。U-17(`check` で `areas` の outputs を検査)は人の判断

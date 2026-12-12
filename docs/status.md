@@ -214,3 +214,13 @@
 
 - **phase04c Step 0 承認**(wurly200a が #104 をマージ、2026-12-12)。作業計画は `docs/results/phase04c.md`: Step 1 回路図の SVG を設計書へ / Step 2(承認)OLED のシンボル、ガイドの接続表の生成、U-8、[REQ-112](requirements/REQ-112.md)。
   - 次: Step 1 の PR(`p04c/s1-schematic-svg`)。
+
+## 2026-12-12 時点(phase04c 完了、phase04 完了)
+
+- **phase04c 完了**。詳細は `docs/results/phase04c.md`。
+  - できたこと: 回路図の画像を設計書の PDF に入れた(ADR-0017)。ガイドの接続表を回路図のネットリストから作る。どちらも CI の `schematic-check` が回路図と同じかを確かめる。OLED にピン名の付いたシンボル。
+  - 確かめたこと: wurly200a がガイドの接続表を wiring.md と実物に見比べて確認(2026-12-12)。main の CI の artifact の PDF に回路図の図が入っている。
+  - [REQ-112](requirements/REQ-112.md) を verified。U-8 をクローズ。
+- **phase04 完了**(04a・04b・04c がすべて done)。詳細は `docs/results/phase04.md`。
+  - 次: wurly200a の指示で、phase05(入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新、[REQ-107](requirements/REQ-107.md))の prompt を `docs/procedures/start-phase.md` で作る。
+    回路図を変えたら `scripts/run.sh schematic` で画像とガイドの表を書き直す。U-17(ハーネスの改善候補)は wurly200a の判断待ち。
