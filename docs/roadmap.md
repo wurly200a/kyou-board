@@ -27,7 +27,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 03 [prompt](prompts/phase03.md) [results](results/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | done |
 | 04 [prompt](prompts/phase04.md) [results](results/phase04.md) | 成果物定義と組み立て・試し方のガイド、OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | in-progress |
 | 04a [prompt](prompts/phase04a.md) [results](results/phase04a.md) | 成果物定義、組み立て・試し方のガイド、README の先頭 | — | done |
-| 04b [prompt](prompts/phase04b.md) [results](results/phase04b.md) | KiCad のイメージ、OLED までの回路図、CI の ERC | [REQ-112](requirements/REQ-112.md)(ERC) | in-progress |
+| 04b [prompt](prompts/phase04b.md) [results](results/phase04b.md) | KiCad のイメージ、OLED までの回路図、CI の ERC | [REQ-112](requirements/REQ-112.md)(ERC) | done |
 | 04c | 回路図の設計書への取り込み、ガイドの接続表を回路図から生成 | [REQ-112](requirements/REQ-112.md)(設計書・wiring.md との整合) | planned |
 | 05 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
 | 06 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
@@ -81,7 +81,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 |---|---|---|---|
 | ~~U-1~~ | **✅ クローズ(2026-11-28、phase01)。** ~~ビルダーイメージに QEMU が含まれるか~~。含まれていなかったため、QEMU・GoogleTest 入りの派生イメージを作った(ADR-0010) | キックオフ、`docs/results/phase01.md` | — |
 | ~~U-2~~ | **✅ クローズ(2026-11-28、phase02 Step 0)。** ~~設計書 PDF のエンジン~~。Typst にした(ADR-0012) | キックオフ、ADR-0008、`docs/results/phase02.md` | — |
-| U-3 | **➡ phase04 へ移した(2026-12-06)。** KiCad 用のコンテナイメージ | キックオフ、ADR-0009 | phase04 |
+| ~~U-3~~ | **✅ クローズ(2026-12-12、phase04b)。** ~~KiCad 用のコンテナイメージ~~。公式の `kicad/kicad:10.0.8` を手元の uid で使う(ADR-0016) | キックオフ、ADR-0009 | — |
 | U-4 | 保存形式 | キックオフ、ADR-0006 | phase09 |
 | ~~U-5~~ | **✅ クローズ(2026-11-28、harness #5)。** ~~`docs/workflow.md` §5 の既定のビルダーイメージの記述が元のイメージのまま~~。値を書かず `scripts/lib/builder.sh` と `ci.yml` を参照する書き方にした | phase01 | — |
 | U-6 | ハーネスの改善候補: `builder-info` の QEMU の検出(今のイメージでは PATH 上にあるので実害なし) | `docs/results/phase01a.md` | 低い |
@@ -95,3 +95,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ~~U-14~~ | **✅ クローズ(2026-12-12、phase04a)。** ~~`docs/hw/wiring.md` の「不明・未確認」の OLED の I2C アドレスを 0x3C に直す(phase03 Step 5 で実機の I2C スキャンで確認。プルアップ抵抗の有無は不明のまま)~~。部品の表に 0x3C を書いた | `docs/results/phase03.md` | — |
 | U-15 | ハーネスの改善候補: 汎用のハーネスでは merge commit を使わなくなった(task-20261205-harness-from-main)。workflow.md §7「リポジトリの設定」の「Allow merge commits を有効」と、`scripts/tasks/repo-settings.sh` のその確認・harness ブランチの保護の確認を見直すか | `docs/results/task-20261205-harness-from-main.md`、#64 | 人の判断。急がない |
 | U-16 | リポジトリは公開だが、kyou-board 自身の `LICENSE` がなく、ファームウェアに入る第三者のソフトウェア(ESP-IDF、LVGL など)のライセンス表示もない | phase04a Step 0(#93) | 最初の公開の Release(`m1`)の前 |
+| U-17 | ハーネスの改善候補: `scripts/run.sh check` で、`.github/ci-areas` の領域が `ci.yml` の `areas` ジョブの `outputs:` にあるかを検査する。#101 で `hw` を書き忘れ、ジョブが飛ばされた(`checkpoint` が落としたので実害なし) | `docs/results/phase04b.md`、#101 | 人の判断 |

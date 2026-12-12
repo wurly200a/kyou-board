@@ -1,7 +1,7 @@
 # Phase 04b 結果: KiCad のイメージ、OLED までの回路図、CI の ERC
 
-- 期間: 2026-12-12 〜
-- prompt: `docs/prompts/phase04b.md`(Addendum の有無: なし)
+- 期間: 2026-12-12 〜 2026-12-12
+- prompt: `docs/prompts/phase04b.md`(Addendum の有無: あり。Step 0 の承認)
 
 ## Step 0 の結果
 
@@ -65,3 +65,75 @@
 |---|---|---|---|
 | 1 | `in_kicad`、`erc`・`schematic` のタスク、DevKitC のシンボル(`kyou-board.kicad_sym`)と `sym-lib-table`、`docs/hw/kicad/README.md`、`.gitignore`、ADR(KiCad の実行環境とシンボルの同梱) | 追加のみ(新しいタスク。`ci` からは呼ばない。回路図がまだ無いので、タスクは調査用の回路図で確かめる) | なし |
 | 2(承認) | 回路図 `kyou-board.kicad_sch` と `.kicad_pro`、CI の領域 `hw` とジョブ、`04-hardware.md`・`08-build-test-ci.md`、[REQ-112](../requirements/REQ-112.md) の受け入れ基準の 1 つ目。人が実物と突き合わせ、GUI で開いて確かめる | 動作変更(CI に ERC が入る) | 1 |
+
+## 要約
+
+ESP32-DevKitC と OLED の接続を KiCad の回路図(`docs/hw/kicad/kyou-board.kicad_sch`)にし、CI のジョブ `hw` で ERC を通すようにした。
+DevKitC のシンボルは Espressif のライブラリから取り出し、ピンの見た目の並びを実物のピン配置図に合わせた。wurly200a が KiCad の GUI で開き、ピンの並びが実物と合っていることを確かめた。
+
+## PR
+
+| Step | PR | マージ条件 |
+|---|---|---|
+| prompt | #98 | 文書のみ |
+| Step 0 | #99 | 文書のみ |
+| Step 1 | #100 | 追加のみ |
+| Step 2(承認) | #101 | 動作変更(CI に ERC) |
+
+すべて wurly200a がマージ(2026-12-12)。#101 は #100 の上に積み、#100 のマージ後に main に付け替えた。
+
+## REQ 達成状況
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-112](../requirements/REQ-112.md) | 持ち越し(planned、phase を 04c に)。受け入れ基準の 1 つ目を満たした | 回路図が `docs/hw/kicad/` にあり、CI のジョブ `hw` で ERC が違反 0 件(#101 の CI の実行 48912947211、`logs/erc.log`)。2・3 つ目(設計書への取り込み、wiring.md との整合)は 04c |
+
+## 判断と理由
+
+- KiCad は公式イメージ `kicad/kicad:10.0.8` を手元の uid で動かし、ライブラリはプロジェクトの `sym-lib-table` に閉じた([ADR-0016](../adr/0016-kicad-runtime-and-symbols.md))
+- DevKitC のシンボルのピンを、USB を下にしたピン配置図の向きに並べ替えた。ピン名は機能名のまま(wurly200a の依頼と回答、会話、2026-12-12)。
+  隠れていた GND のピン 32・38 も出し、3 本とも GND につないだ。ピンの番号・名前・種類は変えていない(`scripts/probe/kicad/devkitc_pinout.py`、`docs/hw/kicad/README.md`)
+- 最初の回路図は生成スクリプト(`scripts/probe/kicad/gen_first_schematic.py`。記録として残す)で作り、`kicad-cli sch upgrade` で KiCad 10 の形式にした。以後は `.kicad_sch` が正
+- `.kicad_pro` は、wurly200a が GUI で開いたときに KiCad が書いたもの(既定の設定だけで、パスなどは入っていない)をコミットした。これでも ERC は通る
+
+## 設計書・文書の更新
+
+- 更新: `docs/architecture/04-hardware.md`(回路図のファイル、J1 のピン)、`08-build-test-ci.md`(タスク `erc`・`schematic`、ジョブ `hw`)、`09-decisions.md`(ADR-0016)、`docs/hw/kicad/README.md`、[REQ-112](../requirements/REQ-112.md)
+- 未反映: なし(回路図の画像の取り込みは 04c の範囲)
+
+## 成果物の更新
+
+- 更新: 回路図(`docs/hw/kicad/`。成果物定義の「回路図」の行。確かめ方は CI の ERC)
+- 更新しなかったもの: 組み立て・試し方のガイド(配線は変わっていない。接続表の切り替えは 04c)
+
+## 新規提案 REQ
+
+- なし
+
+## 証拠
+
+- `captures/erc/erc.rpt`(手元の ERC の報告。git 管理外)
+- GitHub Actions: #101 の CI の実行 48912947211(ジョブ `hw` は成功。イメージの取得 19 秒、`erc` 9 秒、ジョブ全体 32 秒。`program` と並んで走るので、CI 全体の時間は延びない)
+- 出し直しに使うスクリプト: `scripts/tasks/probe-kicad-layout.sh`、`scripts/probe/kicad/`
+
+## 問題・学び
+
+- 最初の生成で、OLED のコネクタの GND と +3V3 の線が重なって短絡していた。ERC が見つけた(Step 0 の調査 3)
+- Step 0 の調査で、CI の uid(1001)のまま出力したファイルが、手元のマシンの別のユーザーの持ち物になった。消して、調査用のタスクは手元の uid で出力するよう直した。タスク(`in_kicad`)は手元の uid で動く
+- #101 の最初の CI が失敗した: `ci.yml` の `areas` ジョブの `outputs:` に `hw` を足し忘れ、ジョブ `hw` が飛ばされた。`checkpoint` が「走るはずのジョブが飛ばされた」として落としたので、検査の抜けは main に入らなかった。
+  `scripts/run.sh check` はこの抜けを見つけない(`.github/ci-areas` の領域が `areas` ジョブの `outputs:` にあるかは検査していない)→ roadmap の U-17
+- 回路図のファイルは大きい(約 2,400 行)。#101 は差分が 3,276 行になった(ほとんどが KiCad のデータ)
+
+### ハーネスの観点
+
+- PR: 5 本(prompt、Step 0〜2、close。最大の差分 +3,276 行(#101、ほとんどが回路図のデータ)、積んだ段数の最大 1)
+- マージ待ちで止まった回数: 4 回(prompt、Step 0、Step 1、Step 2)。長かったもの: なし
+- 承認ゲート以外で人の介入が必要だった場面: シンボルのピンの並びを実物に合わせる依頼と、向き・ピン名の選択、GUI での確認
+- 手順書どおりにいかなかった箇所: なし(積んだ PR の付け替えは open-pr の手順 8 のとおり)
+- ハーネスに反映したこと: なし
+- 反映しなかった改善候補: U-17(`check` で、`.github/ci-areas` の領域が `areas` ジョブの `outputs:` にあるかを検査する)
+
+## 次フェーズへの申し送り
+
+- 04c: 回路図の SVG のコミットと `schematic-check`(日時を消して決定的にする)、`04-hardware.md` への取り込み、ネットリストからガイドの接続表を生成、U-8 を閉じる、[REQ-112](../requirements/REQ-112.md) の残りの受け入れ基準
+- `schematic` タスクは `build/hw/` に PDF・SVG・ネットリストを出す。SVG は図面の枠(A4)ごと出る
