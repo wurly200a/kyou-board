@@ -25,3 +25,19 @@ in_kicad() {
     "$KICAD_IMAGE" \
     -c "mkdir -p /tmp/home && $*"
 }
+
+# コミットする回路図の画像(設計書から参照する。ADR-0017)
+KICAD_DOC_SVG=docs/images/schematic/kyou-board.svg
+
+# kicad_render <回路図> <出力先>: PDF・SVG(図面の枠つき)・ネットリストと、設計書用の SVG(<名前>.doc.svg)を出す。
+# 設計書用の SVG は、図面の枠と背景なしで出し、絵のある範囲に切り詰め、日時を消したもの(同じ回路図からは同じバイト列)
+kicad_render() {
+  local sch=$1 out=$2 name
+  name="$(basename "$sch" .kicad_sch)"
+  rm -rf "$out" && mkdir -p "$out/doc-raw"
+  in_kicad "kicad-cli sch export pdf -o $out/$name.pdf '$sch' >/dev/null \
+    && kicad-cli sch export svg -o $out '$sch' >/dev/null \
+    && kicad-cli sch export svg --exclude-drawing-sheet --no-background-color -o $out/doc-raw '$sch' >/dev/null \
+    && kicad-cli sch export netlist -o $out/$name.net '$sch' >/dev/null \
+    && python3 -I scripts/lib/svg_crop.py $out/doc-raw/$name.svg $out/$name.doc.svg"
+}

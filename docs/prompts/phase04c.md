@@ -73,3 +73,9 @@
 <!-- 承認(確定)後は本文を書き換えない。範囲の変更・Step 0 の承認内容は Addendum として末尾に追記する。
      形: ## Addendum YYYY-MM-DD: <見出し> の下に箇条書き。回答・承認は「(<ユーザー名> の回答、#<PR> のコメント、YYYY-MM-DD)」のように、
      @ を付けないユーザー名と根拠を書く(docs/workflow.md §2「人の書き方」) -->
+
+## Addendum 2026-12-12: Step 0 の承認
+
+- wurly200a が #104 をマージ(2026-12-12)。`docs/results/phase04c.md`「Step 0 の結果」の推奨 1〜7 と作業計画(Step 2 つ)のとおりに進める
+  - SVG は枠なし・背景なしで出し、絵のある範囲に切り詰め、日時を消してコミット(`docs/images/schematic/kyou-board.svg`)。`schematic-check` を `hw` ジョブに
+  - OLED にピン名(GND、VCC、SCL、SDA)の付いたシンボルを作り、ガイドの接続表をネットリストから作る(線の経路の列は外す)

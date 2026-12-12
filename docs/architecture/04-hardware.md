@@ -17,8 +17,15 @@ state: draft
 ## 正とする情報
 
 - 電気的な接続: KiCad 回路図 `docs/hw/kicad/kyou-board.kicad_sch`(ADR-0009。OLED まで、phase04b)。CI で ERC を通す(`scripts/run.sh erc`、ADR-0016)。
-  本章への回路図の画像の取り込みは phase04c。
+  画像は下の「回路図」。
 - ブレッドボード上の配置: `docs/hw/wiring.md`。
+
+## 回路図
+
+KiCad の回路図(`docs/hw/kicad/kyou-board.kicad_sch`)から生成した画像(`docs/images/schematic/kyou-board.svg`)。
+`scripts/run.sh schematic` が書き直し、CI の `schematic-check` が今の回路図と同じかを確かめる(ADR-0017)。
+
+![回路図(OLED まで)](../images/schematic/kyou-board.svg){width=100%}
 
 ## 制約
 
