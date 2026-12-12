@@ -74,6 +74,8 @@ TEST(Req003_InputMessage, SameFormatForEverySource) {
     EXPECT_EQ(kyou::input_message({ButtonAction::Press, InputSource::Uart}), "kyou-board input: button press (uart)");
     EXPECT_EQ(kyou::input_message({ButtonAction::Release, InputSource::Key}), "kyou-board input: button release (key)");
     EXPECT_EQ(kyou::input_message({ButtonAction::Press, InputSource::Boot}), "kyou-board input: button press (boot)");
+    EXPECT_EQ(kyou::input_message({ButtonAction::Release, InputSource::Button}),
+              "kyou-board input: button release (button)");
     EXPECT_EQ(kyou::unknown_command_message("hello"), "kyou-board uart: unknown command 'hello'");
 }
 

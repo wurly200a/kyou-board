@@ -44,6 +44,7 @@ static const char* source_name(InputSource s) {
         case InputSource::Key: return "key";
         case InputSource::Uart: return "uart";
         case InputSource::Boot: return "boot";
+        case InputSource::Button: return "button";
     }
     return "?";
 }

@@ -2,7 +2,6 @@
 
 #include <cstdio>
 
-#include "driver/gpio.h"
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -12,20 +11,39 @@ namespace kyou::fw {
 
 namespace {
 
-constexpr gpio_num_t kBootGpio = GPIO_NUM_0;
 constexpr uart_port_t kUart = UART_NUM_0;
 
+// 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去と、出どころ)
+struct GpioButton {
+    gpio_num_t gpio;
+    InputSource source;
+    Debouncer debouncer;
+
+    void open() {
+        const gpio_config_t io{
+            .pin_bit_mask = 1ULL << gpio,
+            .mode = GPIO_MODE_INPUT,
+            .pull_up_en = GPIO_PULLUP_ENABLE,
+            .pull_down_en = GPIO_PULLDOWN_DISABLE,
+            .intr_type = GPIO_INTR_DISABLE,
+        };
+        ESP_ERROR_CHECK(gpio_config(&io));
+        debouncer = Debouncer(pressed());
+    }
+    bool pressed() const { return gpio_get_level(gpio) == 0; }
+};
+
 struct InputState {
-    bool read_boot = false;
+    bool on_board = false;
     LineBuffer line;
-    Debouncer boot;
-    LogLed led;
-    LedToggle toggle{led};
+    GpioButton buttons[2] = {{kBootGpio, InputSource::Boot, Debouncer()},
+                             {kButtonGpio, InputSource::Button, Debouncer()}};
+    LedToggle* toggle = nullptr;
 };
 
 void dispatch(InputState& s, const ButtonEvent& event) {
     std::puts(input_message(event).c_str());
-    s.toggle.on_event(event);
+    s.toggle->on_event(event);
 }
 
 void input_task(void* arg) {
@@ -45,9 +63,9 @@ void input_task(void* arg) {
                     std::puts(unknown_command_message(*line).c_str());
             }
         }
-        if (s.read_boot)
-            if (const auto action = s.boot.sample(gpio_get_level(kBootGpio) == 0))
-                dispatch(s, {*action, InputSource::Boot});
+        if (!s.on_board) continue;
+        for (auto& b : s.buttons)
+            if (const auto action = b.debouncer.sample(b.pressed())) dispatch(s, {*action, b.source});
     }
 }
 
@@ -55,24 +73,43 @@ void input_task(void* arg) {
 
 void LogLed::set(bool on) { std::puts(led_message(on).c_str()); }
 
-void start_input(bool read_boot) {
+void GpioLed::open() {
+    const gpio_config_t io{
+        .pin_bit_mask = 1ULL << kLedGpio,
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
+    };
+    ESP_ERROR_CHECK(gpio_config(&io));
+    ESP_ERROR_CHECK(gpio_set_level(kLedGpio, 0));
+}
+
+void GpioLed::set(bool on) {
+    gpio_set_level(kLedGpio, on ? 1 : 0);
+    LogLed::set(on);
+}
+
+void start_input(bool on_board) {
     static InputState state;
-    state.read_boot = read_boot;
+    static LogLed log_led;
+    static GpioLed gpio_led;
+    state.on_board = on_board;
     // UART0 はログと同じポート。ドライバを入れても printf の出力はそのまま出る(phase05 Step 0 の調査 1)
     ESP_ERROR_CHECK(uart_driver_install(kUart, 256, 0, 0, nullptr, 0));
-    if (read_boot) {
-        const gpio_config_t io{
-            .pin_bit_mask = 1ULL << kBootGpio,
-            .mode = GPIO_MODE_INPUT,
-            .pull_up_en = GPIO_PULLUP_ENABLE,
-            .pull_down_en = GPIO_PULLDOWN_DISABLE,
-            .intr_type = GPIO_INTR_DISABLE,
-        };
-        ESP_ERROR_CHECK(gpio_config(&io));
-        state.boot = Debouncer(gpio_get_level(kBootGpio) == 0);
+    Led* led = &log_led;
+    if (on_board) {
+        for (auto& b : state.buttons) b.open();
+        gpio_led.open();
+        led = &gpio_led;
     }
+    static LedToggle toggle(*led);
+    state.toggle = &toggle;
     xTaskCreate(input_task, "input", 3072, &state, 5, nullptr);
-    std::printf("kyou-board input: ready (uart%s)\n", read_boot ? ", boot" : "");
+    if (on_board)
+        std::printf("kyou-board input: ready (uart, boot, button gpio%d; led gpio%d)\n", kButtonGpio, kLedGpio);
+    else
+        std::printf("kyou-board input: ready (uart)\n");
 }
 
 }  // namespace kyou::fw

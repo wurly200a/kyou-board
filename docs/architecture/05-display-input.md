@@ -42,17 +42,17 @@ state: draft
 |---|---|---|---|
 | ホスト | Space キー(Esc は終了) | SDL のイベントループ(`SdlDisplay::pump()`)。キーの自動の繰り返しは無視 | `src/host/display_sdl.*` |
 | QEMU | UART0 のコマンド `btn press` / `btn release` | 入力のタスクが 10 ms ごとに UART0 を待たずに読み、行にまとめる(`LineBuffer`、`parse_button_command`)。知らない行には `kyou-board uart: unknown command '...'` | `src/firmware/main/input.*` |
-| 実機 | BOOT ボタン(GPIO0、内蔵プルアップ、押すと Low)と、UART0 のコマンド | 同じタスクで GPIO0 も読む。QEMU では GPIO を読まない | `src/firmware/main/input.*` |
+| 実機 | BOOT ボタン(GPIO0)と外付けのタクトスイッチ(GPIO21。ADR-0018)。どちらも内蔵プルアップで、押すと Low。UART0 のコマンドも | 同じタスクで GPIO も読む(ボタンごとにチャタリングの除去)。QEMU では GPIO を読まない | `src/firmware/main/input.*` |
 
 - チャタリングの除去(`Debouncer`)は GPIO だけにかける: 10 ms ごとに読み、今と違う値が 3 回続いたら変化とみなす(30 ms)。キーと UART のコマンドは揺れがないので、そのままイベントにする。
 - UART0 はログと同じポート。ESP-IDF の UART のドライバを入れても `printf` の出力はそのまま出る(phase05 Step 0 の調査 1)。
 - イベントごとにログの行を出す(3 ターゲットで同じ形): `kyou-board input: button press (key|uart|boot)`、`kyou-board input: button release (...)`。
-  ファームウェアは入力を始めるときに `kyou-board input: ready (uart)`(実機では `(uart, boot)`)を出す。
+  ファームウェアは入力を始めるときに `kyou-board input: ready (uart)`(実機では `(uart, boot, button gpio21; led gpio19)`)を出す。
 
 ## LED
 
 - LED の HAL は `kyou::Led`(core の `kyou/led.hpp`。点ける・消すだけ)。
-- 今は外付けの LED がないので、どのターゲットも代わりにログに `kyou-board led: on` / `off` を出す(実機・QEMU は `LogLed`、ホストは `TitleLed` でウィンドウのタイトル `kyou-board (LED on|off)` にも出す)。外付けの LED は phase05b。
+- 実機は外付けの LED(GPIO19 → LED → 470 Ω → GND、High で点灯。ADR-0018)を `GpioLed` で動かし、ログ `kyou-board led: on` / `off` も出す。QEMU は `LogLed` でログだけ、ホストは `TitleLed` でログとウィンドウのタイトル `kyou-board (LED on|off)` に出す。
 - 確かめるための動き(`LedToggle`): ボタンの押下のたびに LED を反転する。画面は変えない(画面への反映は phase08)。
 - 2026-12-12 に、ホストの Space(wurly200a、#116)と実機の BOOT ボタン(wurly200a。6 回押して 6 回の押下・解放と交互の on/off、二重の反応なし)で確かめた。
 
