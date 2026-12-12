@@ -66,15 +66,16 @@ kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
 
 ### ボタンを押してみる
 
-ログを見ている間に、ボードの「BOOT」と書かれたボタンを押して離します。1 回ごとに、次の 3 行が出ます。`led:` の行は、押すたびに `on` と `off` が入れ替わります。
+ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。押すたびに LED が点く・消えるを繰り返します。
+ログには 1 回ごとに次の 3 行が出ます。`led:` の行は、押すたびに `on` と `off` が入れ替わります。
 
 ```
-kyou-board input: button press (boot)
+kyou-board input: button press (button)
 kyou-board led: on
-kyou-board input: button release (boot)
+kyou-board input: button release (button)
 ```
 
-今はまだ外付けの LED がないので、LED の代わりにログに出ます。画面は変わりません。
+ボードの「BOOT」と書かれたボタンでも同じように動きます(ログの `(button)` が `(boot)` になります)。画面は変わりません。
 
 BOOT ボタンを**押したまま**電源を入れたりリセットしたりすると、書き込みを待つ状態になって画面が出ません。そのときは、ボタンを離して USB を抜き差ししてください。
 
