@@ -100,4 +100,5 @@ def main():
         f.write("\n".join(items))
         f.write('\n(sheet_instances (path "/" (page "1"))))\n')
 
-main()
+if __name__ == "__main__":
+    main()
