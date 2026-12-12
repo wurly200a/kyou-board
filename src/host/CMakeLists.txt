@@ -16,7 +16,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
 add_library(kyou_host_sdl STATIC display_sdl.cpp)
 target_include_directories(kyou_host_sdl PUBLIC ${CMAKE_CURRENT_LIST_DIR})
-target_link_libraries(kyou_host_sdl PUBLIC kyou_ui PkgConfig::SDL2)
+target_link_libraries(kyou_host_sdl PUBLIC kyou_core kyou_ui PkgConfig::SDL2)
 target_compile_options(kyou_host_sdl PRIVATE -Wall -Wextra)
 
 add_executable(kyou-host main.cpp)

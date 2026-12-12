@@ -1,12 +1,18 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
+#include "kyou/input.hpp"
+#include "kyou/led.hpp"
 #include "kyou/ui/display.hpp"
 
 namespace kyou::host {
+
+using kyou::ButtonAction;
+using kyou::Led;
 
 // SDL のウィンドウに 1bit のフレームを拡大して出す表示(REQ-101、ADR-0013)。
 // LVGL の SDL ドライバは使わず、全ターゲットと同じ 1bit のフレームを受け取って描くだけにする
@@ -21,8 +27,13 @@ public:
     const std::string& error() const { return error_; }
     void present(const ui::Frame& frame) override;
 
-    // ウィンドウのイベントを処理する。閉じられたら false
+    // ウィンドウのイベントを処理する。閉じられたら false。
+    // Space の押下・解放はボタンのイベントとして on_button に渡す(キーの自動の繰り返しは無視。phase05a)
     bool pump();
+    std::function<void(ButtonAction)> on_button;
+
+    void set_title(const std::string& title);
+    std::string title() const;
 
     // 描いた画面の画素(テスト用)。0xRRGGBB
     uint32_t pixel(int x, int y) const;
@@ -34,6 +45,16 @@ private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
     std::string error_;
+};
+
+// ホストの LED の代わり: ログに 1 行出し、ウィンドウのタイトルに状態を出す(phase05a)
+class TitleLed : public Led {
+public:
+    explicit TitleLed(SdlDisplay& display) : display_(display) {}
+    void set(bool on) override;
+
+private:
+    SdlDisplay& display_;
 };
 
 }  // namespace kyou::host
