@@ -51,8 +51,8 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `monitor`(常駐) | 実機のシリアルログを読み続ける(起動時にリセット。`--no-reset` も可)。停止は `run.sh stop monitor` | `logs/monitor.log` |
 | `backup-flash` | 実機のフラッシュを読み出す(読み取りのみ。既定 8MB) | `CAPTURE_DIR` の `.bin` |
 | `erc` | 回路図の ERC(KiCad の公式イメージ `kicad/kicad:10.0.8`、手元の uid。違反があれば失敗。ADR-0016) | 終了コード、`captures/erc/erc.rpt` |
-| `schematic` | 回路図を PDF・SVG・ネットリストに出し、設計書用の SVG(枠・背景なし、絵のある範囲に切り詰め、日時なし)と、ガイドの接続表(`docs/guide/assemble.md` の印の間。`scripts/lib/wiring_table.py`)を書き直す。回路図を変えたら実行してコミットする | `build/hw/`、`docs/images/schematic/kyou-board.svg` |
-| `schematic-check` | コミット済みの回路図の画像とガイドの接続表が、今の回路図から出したものと同じか(違えば失敗。ADR-0017) | 終了コード |
+| `schematic` | 回路図を PDF・SVG・ネットリストに出し、設計書用の SVG(枠・背景なし、絵のある範囲に切り詰め、日時なし)、ガイドの接続表(`docs/guide/assemble.md` の印の間。`scripts/lib/wiring_table.py`)、ブレッドボードの配置図(`docs/hw/breadboard.toml` から。`scripts/lib/breadboard.py`。ADR-0019)を書き直す。回路図か配置を変えたら実行してコミットする | `build/hw/`、`docs/images/schematic/kyou-board.svg`、`docs/images/breadboard/kyou-board.svg` |
+| `schematic-check` | コミット済みの回路図の画像・ガイドの接続表・ブレッドボードの配置図が、今の回路図・配置から出したものと同じか、配置から求めたつながりが回路図のネットリストと同じか(違えば失敗。ADR-0017、ADR-0019) | 終了コード |
 | `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
 | `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
 

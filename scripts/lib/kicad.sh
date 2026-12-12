@@ -29,6 +29,9 @@ in_kicad() {
 # コミットする回路図の画像(設計書から参照する。ADR-0017)と、回路図から作る表を持つガイド
 KICAD_DOC_SVG=docs/images/schematic/kyou-board.svg
 KICAD_WIRING_GUIDE=docs/guide/assemble.md
+# ブレッドボードの配置(配置の正)と、そこから作る図(ADR-0019)
+KICAD_BREADBOARD=docs/hw/breadboard.toml
+KICAD_BREADBOARD_SVG=docs/images/breadboard/kyou-board.svg
 
 # kicad_render <回路図> <出力先>: PDF・SVG(図面の枠つき)・ネットリストと、設計書用の SVG(<名前>.doc.svg)を出す。
 # 設計書用の SVG は、図面の枠と背景なしで出し、絵のある範囲に切り詰め、日時を消したもの(同じ回路図からは同じバイト列)

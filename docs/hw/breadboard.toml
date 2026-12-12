@@ -1,0 +1,152 @@
+# ブレッドボードの配置(配置の正。ADR-0019、REQ-113)
+#   scripts/run.sh schematic が、ここから図(docs/images/breadboard/kyou-board.svg)を書き、
+#   scripts/run.sh schematic-check が、図が同じか・配置のつながりが回路図のネットリストと同じかを確かめる(CI のジョブ hw)
+#
+# 穴の書き方: "c12" = c 段の 12 列。電源レールは "rail-g:2"(黒線の段の 2 列のあたり)のように書く
+# ブレッドボードの中では、同じ列の a〜f、同じ列の g〜l がそれぞれつながる。電源レールは段ごとに横につながる
+# state: 確認済み = wurly200a が実物で確かめた / 推定 = 写真から読んだが未確認 / 予定 = まだ組んでいない(図では破線)
+
+[board]
+name = "サンハヤト SAD-101"
+columns = 30
+
+[[rail]]
+name = "rail-g"
+label = "GND(黒線)"
+color = "#222222"
+segments = [[1, 30]]
+
+[[rail]]
+name = "rail-v"
+label = "3V3(赤線)"
+color = "#d0103a"
+# 赤線は 14〜17 列のあたりで左右に分かれている(推定: 印刷線から。実測は未確認。wiring.md)
+segments = [[1, 15], [16, 30]]
+
+# ---- 部品(ref は回路図の参照番号) ----
+
+[[part]]
+ref = "U1"
+draw = "module"
+label = "ESP32-DevKitC-VE"
+state = "確認済み"
+# ピンの番号(回路図)と穴。下側のピン列(k 段)が 1〜19、上側(c 段)が 38〜20(wiring.md、2026-12-12 に c 段と確認)
+pin_rows = [
+  { start = "k12", pins = [1, 19] },
+  { start = "c12", pins = [38, 20] },
+]
+# 基板の印字(図に出す)
+print = { "1" = "3V3", "2" = "EN", "3" = "VP", "4" = "VN", "5" = "34", "6" = "35", "7" = "32", "8" = "33", "9" = "25", "10" = "26", "11" = "27", "12" = "14", "13" = "12", "14" = "GND", "15" = "13", "16" = "D2", "17" = "D3", "18" = "CMD", "19" = "5V", "20" = "CLK", "21" = "D0", "22" = "D1", "23" = "15", "24" = "2", "25" = "0", "26" = "4", "27" = "16", "28" = "17", "29" = "5", "30" = "18", "31" = "19", "32" = "GND", "33" = "21", "34" = "RX", "35" = "TX", "36" = "22", "37" = "23", "38" = "GND" }
+# ボードの中でつながっているピン(GND)
+internal = [["14", "32", "38"]]
+
+[[part]]
+ref = "J1"
+draw = "oled"
+label = "OLED"
+# OLED のピンの段は h のあたり(推定: wiring.md の「h 段付近」)。つながりは列で決まるので、段が違っても照合の結果は変わらない
+state = "推定"
+pins = { "1" = "h2", "2" = "h3", "3" = "h4", "4" = "h5" }
+print = { "1" = "GND", "2" = "VCC", "3" = "SCL", "4" = "SDA" }
+
+[[part]]
+ref = "SW1"
+draw = "tact"
+label = "SW1"
+state = "予定"
+# 4 本の足。中でつながっている 2 本ずつを同じ列に置く(向きは推定。phase05b Step 0 の決めること 2。Step 4 で確かめる)
+pins = { "1" = ["c6", "f6"], "2" = ["c4", "f4"] }
+
+[[part]]
+ref = "D1"
+draw = "led"
+label = "D1 赤"
+state = "予定"
+# 1 = K(カソード、短い足)、2 = A(アノード、長い足)
+pins = { "1" = "d8", "2" = "d9" }
+
+[[part]]
+ref = "R1"
+draw = "resistor"
+label = "R1 470Ω"
+state = "予定"
+pins = { "1" = "b8", "2" = "b4" }
+
+# ---- 線(wiring.md の「接続」と写真 2026-11-28-03-wires-only.jpg) ----
+
+[[wire]]
+from = "f2"
+to = "g2"
+color = "orange"
+state = "確認済み"
+note = "上側ブロックの 2 列を GND にする(溝またぎ)"
+
+[[wire]]
+from = "f3"
+to = "g3"
+color = "orange"
+state = "確認済み"
+note = "上側ブロックの 3 列を 3V3 にする(溝またぎ)"
+
+[[wire]]
+from = "g4"
+to = "e14"
+color = "saddlebrown"
+state = "確認済み"
+note = "SCL(OLED → GPIO22)"
+
+[[wire]]
+from = "g5"
+to = "f13"
+color = "white"
+state = "確認済み"
+note = "SDA(OLED → GPIO23)"
+
+[[wire]]
+from = "l2"
+to = "rail-g:2"
+color = "orange"
+state = "確認済み"
+note = "OLED の GND"
+
+[[wire]]
+from = "l3"
+to = "rail-v:3"
+color = "gold"
+state = "確認済み"
+note = "OLED の VCC"
+
+[[wire]]
+from = "l12"
+to = "rail-v:12"
+color = "gold"
+state = "確認済み"
+note = "ESP32 の 3V3"
+
+[[wire]]
+from = "l25"
+to = "rail-g:25"
+color = "orange"
+state = "確認済み"
+note = "ESP32 の GND"
+
+[[wire]]
+from = "a4"
+to = "a2"
+color = "black"
+state = "予定"
+note = "ボタンと抵抗の GND(4 列 → 2 列)"
+
+[[wire]]
+from = "a6"
+to = "a17"
+color = "blue"
+state = "予定"
+note = "ボタン → GPIO21"
+
+[[wire]]
+from = "b9"
+to = "b19"
+color = "green"
+state = "予定"
+note = "LED → GPIO19(b 段を通して、a 段のボタンの線と重ならないようにする)"

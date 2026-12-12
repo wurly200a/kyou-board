@@ -17,3 +17,5 @@ doc      src/
 hw       docs/hw/kicad/
 hw       docs/images/schematic/
 hw       docs/guide/assemble.md
+hw       docs/hw/breadboard.toml
+hw       docs/images/breadboard/
