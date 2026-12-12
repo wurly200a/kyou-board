@@ -587,25 +587,25 @@
 <text x="96" y="191.2" text-anchor="middle" font-size="7">SCL</text>
 <circle cx="112" cy="176" r="3.5" fill="#c9a227" stroke="#7a6010"/>
 <text x="112" y="191.2" text-anchor="middle" font-size="7">SDA</text>
-<rect x="90.4" y="66.4" width="43.2" height="59.2" rx="2" fill="#444" fill-opacity="0.85" stroke="#111" stroke-dasharray="5 3"/>
-<circle cx="112" cy="96" r="11.2" fill="#222" stroke="#999"/>
-<circle cx="128" cy="72" r="2.5" fill="#bbb"/>
-<circle cx="128" cy="120" r="2.5" fill="#bbb"/>
-<circle cx="96" cy="72" r="2.5" fill="#bbb"/>
-<circle cx="96" cy="120" r="2.5" fill="#bbb"/>
-<text x="112" y="136.8" text-anchor="middle" font-size="10">SW1</text>
+<rect x="106.4" y="66.4" width="43.2" height="59.2" rx="2" fill="#444" fill-opacity="0.85" stroke="#111"/>
+<circle cx="128" cy="96" r="11.2" fill="#222" stroke="#999"/>
+<circle cx="144" cy="72" r="2.5" fill="#bbb"/>
+<circle cx="144" cy="120" r="2.5" fill="#bbb"/>
+<circle cx="112" cy="72" r="2.5" fill="#bbb"/>
+<circle cx="112" cy="120" r="2.5" fill="#bbb"/>
+<text x="128" y="136.8" text-anchor="middle" font-size="10">SW1</text>
 <line x1="160" y1="88" x2="176" y2="88" stroke="#888" stroke-width="1.5"/>
-<circle cx="168" cy="78.4" r="8.8" fill="#e53935" fill-opacity="0.85" stroke="#8b0000" stroke-dasharray="5 3"/>
+<circle cx="168" cy="78.4" r="8.8" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"/>
 <text x="176" y="101.6" text-anchor="middle" font-size="8">A</text>
 <text x="160" y="101.6" text-anchor="middle" font-size="8">K</text>
 <text x="168" y="112.8" text-anchor="middle" font-size="10">D1 赤</text>
 <circle cx="160" cy="88" r="2.5" fill="#bbb"/>
 <circle cx="176" cy="88" r="2.5" fill="#bbb"/>
-<line x1="160" y1="56" x2="96" y2="56" stroke="#888" stroke-width="1.5"/>
-<rect x="113.6" y="51.2" width="28.8" height="9.6" rx="3" fill="#d8c9a3" stroke="#7a6a40" stroke-dasharray="5 3"/>
-<text x="89.6" y="59" text-anchor="end" font-size="9">R1 470Ω</text>
+<line x1="160" y1="56" x2="112" y2="56" stroke="#888" stroke-width="1.5"/>
+<rect x="121.6" y="51.2" width="28.8" height="9.6" rx="3" fill="#d8c9a3" stroke="#7a6a40"/>
+<text x="105.6" y="59" text-anchor="end" font-size="9">R1 470Ω</text>
 <circle cx="160" cy="56" r="2.5" fill="#bbb"/>
-<circle cx="96" cy="56" r="2.5" fill="#bbb"/>
+<circle cx="112" cy="56" r="2.5" fill="#bbb"/>
 <line x1="64" y1="120" x2="64" y2="160" stroke="#333" stroke-width="6" stroke-linecap="round"/>
 <line x1="64" y1="120" x2="64" y2="160" stroke="orange" stroke-width="4" stroke-linecap="round"/>
 <line x1="80" y1="120" x2="80" y2="160" stroke="#333" stroke-width="6" stroke-linecap="round"/>
@@ -622,12 +622,12 @@
 <line x1="224" y1="240" x2="224" y2="281.6" stroke="gold" stroke-width="4" stroke-linecap="round"/>
 <line x1="432" y1="240" x2="432" y2="265.6" stroke="#333" stroke-width="6" stroke-linecap="round"/>
 <line x1="432" y1="240" x2="432" y2="265.6" stroke="orange" stroke-width="4" stroke-linecap="round"/>
-<line x1="96" y1="40" x2="64" y2="40" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 3"/>
-<line x1="96" y1="40" x2="64" y2="40" stroke="black" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 3"/>
-<line x1="128" y1="40" x2="304" y2="40" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 3"/>
-<line x1="128" y1="40" x2="304" y2="40" stroke="blue" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 3"/>
-<line x1="176" y1="56" x2="336" y2="56" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 3"/>
-<line x1="176" y1="56" x2="336" y2="56" stroke="green" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 3"/>
+<line x1="112" y1="40" x2="64" y2="40" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+<line x1="112" y1="40" x2="64" y2="40" stroke="orange" stroke-width="4" stroke-linecap="round"/>
+<line x1="144" y1="40" x2="304" y2="40" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+<line x1="144" y1="40" x2="304" y2="40" stroke="saddlebrown" stroke-width="4" stroke-linecap="round"/>
+<line x1="176" y1="56" x2="336" y2="56" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+<line x1="176" y1="56" x2="336" y2="56" stroke="saddlebrown" stroke-width="4" stroke-linecap="round"/>
 <text x="32" y="316.8" font-size="11">同じ列の a〜f、同じ列の g〜l はそれぞれつながっている。電源レールは横につながる。</text>
 <text x="32" y="332.8" font-size="11">実線 = 組んで確かめたもの。破線 = まだ組んでいないもの(予定)。部品の枠が点線のものは位置が推定。</text>
 </svg>
