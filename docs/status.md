@@ -242,3 +242,8 @@
 - **phase05a 開始**。prompt は `docs/prompts/phase05a.md`。
   - 目的: 配線なしで、3 ターゲット(ホストの Space、QEMU の UART のコマンド、実機の BOOT)で同じボタンのイベントを受け取り、LED の HAL(代わりのログ)を呼ぶ。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p05a/s0-<slug>` を切って Step 0(コードの置き場所、ログの形、GPIO0 の読み方、ホストのキーのテスト)。
+
+## 2026-12-12 時点(phase05a Step 0 承認)
+
+- **phase05a Step 0 承認**(wurly200a の回答、#114 のコメント。wurly200a が #114 をマージ、2026-12-12)。作業計画は `docs/results/phase05a.md`: Step 1 core の入力と LED / Step 2 ホスト / Step 3 ファームウェアと `sim-test` / Step 4(承認)実機の確認と文書。
+  - 次: Step 1 の PR(`p05a/s1-core-input`)。マージ後に Step 2 と 3 を main から並べて出せる。
