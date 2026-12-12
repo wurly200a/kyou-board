@@ -13,10 +13,4 @@ state: agreed
 | QEMU(ESP32) | 統合確認、CI | 仮想 RGB パネル(RGB565) | UART コマンド注入 | open_eth | エミュレートされたフラッシュ |
 | 実機(ESP32-DevKitC-VE) | 最終確認 | SSD1315 OLED(I2C) | タクトスイッチ / BOOT | Wi-Fi | フラッシュ |
 
-```
-            ┌────────────── 同じアプリ/サービス層 ──────────────┐
-ホスト      │ HAL(SDL / キー / ソケット / ファイル)            │
-QEMU        │ HAL(仮想パネル / UART 注入 / open_eth / flash)  │
-実機        │ HAL(SSD1315 / GPIO / Wi-Fi / flash)             │
-            └────────────────────────────────────────────────────┘
-```
+![3 ターゲットの層](../images/architecture/system.svg){width=100%}

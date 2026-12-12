@@ -51,7 +51,8 @@ while IFS=$'\t' read -r file generated; do
 done < <(doc_chapters)
 
 doc_image
+# --columns を大きくして、表の列の幅を中身に合わせる(既定では、長い行のある表は区切り線の - の数で等分になる)
 in_doc "${inputs[@]}" --metadata-file="$src/meta.yaml" --toc --resource-path=.:docs/architecture \
-  --pdf-engine=typst -V "mainfont=Noto Sans CJK JP" -V papersize=a4 -H docker/doc/header.typ \
+  --columns=1000 --pdf-engine=typst -V "mainfont=Noto Sans CJK JP" -V papersize=a4 -H docker/doc/header.typ \
   -o "$pdf"
 echo "pdf: $pdf ($(stat -c %s "$pdf" | numfmt --to=iec), git $git_rev)"
