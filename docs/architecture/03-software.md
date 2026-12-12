@@ -19,28 +19,26 @@ state: draft
 
 ## ディレクトリ構成(phase01a で決定、phase03 で ui/ を追加、ソースを src/ の下に移動)
 
-```
-VERSION       版(1 行)。ホストは CMake の project VERSION、ファームウェアは PROJECT_VER に読み込む
-src/          プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」)
-  core/       ハードウェア非依存の C++。CMakeLists.txt で ESP_PLATFORM を見て
-              ESP-IDF コンポーネント(idf_component_register)/ 普通のライブラリ(kyou_core)を切り替える
-    include/kyou/   公開ヘッダ
-    src/
-  ui/         画面(LVGL 9.6.0)と表示の HAL(DisplaySink)。core と同じく ESP-IDF コンポーネント / 普通のライブラリ(kyou_ui)
-    lv_conf.h   LVGL の設定(ホストとファームウェアで共有)
-    idf_component.yml   ファームウェアの依存(LVGL、esp_lcd_qemu_rgb)。ホストは CMakeLists.txt の FetchContent(同じ版)
-  firmware/   ESP-IDF プロジェクト(ESP32)。EXTRA_COMPONENT_DIRS で ../core と ../ui を取り込む
-    main/       app_main、表示の実装(QEMU の仮想パネル、実機の OLED)
-    sdkconfig.defaults   設定の正(sdkconfig は build/firmware/ に生成し、コミットしない)
-    dependencies.lock    component manager の版の固定(managed_components/ はコミットしない)
-  host/       ホスト(Linux)用の CMake プロジェクト。add_subdirectory(../core)、(../ui)
-    main.cpp    実行ファイル kyou-host(SDL ウィンドウ)
-    snapshot.cpp, png.*   画面スナップショット kyou-snapshot
-    display_*   表示の実装(メモリ、SDL)
-    tests/      単体テスト host_tests(GoogleTest)
-docker/builder-host/  ホスト用のビルダー(ビルダー + libsdl2-dev。ADR-0014)
-build/host, build/firmware   出力(git 管理外)
-```
+| 場所 | 中身 |
+|---|---|
+| `VERSION` | 版(1 行)。ホストは CMake の project VERSION、ファームウェアは PROJECT_VER に読み込む |
+| `src/` | プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」) |
+| `src/core/` | ハードウェアに依存しない C++。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
+| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL) |
+| `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
+| `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
+| `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
+| `src/firmware/` | ESP-IDF のプロジェクト(ESP32)。`EXTRA_COMPONENT_DIRS` で `../core` と `../ui` を取り込む |
+| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク |
+| `src/firmware/sdkconfig.defaults` | 設定の正(`sdkconfig` は `build/firmware/` に生成し、コミットしない) |
+| `src/firmware/dependencies.lock` | component manager の版の固定(`managed_components/` はコミットしない) |
+| `src/host/` | ホスト(Linux)用の CMake のプロジェクト。`add_subdirectory` で `../core`、`../ui` を取り込む |
+| `src/host/main.cpp` | 実行ファイル `kyou-host`(SDL のウィンドウ) |
+| `src/host/snapshot.cpp`、`png.*` | 画面スナップショット `kyou-snapshot` |
+| `src/host/display_*` | 表示の実装(メモリ、SDL) |
+| `src/host/tests/` | 単体テスト `host_tests`(GoogleTest) |
+| `docker/builder-host/` | ホスト用のビルダー(ビルダー + `libsdl2-dev`。ADR-0014) |
+| `build/host/`、`build/firmware/` | 出力(git 管理外) |
 
 - QEMU と実機は**同じファームウェア**を使う。起動ログのターゲット名はチップ名(`target=esp32`)で、
   QEMU かどうかはファームウェアではなく実行側(タスク)が区別する。

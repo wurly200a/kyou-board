@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280" font-family="Noto Sans CJK JP, sans-serif" font-size="14">
+  <!-- 3 章「システム構成」の図(手で書いた SVG。docs/architecture/02-system.md) -->
+  <rect x="10" y="10" width="700" height="40" fill="#e8eef7" stroke="#333"/>
+  <text x="360" y="35" text-anchor="middle" font-weight="bold">アプリ層・サービス層(3 ターゲットで同じソース)</text>
+  <rect x="10" y="60" width="700" height="36" fill="#f4f4f4" stroke="#333"/>
+  <text x="360" y="83" text-anchor="middle">HAL のインターフェース(表示・入力・LED・時刻・ネットワーク・保存)</text>
+  <g stroke="#333" fill="#fff">
+    <rect x="10" y="106" width="223" height="124"/>
+    <rect x="248" y="106" width="224" height="124"/>
+    <rect x="487" y="106" width="223" height="124"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="121" y="128" font-weight="bold">ホスト(Linux + SDL)</text>
+    <text x="360" y="128" font-weight="bold">QEMU(ESP32)</text>
+    <text x="598" y="128" font-weight="bold">実機(ESP32-DevKitC-VE)</text>
+  </g>
+  <g font-size="13">
+    <text x="22" y="154">表示: SDL ウィンドウ</text>
+    <text x="22" y="173">入力: キーボード</text>
+    <text x="22" y="192">ネットワーク: ソケット</text>
+    <text x="22" y="211">保存: ファイル</text>
+    <text x="260" y="154">表示: 仮想 RGB パネル</text>
+    <text x="260" y="173">入力: UART のコマンド</text>
+    <text x="260" y="192">ネットワーク: open_eth</text>
+    <text x="260" y="211">保存: フラッシュ</text>
+    <text x="499" y="154">表示: OLED(SSD1315)</text>
+    <text x="499" y="173">入力: ボタン(GPIO)・UART</text>
+    <text x="499" y="192">ネットワーク: Wi-Fi</text>
+    <text x="499" y="211">保存: フラッシュ</text>
+  </g>
+  <path d="M 248 240 v 10 h 462 v -10" fill="none" stroke="#333"/>
+  <text x="479" y="270" text-anchor="middle" font-size="13">同じファームウェア(QEMU かどうかは起動時に判別)</text>
+</svg>

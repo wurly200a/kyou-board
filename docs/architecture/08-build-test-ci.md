@@ -8,13 +8,32 @@ state: draft
 ## 実行の窓口
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
-- CI(GitHub Actions)の各ステップは `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
-  ci の手順は `check` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`(`scripts/tasks/ci.sh`)。
-  ジョブは領域ごと(`.github/ci-areas`、docs/workflow.md §5「CI の領域」): `areas` → `check`(常に)/ `program`(ビルダーの取得、`test`〜`sim-test`、ファームウェア)/ `doc`(`trace`・`doc`・PDF。ビルダーは使わない)/ `hw`(KiCad のイメージの取得、`erc`、`schematic-check`。`docs/hw/kicad/`・`docs/images/schematic/`・`docs/guide/assemble.md` が変わったとき。#101 の実行で、取得 19 秒・`erc` 9 秒、ジョブ全体 32 秒。ほかのジョブと並ぶので全体の時間は延びない)。
-  PR では変更のあった領域のジョブだけが走り、ほかは skipped になる。main への push と Release では全部が走る。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
-  所要時間の目安(2026-11-29、PR #36 の実行): イメージの取得 115 秒、build 111 秒、test 47 秒、sim-test 10 秒、doc 9 秒、合計 約 5 分
-  (phase02 の #21 では build 65 秒・test 10 秒で約 3.5 分。phase03 で LVGL のビルドが増えた)。
-  ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
+- CI(GitHub Actions)の各ステップも `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
+- ci の手順: `check` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`。
+
+### CI のジョブ
+
+ジョブは領域ごとに分かれ、並んで走る(`.github/ci-areas`、docs/workflow.md §5「CI の領域」)。
+PR では変更のあった領域のジョブだけが走り、ほかは skipped になる。main への push と Release では全部が走る。
+
+| ジョブ | 走るとき | 中身 |
+|---|---|---|
+| `areas` | 常に | 変更のあった領域を決める |
+| `check` | 常に | `check` |
+| `program` | `src/` などが変わったとき | ビルダーイメージの取得(別ステップ)、`test` 〜 `sim-test`、ファームウェア |
+| `doc` | `docs/` などが変わったとき | `trace`、`doc`(設計書の PDF)。ビルダーは使わない |
+| `hw` | `docs/hw/kicad/`、`docs/images/schematic/`、`docs/guide/assemble.md` が変わったとき | KiCad のイメージの取得、`erc`、`schematic-check` |
+| `checkpoint` | 常に | ほかのジョブが、走るべきときに走って通ったかを確かめる |
+
+### 所要時間の目安
+
+| 測ったとき | 内訳 | 合計 |
+|---|---|---|
+| 2026-11-29、PR #36 | イメージの取得 115 秒、build 111 秒、test 47 秒、sim-test 10 秒、doc 9 秒 | 約 5 分 |
+| phase02、#21 | build 65 秒、test 10 秒 | 約 3.5 分(phase03 で LVGL のビルドが増えた) |
+| #101 の `hw` | KiCad のイメージの取得 19 秒、`erc` 9 秒 | ジョブ全体 32 秒(ほかのジョブと並ぶので、全体の時間は延びない) |
+
+- ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
 
 ## タスク(phase04b 時点)
 
@@ -68,7 +87,7 @@ state: draft
 - 前処理(`scripts/tasks/doc.sh`): 各章の front matter を外し、`state: draft` の章は見出しの直後に「未確定(draft)」の注記を入れる。
   `generated: true` の章(要求一覧、トレーサビリティ)は `scripts/lib/trace.sh` が `build/doc/` に生成したものを使う。
 - 表紙: 生成日時(JST)、git のリビジョン(`git describe --always --dirty`)、REQ の状態集計。
-- 見た目の調整(表の左揃え、セルの両端揃えなし、等幅フォント)は `docker/doc/header.typ` だけに書く。エンジンを変えるときは doc.sh の pandoc の引数とこのファイルを差し替える。
+- 見た目の調整(表の左揃え・格子の罫線・ページをまたぐ表、セルの両端揃えなし、等幅フォント)は `docker/doc/header.typ` だけに書く。表の列の幅は中身に合わせる(pandoc の `--columns=1000`)。エンジンを変えるときは doc.sh の pandoc の引数とこのファイルを差し替える。
 - 画像: 章のファイルからの相対パスで書く(例: `../images/screens/placeholder.png`)。前処理した章は `build/doc/src/` にあるので、pandoc の `--resource-path=.:docs/architecture` で元の章の場所から探させる。
 - 図(mermaid など)はまだ扱わない(必要になったら SVG にする手順を足す)。
 

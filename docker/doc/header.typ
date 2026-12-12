@@ -5,3 +5,7 @@
 #show table.cell: set align(left)
 #show table.cell: set text(size: 9pt)
 #show raw: set text(font: ("DejaVu Sans Mono", "Noto Sans CJK JP"))
+// 表は格子の罫線で囲む(和文の文書の見慣れた形)。見出しの行は薄い灰色
+#set table(stroke: 0.5pt + black, fill: (_, y) => if y == 0 { luma(235) })
+// pandoc は表を figure で包む。figure は既定でページをまたげないので、長い表がページからはみ出す
+#show figure.where(kind: table): set block(breakable: true)
