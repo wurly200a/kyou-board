@@ -11,14 +11,19 @@
 
 ## 接続の表
 
-このとおりにつながれば完成です(正は [`docs/hw/wiring.md`](../hw/wiring.md))。
+このとおりにつながれば完成です。表は回路図([`docs/hw/kicad/`](../hw/kicad/README.md))から作っています。
+ブレッドボードのどの穴を通すかは、下の「1. 線を挿す」の表にあります(正は [`docs/hw/wiring.md`](../hw/wiring.md))。
 
-| OLED | 線 | ESP32 |
+<!-- schematic: begin(scripts/run.sh schematic が回路図から書く。手で直さない) -->
+
+| OLED のピン | 信号(回路図のネット) | ESP32 のピン(基板の印字) |
 |---|---|---|
-| GND | 電源用の上の段(黒い線の側)を通る | GND |
-| VCC | 電源用の下の段(赤い線の側)を通る | 3V3 |
-| SCL | g4 → e14 | 22(GPIO22) |
-| SDA | g5 → f13 | 23(GPIO23) |
+| 1 GND | GND | GND |
+| 2 VCC | +3V3 | 3V3 |
+| 3 SCL | SCL | 22(GPIO22) |
+| 4 SDA | SDA | 23(GPIO23) |
+
+<!-- schematic: end -->
 
 ## 1. 線を挿す
 
