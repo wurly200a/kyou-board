@@ -121,12 +121,37 @@ jobs:
           path: logs/*.log
           if-no-files-found: ignore
 
+  # 回路図: ERC(KiCad の公式イメージ。scripts/lib/kicad.sh、ADR-0016、REQ-112)
+  hw:
+    needs: areas
+    if: needs.areas.outputs.hw == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # イメージの取得を別ステップにして、時間を分けて見る(タグの正は scripts/lib/kicad.sh の KICAD_IMAGE)
+      - name: pull kicad image
+        run: . scripts/lib/kicad.sh && docker pull "$KICAD_IMAGE"
+
+      - name: erc
+        run: scripts/run.sh erc
+
+      - name: upload logs and captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-hw
+          path: |
+            logs/*.log
+            captures/
+          if-no-files-found: ignore
+
   # マージ条件(必須チェック)にはこのジョブだけを指定する(docs/workflow.md §5「CI の領域」、§7「リポジトリの設定」)。
   # 全ジョブを待ち、areas・check は success、領域のジョブは success(その領域を飛ばしたときだけ skipped も可)なら成功。
   # ジョブを足したら needs と RESULTS にも足す(漏れは scripts/run.sh check がエラーにする)
   checkpoint:
     if: always()
-    needs: [areas, check, program, doc]
+    needs: [areas, check, program, doc, hw]
     runs-on: ubuntu-latest
     steps:
       - name: all jobs passed
@@ -137,6 +162,7 @@ jobs:
             check ${{ needs.check.result }} true
             program ${{ needs.program.result }} ${{ needs.areas.outputs.program }}
             doc ${{ needs.doc.result }} ${{ needs.areas.outputs.doc }}
+            hw ${{ needs.hw.result }} ${{ needs.areas.outputs.hw }}
         run: |
           ok=true
           { echo "| job | result | expected to run | ok |"; echo "|---|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
