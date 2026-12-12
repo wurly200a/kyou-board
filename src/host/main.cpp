@@ -1,4 +1,5 @@
 // ホストの実行ファイル: 起動ログの 1 行を出し、SDL のウィンドウに画面を出す(REQ-101)。
+// Space がボタン(押すたびに LED の代わりのタイトルとログが変わる。phase05a)
 //   kyou-host [--seconds N]   N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
 // 画面のない環境(DISPLAY なし、CI など)ではウィンドウを開かずに終わる
 #include <SDL.h>
@@ -9,6 +10,8 @@
 
 #include "display_sdl.hpp"
 #include "kyou/hello.hpp"
+#include "kyou/input.hpp"
+#include "kyou/led.hpp"
 #include "kyou/ui/ui.hpp"
 
 int main(int argc, char** argv) {
@@ -35,7 +38,15 @@ int main(int argc, char** argv) {
     kyou::ui::Ui ui(sdl);
     ui.show_placeholder(KYOU_VERSION);
     ui.refresh();
-    std::printf("kyou-host: window open (SDL video driver: %s; close it or press Esc to quit)\n", driver);
+    kyou::host::TitleLed led(sdl);
+    kyou::LedToggle toggle(led);
+    sdl.on_button = [&toggle](kyou::ButtonAction action) {
+        const kyou::ButtonEvent event{action, kyou::InputSource::Key};
+        std::puts(kyou::input_message(event).c_str());
+        std::fflush(stdout);
+        toggle.on_event(event);
+    };
+    std::printf("kyou-host: window open (SDL video driver: %s; Space = button; close it or press Esc to quit)\n", driver);
     std::fflush(stdout);
 
     const Uint32 start = SDL_GetTicks();

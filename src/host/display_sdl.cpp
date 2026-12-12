@@ -2,6 +2,7 @@
 
 #include <SDL.h>
 
+#include <cstdio>
 #include <vector>
 
 namespace kyou::host {
@@ -55,6 +56,9 @@ bool SdlDisplay::pump() {
     while (SDL_PollEvent(&e)) {
         if (e.type == SDL_QUIT) return false;
         if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) return false;
+        if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && e.key.keysym.sym == SDLK_SPACE && !e.key.repeat &&
+            on_button)
+            on_button(e.type == SDL_KEYDOWN ? ButtonAction::Press : ButtonAction::Release);
         // 隠れたあとなどの再描画
         if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_EXPOSED && impl_->renderer) {
             SDL_RenderClear(impl_->renderer);
@@ -63,6 +67,18 @@ bool SdlDisplay::pump() {
         }
     }
     return true;
+}
+
+void SdlDisplay::set_title(const std::string& title) {
+    if (impl_->window) SDL_SetWindowTitle(impl_->window, title.c_str());
+}
+
+std::string SdlDisplay::title() const { return impl_->window ? SDL_GetWindowTitle(impl_->window) : ""; }
+
+void TitleLed::set(bool on) {
+    std::puts(led_message(on).c_str());
+    std::fflush(stdout);
+    display_.set_title(on ? "kyou-board (LED on)" : "kyou-board (LED off)");
 }
 
 uint32_t SdlDisplay::pixel(int x, int y) const {
