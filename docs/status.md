@@ -190,3 +190,8 @@
 - **phase04b 開始**。prompt は `docs/prompts/phase04b.md`。
   - 目的: ESP32-DevKitC と OLED の接続を KiCad の回路図にし、CI で ERC を通す([REQ-112](requirements/REQ-112.md) の 1 つ目の受け入れ基準)。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p04b/s0-<slug>` を切って Step 0(残りの確認: CI の uid、ファイル構成、描き方、CI の `hw` ジョブの形)。
+
+## 2026-12-12 時点(phase04b Step 0 承認)
+
+- **phase04b Step 0 承認**(wurly200a が #99 をマージ、2026-12-12)。作業計画は `docs/results/phase04b.md`: Step 1 KiCad のタスクとシンボルの同梱 / Step 2(承認)回路図と CI の ERC。
+  - 次: Step 1 の PR(`p04b/s1-kicad-tasks`)。マージ後に main から Step 2。
