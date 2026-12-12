@@ -209,3 +209,8 @@
 - **phase04c 開始**。prompt は `docs/prompts/phase04c.md`。
   - 目的: 回路図の画像を設計書の PDF に自動で入れ、ガイドの接続表を回路図から作って CI で一致を確かめる([REQ-112](requirements/REQ-112.md) の残りの受け入れ基準)。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p04c/s0-<slug>` を切って Step 0(SVG の形、コミットの場所、接続表の形と生成)。
+
+## 2026-12-12 時点(phase04c Step 0 承認)
+
+- **phase04c Step 0 承認**(wurly200a が #104 をマージ、2026-12-12)。作業計画は `docs/results/phase04c.md`: Step 1 回路図の SVG を設計書へ / Step 2(承認)OLED のシンボル、ガイドの接続表の生成、U-8、[REQ-112](requirements/REQ-112.md)。
+  - 次: Step 1 の PR(`p04c/s1-schematic-svg`)。
