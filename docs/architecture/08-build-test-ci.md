@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112]
 state: draft
 ---
 
@@ -9,14 +9,14 @@ state: draft
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップは `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
-  ci の手順は `check` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc`(`scripts/tasks/ci.sh`)。
-  ジョブは領域ごと(`.github/ci-areas`、docs/workflow.md §5「CI の領域」): `areas` → `check`(常に)/ `program`(ビルダーの取得、`test`〜`sim-test`、ファームウェア)/ `doc`(`trace`・`doc`・PDF。ビルダーは使わない)。
+  ci の手順は `check` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc` → `erc`(`scripts/tasks/ci.sh`)。
+  ジョブは領域ごと(`.github/ci-areas`、docs/workflow.md §5「CI の領域」): `areas` → `check`(常に)/ `program`(ビルダーの取得、`test`〜`sim-test`、ファームウェア)/ `doc`(`trace`・`doc`・PDF。ビルダーは使わない)/ `hw`(KiCad のイメージの取得、`erc`。`docs/hw/kicad/` が変わったとき)。
   PR では変更のあった領域のジョブだけが走り、ほかは skipped になる。main への push と Release では全部が走る。GitHub Actions では、その前にビルダーイメージの取得を別ステップにしている。
   所要時間の目安(2026-11-29、PR #36 の実行): イメージの取得 115 秒、build 111 秒、test 47 秒、sim-test 10 秒、doc 9 秒、合計 約 5 分
   (phase02 の #21 では build 65 秒・test 10 秒で約 3.5 分。phase03 で LVGL のビルドが増えた)。
   ビルダーイメージは展開後に約 16GB あるが、GitHub の標準ランナー(ubuntu-latest)は空きが 87GB あり、そのまま取得できる(2026-11-28 確認)。
 
-## タスク(phase03 時点)
+## タスク(phase04b 時点)
 
 | タスク | 内容 | 出力 |
 |---|---|---|
@@ -31,6 +31,8 @@ state: draft
 | `flash` | 実機に書き込む(`esptool.py write_flash @flash_args`、コンテナ内。再ビルドしない。モニタが動いていれば止める) | 終了コード |
 | `monitor`(常駐) | 実機のシリアルログを読み続ける(起動時にリセット。`--no-reset` も可)。停止は `run.sh stop monitor` | `logs/monitor.log` |
 | `backup-flash` | 実機のフラッシュを読み出す(読み取りのみ。既定 8MB) | `CAPTURE_DIR` の `.bin` |
+| `erc` | 回路図の ERC(KiCad の公式イメージ `kicad/kicad:10.0.8`、手元の uid。違反があれば失敗。ADR-0016) | 終了コード、`captures/erc/erc.rpt` |
+| `schematic` | 回路図を PDF・SVG・ネットリストに出す | `build/hw/` |
 | `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
 | `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
 

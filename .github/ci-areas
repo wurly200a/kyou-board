@@ -13,3 +13,5 @@ program  docs/images/screens/
 doc      docs/
 doc      docker/doc/
 doc      src/
+# 回路図: ERC(KiCad のイメージ)
+hw       docs/hw/kicad/
