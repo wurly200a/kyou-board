@@ -7,7 +7,7 @@
 	(title_block
 		(title "kyou-board 試作機(ブレッドボード)")
 		(rev "1")
-		(comment 1 "OLED まで(phase04b)")
+		(comment 1 "OLED、ボタン、LED(phase05b)")
 		(comment 2 "配置は docs/hw/wiring.md")
 	)
 	(lib_symbols
@@ -1389,6 +1389,511 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Switch:SW_Push"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 1.27 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SW_Push"
+				(at 0 -1.524 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Push button switch, generic, two pins"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch normally-open pushbutton push-button"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_Push_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy 0 3.048)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(text "電源は ESP32-DevKitC の USB から。3V3 はボード上のレギュレータの出力"
 		(exclude_from_sim no)
@@ -1466,10 +1971,7 @@
 		(at 193.04 88.9)
 		(uuid "52503e36-eef2-4934-93dc-bb23a6054d2c")
 	)
-	(no_connect
-		(at 193.04 99.06)
-		(uuid "5cff7384-8254-4fdb-aeed-211d31eb6ba7")
-	)
+	
 	(no_connect
 		(at 193.04 104.14)
 		(uuid "5e45dc74-ffda-4c03-9ce6-0eba0df29f86")
@@ -1506,10 +2008,7 @@
 		(at 193.04 116.84)
 		(uuid "ac77be7c-f341-4d11-854e-95642d2c0ac8")
 	)
-	(no_connect
-		(at 193.04 93.98)
-		(uuid "b012bb75-2a45-4019-842a-d8f8ed8152b3")
-	)
+	
 	(no_connect
 		(at 127 104.14)
 		(uuid "b5df6c59-d395-4b93-8332-5ffa75a7c08a")
@@ -2553,6 +3052,26 @@
 			)
 		)
 	)
+	(wire (pts (xy 193.04 93.98) (xy 198.12 93.98)) (stroke (width 0) (type default)) (uuid "f2bf0519-3b27-4e7e-bdfb-0a405e2b8e38"))
+	(label "BTN" (at 198.12 93.98 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "28cdaf56-509c-41c3-970c-e3d6376b78d9"))
+	(wire (pts (xy 193.04 99.06) (xy 198.12 99.06)) (stroke (width 0) (type default)) (uuid "613c9138-4090-4ef1-8f1c-04625f032dd0"))
+	(label "LED" (at 198.12 99.06 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ddbdba53-4527-43ac-af89-f7af1a60a3e5"))
+	(label "BTN" (at 220.98 88.9 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "c69f8533-081e-42ea-88a7-24c7786b2321"))
+	(wire (pts (xy 220.98 88.9) (xy 226.06 88.9)) (stroke (width 0) (type default)) (uuid "5b10d02f-c66c-4d49-9fd2-3f0d86be0d1e"))
+	(symbol (lib_id "Switch:SW_Push") (at 231.14 88.9 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "fc4fdc43-5525-48dd-8cc5-dac741d6738b") (property "Reference" "SW1" (at 231.14 83.82 0) (effects (font (size 1.27 1.27)))) (property "Value" "Tact switch" (at 231.14 92.71 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 231.14 88.9 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 231.14 88.9 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "749f3b8d-0862-4a89-97fc-d56652f99d7f"))(pin "2" (uuid "a7917585-3fb6-452f-94e1-7bd3b680f948")) (instances (project "kyou-board" (path "/74e467a1-7502-44b4-887f-7dedd05460eb" (reference "SW1") (unit 1)))))
+	(wire (pts (xy 236.22 88.9) (xy 241.3 88.9)) (stroke (width 0) (type default)) (uuid "dddbffeb-7fcc-48d4-b07a-6be9c3b48511"))
+	(wire (pts (xy 241.3 88.9) (xy 241.3 91.44)) (stroke (width 0) (type default)) (uuid "ef4d8e8e-7a0a-4756-9b6f-d7960fd27a11"))
+	(symbol (lib_id "power:GND") (at 241.3 91.44 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "c4d44a4f-444b-4249-b109-e20e2a79f79c") (property "Reference" "#PWR06" (at 241.3 87.63 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 241.3 95.25 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 241.3 91.44 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 241.3 91.44 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "a1d99ffc-ef71-478c-895b-007317928dc1")) (instances (project "kyou-board" (path "/74e467a1-7502-44b4-887f-7dedd05460eb" (reference "#PWR06") (unit 1)))))
+	(label "LED" (at 215.9 104.14 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "9637ada2-566c-46b4-a60a-dacfe82e7971"))
+	(wire (pts (xy 215.9 104.14) (xy 218.44 104.14)) (stroke (width 0) (type default)) (uuid "72c559fe-9adc-4f43-9c5b-0085d535173e"))
+	(symbol (lib_id "Device:LED") (at 222.25 104.14 180) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "0d45a9eb-e05d-4549-a5e7-6a6e17edc909") (property "Reference" "D1" (at 222.25 99.06 0) (effects (font (size 1.27 1.27)))) (property "Value" "LED red" (at 222.25 107.95 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 222.25 104.14 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 222.25 104.14 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "56a8573b-1a03-43ae-913c-03555868182e"))(pin "2" (uuid "dd195584-fb67-4795-8734-69fed2438ced")) (instances (project "kyou-board" (path "/74e467a1-7502-44b4-887f-7dedd05460eb" (reference "D1") (unit 1)))))
+	(wire (pts (xy 226.06 104.14) (xy 234.95 104.14)) (stroke (width 0) (type default)) (uuid "0f4b2c52-e32f-4524-801c-e3712e887839"))
+	(label "LED_K" (at 227.33 104.14 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "ee6d1818-bb4e-4149-b47e-bddd4fc14523"))
+	(symbol (lib_id "Device:R") (at 238.76 104.14 90) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "41a7b888-f48f-4d3f-996a-a6be73c72d0c") (property "Reference" "R1" (at 238.76 100.33 90) (effects (font (size 1.27 1.27)))) (property "Value" "470" (at 238.76 107.95 90) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 238.76 104.14 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 238.76 104.14 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "5634e0e9-0c05-44f3-ba57-d8d8d85f3411"))(pin "2" (uuid "8472a5d6-7550-402c-90e2-46c3588b1aaa")) (instances (project "kyou-board" (path "/74e467a1-7502-44b4-887f-7dedd05460eb" (reference "R1") (unit 1)))))
+	(wire (pts (xy 242.57 104.14) (xy 246.38 104.14)) (stroke (width 0) (type default)) (uuid "24497c43-6d12-4656-a918-2528833a9974"))
+	(wire (pts (xy 246.38 104.14) (xy 246.38 106.68)) (stroke (width 0) (type default)) (uuid "793d1590-6e7c-4855-b9f3-b484352fb977"))
+	(symbol (lib_id "power:GND") (at 246.38 106.68 0) (unit 1) (body_style 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "75b7aa34-e741-4a4b-80e8-15e4ebdf2ed4") (property "Reference" "#PWR07" (at 246.38 102.87 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 246.38 110.49 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 246.38 106.68 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 246.38 106.68 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "dcb101df-1270-4165-b652-cc00705f4d95")) (instances (project "kyou-board" (path "/74e467a1-7502-44b4-887f-7dedd05460eb" (reference "#PWR07") (unit 1)))))
+	(text "SW1・D1・R1: 外付けのボタンと LED(ADR-0018)。BTN = GPIO21(内部プルアップ、押すと Low)、LED = GPIO19(High で点灯)" (exclude_from_sim no) (at 25.4 172.72 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "f86605e0-1ba3-43c6-94ec-5d8ebc0edb0e"))
 	(sheet_instances
 		(path "/"
 			(page "1")

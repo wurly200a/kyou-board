@@ -4,7 +4,9 @@
   wiring_table.py <ネットリスト> <ガイド.md> write   印の間を書き換える
   wiring_table.py <ネットリスト> <ガイド.md> check   印の間が、ネットリストから作った表と同じか(違えば終了コード 1)
 
-表の行は OLED(J1)のピンの番号の順。ESP32(U1)のピンは、GPIO なら基板の印字(番号)と GPIO 名、それ以外はピン名。
+表の行は、ESP32(U1)以外の部品ごと(PARTS の順)に、ピンの番号の順。
+「つながる先」は、同じネットの ESP32 のピン(GPIO なら基板の印字(番号)と GPIO 名、それ以外はピン名)。
+ESP32 につながらないネットでは、ほかの部品のピン。
 """
 import re, sys
 
@@ -16,7 +18,8 @@ def nets(path):
     out = []
     for m in re.finditer(r'\(net\s*\(code "\d+"\)\s*\(name "([^"]*)"\)(.*?)\n\t\t\)', t, re.S):
         nodes = []
-        for ref, pin, func in re.findall(r'\(ref "([^"]*)"\)\s*\(pin "([^"]*)"\)\s*\(pinfunction "([^"]*)"', m.group(2)):
+        # 抵抗などは pinfunction がない(ピンに名前がない)
+        for ref, pin, func in re.findall(r'\(ref "([^"]*)"\)\s*\(pin "([^"]*)"\)(?:\s*\(pinfunction "([^"]*)")?', m.group(2)):
             name = func[: -len("_" + pin)] if func.endswith("_" + pin) else func
             nodes.append((ref, pin, name))
         out.append((m.group(1).lstrip("/"), nodes))
@@ -26,20 +29,32 @@ def esp_label(name):
     g = re.fullmatch(r"GPIO(\d+)", name)
     return "%s(GPIO%s)" % (g.group(1), g.group(1)) if g else name
 
+# 表に出す部品(回路図の参照番号)と、表での呼び方
+PARTS = [("J1", "OLED"), ("SW1", "タクトスイッチ"), ("D1", "LED"), ("R1", "抵抗")]
+# ピンの名前の言い換え(LED は足の長さで見分ける)
+PIN_NAMES = {("D1", "A"): "A(アノード、長い足)", ("D1", "K"): "K(カソード、短い足)"}
+
+def pin_label(ref, pin, name):
+    name = PIN_NAMES.get((ref, name), name)
+    return pin if not name or name == pin else "%s %s" % (pin, name)
+
 def table(path):
+    order = {ref: k for k, (ref, _) in enumerate(PARTS)}
     rows = []
     for net, nodes in nets(path):
         for ref, pin, name in nodes:
-            if ref != "J1":
+            if ref not in order:
                 continue
             esp = []
             for r, p, n in nodes:
                 if r == "U1" and esp_label(n) not in esp:
                     esp.append(esp_label(n))
-            rows.append((int(pin), name, net, "、".join(esp) or "(なし)"))
+            others = ["%s の %s" % (r, n or p) for r, p, n in nodes if r not in ("U1", ref)]
+            rows.append((order[ref], int(pin), ref, pin_label(ref, pin, name), net, "、".join(esp or others) or "(なし)"))
     rows.sort()
-    lines = ["| OLED のピン | 信号(回路図のネット) | ESP32 のピン(基板の印字) |", "|---|---|---|"]
-    lines += ["| %d %s | %s | %s |" % r for r in rows]
+    names = dict(PARTS)
+    lines = ["| 部品 | ピン | 信号(回路図のネット) | つながる先(ESP32 は基板の印字) |", "|---|---|---|---|"]
+    lines += ["| %s(%s) | %s | %s | %s |" % (names[ref], ref, pl, net, to) for _, _, ref, pl, net, to in rows]
     return "\n".join(lines)
 
 def main():

@@ -12,16 +12,23 @@
 ## 接続の表
 
 このとおりにつながれば完成です。表は回路図([`docs/hw/kicad/`](../hw/kicad/README.md))から作っています。
+タクトスイッチ・LED・抵抗は、いま足しているところです(phase05b)。組み立ての手順と部品の表は、配線を確かめてから足します。
 ブレッドボードのどの穴を通すかは、下の「1. 線を挿す」の表にあります(正は [`docs/hw/wiring.md`](../hw/wiring.md))。
 
 <!-- schematic: begin(scripts/run.sh schematic が回路図から書く。手で直さない) -->
 
-| OLED のピン | 信号(回路図のネット) | ESP32 のピン(基板の印字) |
-|---|---|---|
-| 1 GND | GND | GND |
-| 2 VCC | +3V3 | 3V3 |
-| 3 SCL | SCL | 22(GPIO22) |
-| 4 SDA | SDA | 23(GPIO23) |
+| 部品 | ピン | 信号(回路図のネット) | つながる先(ESP32 は基板の印字) |
+|---|---|---|---|
+| OLED(J1) | 1 GND | GND | GND |
+| OLED(J1) | 2 VCC | +3V3 | 3V3 |
+| OLED(J1) | 3 SCL | SCL | 22(GPIO22) |
+| OLED(J1) | 4 SDA | SDA | 23(GPIO23) |
+| タクトスイッチ(SW1) | 1 | BTN | 21(GPIO21) |
+| タクトスイッチ(SW1) | 2 | GND | GND |
+| LED(D1) | 1 K(カソード、短い足) | LED_K | R1 の 1 |
+| LED(D1) | 2 A(アノード、長い足) | LED | 19(GPIO19) |
+| 抵抗(R1) | 1 | LED_K | D1 の K |
+| 抵抗(R1) | 2 | GND | GND |
 
 <!-- schematic: end -->
 
