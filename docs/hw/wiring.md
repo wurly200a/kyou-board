@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-107, REQ-113]
+reqs: [REQ-107, REQ-113, REQ-114]
 state: agreed
 ---
 
@@ -14,7 +14,9 @@ state: agreed
 
 | 写真 | 内容 |
 |---|---|
-| `photos/2026-12-12-01-button-led.jpg` | 全体。タクトスイッチ・LED・抵抗を足した状態(phase05b) |
+| `photos/2026-12-12-02-two-buttons.jpg` | 全体。タクトスイッチを 2 個にし、LED を下側に移した状態(phase05b Step 6。今の配置) |
+| `photos/2026-12-12-03-two-buttons-without-esp32.jpg` | 同じ配置で、ESP32 と OLED を外した状態 |
+| `photos/2026-12-12-01-button-led.jpg` | 全体。タクトスイッチ 1 個・LED・抵抗を足した状態(phase05b Step 4。前の配置) |
 | `photos/2026-11-28-01-assembled.jpg` | 全体。OLED だけの状態 |
 | `photos/2026-11-28-02-without-esp32.jpg` | ESP32 を外した状態 |
 | `photos/2026-11-28-03-wires-only.jpg` | 線だけの状態 |
@@ -29,9 +31,9 @@ state: agreed
 | MCU ボード | ESP32-DevKitC-VE(ESP32-WROVER-E) | ボード上の LED は電源表示のみ(GPIO 制御不可)。BOOT ボタン = GPIO0 |
 | 表示 | 0.96" 128×64 OLED, I2C, SSD1315 | 3〜5V。SSD1306 互換ドライバで動く。I2C アドレスは **0x3C**(phase03 の実機の I2C スキャンで確認) |
 | ブレッドボード | サンハヤト SAD-101 | 30 列 × a〜f / g〜l、下部に電源レール 2 段 |
-| タクトスイッチ | 4 本足(ブレッドボードで 4 段 × 3 列) | GPIO21(ADR-0018) |
-| LED | 赤 | GPIO19 → LED → 470 Ω → GND(ADR-0018) |
-| 抵抗 | 470 Ω | |
+| タクトスイッチ | 4 本足(ブレッドボードで 4 段 × 3 列)2 個 | SW1 = GPIO21、SW2 = GPIO19(ADR-0020) |
+| LED | 赤 | GPIO32 → LED → 470 Ω → GND(ADR-0020) |
+| 抵抗 | 470 Ω | 立てて挿す |
 
 ## 確かめたこと
 
@@ -54,6 +56,19 @@ state: agreed
     `button press (button)` と `button release (button)` が 14 回ずつ、`led: on` と `led: off` が交互に 7 回ずつ。
     取りこぼしやチャタリングの行はなかった。証拠: `captures/phase05b-wiring/2026-12-12-monitor.log`。
   - OLED は前と同じく 0x3C で見つかり、画面も出た(写真)。
+
+### 2026-12-12: タクトスイッチを 2 個に、LED を下側へ(phase05b Step 6・7、wurly200a)
+
+- 2 個目のタクトスイッチを足すため、エージェントが案を図にし、wurly200a が組み直した([REQ-114](../requirements/REQ-114.md)、ADR-0020)。
+  案から変えたのは次の 2 点で、どちらも `breadboard.toml` を実物に合わせた。
+  - SW2 → GPIO19 の 2 本目の線: 案の d9–d19 を b9–b19 に(LED が下に移って b 段が空いたため)
+  - LED: 案の i9・i10 を l9・l10 に
+- 上側の 3 列の溝またぎの線(f3–g3)は使っていないので外した(wurly200a)。2 列の溝またぎの線(f2–g2)は、タクトスイッチの GND に使っている。
+- エージェントが新しいファームウェア(SW2 = GPIO19、LED = GPIO32)を書き込み、wurly200a が 2 個のボタンで LED が点く・消えるのを目で確かめた。
+  - シリアルのログ: `kyou-board input: ready (uart, boot, button gpio21, button2 gpio19; led gpio32)` のあと、
+    `(button)` の押下・離しが 12 回ずつ、`(button2)` が 8 回ずつ。`led: on` と `led: off` が、どちらのボタンの押下でも交互に 10 回ずつ。
+    起動直後に押していないイベントはなく、取りこぼしやチャタリングの行もなかった。証拠: `captures/phase05b-wiring/2026-12-12-monitor-two-buttons.log`。
+  - LED が点いたので、LED の向き(長い足が l9)も確かめられた。GPIO32 も出力として動いた(ADR-0020)。
 
 ## 電源レールの区画
 

@@ -42,4 +42,4 @@
 変えたのは、名前、ピンの名前(`Pin_1`〜`4` → `GND`・`VCC`・`SCL`・`SDA`。写真のモジュールの印字の順)、ピンの名前の表示、本体の枠の幅、Value・Description だけ
 (`scripts/probe/kicad/oled_symbol.py`。phase04c)。ピンの名前はネットリストに入り、ガイドの接続表に使う。
 
-`power`(`+3V3`、`GND`、`PWR_FLAG`)、`Switch:SW_Push`(SW1)、`Device:LED`(D1)、`Device:R`(R1)は KiCad 公式のライブラリ(イメージと KiCad に同梱)を使う。SW1・D1・R1 は phase05b で足した(`scripts/probe/kicad/add_button_led.py`。ピンは ADR-0018)。`Connector_Generic` は今は使っていないが、ライブラリ表に残している。
+`power`(`+3V3`、`GND`、`PWR_FLAG`)、`Switch:SW_Push`(SW1・SW2)、`Device:LED`(D1)、`Device:R`(R1)は KiCad 公式のライブラリ(イメージと KiCad に同梱)を使う。SW1・D1・R1 は phase05b で足した(`scripts/probe/kicad/add_button_led.py`。ピンは ADR-0018)。SW2 の追加と LED の GPIO32 への移動も phase05b(`scripts/probe/kicad/add_button2.py`。ADR-0020)。`Connector_Generic` は今は使っていないが、ライブラリ表に残している。

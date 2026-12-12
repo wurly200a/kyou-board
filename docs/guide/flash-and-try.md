@@ -59,14 +59,14 @@ scripts/run.sh stop monitor     # 見るのをやめる
 
 ```
 kyou-board hello target=esp32 version=0.1.0
-kyou-board input: ready (uart, boot, button gpio21; led gpio19)
+kyou-board input: ready (uart, boot, button gpio21, button2 gpio19; led gpio32)
 kyou-board i2c scan: 0x3c
 kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
 ```
 
 ### ボタンを押してみる
 
-ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。押すたびに LED が点く・消えるを繰り返します。
+ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。2 個のどちらでも、押すたびに LED が点く・消えるを繰り返します。
 ログには 1 回ごとに次の 3 行が出ます。`led:` の行は、押すたびに `on` と `off` が入れ替わります。
 
 ```
@@ -75,7 +75,7 @@ kyou-board led: on
 kyou-board input: button release (button)
 ```
 
-ボードの「BOOT」と書かれたボタンでも同じように動きます(ログの `(button)` が `(boot)` になります)。画面は変わりません。
+右のスイッチ(SW1)は `(button)`、左のスイッチ(SW2)は `(button2)` と出ます。ボードの「BOOT」と書かれたボタンでも同じように動きます(`(boot)`)。画面は変わりません。
 
 BOOT ボタンを**押したまま**電源を入れたりリセットしたりすると、書き込みを待つ状態になって画面が出ません。そのときは、ボタンを離して USB を抜き差ししてください。
 

@@ -26,11 +26,12 @@ def nets(path):
     return out
 
 def esp_label(name):
-    g = re.fullmatch(r"GPIO(\d+)", name)
+    # 別名つきのピン名("32K_XP/GPIO32/ADC1_CH4" など)からも GPIO 名を取り出す
+    g = next((m for m in (re.fullmatch(r"GPIO(\d+)", part) for part in name.split("/")) if m), None)
     return "%s(GPIO%s)" % (g.group(1), g.group(1)) if g else name
 
 # 表に出す部品(回路図の参照番号)と、表での呼び方
-PARTS = [("J1", "OLED"), ("SW1", "タクトスイッチ"), ("D1", "LED"), ("R1", "抵抗")]
+PARTS = [("J1", "OLED"), ("SW1", "タクトスイッチ"), ("SW2", "タクトスイッチ"), ("D1", "LED"), ("R1", "抵抗")]
 # ピンの名前の言い換え(LED は足の長さで見分ける)
 PIN_NAMES = {("D1", "A"): "A(アノード、長い足)", ("D1", "K"): "K(カソード、短い足)"}
 

@@ -55,8 +55,16 @@ draw = "tact"
 label = "SW1"
 state = "確認済み"
 # 4 本の足。中でつながっている 2 本ずつを同じ列に置く(つながる組は wurly200a がテスターで確かめた、2026-12-12)
-# Step 0 の案(4・6 列)から 1 列右へ。黒の線を挿しやすくするため(wurly200a、会話、2026-12-12)
-pins = { "1" = ["c7", "f7"], "2" = ["c5", "f5"] }
+# 5 列 = GND の側、7 列 = GPIO21 の側。SW2 を足すときに 1 段上(c〜f → b〜e)へ移した(phase05b Step 6、ADR-0020)
+pins = { "1" = ["b7", "e7"], "2" = ["b5", "e5"] }
+
+[[part]]
+ref = "SW2"
+draw = "tact"
+label = "SW2"
+state = "確認済み"
+# 2 列 = GND の側、4 列 = GPIO19 の側(phase05b Step 6、ADR-0020)
+pins = { "1" = ["b4", "e4"], "2" = ["b2", "e2"] }
 
 [[part]]
 ref = "D1"
@@ -64,17 +72,20 @@ draw = "led"
 label = "D1 赤"
 state = "確認済み"
 # 1 = K(カソード、短い足)、2 = A(アノード、長い足)
-# 計画の d 段では ESP32 のアンテナと当たるため c 段に置いた(wurly200a、会話、2026-12-12)
-pins = { "1" = "c8", "2" = "c9" }
+# SW2 を足すときに下側のブロックへ移した(phase05b Step 6、ADR-0020)。向き(長い足が l9)は、書き込んで LED が点くことで確かめた
+pins = { "1" = "l10", "2" = "l9" }
+# 図では、本体を左に描く(上の k 段に R1 があるため)
+body = "left"
 
 [[part]]
 ref = "R1"
 draw = "resistor"
 label = "R1 470Ω"
 state = "確認済み"
-pins = { "1" = "b8", "2" = "b5" }
+# 立てて挿す(足の間隔が 1 穴)
+pins = { "1" = "k10", "2" = "k11" }
 
-# ---- 線(wiring.md の「接続」と写真 2026-11-28-03-wires-only.jpg、2026-12-12-01-button-led.jpg) ----
+# ---- 線(wiring.md の「接続」と写真 2026-11-28-03-wires-only.jpg、2026-12-12-02-two-buttons.jpg) ----
 
 [[wire]]
 from = "f2"
@@ -82,13 +93,6 @@ to = "g2"
 color = "orange"
 state = "確認済み"
 note = "上側ブロックの 2 列を GND にする(溝またぎ)"
-
-[[wire]]
-from = "f3"
-to = "g3"
-color = "orange"
-state = "確認済み"
-note = "上側ブロックの 3 列を 3V3 にする(溝またぎ)"
 
 [[wire]]
 from = "g4"
@@ -137,18 +141,39 @@ from = "a5"
 to = "a2"
 color = "orange"
 state = "確認済み"
-note = "ボタンと抵抗の GND(5 列 → 2 列)"
+note = "SW1 の GND(5 列 → 2 列)"
 
 [[wire]]
 from = "a7"
 to = "a17"
 color = "saddlebrown"
 state = "確認済み"
-note = "ボタン → GPIO21"
+note = "SW1 → GPIO21"
+
+[[wire]]
+from = "f4"
+to = "f9"
+color = "limegreen"
+state = "確認済み"
+note = "SW2 → 9 列(上側の 9 列は、つなぎの点に使う)"
 
 [[wire]]
 from = "b9"
 to = "b19"
 color = "saddlebrown"
 state = "確認済み"
-note = "LED → GPIO19(b 段を通して、a 段のボタンの線と重ならないようにする)"
+note = "9 列 → GPIO19(SW2)。SCL・SDA の線を越えないように、9 列で折り返す"
+
+[[wire]]
+from = "j9"
+to = "j18"
+color = "white"
+state = "確認済み"
+note = "GPIO32 → LED(ESP32 の下を通す)"
+
+[[wire]]
+from = "l11"
+to = "rail-g:11"
+color = "orange"
+state = "確認済み"
+note = "R1 の GND"

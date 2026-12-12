@@ -226,10 +226,18 @@ def draw_part(cfg, p):
         (xk, yk), (xa, ya) = pts["1"][0], pts["2"][0]
         cx, cy = (xk + xa) / 2, (yk + ya) / 2
         o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#888" stroke-width="1.5"/>' % (xk, yk, xa, ya))
-        o.append('<circle cx="%g" cy="%g" r="%g" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"%s/>' % (cx, cy - P * 0.6, P * 0.55, st))
-        o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">A</text>' % (xa, ya + P * 0.85))
-        o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">K</text>' % (xk, yk + P * 0.85))
-        o.append('<text x="%g" y="%g" text-anchor="middle" font-size="10">%s</text>' % (cx, cy + P * 1.55, escape(p["label"])))
+        # 本体の絵の置き場所(body): "up"(既定。足の上)/ "left"(左の足のさらに左。上に別の部品があるとき)
+        bx, by = (min(xk, xa) - P * 0.9, cy) if p.get("body") == "left" else (cx, cy - P * 0.6)
+        o.append('<circle cx="%g" cy="%g" r="%g" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"%s/>' % (bx, by, P * 0.55, st))
+        if p.get("body") == "left":
+            # 下の段の外は列の番号なので、A・K は足の上に小さく、名前は本体の左に書く
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="7">A</text>' % (xa, ya - P * 0.3))
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="7">K</text>' % (xk, yk - P * 0.3))
+            o.append('<text x="%g" y="%g" text-anchor="end" font-size="10">%s</text>' % (bx - P * 0.7, by + 3, escape(p["label"])))
+        else:
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">A</text>' % (xa, ya + P * 0.85))
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">K</text>' % (xk, yk + P * 0.85))
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="10">%s</text>' % (cx, cy + P * 1.55, escape(p["label"])))
         for x, y in (pts["1"][0], pts["2"][0]):
             o.append('<circle cx="%g" cy="%g" r="2.5" fill="#bbb"/>' % (x, y))
     elif kind == "resistor":
