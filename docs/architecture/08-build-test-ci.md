@@ -60,7 +60,7 @@ state: draft
 |---|---|---|
 | 単体テスト | ホスト | 収集ルールの計算(GoogleTest。テスト名に REQ ID: `Req101_HelloMessage`) |
 | スモークテスト | QEMU | 起動してログに期待文字列が出て、画面がコミット済みのスナップショットと一致する(`sim-test`、既定のタイムアウト 30 秒) |
-| シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認 |
+| シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。今は `sim-test` が、画面の照合のあとで QEMU の標準入力(FIFO)に `btn press` を書き、`kyou-board input: button press (uart)` と `kyou-board led: on` を待つ(phase05a) |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 
 ## 設計書の PDF(ADR-0012)

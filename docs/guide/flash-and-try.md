@@ -55,12 +55,28 @@ tail -f logs/monitor.log        # 表示する。終わるときは Ctrl+C
 scripts/run.sh stop monitor     # 見るのをやめる
 ```
 
-うまく動いていると、次の 2 行が出ます。
+うまく動いていると、次の行が出ます。
 
 ```
 kyou-board hello target=esp32 version=0.1.0
+kyou-board input: ready (uart, boot)
+kyou-board i2c scan: 0x3c
 kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
 ```
+
+### ボタンを押してみる
+
+ログを見ている間に、ボードの「BOOT」と書かれたボタンを押して離します。1 回ごとに、次の 3 行が出ます。`led:` の行は、押すたびに `on` と `off` が入れ替わります。
+
+```
+kyou-board input: button press (boot)
+kyou-board led: on
+kyou-board input: button release (boot)
+```
+
+今はまだ外付けの LED がないので、LED の代わりにログに出ます。画面は変わりません。
+
+BOOT ボタンを**押したまま**電源を入れたりリセットしたりすると、書き込みを待つ状態になって画面が出ません。そのときは、ボタンを離して USB を抜き差ししてください。
 
 うまくいかないときは、[困ったとき](README.md#困ったとき)を見てください。
 
