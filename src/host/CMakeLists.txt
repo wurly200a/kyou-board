@@ -34,7 +34,14 @@ target_compile_options(kyou-snapshot PRIVATE -Wall -Wextra)
 enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
-add_executable(host_tests tests/test_hello.cpp tests/test_ui.cpp tests/test_png.cpp tests/test_sdl.cpp png.cpp)
+add_executable(host_tests
+  tests/test_hello.cpp
+  tests/test_input.cpp
+  tests/test_ui.cpp
+  tests/test_png.cpp
+  tests/test_sdl.cpp
+  png.cpp
+)
 target_include_directories(host_tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
 target_link_libraries(host_tests PRIVATE kyou_core kyou_ui kyou_host_sdl GTest::gtest_main)
 target_compile_options(host_tests PRIVATE -Wall -Wextra)

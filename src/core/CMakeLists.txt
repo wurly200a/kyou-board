@@ -1,7 +1,11 @@
 # core: ハードウェアに依存しない C++ のロジック。
 #   - ESP-IDF からはコンポーネントとして(src/firmware/ の EXTRA_COMPONENT_DIRS)
 #   - ホストからは普通の CMake ライブラリとして(src/host/ の add_subdirectory)
-set(KYOU_CORE_SRCS src/hello.cpp)
+set(KYOU_CORE_SRCS
+  src/hello.cpp
+  src/input.cpp
+  src/led.cpp
+)
 
 if(ESP_PLATFORM)
   idf_component_register(SRCS ${KYOU_CORE_SRCS} INCLUDE_DIRS include)
