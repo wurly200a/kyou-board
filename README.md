@@ -24,6 +24,15 @@
 
 成果物の一覧、置き場所、リリースは [`docs/deliverables.md`](docs/deliverables.md) を参照。
 
+## ライセンス
+
+このリポジトリは [MIT No Attribution(MIT-0)](LICENSE) です。使うときにライセンスの表示は要りません。
+
+次のものは MIT-0 ではありません。
+
+- `docs/hw/kicad/kyou-board.kicad_sym` のシンボル: CC-BY-SA 4.0(設計とそこから作ったファイルへの例外付き)。出所と条件は [`docs/hw/kicad/README.md`](docs/hw/kicad/README.md)
+- ビルドのときに取得するもの(ESP-IDF、LVGL など): リポジトリには含みません。それぞれのライセンスに従います。ファームウェアのバイナリを配るときの表示は [`docs/roadmap.md`](docs/roadmap.md) の U-18
+
 ## 開発の進め方
 
 AI エージェント(GitHub Copilot CLI / VS Code / Claude Code など)と一緒に、
