@@ -255,3 +255,9 @@
   - 確かめたこと: wurly200a がホストの Space(#116)と実機の BOOT ボタン(`captures/phase05a-boot/`)で確認(2026-12-12)。
   - [REQ-003](requirements/REQ-003.md) は planned のまま(phase08)。課題の追加・クローズはなし。
   - 次: main から `p05b/prompt` を切り、phase05b(外付けのボタンと LED: 上側のピン列の GPIO4・18・19・21 からピンを選ぶ、配線、回路図、ガイド、[REQ-107](requirements/REQ-107.md))の prompt を `docs/procedures/start-phase.md` で作る。
+
+## 2026-12-12 時点(phase05b 開始)
+
+- **phase05b 開始**(wurly200a の指示、会話、2026-12-12)。prompt は `docs/prompts/phase05b.md`。
+  - 目的: 外付けのタクトスイッチと LED をブレッドボードに足し、05a のボタンのイベントと LED の HAL を実機の GPIO につなぐ。ピンの選定と配置を記録し、回路図・ガイド・設計書を更新する([REQ-107](requirements/REQ-107.md))。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p05b/s0-<slug>` を切って Step 0(GPIO4・18・19・21 からのピンの選定、a4〜f9 のあたりの配置、抵抗の値、ソフトウェアと回路図の形)。
