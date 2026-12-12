@@ -15,7 +15,7 @@ state: draft
 | ターゲット実装 | HAL の実装(ホスト / QEMU / 実機) | あり |
 
 - アプリ層・サービス層はホストの単体テスト(GoogleTest, ADR-0007)で検証する。
-- HAL のインターフェースは phase03〜09 で順に定義する。表示は phase03 で定義した(`kyou::ui::DisplaySink`。06 章、ADR-0013)。
+- HAL のインターフェースは phase03〜09 で順に定義する。表示は phase03 で定義した(`kyou::ui::DisplaySink`。06 章、ADR-0013)。入力のイベント(`kyou::ButtonEvent`)と LED(`kyou::Led`)は phase05a で core に定義した(06 章)。
 
 ## ディレクトリ構成(phase01a で決定、phase03 で ui/ を追加、ソースを src/ の下に移動)
 
