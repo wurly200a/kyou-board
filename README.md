@@ -5,7 +5,7 @@
 
 **今はブレッドボードの試作機を作っている途中で、リマインダーはまだ動きません。**
 
-<img src="docs/hw/photos/2026-12-12-02-two-buttons.jpg" width="480" alt="ブレッドボードに ESP32、OLED、タクトスイッチ 2 個、赤い LED を載せた試作機">
+<img src="docs/hw/photos/2026-12-12-04-two-buttons-led-on.jpg" width="480" alt="ブレッドボードに ESP32、OLED、タクトスイッチ 2 個、赤い LED を載せた試作機。OLED に確認用の仮の画面が出ていて、LED が点いている">
 
 | | 内容 |
 |---|---|

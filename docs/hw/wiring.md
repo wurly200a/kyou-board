@@ -14,7 +14,8 @@ state: agreed
 
 | 写真 | 内容 |
 |---|---|
-| `photos/2026-12-12-02-two-buttons.jpg` | 全体。タクトスイッチを 2 個にし、LED を下側に移した状態(phase05b Step 6。今の配置) |
+| `photos/2026-12-12-02-two-buttons.jpg` | 全体。タクトスイッチを 2 個にし、LED を下側に移した状態(phase05b Step 6。今の配置)。動作中で、LED は消えている |
+| `photos/2026-12-12-04-two-buttons-led-on.jpg` | 同じ配置で動作中、ボタンを押して LED が点いた状態 |
 | `photos/2026-12-12-03-two-buttons-without-esp32.jpg` | 同じ配置で、ESP32 と OLED を外した状態 |
 | `photos/2026-12-12-01-button-led.jpg` | 全体。タクトスイッチ 1 個・LED・抵抗を足した状態(phase05b Step 4。前の配置) |
 | `photos/2026-11-28-01-assembled.jpg` | 全体。OLED だけの状態 |
