@@ -1,7 +1,7 @@
 # Phase 05b 結果: 外付けのボタンと LED
 
-- 期間: 2026-12-12 〜
-- prompt: `docs/prompts/phase05b.md`(Addendum の有無: なし)
+- 期間: 2026-12-12 〜 2026-12-12
+- prompt: `docs/prompts/phase05b.md`(Addendum の有無: あり。Step 0 の承認と [REQ-113](../requirements/REQ-113.md) の取り込み / 2 個目のボタンと LED のピンの変更)
 
 ## Step 0 の結果
 
@@ -89,3 +89,86 @@ wurly200a の回答(会話、2026-12-12): 2(配置)・3(赤と 470 Ω)・4(BOOT 
 
 1. 直したピン(ボタン = GPIO21、LED = GPIO19)でよいですか? 配置の表の線の行き先も b17・b19 に直しました。
 2. 直した作業計画(Step 1〜5)でよいですか?
+
+## 要約
+
+外付けのタクトスイッチ 2 個(SW1 = GPIO21、SW2 = GPIO19)と LED(GPIO32、470 Ω)をブレッドボードに足し、実機でどちらのボタンでも LED が反転することを wurly200a が確かめた。
+回路図に部品を足し、ブレッドボードの配置をテキスト(`docs/hw/breadboard.toml`)に書いて図を作り、配置のつながりが回路図と一致することを CI で確かめるようにした。
+途中で 2 個目のボタンを範囲に入れ(Addendum)、LED を下側のブロックへ移して組み直した。
+
+## PR
+
+| Step | PR | マージ条件 |
+|---|---|---|
+| prompt | #122 | 文書のみ |
+| Step 0 | #124 | 文書のみ |
+| Step 1(ピンの ADR とファームウェア) | #125 | 動作変更 |
+| Step 2(回路図、接続表) | #126 | 動作変更(CI の `erc`・`schematic-check`) |
+| Step 3(配置のテキスト・図・照合) | #127 | 追加のみ / 動作変更(CI の照合) |
+| Step 4(承認: 配線と実機) | #128 | 文書のみ |
+| Step 5(ガイド・設計書・README) | #129 | 文書のみ |
+| Addendum(2 個目のボタン) | #130 | 文書のみ |
+| Step 6・7(2 個目のボタン、LED の移動、承認) | #131 | 動作変更 |
+
+すべて wurly200a がマージ(2026-12-12)。[REQ-113](../requirements/REQ-113.md) の登録は #123(フェーズの外の PR)。Step 1 と 2 は main から並べて出した(積んでいない)。
+
+## REQ 達成状況
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-107](../requirements/REQ-107.md) | verified | ピンの理由は ADR-0018(Step 1)、ADR-0020 が置き換え(Step 6)。配置は `docs/hw/breadboard.toml`、写真と確認の記録は `docs/hw/wiring.md`(wurly200a が組み、実機で確認。#128、#131) |
+| [REQ-113](../requirements/REQ-113.md) | verified | `docs/hw/breadboard.toml` → `scripts/lib/breadboard.py` → `docs/images/breadboard/kyou-board.svg`(設計書 5 章、ガイドの「組み立てる」)。CI の `schematic-check` が、図が同じかと、配置のつながりが回路図のネットリストと同じかを確かめる。わざと間違えた配置 3 通りで失敗することを確かめた(#127) |
+| [REQ-114](../requirements/REQ-114.md) | verified | ADR-0020。`Req114_InputMessage.SecondButtonHasItsOwnSource`(`logs/test.log`)。実機で `button` 12 回、`button2` 8 回の押下と、どちらでも交互の LED(`captures/phase05b-wiring/2026-12-12-monitor-two-buttons.log`、wurly200a が目で確認)。回路図・配置図・ガイドに SW2(#131) |
+
+## 判断と理由
+
+- ピン: 最初はボタン = GPIO21、LED = GPIO19(ADR-0018。wurly200a の「もっと近いところ」で GPIO4 の案から直した、#124)。
+  2 個目のボタンを足すときに、LED を下側のブロックへ移して GPIO32 にし、SW2 に GPIO19 を使った(ADR-0020。wurly200a の案と判断、会話、#130)。GPIO4・18 は空けたまま
+- 2 個目のボタンは今の機能では要らないが、組み直す今のうちに足した(wurly200a の判断、会話、[REQ-114](../requirements/REQ-114.md))。使い道は機能を足すときに決める
+- 配置の正はテキストにし、図はそこから作って回路図と照合する(ADR-0019。Fritzing などの道具は CLI で図にできないか、小さく若い。[REQ-113](../requirements/REQ-113.md))。`docs/hw/wiring.md` は写真と確認の記録の置き場にした
+- 実物に合わせて配置を直したもの(どれも回路は同じ): SW1 を 1 列右(線が挿しにくい)、LED を c 段(ESP32 のアンテナと当たる)、SW2 の線を b9–b19 に、LED を l9・l10 に、使わない f3–g3 を外した(どれも wurly200a、会話)
+- 抵抗は立てて挿す(下側の 9〜11 列の 3 列で、GPIO・LED と抵抗の間・GND の 3 点を作るため)
+- 写真は HEIC から JPEG にし、位置情報を含むメタデータを消してからコミットした(元の写真に GPS の情報があった)
+
+## 設計書・文書の更新
+
+- 更新: `docs/architecture/04-hardware.md`(部品、ブレッドボードの配置の節と図、制約)、`05-display-input.md`(入力、LED、実機の確認)、`08-build-test-ci.md`(タスク)、`09-decisions.md`(ADR-0018〜0020)、`docs/hw/wiring.md`、`docs/hw/kicad/README.md`、ADR-0018・0019・0020
+- 未反映: なし
+
+## 成果物の更新
+
+- 更新: 製品の紹介(README の先頭: 写真と「今できること」にボタンと LED)、組み立て・試し方のガイド(部品、配置図、線 13 本、タクトスイッチ・LED・抵抗の手順、試し方、困ったとき)、回路図(SW1・SW2・D1・R1)、設計書 PDF(回路図と配置図。Release は `m1`)
+- 更新しなかったもの: Release(`m1` で出す)
+
+## 新規提案 REQ
+
+- [REQ-113](../requirements/REQ-113.md)(ブレッドボードの配置図。05b に取り込んで verified)
+- [REQ-114](../requirements/REQ-114.md)(ボタン 2 個。05b に取り込んで verified)
+
+## 証拠
+
+- `captures/phase05b-wiring/`(git 管理外): `2026-12-12-monitor.log`(1 個目のボタン、Step 4)、`2026-12-12-monitor-two-buttons.log`(2 個のボタン、Step 7)、元の写真(HEIC)
+- コミットした証拠: `docs/hw/photos/2026-12-12-01-button-led.jpg`(Step 4 の配置)、`-02-two-buttons.jpg`、`-03-two-buttons-without-esp32.jpg`、`-04-two-buttons-led-on.jpg`(今の配置)
+- 出し直しに使うスクリプト: `scripts/probe/kicad/add_button_led.py`、`add_button2.py`(回路図の編集の記録)、`scripts/lib/breadboard.py`、`scripts/lib/wiring_table.py`
+
+## 問題・学び
+
+- Step 5 のガイドで、f2–g2 の溝またぎの線を「今は使わない」と書いたままにしていた。タクトスイッチの GND はこの線を通るので、ガイドどおりに組むとボタンが効かない。#131 で線 7 として足した。
+  ガイドの線の表は手で書いていて、`breadboard.toml` と照合していないのが原因(roadmap の U-22)
+- 配置図で、LED の本体を足から離れた所に描いて、wurly200a に「8 の上に乗っている」と指摘された(#131 で足の真上に直した)。図の部品の絵は、実物の位置から離さない
+- 組み直した基板に古いファームウェア(GPIO19 = LED の出力)を書き込むと、SW2 で出力が GND に直結する。新しいファームウェアができるまで書き込まないことを Addendum に書いて守った
+- 配置図の案を、実物を組む前に何度か図で見せて決められた(SW2 の線の分け方、LED の位置)。配置のテキストを scratchpad で書き換えて図にするだけで、リポジトリを変えずに案を出せる
+
+### ハーネスの観点
+
+- PR: 10 本(prompt、Step 0〜5、Addendum、Step 6・7、close)。最大の差分は #126・#131 の約 +17000 行で、ほとんどが生成した回路図の SVG。手で書いた差分の最大は #127 の約 +1100 行(配置のテキスト、スクリプト、図)。積んだ段数の最大 0
+- マージ待ちで止まった回数: 8 回。長かったもの: なし
+- 承認ゲート以外で人の介入が必要だった場面: 実物の組み立てと写真、ボタンを押すこと、図の見た目の指摘
+- 手順書どおりにいかなかった箇所: 範囲の追加が Step 5 のあと(close の前)だった。Addendum の PR を先に出してから Step 6 に進んだので、手順の範囲内
+- ハーネスに反映したこと: なし
+- 反映しなかった改善候補: 写真のメタデータ(位置情報)を消してからコミットすること。どのプロジェクトでも起こるので、`docs/workflow.md` §5(証拠)に書く候補(U-23。人の判断)
+
+## 次フェーズへの申し送り
+
+- phase06(コアロジック: 収集ルールとスケジューラ)はホストの単体テストが中心で、ボタンと LED は使わない。ボタンで「済み」にするのは phase08([REQ-003](../requirements/REQ-003.md))。2 個目のボタンの使い道もそこで決める
+- ボタンを足すときは `src/firmware/main/input.cpp` の `buttons` に足し、出どころを `kyou::InputSource` に足す。回路図・`breadboard.toml` を直したら `scripts/run.sh schematic` で図と接続表を書き直す

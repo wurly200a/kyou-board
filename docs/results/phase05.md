@@ -106,3 +106,41 @@ Espressif の資料で確かめた(ESP32-DevKitC の User Guide「Header Block�
 3. **BOOT ボタン**を、起動後のボタンの入力として併用してよいですか?(推奨: 併用する)
 4. **分割**: 05a(配線なしの入力のイベント)と 05b(外付けの部品)の 2 つに分けてよいですか?
 5. **[REQ-003](../requirements/REQ-003.md)**: phase08 のままにし、このフェーズでは入力の土台だけを作る、でよいですか?
+
+## 要約
+
+ボタンのイベントと LED の HAL を作り、3 ターゲット(ホストの Space、QEMU の UART のコマンド、実機の BOOT)で同じイベントにした(05a)。
+外付けのタクトスイッチ 2 個と LED をブレッドボードに足し、回路図・ブレッドボードの配置図(回路図と CI で照合)・ガイドを更新した(05b)。作業は 05a・05b に分けた。
+
+## REQ 達成状況
+
+子フェーズの results に根拠を書いた。ここでは一覧だけ。
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-107](../requirements/REQ-107.md) | verified | `docs/results/phase05b.md` |
+| [REQ-113](../requirements/REQ-113.md) | verified | `docs/results/phase05b.md`(05b の途中で取り込んだ) |
+| [REQ-114](../requirements/REQ-114.md) | verified | `docs/results/phase05b.md`(05b の途中で取り込んだ) |
+| [REQ-003](../requirements/REQ-003.md) | planned のまま(phase08) | 入力の土台だけ(`docs/results/phase05a.md`)。「済み」にする操作は phase08 |
+
+## 判断と理由
+
+- 「ボタンのイベント」(配線なし)と「外付けの部品」に分けて 05a・05b にした(wurly200a の回答、#112 のコメント)
+- 05b の Step は親の計画の 3 つから、[REQ-113](../requirements/REQ-113.md) を入れて 5 つに、[REQ-114](../requirements/REQ-114.md) を入れて 7 つにした(どちらも wurly200a の依頼、05b の Addendum)
+- 親の計画で外付けのピンの候補にしていた GPIO32・33 は、wurly200a の希望(上側のピン列、a4〜f9 のあたり)で GPIO21・19 にした(ADR-0018)。2 個目のボタンを足すときに、LED を GPIO32 に移した(ADR-0020)
+- 各子フェーズの判断は、それぞれの results と ADR-0018・0019・0020
+
+## 成果物の更新
+
+- 更新: 製品の紹介(README の先頭)、組み立て・試し方のガイド、回路図、設計書 PDF(入力と LED、回路図、配置図)
+- 更新しなかったもの: Release(`m1` で出す)
+
+## 問題・学び
+
+- 子フェーズの results の「問題・学び」を参照。親として: 05b は途中で範囲が 2 回広がった(配置図、2 個目のボタン)が、どちらも Addendum の PR を先に出してから進めた。05b は PR 10 本と大きくなったが、Step ごとの PR は 1 回の確認でマージできた
+
+## 次フェーズへの申し送り
+
+- phase06(コアロジック: 収集ルールとスケジューラ、[REQ-004](../requirements/REQ-004.md)): ホストの単体テストが中心。ボタン・LED は使わない
+- ボタンで「済み」にする操作、通知での LED の点け方、2 個目のボタンの使い道は phase08
+- U-22(ガイドの線の表を `breadboard.toml` から作る)、U-21(配置図の道具を別のプロジェクトに)、U-23(写真のメタデータ)は人の判断

@@ -276,3 +276,16 @@
   - ピンの変更: SW2 = GPIO19、LED = GPIO32(下側のブロックへ移した)。SW1 = GPIO21 のまま。wurly200a が組み直し済み(写真 `captures/phase05b-wiring/`)。
   - 注意: 今の main のファームウェアは GPIO19 を LED の出力にしているので、組み直した基板には書き込まない。
   - 次: Addendum の PR がマージされたら、`p05b/s6-button2` で Step 6(ADR、ファームウェア、回路図、配置図、wiring.md、ガイド・設計書)と Step 7(承認: 実機で 2 個のボタン)。
+
+## 2026-12-12 時点(phase05b・phase05 完了)
+
+- **phase05b 完了**。詳細は `docs/results/phase05b.md`。
+  - できたこと: 外付けのタクトスイッチ 2 個(SW1 = GPIO21 は `button`、SW2 = GPIO19 は `button2`)と LED(GPIO32 → 470 Ω → GND)。どちらのボタンでも LED が反転する(確認用の動き)。
+    回路図に SW1・SW2・D1・R1。ブレッドボードの配置は `docs/hw/breadboard.toml` が正で、図を作り、つながりが回路図と一致することを CI の `schematic-check` が確かめる(ADR-0019)。ガイド・設計書・README を更新。
+  - 確かめたこと: wurly200a が組み、実機で 2 個のボタンと LED を確認(`docs/hw/wiring.md`、2026-12-12)。
+  - [REQ-107](requirements/REQ-107.md)、[REQ-113](requirements/REQ-113.md)、[REQ-114](requirements/REQ-114.md) は verified。
+  - 新しい課題: U-22(ガイドの線の表を配置のテキストから作る)、U-23(写真のメタデータを消す。ハーネスの候補)。どちらも人の判断。
+- **phase05 完了**(親。05a・05b を閉じた)。詳細は `docs/results/phase05.md`。
+  - 注意: ADR-0018 のころのファームウェア(GPIO19 = LED の出力)を、今の基板に書き込まない(SW2 を押すと出力が GND に直結する)。
+  - 次: main から `p06/prompt` を切り、phase06(コアロジック: 収集ルールとスケジューラ、ホストの単体テスト、[REQ-004](requirements/REQ-004.md))の prompt を `docs/procedures/start-phase.md` で作る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
+
