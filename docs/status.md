@@ -268,3 +268,11 @@
   - ピン: ボタン = GPIO21、LED = GPIO19(赤、470 Ω)。配置は a4〜f9 のあたり(`docs/results/phase05b.md` の決めること 2)。
   - [REQ-113](requirements/REQ-113.md)(ブレッドボードの配置図)を 05b に入れた(planned)。作業計画は 5 Step: 1 ピンの ADR とファームウェア / 2 回路図 / 3 配置図と CI の照合 / 4(承認)配線 / 5 ガイド・設計書・README。
   - 次: Step 1 の PR(`p05b/s1-pins-firmware`)と Step 2 の PR(回路図)を main から並べて出す。
+
+## 2026-12-12 時点(phase05b 範囲の追加: 2 個目のボタン)
+
+- **phase05b の範囲を広げた**(wurly200a の依頼と回答、会話、2026-12-12)。`docs/prompts/phase05b.md` の 2 つ目の Addendum。Step 1〜5 は #125〜#129 でマージ済み。
+  - [REQ-114](requirements/REQ-114.md)(外付けのボタンを 2 個にする)を作り、05b に入れた(planned)。
+  - ピンの変更: SW2 = GPIO19、LED = GPIO32(下側のブロックへ移した)。SW1 = GPIO21 のまま。wurly200a が組み直し済み(写真 `captures/phase05b-wiring/`)。
+  - 注意: 今の main のファームウェアは GPIO19 を LED の出力にしているので、組み直した基板には書き込まない。
+  - 次: Addendum の PR がマージされたら、`p05b/s6-button2` で Step 6(ADR、ファームウェア、回路図、配置図、wiring.md、ガイド・設計書)と Step 7(承認: 実機で 2 個のボタン)。
