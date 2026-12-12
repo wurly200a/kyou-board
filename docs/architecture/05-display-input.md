@@ -55,6 +55,7 @@ state: draft
 - 実機は外付けの LED(GPIO19 → LED → 470 Ω → GND、High で点灯。ADR-0018)を `GpioLed` で動かし、ログ `kyou-board led: on` / `off` も出す。QEMU は `LogLed` でログだけ、ホストは `TitleLed` でログとウィンドウのタイトル `kyou-board (LED on|off)` に出す。
 - 確かめるための動き(`LedToggle`): ボタンの押下のたびに LED を反転する。画面は変えない(画面への反映は phase08)。
 - 2026-12-12 に、ホストの Space(wurly200a、#116)と実機の BOOT ボタン(wurly200a。6 回押して 6 回の押下・解放と交互の on/off、二重の反応なし)で確かめた。
+- 2026-12-12 に、実機の外付けのボタンと LED で確かめた(wurly200a。14 回押して 14 回の押下・解放、LED が交互に点いて消えた、二重の反応なし。`docs/hw/wiring.md`、phase05b)。
 
 ## 未確定
 
