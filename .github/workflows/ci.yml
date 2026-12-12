@@ -122,7 +122,7 @@ jobs:
           path: logs/*.log
           if-no-files-found: ignore
 
-  # 回路図: ERC(KiCad の公式イメージ。scripts/lib/kicad.sh、ADR-0016、REQ-112)
+  # 回路図: ERC と、コミット済みの画像の確認(KiCad の公式イメージ。scripts/lib/kicad.sh、ADR-0016、ADR-0017、REQ-112)
   hw:
     needs: areas
     if: needs.areas.outputs.hw == 'true'
@@ -136,6 +136,10 @@ jobs:
 
       - name: erc
         run: scripts/run.sh erc
+
+      # コミット済みの回路図の画像(docs/images/schematic/)が今の回路図と同じか(ADR-0017)
+      - name: schematic-check
+        run: scripts/run.sh schematic-check
 
       - name: upload logs and captures
         if: always()

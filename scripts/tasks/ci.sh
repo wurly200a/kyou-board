@@ -15,6 +15,7 @@ steps+=(sim-test)
 steps+=(trace)
 steps+=(doc)
 steps+=(erc)
+steps+=(schematic-check)
 
 for s in "${steps[@]}"; do
   echo "=== ci: $s"

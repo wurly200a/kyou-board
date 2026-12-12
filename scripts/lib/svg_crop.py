@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""phase04c Step 0 の調査用: KiCad の SVG を、絵のある範囲に切り詰め、<title> の日時を消す。
+"""KiCad の SVG を、絵のある範囲に切り詰め、<title> の日時を消す(同じ回路図からは同じバイト列になる。ADR-0017)。
 
-  svg_crop.py <入力.svg> <出力.svg> [余白 mm]
+  svg_crop.py <入力.svg> <出力.svg> [余白 mm]   (scripts/tasks/schematic.sh、schematic-check.sh から使う)
 
 KiCad の SVG は座標が絶対値の mm(path の d、rect、circle)。その最小・最大に余白を足して、width・height・viewBox を書き換える。
 ページ全体を覆う rect(背景・図面の枠)は範囲の計算から外す。

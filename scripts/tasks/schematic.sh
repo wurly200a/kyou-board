@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# desc: 回路図を PDF・SVG・ネットリストに出す(build/hw/。引数で回路図を指定できる。ADR-0016)
+# desc: 回路図を PDF・SVG・ネットリストに出し(build/hw/)、設計書用の SVG(docs/images/schematic/)を書き直す。回路図を変えたら実行してコミットする(ADR-0016、ADR-0017)
 set -euo pipefail
 source "$REPO_ROOT/scripts/lib/kicad.sh"
-sch="${1:-$KICAD_SCH}"
 cd "$REPO_ROOT"
+sch="${1:-$KICAD_SCH}"
 [[ -f "$sch" ]] || { echo "schematic: 回路図がありません: $sch" >&2; exit 1; }
-out=build/hw; name="$(basename "$sch" .kicad_sch)"
-rm -rf "$out" && mkdir -p "$out"
-in_kicad "kicad-cli sch export pdf -o $out/$name.pdf '$sch' >/dev/null && kicad-cli sch export svg -o $out '$sch' >/dev/null && kicad-cli sch export netlist -o $out/$name.net '$sch' >/dev/null"
-ls -l "$out"
+kicad_render "$sch" build/hw
+# 引数で別の回路図を指定したとき(試験用)は、コミットするものを書き換えない
+if [[ "$sch" == "$KICAD_SCH" ]]; then
+  mkdir -p "$(dirname "$KICAD_DOC_SVG")"
+  cp build/hw/kyou-board.doc.svg "$KICAD_DOC_SVG"
+  echo "schematic: wrote $KICAD_DOC_SVG"
+fi
+ls -l build/hw

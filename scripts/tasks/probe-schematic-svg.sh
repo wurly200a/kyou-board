@@ -17,10 +17,10 @@ for k in sheet nosheet nosheet-bw; do
     "$(grep -o 'viewBox="[^"]*"' build/probe/schematic-svg/$k-1.svg | head -1)" "$same"
   cp build/probe/schematic-svg/$k-1.svg build/probe/schematic-svg/hw/$k.svg
 done
-echo "== 絵のある範囲に切り詰める(scripts/probe/kicad/svg_crop.py)"
+echo "== 絵のある範囲に切り詰める(scripts/lib/svg_crop.py)"
 for k in nosheet nosheet-bw; do
-  python3 -I scripts/probe/kicad/svg_crop.py build/probe/schematic-svg/$k-1/kyou-board.svg build/probe/schematic-svg/hw/$k-crop.svg
-  python3 -I scripts/probe/kicad/svg_crop.py build/probe/schematic-svg/$k-2/kyou-board.svg build/probe/schematic-svg/$k-crop-2.svg >/dev/null
+  python3 -I scripts/lib/svg_crop.py build/probe/schematic-svg/$k-1/kyou-board.svg build/probe/schematic-svg/hw/$k-crop.svg
+  python3 -I scripts/lib/svg_crop.py build/probe/schematic-svg/$k-2/kyou-board.svg build/probe/schematic-svg/$k-crop-2.svg >/dev/null
   cmp -s build/probe/schematic-svg/hw/$k-crop.svg build/probe/schematic-svg/$k-crop-2.svg && echo "  $k-crop: 2 回の出力が同じ" || echo "  $k-crop: DIFFERENT"
 done
 printf '# 回路図\n\n' > build/probe/schematic-svg/chapter.md
