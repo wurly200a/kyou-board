@@ -15,3 +15,10 @@ build/
 dist/
 sdkconfig.old
 managed_components/
+
+# KiCad が作るもの(docs/hw/kicad/README.md)
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+_autosave-*
