@@ -195,3 +195,11 @@
 
 - **phase04b Step 0 承認**(wurly200a が #99 をマージ、2026-12-12)。作業計画は `docs/results/phase04b.md`: Step 1 KiCad のタスクとシンボルの同梱 / Step 2(承認)回路図と CI の ERC。
   - 次: Step 1 の PR(`p04b/s1-kicad-tasks`)。マージ後に main から Step 2。
+
+## 2026-12-12 時点(phase04b 完了)
+
+- **phase04b 完了**。詳細は `docs/results/phase04b.md`。
+  - できたこと: OLED までの回路図(`docs/hw/kicad/kyou-board.kicad_sch`)、タスク `erc`・`schematic`、CI のジョブ `hw`(ERC)。DevKitC のシンボルはピン配置図の並び([ADR-0016](adr/0016-kicad-runtime-and-symbols.md))。
+  - 確かめたこと: ERC は手元と CI(uid 1001)で違反 0 件。ネットリストは wiring.md と一致。wurly200a が GUI で開き、ピンの並びが実物と合っていることを確認(2026-12-12)。
+  - [REQ-112](requirements/REQ-112.md): 受け入れ基準の 1 つ目を満たした。planned のまま phase を 04c に。課題: U-3 をクローズ、U-17(check で `areas` の outputs を検査)を追加。
+  - 次: main から `p04c/prompt` を切り、phase04c(回路図の設計書への取り込み、ガイドの接続表を回路図から生成、U-8)の prompt を `docs/procedures/start-phase.md` で作る。
