@@ -11,10 +11,9 @@
 		(comment 2 "配置は docs/hw/wiring.md")
 	)
 	(lib_symbols
-		(symbol "Connector_Generic:Conn_01x04"
+		(symbol "kyou-board:OLED_I2C_4pin"
 			(pin_names
 				(offset 1.016)
-				(hide yes)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -31,7 +30,7 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x04"
+			(property "Value" "OLED_I2C_4pin"
 				(at 0 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -63,7 +62,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "0.96in 128x64 OLED module, I2C, 4 pins (GND, VCC, SCL, SDA). Derived from KiCad Connector_Generic:Conn_01x04"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -74,7 +73,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "connector"
+			(property "ki_keywords" "OLED SSD1306 SSD1315 I2C"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -96,10 +95,10 @@
 					)
 				)
 			)
-			(symbol "Conn_01x04_1_1"
+			(symbol "OLED_I2C_4pin_1_1"
 				(rectangle
 					(start -1.27 3.81)
-					(end 1.27 -6.35)
+					(end 7.62 -6.35)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -155,7 +154,7 @@
 				(pin passive line
 					(at -5.08 2.54 0)
 					(length 3.81)
-					(name "Pin_1"
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -173,7 +172,7 @@
 				(pin passive line
 					(at -5.08 0 0)
 					(length 3.81)
-					(name "Pin_2"
+					(name "VCC"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -191,7 +190,7 @@
 				(pin passive line
 					(at -5.08 -2.54 0)
 					(length 3.81)
-					(name "Pin_3"
+					(name "SCL"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -209,7 +208,7 @@
 				(pin passive line
 					(at -5.08 -5.08 0)
 					(length 3.81)
-					(name "Pin_4"
+					(name "SDA"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1402,7 +1401,7 @@
 		)
 		(uuid "3fcdedde-d89f-4c68-952c-29f81382cecf")
 	)
-	(text "J1: OLED モジュールのピン 1 GND, 2 VCC, 3 SCL, 4 SDA(印字の順)\nI2C アドレス 0x3C。SCL・SDA のプルアップは ESP32 の内部プルアップ(モジュール上の抵抗の有無は不明)"
+	(text "J1: OLED モジュール(ピンの名前は印字の順)\nI2C アドレス 0x3C。SCL・SDA のプルアップは ESP32 の内部プルアップ(モジュール上の抵抗の有無は不明)"
 		(exclude_from_sim no)
 		(at 25.4 154.94 0)
 		(effects
@@ -2053,7 +2052,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x04")
+		(lib_id "kyou-board:OLED_I2C_4pin")
 		(at 91.44 96.52 0)
 		(unit 1)
 		(body_style 1)

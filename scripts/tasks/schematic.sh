@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: 回路図を PDF・SVG・ネットリストに出し(build/hw/)、設計書用の SVG(docs/images/schematic/)を書き直す。回路図を変えたら実行してコミットする(ADR-0016、ADR-0017)
+# desc: 回路図を PDF・SVG・ネットリストに出し(build/hw/)、設計書用の SVG(docs/images/schematic/)とガイドの接続表(docs/guide/assemble.md)を書き直す。回路図を変えたら実行してコミットする(ADR-0016、ADR-0017)
 set -euo pipefail
 source "$REPO_ROOT/scripts/lib/kicad.sh"
 cd "$REPO_ROOT"
@@ -11,5 +11,6 @@ if [[ "$sch" == "$KICAD_SCH" ]]; then
   mkdir -p "$(dirname "$KICAD_DOC_SVG")"
   cp build/hw/kyou-board.doc.svg "$KICAD_DOC_SVG"
   echo "schematic: wrote $KICAD_DOC_SVG"
+  in_kicad "python3 -I scripts/lib/wiring_table.py build/hw/kyou-board.net $KICAD_WIRING_GUIDE write"
 fi
 ls -l build/hw

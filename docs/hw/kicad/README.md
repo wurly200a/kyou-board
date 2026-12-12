@@ -20,7 +20,8 @@
 ## タスク
 
 - `scripts/run.sh erc`: ERC。違反があれば失敗する。報告は `captures/erc/erc.rpt`
-- `scripts/run.sh schematic`: PDF・SVG・ネットリストを `build/hw/` に出す
+- `scripts/run.sh schematic`: PDF・SVG・ネットリストを `build/hw/` に出し、設計書の画像(`docs/images/schematic/kyou-board.svg`)とガイドの接続表(`docs/guide/assemble.md` の印の間)を書き直す。**回路図を変えたら実行してコミットする**
+- `scripts/run.sh schematic-check`: コミット済みの画像と接続表が、今の回路図と同じか(CI のジョブ `hw`)
 
 ## 同梱したシンボル
 
@@ -37,4 +38,8 @@
 
 変えたシンボルも元と同じ CC-BY-SA 4.0(と例外)に従う。元のライブラリを更新するときは、同じ方法で取り出し直して `devkitc_pinout.py` をかけ、上の表を書き換える。
 
-`power`(`+3V3`、`GND`、`PWR_FLAG`)と `Connector_Generic`(OLED の 4 ピンのコネクタ)は KiCad 公式のライブラリ(イメージと KiCad に同梱)を使う。
+`kyou-board.kicad_sym` の `OLED_I2C_4pin`(J1)は、KiCad 公式の `Connector_Generic:Conn_01x04`(KiCad 10.0.8 に同梱。ライセンスは KiCad 公式ライブラリの条件 = CC-BY-SA 4.0 と、設計への例外)から作った。
+変えたのは、名前、ピンの名前(`Pin_1`〜`4` → `GND`・`VCC`・`SCL`・`SDA`。写真のモジュールの印字の順)、ピンの名前の表示、本体の枠の幅、Value・Description だけ
+(`scripts/probe/kicad/oled_symbol.py`。phase04c)。ピンの名前はネットリストに入り、ガイドの接続表に使う。
+
+`power`(`+3V3`、`GND`、`PWR_FLAG`)は KiCad 公式のライブラリ(イメージと KiCad に同梱)を使う。`Connector_Generic` は今は使っていないが、ライブラリ表に残している(phase05 のボタン・LED で使う見込み)。
