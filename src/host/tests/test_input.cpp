@@ -79,6 +79,13 @@ TEST(Req003_InputMessage, SameFormatForEverySource) {
     EXPECT_EQ(kyou::unknown_command_message("hello"), "kyou-board uart: unknown command 'hello'");
 }
 
+TEST(Req114_InputMessage, SecondButtonHasItsOwnSource) {
+    EXPECT_EQ(kyou::input_message({ButtonAction::Press, InputSource::Button2}),
+              "kyou-board input: button press (button2)");
+    EXPECT_NE(kyou::input_message({ButtonAction::Press, InputSource::Button2}),
+              kyou::input_message({ButtonAction::Press, InputSource::Button}));
+}
+
 namespace {
 struct FakeLed : kyou::Led {
     std::vector<bool> calls;

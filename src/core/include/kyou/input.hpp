@@ -7,9 +7,10 @@
 namespace kyou {
 
 // ボタンのイベント(ADR-0005)。3 ターゲットで同じ型にする:
-//   ホスト = キー、QEMU = UART のコマンド、実機 = GPIO のボタン(BOOT と外付け)と UART のコマンド
+//   ホスト = キー、QEMU = UART のコマンド、実機 = GPIO のボタン(BOOT と外付けの 2 個)と UART のコマンド
 enum class ButtonAction { Press, Release };
-enum class InputSource { Key, Uart, Boot, Button };
+// Button = 外付けの 1 個目(SW1)、Button2 = 外付けの 2 個目(SW2。REQ-114)
+enum class InputSource { Key, Uart, Boot, Button, Button2 };
 
 struct ButtonEvent {
     ButtonAction action;

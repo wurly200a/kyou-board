@@ -1,7 +1,7 @@
 ---
 id: ADR-0018
 title: 外付けのボタンは GPIO21、LED は GPIO19 にする
-status: accepted
+status: superseded
 date: 2026-12-12
 reqs: [REQ-107]
 supersedes:

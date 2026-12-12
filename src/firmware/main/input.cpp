@@ -36,8 +36,9 @@ struct GpioButton {
 struct InputState {
     bool on_board = false;
     LineBuffer line;
-    GpioButton buttons[2] = {{kBootGpio, InputSource::Boot, Debouncer()},
-                             {kButtonGpio, InputSource::Button, Debouncer()}};
+    GpioButton buttons[3] = {{kBootGpio, InputSource::Boot, Debouncer()},
+                             {kButtonGpio, InputSource::Button, Debouncer()},
+                             {kButton2Gpio, InputSource::Button2, Debouncer()}};
     LedToggle* toggle = nullptr;
 };
 
@@ -107,7 +108,8 @@ void start_input(bool on_board) {
     state.toggle = &toggle;
     xTaskCreate(input_task, "input", 3072, &state, 5, nullptr);
     if (on_board)
-        std::printf("kyou-board input: ready (uart, boot, button gpio%d; led gpio%d)\n", kButtonGpio, kLedGpio);
+        std::printf("kyou-board input: ready (uart, boot, button gpio%d, button2 gpio%d; led gpio%d)\n", kButtonGpio,
+                    kButton2Gpio, kLedGpio);
     else
         std::printf("kyou-board input: ready (uart)\n");
 }

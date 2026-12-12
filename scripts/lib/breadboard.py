@@ -226,10 +226,21 @@ def draw_part(cfg, p):
         (xk, yk), (xa, ya) = pts["1"][0], pts["2"][0]
         cx, cy = (xk + xa) / 2, (yk + ya) / 2
         o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#888" stroke-width="1.5"/>' % (xk, yk, xa, ya))
-        o.append('<circle cx="%g" cy="%g" r="%g" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"%s/>' % (cx, cy - P * 0.6, P * 0.55, st))
-        o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">A</text>' % (xa, ya + P * 0.85))
-        o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">K</text>' % (xk, yk + P * 0.85))
-        o.append('<text x="%g" y="%g" text-anchor="middle" font-size="10">%s</text>' % (cx, cy + P * 1.55, escape(p["label"])))
+        # 本体の絵の置き場所(body): "up"(既定。足の上の段)/ "on"(足の真上に重ねる。上の段に別の部品があるとき)
+        if p.get("body") == "on":
+            o.append('<circle cx="%g" cy="%g" r="%g" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"%s/>' % (cx, cy, P * 0.55, st))
+            # 足が隠れるので、A・K の列は名前に書く(下の段の外は列の番号なので、名前は本体の左に置く)
+            col = lambda h: re.sub(r"^[a-l]", "", h)
+            text = "%s(A %s・K %s 列)" % (p["label"], col(p["pins"]["2"]), col(p["pins"]["1"]))
+            # 穴の上に重なるので、文字の後ろを板の色で塗る(幅の見積もり: 全角 10px、半角 5.5px)
+            tx, w = min(xk, xa) - P * 0.6, sum(10 if ord(ch) > 0x7f else 5.5 for ch in text)
+            o.append('<rect x="%g" y="%g" width="%g" height="12" fill="#f5f3ea"/>' % (tx - w, cy - 7, w + 2))
+            o.append('<text x="%g" y="%g" text-anchor="end" font-size="10">%s</text>' % (tx, cy + 3, escape(text)))
+        else:
+            o.append('<circle cx="%g" cy="%g" r="%g" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"%s/>' % (cx, cy - P * 0.6, P * 0.55, st))
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">A</text>' % (xa, ya + P * 0.85))
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="8">K</text>' % (xk, yk + P * 0.85))
+            o.append('<text x="%g" y="%g" text-anchor="middle" font-size="10">%s</text>' % (cx, cy + P * 1.55, escape(p["label"])))
         for x, y in (pts["1"][0], pts["2"][0]):
             o.append('<circle cx="%g" cy="%g" r="2.5" fill="#bbb"/>' % (x, y))
     elif kind == "resistor":
