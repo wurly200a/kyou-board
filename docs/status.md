@@ -230,3 +230,15 @@
 - **phase05 開始**(wurly200a の指示、会話、2026-12-12)。prompt は `docs/prompts/phase05.md`。
   - 目的: 外付けのボタンと LED を足し、3 ターゲット(ホストのキー、QEMU の UART、実機のボタン)で同じボタンのイベントを受け取り、LED を点けられるようにする。ピンの選定と配置を記録し、回路図とガイドを更新する([REQ-107](requirements/REQ-107.md))。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p05/s0-<slug>` を切って Step 0(部品、ピンの選定、回路、配置、ソフトウェアの形、テスト、分割の判断)。
+
+## 2026-12-12 時点(phase05 Step 0 承認)
+
+- **phase05 Step 0 承認**(wurly200a の回答、#112 のコメント。wurly200a が #112 をマージ、2026-12-12)。`docs/prompts/phase05.md` の Addendum。
+  - 05a(入力のイベントと LED の HAL。配線なし)と 05b(外付けのボタンと LED、[REQ-107](requirements/REQ-107.md))に分けた。BOOT ボタンを入力に使う。[REQ-003](requirements/REQ-003.md) は phase08 のまま。
+  - 外付けのピンは、ESP32 の上側のピン列(GPIO4・18・19・21)から 05b の Step 0 で決める(wurly200a の希望: ブレッドボードの a4〜f9 のあたりに置く)。
+
+## 2026-12-12 時点(phase05a 開始)
+
+- **phase05a 開始**。prompt は `docs/prompts/phase05a.md`。
+  - 目的: 配線なしで、3 ターゲット(ホストの Space、QEMU の UART のコマンド、実機の BOOT)で同じボタンのイベントを受け取り、LED の HAL(代わりのログ)を呼ぶ。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p05a/s0-<slug>` を切って Step 0(コードの置き場所、ログの形、GPIO0 の読み方、ホストのキーのテスト)。
