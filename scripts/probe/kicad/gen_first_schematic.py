@@ -4,7 +4,8 @@
   gen_first_schematic.py <kyou-board.kicad_sym> <出力.kicad_sch>
 
 以後の正は .kicad_sch(docs/results/phase04b.md 決めること 4)。このスクリプトで作り直さない。
-- ピンから短い線を外に引き、線の先にラベル(SCL、SDA)と電源シンボル(+3V3、GND)を置く。電源シンボルは外向き
+- ピンから短い線を外に引き、線の先にラベル(SCL、SDA)と電源シンボル(+3V3、GND)を置く
+- DevKitC のシンボルは、ピンを実物のピン配置図の向きに並べ替えたもの(devkitc_pinout.py)
 - 電源のネットに PWR_FLAG(USB から給電される)。使わないピンには no_connect
 """
 import os, re, sys, uuid
@@ -72,17 +73,26 @@ def main():
 
     EX, EY = 160.02, 104.14
     place("kyou-board:ESP32-DevKitC", "U1", "ESP32-DevKitC-VE", EX, EY, ep.keys(),
-          ref_at=(EX + 12.7, EY - 39.37), val_at=(EX + 12.7, EY - 36.83), val_just="left")
+          ref_at=(EX - 30.48, EY - 30.48), val_at=(EX - 30.48, EY - 27.94), val_just="left")
     used = set()
-    # 3V3(上): ピン → 中点(PWR_FLAG)→ +3V3
-    p, d = at(EX, EY, ep["1"]); m = step(p, d, 2.54); e = step(p, d, 5.08)
-    wire(p, m); wire(m, e); power("+3V3", e, 0, (e[0], e[1] - 3.81)); flag(m, 270, (m[0] + 6.35, m[1]), "left")
+    def junction(p):
+        items.append('(junction (at %g %g) (diameter 0) (color 0 0 0 0) (uuid "%s"))' % (p[0], p[1], U()))
+    # ピンの並びは実物のピン配置図の向き(左の列 1〜19、右の列 38〜20。scripts/probe/kicad/devkitc_pinout.py)
+    # 3V3(左の列の 1 番、いちばん上): 左へ引いて上へ曲げ、+3V3。曲がり角に PWR_FLAG(左向き)
+    p, d = at(EX, EY, ep["1"]); c = step(p, d, 5.08); e = (c[0], round(c[1] - 5.08, 2))
+    wire(p, c); wire(c, e); power("+3V3", e, 0, (e[0], e[1] - 3.81)); flag(c, 90, (c[0] - 6.35, c[1]), "right")
     used.add("1")
-    # GND(下。14・32・38 は同じ位置): ピン → 中点(PWR_FLAG)→ GND
-    p, d = at(EX, EY, ep["14"]); m = step(p, d, 2.54); e = step(p, d, 5.08)
-    wire(p, m); wire(m, e); power("GND", e, 0, (e[0], e[1] + 3.81)); flag(m, 270, (m[0] + 6.35, m[1]), "left")
-    used |= {"14", "32", "38"}
-    # I2C(右)
+    # GND(左の列の 14 番): 左へ引いて下へ曲げ、GND
+    p, d = at(EX, EY, ep["14"]); c = step(p, d, 5.08); e = (c[0], round(c[1] + 5.08, 2))
+    wire(p, c); wire(c, e); power("GND", e, 0, (e[0], e[1] + 3.81))
+    used.add("14")
+    # GND(右の列の 38 番と 32 番): SCL・SDA のラベルの外側まで右へ引き、縦の線でまとめて下へ。38 番の角に PWR_FLAG(上向き)
+    p38, d = at(EX, EY, ep["38"]); c38 = step(p38, d, 15.24)
+    p32, d = at(EX, EY, ep["32"]); c32 = step(p32, d, 15.24); e = (c32[0], round(c32[1] + 5.08, 2))
+    wire(p38, c38); wire(c38, c32); wire(p32, c32); wire(c32, e); junction(c32)
+    power("GND", e, 0, (e[0], e[1] + 3.81)); flag(c38, 0, (c38[0], c38[1] - 3.81))
+    used |= {"32", "38"}
+    # I2C(右の列の 36・37 番)
     for num, net in (("36", "SCL"), ("37", "SDA")):
         p, d = at(EX, EY, ep[num]); e = step(p, d, 5.08); wire(p, e); label(net, e, False); used.add(num)
     for num, pp in ep.items():

@@ -24,7 +24,7 @@
 
 ## 同梱したシンボル
 
-`kyou-board.kicad_sym` の `ESP32-DevKitC` は、Espressif の KiCad ライブラリから、このシンボルだけを取り出したもの(中身は変えていない)。
+`kyou-board.kicad_sym` の `ESP32-DevKitC` は、Espressif の KiCad ライブラリから、このシンボルだけを取り出し、**ピンの見た目の並びを実物に合わせて変えたもの**。
 
 | 項目 | 値 |
 |---|---|
@@ -33,6 +33,8 @@
 | ライセンス | CC-BY-SA 4.0。設計とそこから作ったファイルには、第 3 条(表示などの条件)を適用しない例外がある(KiCad 公式ライブラリと同じ条件)。元のリポジトリの `LICENSE.md` を参照 |
 | 取り出し方 | 元ファイルから `(symbol "ESP32-DevKitC" ...)` の S 式をそのまま取り出し、元ファイルの先頭(`version`・`generator`)を付けた(`scripts/tasks/probe-kicad-layout.sh` と同じ方法) |
 
-元のライブラリを更新するときは、同じ方法で取り出し直し、上の表を書き換える。
+| 変えたこと | ピンの位置だけ(`scripts/probe/kicad/devkitc_pinout.py`。wurly200a の依頼、会話、2026-12-12)。USB を下にしたピン配置図の向きで、左の列が上から 1〜19(3V3 … 5V)、右の列が上から 38〜20(GND … CLK)。隠れていた GND のピン(32、38)もそれぞれの位置に出した。本体の枠・文字の位置を合わせ、上端に「ANT」、下端に「USB」の文字を置いた。ピンの番号・名前・種類は変えていない |
+
+変えたシンボルも元と同じ CC-BY-SA 4.0(と例外)に従う。元のライブラリを更新するときは、同じ方法で取り出し直して `devkitc_pinout.py` をかけ、上の表を書き換える。
 
 `power`(`+3V3`、`GND`、`PWR_FLAG`)と `Connector_Generic`(OLED の 4 ピンのコネクタ)は KiCad 公式のライブラリ(イメージと KiCad に同梱)を使う。
