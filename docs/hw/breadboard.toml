@@ -53,26 +53,28 @@ print = { "1" = "GND", "2" = "VCC", "3" = "SCL", "4" = "SDA" }
 ref = "SW1"
 draw = "tact"
 label = "SW1"
-state = "予定"
-# 4 本の足。中でつながっている 2 本ずつを同じ列に置く(向きは推定。phase05b Step 0 の決めること 2。Step 4 で確かめる)
-pins = { "1" = ["c6", "f6"], "2" = ["c4", "f4"] }
+state = "確認済み"
+# 4 本の足。中でつながっている 2 本ずつを同じ列に置く(つながる組は wurly200a がテスターで確かめた、2026-12-12)
+# Step 0 の案(4・6 列)から 1 列右へ。黒の線を挿しやすくするため(wurly200a、会話、2026-12-12)
+pins = { "1" = ["c7", "f7"], "2" = ["c5", "f5"] }
 
 [[part]]
 ref = "D1"
 draw = "led"
 label = "D1 赤"
-state = "予定"
+state = "確認済み"
 # 1 = K(カソード、短い足)、2 = A(アノード、長い足)
+# 列(8・9)は動作で確かめた。段(d)は計画のまま: 写真では LED の本体に隠れて足の段が読めない(推定)
 pins = { "1" = "d8", "2" = "d9" }
 
 [[part]]
 ref = "R1"
 draw = "resistor"
 label = "R1 470Ω"
-state = "予定"
-pins = { "1" = "b8", "2" = "b4" }
+state = "確認済み"
+pins = { "1" = "b8", "2" = "b5" }
 
-# ---- 線(wiring.md の「接続」と写真 2026-11-28-03-wires-only.jpg) ----
+# ---- 線(wiring.md の「接続」と写真 2026-11-28-03-wires-only.jpg、2026-12-12-01-button-led.jpg) ----
 
 [[wire]]
 from = "f2"
@@ -131,22 +133,22 @@ state = "確認済み"
 note = "ESP32 の GND"
 
 [[wire]]
-from = "a4"
+from = "a5"
 to = "a2"
-color = "black"
-state = "予定"
-note = "ボタンと抵抗の GND(4 列 → 2 列)"
+color = "orange"
+state = "確認済み"
+note = "ボタンと抵抗の GND(5 列 → 2 列)"
 
 [[wire]]
-from = "a6"
+from = "a7"
 to = "a17"
-color = "blue"
-state = "予定"
+color = "saddlebrown"
+state = "確認済み"
 note = "ボタン → GPIO21"
 
 [[wire]]
 from = "b9"
 to = "b19"
-color = "green"
-state = "予定"
+color = "saddlebrown"
+state = "確認済み"
 note = "LED → GPIO19(b 段を通して、a 段のボタンの線と重ならないようにする)"
