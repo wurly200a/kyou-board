@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、仮想パネルの画面がコミット済みのスナップショットと一致すれば成功。REQ-102、REQ-111)
+# desc: QEMU のスモークテスト(hello の行が出て、仮想パネルの画面がコミット済みのスナップショットと一致し、UART から送ったボタンの押下で LED のログが出れば成功。REQ-102、REQ-111、phase05a)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -11,12 +11,17 @@ qemu_prepare || exit 1
 # 比べる相手: コミット済みのスナップショット(今のソースと同じかは snapshot-check が確かめる。ADR-0015)
 expect_png=docs/images/screens/placeholder.png
 mkdir -p "$out" && rm -f "$out"/screen.*
-echo "expect: \"$KYOU_HELLO_EXPECT\", then \"$KYOU_DISPLAY_EXPECT\" (timeout ${timeout_s}s)"
+input_send="btn press"
+input_expect=("kyou-board input: button press (uart)" "kyou-board led: on")
+echo "expect: \"$KYOU_HELLO_EXPECT\", then \"$KYOU_DISPLAY_EXPECT\", then after \"$input_send\": ${input_expect[*]} (timeout ${timeout_s}s)"
 echo "--- qemu output"
 in_builder "
 log=\$(mktemp); mon=/tmp/kyou-qemu-mon-\$\$.sock
-$QEMU_RUN -monitor unix:\$mon,server,nowait >\"\$log\" 2>&1 &
+# シリアルの入力: 標準入力を FIFO にして、ボタンのコマンドを書き込む(phase05 Step 0 の調査 1)
+fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
+$QEMU_RUN -monitor unix:\$mon,server,nowait <\$fifo >\"\$log\" 2>&1 &
 pid=\$!
+exec 3>\$fifo
 wait_for() { # wait_for <文字列>: ログに出るまで待つ
   for i in \$(seq 1 $timeout_s); do
     grep -qF \"\$1\" \"\$log\" && return 0
@@ -41,12 +46,18 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
       fi
       sleep 1
     done
+    if [ \$rc -eq 0 ]; then
+      rc=1; step=input
+      printf '%s\\n' '$input_send' >&3
+      wait_for '${input_expect[0]}' && wait_for '${input_expect[1]}' && rc=0
+    fi
   fi
 fi
 kill \$pid 2>/dev/null; wait \$pid 2>/dev/null
+exec 3>&-; rm -f \$fifo
 cat \"\$log\"
 echo '---'
 [ -f \$log.cmp ] && cat \$log.cmp
 if [ \$rc -ne 0 ]; then echo \"sim-test: FAIL (\$step)\"; exit 1; fi
-echo \"sim-test: PASS (screen matched on screendump \$try of $dump_tries)\"
+echo \"sim-test: PASS (screen matched on screendump \$try of $dump_tries; button press from uart lit the led)\"
 "
