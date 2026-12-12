@@ -1,2 +1,4 @@
 # GitHub の差分の表示で畳む生成物(回路図から scripts/run.sh schematic が書く。ADR-0017)
 docs/images/schematic/*.svg linguist-generated=true
+# ブレッドボードの配置図(docs/hw/breadboard.toml から scripts/run.sh schematic が書く。ADR-0019)
+docs/images/breadboard/*.svg linguist-generated=true
