@@ -203,3 +203,9 @@
   - 確かめたこと: ERC は手元と CI(uid 1001)で違反 0 件。ネットリストは wiring.md と一致。wurly200a が GUI で開き、ピンの並びが実物と合っていることを確認(2026-12-12)。
   - [REQ-112](requirements/REQ-112.md): 受け入れ基準の 1 つ目を満たした。planned のまま phase を 04c に。課題: U-3 をクローズ、U-17(check で `areas` の outputs を検査)を追加。
   - 次: main から `p04c/prompt` を切り、phase04c(回路図の設計書への取り込み、ガイドの接続表を回路図から生成、U-8)の prompt を `docs/procedures/start-phase.md` で作る。
+
+## 2026-12-12 時点(phase04c 開始)
+
+- **phase04c 開始**。prompt は `docs/prompts/phase04c.md`。
+  - 目的: 回路図の画像を設計書の PDF に自動で入れ、ガイドの接続表を回路図から作って CI で一致を確かめる([REQ-112](requirements/REQ-112.md) の残りの受け入れ基準)。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p04c/s0-<slug>` を切って Step 0(SVG の形、コミットの場所、接続表の形と生成)。
