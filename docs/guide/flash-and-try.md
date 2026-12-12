@@ -59,7 +59,7 @@ scripts/run.sh stop monitor     # 見るのをやめる
 
 ```
 kyou-board hello target=esp32 version=0.1.0
-kyou-board input: ready (uart, boot)
+kyou-board input: ready (uart, boot, button gpio21; led gpio19)
 kyou-board i2c scan: 0x3c
 kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
 ```
