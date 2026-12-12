@@ -602,10 +602,9 @@
 <circle cx="64" cy="104" r="2.5" fill="#bbb"/>
 <text x="80" y="120.8" text-anchor="middle" font-size="10">SW2</text>
 <line x1="192" y1="240" x2="176" y2="240" stroke="#888" stroke-width="1.5"/>
-<circle cx="161.6" cy="240" r="8.8" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"/>
-<text x="176" y="235.2" text-anchor="middle" font-size="7">A</text>
-<text x="192" y="235.2" text-anchor="middle" font-size="7">K</text>
-<text x="150.4" y="243" text-anchor="end" font-size="10">D1 赤</text>
+<circle cx="184" cy="240" r="8.8" fill="#e53935" fill-opacity="0.85" stroke="#8b0000"/>
+<rect x="64.9" y="233" width="103.5" height="12" fill="#f5f3ea"/>
+<text x="166.4" y="243" text-anchor="end" font-size="10">D1 赤(A 9・K 10 列)</text>
 <circle cx="192" cy="240" r="2.5" fill="#bbb"/>
 <circle cx="176" cy="240" r="2.5" fill="#bbb"/>
 <line x1="192" y1="224" x2="208" y2="224" stroke="#888" stroke-width="1.5"/>
