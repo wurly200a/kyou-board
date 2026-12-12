@@ -247,3 +247,11 @@
 
 - **phase05a Step 0 承認**(wurly200a の回答、#114 のコメント。wurly200a が #114 をマージ、2026-12-12)。作業計画は `docs/results/phase05a.md`: Step 1 core の入力と LED / Step 2 ホスト / Step 3 ファームウェアと `sim-test` / Step 4(承認)実機の確認と文書。
   - 次: Step 1 の PR(`p05a/s1-core-input`)。マージ後に Step 2 と 3 を main から並べて出せる。
+
+## 2026-12-12 時点(phase05a 完了)
+
+- **phase05a 完了**。詳細は `docs/results/phase05a.md`。
+  - できたこと: 配線なしで、3 ターゲットで同じボタンのイベント(ホストの Space、QEMU の UART の `btn press` / `btn release`、実機の BOOT ボタン)。押すたびに LED の HAL で反転し、LED の代わりにログ(ホストはウィンドウのタイトルにも)。チャタリングの除去と UART のコマンドの解釈は core(単体テスト)、QEMU は `sim-test` が UART から押下を送り込んで確かめる。
+  - 確かめたこと: wurly200a がホストの Space(#116)と実機の BOOT ボタン(`captures/phase05a-boot/`)で確認(2026-12-12)。
+  - [REQ-003](requirements/REQ-003.md) は planned のまま(phase08)。課題の追加・クローズはなし。
+  - 次: main から `p05b/prompt` を切り、phase05b(外付けのボタンと LED: 上側のピン列の GPIO4・18・19・21 からピンを選ぶ、配線、回路図、ガイド、[REQ-107](requirements/REQ-107.md))の prompt を `docs/procedures/start-phase.md` で作る。
