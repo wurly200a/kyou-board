@@ -27,7 +27,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 03 [prompt](prompts/phase03.md) [results](results/phase03.md) | 表示: LVGL を 3 ターゲットで動かす(ホストは SDL ウィンドウ)、画面スナップショット | [REQ-101](requirements/REQ-101.md)(SDL), [REQ-111](requirements/REQ-111.md) | done |
 | 04 [prompt](prompts/phase04.md) [results](results/phase04.md) | 成果物定義と組み立て・試し方のガイド、OLED までの KiCad 回路図と ERC、設計書への取り込み | [REQ-112](requirements/REQ-112.md) | in-progress |
 | 04a [prompt](prompts/phase04a.md) [results](results/phase04a.md) | 成果物定義、組み立て・試し方のガイド、README の先頭 | — | done |
-| 04b | KiCad のイメージ、OLED までの回路図、CI の ERC | [REQ-112](requirements/REQ-112.md)(ERC) | planned |
+| 04b [prompt](prompts/phase04b.md) | KiCad のイメージ、OLED までの回路図、CI の ERC | [REQ-112](requirements/REQ-112.md)(ERC) | in-progress |
 | 04c | 回路図の設計書への取り込み、ガイドの接続表を回路図から生成 | [REQ-112](requirements/REQ-112.md)(設計書・wiring.md との整合) | planned |
 | 05 | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | planned |
 | 06 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
