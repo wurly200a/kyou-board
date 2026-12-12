@@ -19,6 +19,7 @@ jobs:
     outputs:
       program: ${{ steps.areas.outputs.program }}
       doc: ${{ steps.areas.outputs.doc }}
+      hw: ${{ steps.areas.outputs.hw }}
     steps:
       # 2 = PR のマージコミットとその親(base)。ci_areas.sh が変更箇所を見るのに使う
       - uses: actions/checkout@v4
