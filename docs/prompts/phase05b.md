@@ -1,0 +1,73 @@
+# Phase 05b: 外付けのボタンと LED
+
+- 作成日: 2026-12-12
+- 対象 REQ: [REQ-107](../requirements/REQ-107.md)(ボタン・LED の配置を提案し記録する)
+- 設計書更新範囲: `docs/architecture/04-hardware.md`(部品の表の入力・出力、回路図)、`docs/architecture/05-display-input.md`(入力の出どころ、LED)、`docs/hw/wiring.md`(配置)、ピンの選定の ADR
+- 成果物の更新: 回路図と設計書の PDF(Step 3)、組み立て・試し方のガイド(部品の表、組み立ての手順と接続の表、試し方。Step 3)、README の先頭(できること。Step 3)
+- 親フェーズ: `docs/prompts/phase05.md`(Step 0 の結果: `docs/results/phase05.md`)
+
+## 目的
+
+ブレッドボードに外付けのタクトスイッチと LED を足し、05a で作ったボタンのイベントと LED の HAL を実機の GPIO につなぐ。
+ピンの選定の理由と配置を記録し、回路図・ガイド・設計書を更新する([REQ-107](../requirements/REQ-107.md))。
+
+## 前提・既知の事実
+
+親の Step 0 で決まったこと(`docs/prompts/phase05.md` の Addendum 2026-12-12。wurly200a の回答、#112 のコメント。wurly200a が #112 をマージ、2026-12-12)と、05a の結果。再調査しない:
+
+- ピンは ESP32 の上側のピン列(20〜38 ピン側。c 段、12〜30 列)から選ぶ。部品はブレッドボードの a4〜f9 のあたりにうまく置きたい(wurly200a の希望)。
+  上側で使える候補は **GPIO4・18・19・21**(5・0・2・15 は起動モード、16・17 は WROVER の内部で使う、22・23 は OLED の I2C、1・3 は UART0。`docs/results/phase05.md` の調査 2)
+  - 上側のピン列の並び(`docs/hw/wiring.md`): 12 列 GND、13 列 23、14 列 22、15 列 TX、16 列 RX、17 列 21、18 列 GND、19 列 19、20 列 18、21 列 5、22 列 17、23 列 16、24 列 4、25 列 0、26 列 2、27 列 15、…
+  - 上側ブロックの 2 列 = GND、3 列 = 3V3(f↔g の溝またぎ)。上側ブロックの a・b 段は、12〜30 列では ESP32 の上側のピンと同じ列
+  - GPIO4 は RTC GPIO(ディープスリープから起こせる)。18・19・21 は RTC GPIO ではない
+- 回路の考え方(親の推奨 1): ボタンは GPIO と GND の間で、内蔵プルアップ・押すと Low(外付けの抵抗なし)。LED は GPIO → 抵抗 → LED → GND で、High で点灯
+- 手元の部品(wurly200a、#112 のコメント): LED は複数の色がかなりの数。抵抗は 330 Ω(3 本)、470 Ω(4 本)、750 Ω(8 本)、1 kΩ(3 本)。タクトスイッチ 1 個
+- 05a でできたもの(`docs/results/phase05a.md`):
+  - core: `kyou::ButtonEvent`(出どころ `key` / `uart` / `boot`)、`Debouncer`(10 ms × 3 回)、LED の HAL `kyou::Led`、`LedToggle`(押下のたびに反転)
+  - ファームウェア: `src/firmware/main/input.*` の入力のタスク(10 ms ごと。UART0 のコマンドと、実機では BOOT ボタン)、LED の代わりの `LogLed`(`kyou-board led: on|off`)。QEMU では GPIO を読まない
+  - ログの行の形: `kyou-board input: button press|release (<出どころ>)`、`kyou-board led: on|off`、`kyou-board input: ready (...)`
+- 回路図: 変えたら `scripts/run.sh schematic` で画像とガイドの接続表を書き直してコミットする(CI の `schematic-check`。ADR-0017)。
+  接続表の生成(`scripts/lib/wiring_table.py`)は今は J1(OLED)だけ。ライブラリ表には `Connector_Generic` が残してある。ボタン・LED・抵抗のシンボルは KiCad 公式(`Switch:SW_Push`、`Device:LED`、`Device:R` の見込み。親の推奨 4)
+- 書き込みと動作確認は Ubuntu native の今の環境(`scripts/run.sh build` → `flash` → `monitor`)。人に試してもらう前に、作業ディレクトリをその PR のブランチにしておく(05a の学び)
+
+## Step 0: 調査・計画(ここまでやって止まる)
+
+- **ピン**: GPIO4・18・19・21 から、ボタンと LED に使うものを選ぶ(配置のしやすさ、RTC GPIO かどうか、起動時の状態)。推奨と理由
+- **配置**: a4〜f9 のあたりでの、タクトスイッチ・LED・抵抗の穴の位置と、ESP32 のピン・GND への線の経路(wiring.md の形)。タクトスイッチの足の間隔と、どの足どうしがつながっているかは wurly200a の手元の部品で確かめる
+- **回路**: LED の色と抵抗の値(電流の目安)
+- **ソフトウェア**: 外付けのボタンの出どころの名前(例: `button`)、BOOT と併用するか、LED の GPIO の実装と、ログ(`kyou-board led: ...`)を出し続けるか
+- **回路図とガイド**: シンボルの出所、ライブラリ表、接続表の生成の広げ方(部品ごとの表など)、ガイドの組み立ての手順の足し方
+- 結果は `docs/results/phase05b.md` の「Step 0 の結果」に書く
+- 作業計画は親の計画(`docs/results/phase05.md` の 05b の表)を基に、Step ごとのマージ条件と依存を確かめる
+- PR を出して承認を待つ(マージが承認)
+
+## Step 1: ピンの ADR とファームウェア
+
+- やること: ピンの選定の ADR。ファームウェアで外付けのボタン(05a の入力のタスクと `Debouncer`)と LED(GPIO の `Led`)を使う。QEMU では GPIO を読まない・動かさない
+- マージ条件: 動作変更(配線がなくても、内蔵プルアップで押されないだけで害がない。LED の GPIO は何もつながっていなければ見えないだけ)
+- 完了確認: `scripts/run.sh ci` が通る(`sim-test` は今のまま)
+
+## Step 2: ブレッドボードの配線(承認)
+
+- やること: wurly200a が Step 0 の配置で組み、写真を撮る。エージェントが書き込み、wurly200a がボタンを押して LED が点くことを確かめる。`docs/hw/wiring.md` に配置と写真を記録する
+- マージ条件: 文書のみ
+- 完了確認: wurly200a の確認(写真、ログ)
+
+## Step 3: 回路図、ガイド、設計書
+
+- やること: 回路図にボタン・LED・抵抗を足し、ERC を通す。接続表の生成を広げ、ガイド(部品の表、組み立ての手順、接続の表、試し方)・設計書(04-hardware、05-display-input)・README の先頭を更新する。[REQ-107](../requirements/REQ-107.md) を verified にする根拠をそろえる
+- マージ条件: 文書のみ / 機械的変更(回路図から生成するもの)
+- 完了確認: `scripts/run.sh ci` が通る(`erc`、`schematic-check`)。wurly200a がガイドの接続表を実物と見比べる
+
+## 完了条件
+
+- [REQ-107](../requirements/REQ-107.md) の受け入れ基準: ピンの選定の理由が記録され(ADR)、`docs/hw/wiring.md` に配置が記録され、写真で確認されている
+- 実機の外付けのボタンを押すと、外付けの LED が反転する
+- 回路図にボタン・LED・抵抗が入り、ERC が通り、ガイドの接続表に出ている
+- `scripts/run.sh ci` が通る
+
+## 範囲外
+
+- ボタンで「済み」にすること、通知での LED の点け方、長押し(phase08)
+- 明るさの調整(PWM)、複数のボタン・LED
+- 基板(M2)

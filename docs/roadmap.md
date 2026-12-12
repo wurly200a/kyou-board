@@ -31,7 +31,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 04c [prompt](prompts/phase04c.md) [results](results/phase04c.md) | 回路図の設計書への取り込み、ガイドの接続表を回路図から生成 | [REQ-112](requirements/REQ-112.md)(設計書・wiring.md との整合) | done |
 | 05 [prompt](prompts/phase05.md) [results](results/phase05.md) | 入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新 | [REQ-107](requirements/REQ-107.md)([REQ-003](requirements/REQ-003.md) の入力部分) | in-progress |
 | 05a [prompt](prompts/phase05a.md) [results](results/phase05a.md) | 入力のイベントと LED の HAL(配線なし): ホストのキー、QEMU の UART、実機の BOOT | —([REQ-003](requirements/REQ-003.md) の入力の土台) | done |
-| 05b | 外付けのボタンと LED: ピンの選定、配線、回路図、ガイド | [REQ-107](requirements/REQ-107.md) | planned |
+| 05b [prompt](prompts/phase05b.md) | 外付けのボタンと LED: ピンの選定、配線、回路図、ガイド | [REQ-107](requirements/REQ-107.md) | in-progress |
 | 06 | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | planned |
 | 07 | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | planned |
 | 08 | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
