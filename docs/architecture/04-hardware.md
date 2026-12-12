@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-107, REQ-112]
+reqs: [REQ-107, REQ-112, REQ-113]
 state: draft
 ---
 
@@ -18,7 +18,7 @@ state: draft
 
 - 電気的な接続: KiCad 回路図 `docs/hw/kicad/kyou-board.kicad_sch`(ADR-0009。OLED は phase04b、ボタン・LED は phase05b)。CI で ERC を通す(`scripts/run.sh erc`、ADR-0016)。
   画像は下の「回路図」。
-- ブレッドボード上の配置: `docs/hw/wiring.md`。
+- ブレッドボード上の配置: `docs/hw/breadboard.toml`(穴の位置・線。ADR-0019)。図は下の「ブレッドボードの配置」。写真と、人が確かめた記録は `docs/hw/wiring.md`。
 - ガイドの接続表(`docs/guide/assemble.md`「接続の表」)は、回路図のネットリストから `scripts/run.sh schematic` が作る。CI の `schematic-check` が回路図と同じかを確かめる。
 
 ## 回路図
@@ -27,6 +27,14 @@ KiCad の回路図(`docs/hw/kicad/kyou-board.kicad_sch`)から生成した画像
 `scripts/run.sh schematic` が書き直し、CI の `schematic-check` が今の回路図と同じかを確かめる(ADR-0017)。
 
 ![回路図(OLED、ボタン、LED)](../images/schematic/kyou-board.svg){width=100%}
+
+## ブレッドボードの配置
+
+配置のテキスト(`docs/hw/breadboard.toml`)から生成した図(`docs/images/breadboard/kyou-board.svg`。ADR-0019、[REQ-113](../requirements/REQ-113.md))。
+`scripts/run.sh schematic` が書き直し、CI の `schematic-check` が、図が今の配置と同じか、配置から求めたつながりが回路図のネットリストと同じかを確かめる。
+破線はまだ組んでいないもの(予定)。
+
+![ブレッドボードの配置](../images/breadboard/kyou-board.svg){width=100%}
 
 ## 制約
 
