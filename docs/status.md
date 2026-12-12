@@ -261,3 +261,10 @@
 - **phase05b 開始**(wurly200a の指示、会話、2026-12-12)。prompt は `docs/prompts/phase05b.md`。
   - 目的: 外付けのタクトスイッチと LED をブレッドボードに足し、05a のボタンのイベントと LED の HAL を実機の GPIO につなぐ。ピンの選定と配置を記録し、回路図・ガイド・設計書を更新する([REQ-107](requirements/REQ-107.md))。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p05b/s0-<slug>` を切って Step 0(GPIO4・18・19・21 からのピンの選定、a4〜f9 のあたりの配置、抵抗の値、ソフトウェアと回路図の形)。
+
+## 2026-12-12 時点(phase05b Step 0 承認)
+
+- **phase05b Step 0 承認**(wurly200a の回答、会話。wurly200a が #124 をマージ、2026-12-12)。`docs/prompts/phase05b.md` の Addendum。
+  - ピン: ボタン = GPIO21、LED = GPIO19(赤、470 Ω)。配置は a4〜f9 のあたり(`docs/results/phase05b.md` の決めること 2)。
+  - [REQ-113](requirements/REQ-113.md)(ブレッドボードの配置図)を 05b に入れた(planned)。作業計画は 5 Step: 1 ピンの ADR とファームウェア / 2 回路図 / 3 配置図と CI の照合 / 4(承認)配線 / 5 ガイド・設計書・README。
+  - 次: Step 1 の PR(`p05b/s1-pins-firmware`)と Step 2 の PR(回路図)を main から並べて出す。
