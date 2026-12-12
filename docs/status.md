@@ -224,3 +224,9 @@
 - **phase04 完了**(04a・04b・04c がすべて done)。詳細は `docs/results/phase04.md`。
   - 次: wurly200a の指示で、phase05(入力と LED: BOOT ボタン / キー / UART 注入、外付け LED・ボタンの配置提案と配線、回路図更新、[REQ-107](requirements/REQ-107.md))の prompt を `docs/procedures/start-phase.md` で作る。
     回路図を変えたら `scripts/run.sh schematic` で画像とガイドの表を書き直す。U-17(ハーネスの改善候補)は wurly200a の判断待ち。
+
+## 2026-12-12 時点(phase05 開始)
+
+- **phase05 開始**(wurly200a の指示、会話、2026-12-12)。prompt は `docs/prompts/phase05.md`。
+  - 目的: 外付けのボタンと LED を足し、3 ターゲット(ホストのキー、QEMU の UART、実機のボタン)で同じボタンのイベントを受け取り、LED を点けられるようにする。ピンの選定と配置を記録し、回路図とガイドを更新する([REQ-107](requirements/REQ-107.md))。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p05/s0-<slug>` を切って Step 0(部品、ピンの選定、回路、配置、ソフトウェアの形、テスト、分割の判断)。
