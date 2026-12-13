@@ -35,7 +35,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 06 [prompt](prompts/phase06.md) [results](results/phase06.md) | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | done |
 | 07 [prompt](prompts/phase07.md) [results](results/phase07.md) | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | done |
 | 08 [prompt](prompts/phase08.md) [results](results/phase08.md) | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | in-progress |
-| 08a [prompt](prompts/phase08a.md) [results](results/phase08a.md) | 表示: 日本語のフォント、ルールの書式と埋め込み(U-24)、今日・明日の画面、日付の変わり目、未同期、アプリのタスク | [REQ-001](requirements/REQ-001.md) | in-progress |
+| 08a [prompt](prompts/phase08a.md) [results](results/phase08a.md) | 表示: 日本語のフォント、ルールの書式と埋め込み(U-24)、今日・明日の画面、日付の変わり目、未同期、アプリのタスク | [REQ-001](requirements/REQ-001.md) | done |
 | 08b | 通知と「済み」: 前の晩・当日の朝の LED と画面、ボタンの済み・取り消し、通知の章(U-7)、マニュアル | [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
 | 09 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
 
@@ -106,4 +106,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-21 | ブレッドボードの配置図の道具([REQ-113](requirements/REQ-113.md))を、このプロジェクトの中のスクリプトではなく、専用の道具として別のプロジェクトで開発する案。CLI で使いやすく、メジャーなものが見つからなかった(会話での調査、2026-12-12)ので、ほかのプロジェクトでも使える形にする価値がある。まずこのプロジェクトで作って形を固めてから切り出すか、最初から別にするかも決める | wurly200a の発案(会話、2026-12-12) | 人の判断 |
 | U-22 | ガイドの「線を挿す」の表(`docs/guide/assemble.md`)を、配置のテキスト(`docs/hw/breadboard.toml`)から作り、CI で同じかを確かめる(接続の表と同じ形)。今は手で書いていて、phase05b Step 5 で GND の溝またぎの線(f2–g2)が抜けていた(#131 で直した)。線の番号・色・役目の書き方を toml に持たせる必要がある | phase05b results | 人の判断 |
 | U-23 | ハーネスの改善候補: 証拠の写真をコミットするときは、位置情報などのメタデータを消す(`convert -strip` など)と `docs/workflow.md` §5 に書く。phase05b で、スマートフォンの写真(HEIC)に GPS の情報が入っていた(コミットしたものは消してある) | phase05b results | 人の判断 |
-| U-24 | **➡ phase08 へ移した(2026-12-13)。** 収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る | `docs/results/phase06.md` | phase08 |
+| ~~U-24~~ | **✅ クローズ(2026-12-13、phase08a)。** ~~収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る~~。ルールはビルド時に埋め込み(ADR-0026)、時刻の HAL から今日の日付を得て画面につないだ(#153〜#156) | `docs/results/phase06.md` | phase08 |
