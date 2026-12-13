@@ -8,3 +8,6 @@ CONFIG_LV_BUILD_DEMOS=n
 # パーティション表は src/firmware/partitions.csv(アプリ 2 MB。ADR-0023)
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# ネットワーク(phase07): QEMU は open_eth。実機の SNTP は 2 つのサーバ(ntp.nict.jp、pool.ntp.org)
+CONFIG_ETH_USE_OPENETH=y
+CONFIG_LWIP_SNTP_MAX_SERVERS=2

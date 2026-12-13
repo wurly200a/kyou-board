@@ -5,6 +5,7 @@
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "input.hpp"
+#include "net.hpp"
 #include "kyou/hello.hpp"
 #include "kyou/ui/ui.hpp"
 
@@ -23,6 +24,8 @@ extern "C" void app_main(void) {
     esp_log_level_set("lcd_qemu.rgb", ESP_LOG_INFO);
     // 入力: UART のコマンドは両方、BOOT と外付けのボタン・LED は実機だけ(QEMU では GPIO に触らない。phase05a、05b)
     kyou::fw::start_input(!on_qemu);
+    // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi(phase07 Step 4)まではネットワークなし
+    kyou::fw::start_network_and_time(on_qemu);
     if (on_qemu) {
         sink = &qemu;
         std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,

@@ -4,6 +4,7 @@ idf_component_register(
     "display_qemu.cpp"
     "display_oled.cpp"
     "input.cpp"
+    "net.cpp"
   REQUIRES
     core
     ui
@@ -12,5 +13,10 @@ idf_component_register(
     esp_driver_i2c
     esp_driver_gpio
     esp_driver_uart
+    esp_eth
+    esp_netif
+    esp_event
+    esp_timer
+    lwip
     espressif__esp_lcd_qemu_rgb
 )
