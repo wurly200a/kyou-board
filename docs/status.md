@@ -351,3 +351,10 @@
 - **phase08a 開始**。prompt は `docs/prompts/phase08a.md`(親は `docs/prompts/phase08.md`)。
   - 目的: 今日・明日の品目を日本語(漢字 + アイコン)で画面に出し、日付が変わると描き直し、未同期は「時刻を合わせています」。3 ターゲットで同じ画面を、時刻を固定したスナップショットと `sim-test` で確かめる([REQ-001](requirements/REQ-001.md)。U-24 もここ)。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p08a/s0-<slug>` を切って Step 0(4 行目に出すもの、描き直しの間隔、アプリのロジックの型、フォントの字の集め方、ルールの埋め込み方、`sim-test` の固定の時刻)。
+
+## 2026-12-13 時点(phase08a Step 0 承認)
+
+- **phase08a Step 0 承認**(wurly200a の回答、#151 のコメント。wurly200a が #151 をマージ、2026-12-13)。`docs/prompts/phase08a.md` の Addendum。
+  - 決まったこと: 4 行目は次の収集がいちばん近いほかの品目、文字列は core が作り画面は描くだけ、`sim-test` は `2026-12-16 15:00:00 JST` に固定。
+  - 作業計画は `docs/results/phase08a.md`: 1 フォント / 2 ルールの書式と埋め込み / 3 表示のロジック / 4 画面とホスト / 5 ファームウェアと sim-test / 6(承認)実機と文書。
+  - 次: Step 1(`p08a/s1-font`)と Step 2(`p08a/s2-rules-embed`)を main から並べて出す。

@@ -6,7 +6,12 @@
 set(KYOU_LVGL_VERSION "9.6.0")
 set(KYOU_LVGL_SHA256 "b20ee3acc1bba13c62d854f9ebd62e4c51e0b443b1e0225892e86442defa84df")
 
-set(KYOU_UI_SRCS src/lvgl_display.cpp src/screens.cpp)
+# 1 項目 1 行(docs/workflow.md §5)
+set(KYOU_UI_SRCS
+  src/lvgl_display.cpp
+  src/screens.cpp
+  fonts/kyou_font_12.c
+)
 
 if(ESP_PLATFORM)
   # idf_component.yml の LVGL の版がホストと同じか(「~9.6.0」の形で書く)

@@ -38,6 +38,7 @@ add_executable(host_tests
   tests/test_collection.cpp
   tests/test_clock.cpp
   tests/test_collection_parse.cpp
+  tests/test_font.cpp
   tests/test_hello.cpp
   tests/test_input.cpp
   tests/test_ui.cpp
@@ -49,5 +50,7 @@ target_include_directories(host_tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
 target_link_libraries(host_tests PRIVATE kyou_core kyou_ui kyou_host_sdl GTest::gtest_main)
 # 収集ルールのデータ(REQ-004。テストがリポジトリのファイルを読む)
 target_compile_definitions(host_tests PRIVATE KYOU_RULES_DIR="${CMAKE_CURRENT_LIST_DIR}/../rules")
+# 画面のフォントの字の一覧(テストが読む。ADR-0025)
+target_compile_definitions(host_tests PRIVATE KYOU_UI_FONTS_DIR="${CMAKE_CURRENT_LIST_DIR}/../ui/fonts")
 target_compile_options(host_tests PRIVATE -Wall -Wextra)
 gtest_discover_tests(host_tests)

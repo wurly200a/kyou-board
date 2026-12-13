@@ -31,5 +31,6 @@ state: agreed
 | 0022 | 収集ルールは 1 行 1 ルールの独自のテキスト(`src/rules/default.rules`)にし、祝日の表は持たない |
 | 0023 | パーティション表をリポジトリに持ち(`src/firmware/partitions.csv`)、アプリの領域を 2 MB にする |
 | 0024 | Wi-Fi の認証情報はビルド時に `.env.local` から渡し(`build/secrets/`)、値そのものを `secret-scan` で検査する |
+| 0025 | 画面の日本語は PixelMplus 12 から使う字だけを 1bit のフォントにし(`src/ui/fonts/`)、生成物をコミットする |
 
 > この表は将来 `docs/adr/` から自動生成してよい。
