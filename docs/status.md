@@ -310,3 +310,9 @@
   - 確かめたこと: ホストの単体テスト `Req004_*`(`default.rules` を読んで年末年始の品目を確かめる)。[REQ-004](requirements/REQ-004.md) は verified。
   - 新しい課題: U-24(収集ルールは未接続。phase08 で表示につなぎ、データをファームウェアに埋め込む)。
   - 次: main から `p07/prompt` を切り、phase07(時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い、[REQ-005](requirements/REQ-005.md)、[REQ-110](requirements/REQ-110.md))の prompt を `docs/procedures/start-phase.md` で作る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
+
+## 2026-12-13 時点(phase07 開始)
+
+- **phase07 開始**(エージェントが #139 の報告で「マージ後に phase07 の prompt を作る」と伝え、wurly200a が #139 をマージした。会話、2026-12-13)。prompt は `docs/prompts/phase07.md`。
+  - 目的: 3 ターゲットで今の日時(JST)を得る。実機は Wi-Fi、QEMU は open_eth でつなぎ NTP で同期し、ホストは PC の時計。秘密情報をリポジトリと CI の成果物に入れずにビルド・実行でき、入っていないことを確かめる手段を持つ([REQ-005](requirements/REQ-005.md)、[REQ-110](requirements/REQ-110.md))。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p07/s0-<slug>` を切って Step 0(QEMU の open_eth で DHCP・NTP が通るか(手元と CI)、JST の扱い、時刻の HAL、未同期のときの動き、認証情報の渡し方、秘密情報の確認の手段、分割の判断)。
