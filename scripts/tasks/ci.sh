@@ -8,6 +8,7 @@ RUN="$REPO_ROOT/scripts/run.sh"
 # 1 行に 1 つ(並行する PR が同じ行を変えないため。docs/workflow.md §7「並行する PR の衝突を減らす」)
 steps=()
 steps+=(check)
+steps+=(secret-scan)
 steps+=(test)
 steps+=(snapshot-check)
 steps+=(build)

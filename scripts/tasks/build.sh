@@ -10,4 +10,11 @@ if [[ -f "$cfg" && "$REPO_ROOT/src/firmware/sdkconfig.defaults" -nt "$cfg" ]]; t
   echo "build: src/firmware/sdkconfig.defaults が build/firmware/sdkconfig より新しいので、sdkconfig を作り直す"
   rm -f "$cfg"
 fi
-in_builder 'idf.py -C src/firmware -B "$PWD/build/firmware" -D SDKCONFIG="$PWD/build/firmware/sdkconfig" build'
+# Wi-Fi の認証情報(REQ-110、ADR-0024): .env.local の KYOU_WIFI_SSID / KYOU_WIFI_PASSWORD から、build/secrets/ のヘッダを作る(git 管理外)。
+# 値はコンテナに環境変数で渡さない(docker の引数に出さない)。CI では認証情報を持たないことを確かめる
+if [[ -n "${GITHUB_ACTIONS:-}" && -n "${KYOU_WIFI_SSID:-}${KYOU_WIFI_PASSWORD:-}" ]]; then
+  echo "build: CI では Wi-Fi の認証情報を使わない(成果物に入れないため)。KYOU_WIFI_* を消してください" >&2
+  exit 1
+fi
+python3 -I "$REPO_ROOT/scripts/lib/wifi_credentials.py" "$REPO_ROOT/build/secrets/wifi_credentials.h"
+in_builder 'idf.py -C src/firmware -B "$PWD/build/firmware" -D SDKCONFIG="$PWD/build/firmware/sdkconfig" -D KYOU_SECRETS_DIR="$PWD/build/secrets" build'

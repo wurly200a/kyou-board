@@ -10,6 +10,9 @@
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
 #include "esp_timer.h"
+#include "esp_wifi.h"
+#include "nvs_flash.h"
+#include "wifi_credentials.h"  // build/secrets/(生成物。git 管理外。ADR-0024)
 
 namespace kyou::fw {
 
@@ -46,6 +49,43 @@ void on_not_synced_timer(void*) {
     if (!s_synced.load()) std::printf("%s\n", time_not_synced_message().c_str());
 }
 
+// Wi-Fi(実機)。SSID とパスワードはログに出さない(REQ-110)
+void on_wifi_event(void*, esp_event_base_t, int32_t id, void* data) {
+    if (id == WIFI_EVENT_STA_START) {
+        esp_wifi_connect();
+    } else if (id == WIFI_EVENT_STA_CONNECTED) {
+        std::printf("kyou-board net: wifi connected\n");
+    } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
+        const auto* e = static_cast<wifi_event_sta_disconnected_t*>(data);
+        // つなぎ直しは待たずに試す(間隔を空ける必要があるかは、実機で測ってから決める)
+        std::printf("kyou-board net: wifi disconnected (reason %d), retrying\n", e->reason);
+        esp_wifi_connect();
+    }
+}
+
+void start_wifi() {
+    esp_err_t err = nvs_flash_init();  // Wi-Fi は NVS を使う
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+    esp_netif_create_default_wifi_sta();
+    wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&init));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi_event, nullptr));
+    wifi_config_t config = {};
+    std::snprintf(reinterpret_cast<char*>(config.sta.ssid), sizeof config.sta.ssid, "%s", KYOU_WIFI_SSID);
+    std::snprintf(reinterpret_cast<char*>(config.sta.password), sizeof config.sta.password, "%s", KYOU_WIFI_PASSWORD);
+    config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;  // WPA2 / WPA3 Personal(wurly200a の環境。phase07 の Addendum)
+    config.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
+    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));  // 認証情報を NVS に書かない(保存は phase09)
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &config));
+    ESP_ERROR_CHECK(esp_wifi_start());
+    std::printf("kyou-board net: wifi connecting\n");
+}
+
 void start_openeth() {
     esp_netif_config_t cfg = ESP_NETIF_DEFAULT_ETH();
     esp_netif_t* netif = esp_netif_new(&cfg);
@@ -73,10 +113,14 @@ void start_network_and_time(bool on_qemu) {
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, on_got_ip, nullptr));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_got_ip, nullptr));
     if (on_qemu) {
         start_openeth();
+    } else if (KYOU_WIFI_SSID[0] != '\0') {
+        start_wifi();
     } else {
-        std::printf("kyou-board net: none\n");
+        // CI のビルド、.env.local に認証情報を書いていないとき
+        std::printf("kyou-board net: no wifi credentials\n");
     }
 
     // QEMU は外のネットワークに頼らない(テストを安定させる。phase07 Step 0 の決めること 6)
