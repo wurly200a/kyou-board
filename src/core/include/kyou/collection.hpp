@@ -90,4 +90,9 @@ struct ParseResult {
 
 ParseResult parse_schedule(std::string_view text);
 
+// ルールを読んだ結果のログの行(3 ターゲットで同じ形。phase08a Step 0 の決めること 5):
+//   "kyou-board rules: 4 items, 4 rules, 2 exceptions"
+//   誤りがあれば 1 つごとに "kyou-board rules: error line 2: unknown weekday 'tueday' ..."
+std::vector<std::string> rules_log_lines(const ParseResult& result);
+
 }  // namespace kyou::collection

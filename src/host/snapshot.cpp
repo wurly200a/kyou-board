@@ -1,12 +1,28 @@
 // 画面スナップショット: 各画面を描いて <出力先>/<名前>.png(4 倍、1bit)に書く(REQ-111)。
 //   kyou-snapshot <出力先のディレクトリ>
-// 設計書(docs/architecture/05-display-input.md)から screens/<名前>.png として参照する
+// 設計書(docs/architecture/05-display-input.md)から screens/<名前>.png として参照する。
+// リマインダーの画面は、埋め込んだルールと固定の時刻(JST)で描く(phase08a。sim-test の時刻は 2026-12-16 15:00)
+#include <chrono>
 #include <cstdio>
+#include <functional>
 #include <string>
 
 #include "display_memory.hpp"
+#include "kyou/clock.hpp"
+#include "kyou/collection.hpp"
+#include "kyou/reminder.hpp"
+#include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
 #include "png.hpp"
+
+namespace {
+
+std::chrono::sys_seconds jst(int y, unsigned m, unsigned d, int h, int min) {
+    using namespace std::chrono;
+    return sys_days{year{y} / m / d} + hours{h} + minutes{min} - kyou::kJstOffset;
+}
+
+}  // namespace
 
 int main(int argc, char** argv) {
     if (argc != 2) {
@@ -18,13 +34,25 @@ int main(int argc, char** argv) {
 
     kyou::host::MemoryDisplay mem;
     kyou::ui::Ui ui(mem);
+    const auto area = kyou::collection::parse_schedule(kyou::default_rules_text());
+    // 3 品目の日(アイコンだけにする)を見るための例
+    const auto three = kyou::collection::parse_schedule(
+        "item K 可燃ごみ short=可燃 icon=fire\nitem S 資源ごみ short=資源 icon=bottle\nitem F 不燃ごみ short=不燃 icon=bulb\n"
+        "K weekly mon\nS weekly mon\nF weekly mon tue\n");
+    using kyou::reminder::make_view;
 
     struct Screen {
         const char* name;
-        void (*show)(kyou::ui::Ui&);
+        std::function<void(kyou::ui::Ui&)> show;
     };
     const Screen screens[] = {
         {"placeholder", [](kyou::ui::Ui& u) { u.show_placeholder(KYOU_VERSION); }},
+        // ふだん: 今日なし、明日 資源・枝木、4 行目は次の可燃(sim-test と同じ時刻)
+        {"today-tomorrow", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 15, 0))); }},
+        // 年末年始の休み: 今日・明日ともなし
+        {"no-items", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 31, 12, 0))); }},
+        {"three-items", [&](kyou::ui::Ui& u) { u.show(make_view(three, jst(2026, 12, 14, 8, 0))); }},
+        {"unsynced", [&](kyou::ui::Ui& u) { u.show(make_view(area, std::nullopt)); }},
     };
     for (const auto& s : screens) {
         s.show(ui);

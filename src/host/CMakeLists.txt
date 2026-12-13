@@ -12,25 +12,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_subdirectory(../core core)
 add_subdirectory(../ui ui)
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
-add_library(kyou_host_sdl STATIC display_sdl.cpp)
-target_include_directories(kyou_host_sdl PUBLIC ${CMAKE_CURRENT_LIST_DIR})
-target_link_libraries(kyou_host_sdl PUBLIC kyou_core kyou_ui PkgConfig::SDL2)
-target_compile_options(kyou_host_sdl PRIVATE -Wall -Wextra)
-
-add_executable(kyou-host main.cpp)
-target_link_libraries(kyou-host PRIVATE kyou_core kyou_host_sdl)
-target_compile_definitions(kyou-host PRIVATE KYOU_VERSION="${KYOU_VERSION}")
-target_compile_options(kyou-host PRIVATE -Wall -Wextra)
-
-# 画面スナップショット(REQ-111。scripts/run.sh snapshot)
-add_executable(kyou-snapshot snapshot.cpp png.cpp)
-target_include_directories(kyou-snapshot PRIVATE ${CMAKE_CURRENT_LIST_DIR})
-target_link_libraries(kyou-snapshot PRIVATE kyou_ui)
-target_compile_definitions(kyou-snapshot PRIVATE KYOU_VERSION="${KYOU_VERSION}")
-target_compile_options(kyou-snapshot PRIVATE -Wall -Wextra)
-
 # 収集ルールのデータ(src/rules/default.rules)をソースに埋め込む(ADR-0026。ファームウェアは EMBED_TXTFILES)。
 # ファイルが変わったら CMake をやり直して作り直す
 set(KYOU_RULES_FILE "${CMAKE_CURRENT_LIST_DIR}/../rules/default.rules")
@@ -44,6 +25,25 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rules_data.cpp"
   "}  // namespace kyou\n")
 add_library(kyou_host_rules STATIC "${CMAKE_CURRENT_BINARY_DIR}/rules_data.cpp")
 target_link_libraries(kyou_host_rules PUBLIC kyou_core)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
+add_library(kyou_host_sdl STATIC display_sdl.cpp)
+target_include_directories(kyou_host_sdl PUBLIC ${CMAKE_CURRENT_LIST_DIR})
+target_link_libraries(kyou_host_sdl PUBLIC kyou_core kyou_ui PkgConfig::SDL2)
+target_compile_options(kyou_host_sdl PRIVATE -Wall -Wextra)
+
+add_executable(kyou-host main.cpp)
+target_link_libraries(kyou-host PRIVATE kyou_core kyou_host_sdl kyou_host_rules)
+target_compile_definitions(kyou-host PRIVATE KYOU_VERSION="${KYOU_VERSION}")
+target_compile_options(kyou-host PRIVATE -Wall -Wextra)
+
+# 画面スナップショット(REQ-111。scripts/run.sh snapshot)
+add_executable(kyou-snapshot snapshot.cpp png.cpp)
+target_include_directories(kyou-snapshot PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+target_link_libraries(kyou-snapshot PRIVATE kyou_ui kyou_host_rules)
+target_compile_definitions(kyou-snapshot PRIVATE KYOU_VERSION="${KYOU_VERSION}")
+target_compile_options(kyou-snapshot PRIVATE -Wall -Wextra)
 
 enable_testing()
 find_package(GTest REQUIRED)
