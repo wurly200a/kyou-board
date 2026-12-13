@@ -1,0 +1,26 @@
+# kyou-board の収集ルール(REQ-004、ADR-0022)
+# wurly200a の地域。令和 8 年度(2026-04〜2027-03)の表から(docs/prompts/phase06.md の Addendum 2026-12-13)
+#
+# 書式(1 行 1 つ。# から行末まではコメント):
+#   item <記号> <名前>                   品目(この順で表示する)
+#   <記号> weekly <曜日>...              毎週
+#   <記号> nth <n>... <曜日>...          第 n 曜日(n = 1〜5。例: X nth 2 4 wed)
+#   <記号> every <n> weeks from <日付>   基準日から n 週ごと(休みの日も数える)
+#   skip <日付> [<記号>...]              その日の品目を取り消す(記号なしは全品目)
+#   add <日付> <記号>...                 その日に品目を足す
+#   曜日: sun mon tue wed thu fri sat    日付: YYYY-MM-DD
+
+item K 可燃ごみ
+item S 資源ごみ
+item F 不燃ごみ
+item E 剪定枝木
+
+K weekly tue fri
+S weekly thu
+# F と E は木曜に 2 週ごとに交互
+E every 2 weeks from 2026-12-17
+F every 2 weeks from 2026-12-24
+
+# 年末年始の休み(令和 8 年度)
+skip 2026-12-31
+skip 2027-01-01

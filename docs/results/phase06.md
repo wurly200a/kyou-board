@@ -133,6 +133,9 @@ skip 2027-01-01
 
 ## 判断と理由
 
+- ルールのデータの置き場所を、Step 0 の案の `data/rules/default.rules` から `src/rules/default.rules` に変えた(Step 3)。
+  ファームウェアに埋め込む(ビルドされる)ものは `src/` の下に置く規約(`docs/workflow.md` §5「ディレクトリの置き方」)と、データだけを変えた PR でも CI の `program` の領域(単体テスト)が走るようにするため
+
 ## 設計書・文書の更新
 
 ## 成果物の更新
