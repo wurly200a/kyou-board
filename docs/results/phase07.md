@@ -1,7 +1,7 @@
 # Phase 07 結果: 時刻とネットワーク
 
-- 期間: 2026-12-13 〜
-- prompt: `docs/prompts/phase07.md`(Addendum の有無: あり。prompt の PR への回答)
+- 期間: 2026-12-13 〜 2026-12-13
+- prompt: `docs/prompts/phase07.md`(Addendum の有無: あり。prompt の PR への回答、Step 0 の承認)
 
 ## Step 0 の結果
 
@@ -128,20 +128,56 @@
 
 ## 要約
 
+3 ターゲットで今の日時(JST)を得られるようになった。実機は Wi-Fi、QEMU は open_eth でつなぎ、NTP で同期する(ホストは PC の時計)。時刻の HAL(`kyou::Clock`)と JST の変換は core にあり、未同期を扱う。
+Wi-Fi の認証情報は `.env.local` からビルド時に渡し、リポジトリと CI の成果物に入らないことを `secret-scan` で確かめる。ネットワークでアプリが 1 MB を超えるので、パーティション表を持ってアプリの領域を 2 MB にした。
+
 ## PR
+
+| Step | PR | マージ条件 |
+|---|---|---|
+| prompt | #140 | 文書のみ |
+| Step 0 | #141 | 文書のみ |
+| Step 1(時刻の HAL、JST、ホストの時計) | #142 | 動作変更(ホストの起動ログに 1 行) |
+| Step 2(パーティション表、ADR-0023) | #143 | 機械的変更 |
+| Step 3(QEMU の open_eth と NTP、sim-test) | #144 | 動作変更 |
+| Step 4(Wi-Fi と認証情報、secret-scan、ADR-0024) | #145 | 追加のみ(認証情報がなければ Wi-Fi のコードも入らない) |
+| Step 5・6(実機の確認の記録、設計書、ガイド、REQ) | #146 | 文書のみ |
+
+すべて wurly200a がマージ(2026-12-13)。Step 1 と 2 は main から並べて出し、ほかは前の PR のマージ後に main から切った(積んでいない)。Step 5 と 6 はどちらも文書だけなので 1 つの PR にした(phase05b の #131 と同じ)。
 
 ## REQ 達成状況
 
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-005](../requirements/REQ-005.md) | verified | NTP で同期: 実機(Wi-Fi、`ntp.nict.jp` / `pool.ntp.org`)で `kyou-board time: synced 2026-12-13 21:57:33 JST`(下の証拠)。JST: `Req005_Jst.*`、`Req005_TimeMessage.Format`。QEMU(open_eth): `sim-test`(手元と CI)。未同期の動き: `Req005_Clock.*`、30 秒で `time: not synced`(`captures/phase07-not-synced/qemu.log`) |
+| [REQ-110](../requirements/REQ-110.md) | verified | `.env.local` からビルド時に渡す(ADR-0024)。CI は認証情報なしでビルドし、CI の secrets は使わない。`secret-scan` が仕込んだ値を追跡中のファイルと履歴で見つけた(#145)。実機のログに SSID もパスワードもない(Step 5 の 2 回目) |
+
 ## 判断と理由
+
+- 時刻の HAL は core(UTC の `sys_seconds` と、同期済みかどうか)、JST は core で固定の +9 時間(wurly200a の同意、会話、2026-12-13。Step 0 の決めること 1)
+- 未同期を扱い、電源断のあとは起動のたびに同期し直す。RTC は M2 で検討(決めること 2・3)
+- QEMU は外の NTP に頼らず、コンテナの中の SNTP サーバ(`scripts/lib/sntp_server.py`)で同期する。CI でも `--sysctl` が効いた(#144。Step 0 では測っていなかった)
+- SNTP は IP を得てから始める(先に始めると再試行まで遅れ、`sim-test` が時間切れになった。#144 で測った)
+- パーティション表を持ち、アプリの領域を 2 MB にした(ADR-0023)。Wi-Fi を入れたアプリは 1.12 MB で、既定の 1 MB には入らなかった
+- `sdkconfig.defaults` を変えても手元の古い `sdkconfig` が勝つので、`build` で作り直すようにした(#143 で気づいた)
+- Wi-Fi の認証情報はビルド時に `.env.local` から(ADR-0024)。ESP-IDF の Wi-Fi ライブラリが INFO のログに SSID を出すので、タグ `wifi` を警告以上にした(Step 5 の実機で気づき、#145 の中で直した)
 
 - 秘密情報の検査を、Step 0 の案の「`scripts/run.sh check` に足す」ではなく、プロジェクトのタスク `scripts/run.sh secret-scan` にした(Step 4、ADR-0024)。
   `check` はハーネスの検査で、プロジェクトから足せるのは必須ファイルの一覧(`.harness/required-files`)だけ。`check` を変えるのはハーネスの変更(`docs/workflow.md` §7)になるので、`erc` などと同じく `ci.sh` の steps と CI の `check` のジョブに並べた
 
 ## 設計書・文書の更新
 
+- 更新: `docs/architecture/06-time-network.md`(書き直し)、`03-software.md`(時刻の HAL、ディレクトリ)、`08-build-test-ci.md`(`secret-scan`、`build`、SNTP サーバを使う `sim` / `sim-test`)、`09-decisions.md`(ADR-0023、0024)、[REQ-005](../requirements/REQ-005.md)、[REQ-110](../requirements/REQ-110.md)
+- 未反映: なし
+
 ## 成果物の更新
 
+- 更新: 組み立て・試し方のガイド(`docs/guide/flash-and-try.md`: Wi-Fi の設定、`secret-scan`、時刻の確かめ方。#146)、設計書 PDF(7 章ほか。Release は `m1`)、ファームウェア(Wi-Fi と NTP。CI の成果物は認証情報なし)、README の先頭(今できることに Wi-Fi と時刻。この close)
+- 変更なし: 回路図(配線は変えていない)
+
 ## 新規提案 REQ
+
+- なし
 
 ## 証拠
 
@@ -157,6 +193,22 @@
 
 ## 問題・学び
 
+- 測ってから決めたことが効いた: サイズ(Step 0 の調査 2)でパーティション表の変更を先に出せ、Step 4 の Wi-Fi で 1 MB を超えても困らなかった
+- 実機で初めて分かったこと(ライブラリのログの SSID)があった。秘密情報を扱う Step は、実機のログを値で検索して確かめるとよい(今回はそうした)
+- #140 が、回答を記録するコミットを push する前にマージされた。push で消えたブランチを作り直してしまい、消し直した(回答は Step 0 の PR の Addendum に書いた)。push の前に PR がマージされていないかを見るとよい
+- herdr のバックエンドでは、コマンドラインで渡した環境変数がペインに届かない(`RUN_PASS_ENV` に書いたものだけ)。秘密の値を `RUN_PASS_ENV` で渡すとペインに打ち込まれるので、試しはバックエンドを direct にした
+
 ### ハーネスの観点
 
+- PR: 7 本(最大の差分 326 行 = #141、積んだ段数の最大 0)
+- マージ待ちで止まった回数: 7 回(どれも短い)
+- 承認ゲート以外で人の介入が必要だった場面: Step 5 で、書き込みとモニタの実行の承認(2 回。2 回目は修正の確認)
+- 手順書どおりにいかなかった箇所: prompt の PR が、回答の記録の前にマージされた(上の「問題・学び」)。Addendum で記録したので手順の範囲で済んだ
+- ハーネスに反映したこと: なし
+- 反映しなかった改善候補: 「push の前に PR の状態を見る」は open-pr.md の手順 8(マージされたと分かったら)の裏返しで、エージェントの注意で足りるので足さない。秘密情報の検査は、Wi-Fi の値だけを探すプロジェクトのタスクなので、ハーネスには移さない
+
 ## 次フェーズへの申し送り
+
+- phase08(表示・通知・「済み」): 時刻の HAL(`kyou::Clock`。ホストは `SystemClock`、ファームウェアは `kyou::fw::clock()`)から `to_jst` で今日の日付を得て、収集ルール(`kyou::collection`、U-24)に渡す。未同期(`nullopt`)のときの表示を決める
+- Wi-Fi が切れたときは、待たずにつなぎ直している。間隔を空ける必要があるかは、長く動かして測ってから決める
+- 認証情報や設定の保存、画面からの Wi-Fi の設定は phase09・M2
