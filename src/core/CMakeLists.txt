@@ -8,6 +8,7 @@ set(KYOU_CORE_SRCS
   src/hello.cpp
   src/input.cpp
   src/led.cpp
+  src/reminder.cpp
 )
 
 if(ESP_PLATFORM)
