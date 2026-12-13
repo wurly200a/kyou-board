@@ -31,7 +31,7 @@ state: draft
 - 設計書の PDF(`scripts/run.sh doc`)は、コミット済みの PNG をこの章の画像として取り込む(ビルドは要らない)。
 - QEMU の画面は `sim-test` がコミット済みの PNG と画素単位で比べる。
 
-![仮の画面(phase03。ホストで描画、128×64 を 4 倍)](../images/screens/placeholder.png){width=50%}
+![リマインダーの画面(phase08a。2026-12-16 15:00 の例。ホストで描画、128×64 を 4 倍)](../images/screens/today-tomorrow.png){width=50%}
 
 ## 入力(ADR-0005)
 

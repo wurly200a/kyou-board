@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、仮想パネルの画面がコミット済みのスナップショットと一致し、UART から送ったボタンの押下で LED のログが出て、open_eth と手元の SNTP サーバで時刻が同期すれば成功。REQ-102、REQ-111、REQ-005)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻)で時刻が同期し、仮想パネルのリマインダーの画面がコミット済みのスナップショットと一致し、UART から送ったボタンの押下で LED のログが出れば成功。REQ-102、REQ-111、REQ-005、REQ-001)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -9,14 +9,15 @@ out=captures/sim-test
 
 qemu_prepare || exit 1
 # 比べる相手: コミット済みのスナップショット(今のソースと同じかは snapshot-check が確かめる。ADR-0015)
-expect_png=docs/images/screens/placeholder.png
+# リマインダーの画面は、SNTP サーバが返す固定の時刻(SIM_TEST_TIME = 2026-12-16 15:00 JST)で描いたもの(phase08a)
+expect_png=docs/images/screens/today-tomorrow.png
 mkdir -p "$out" && rm -f "$out"/screen.*
 input_send="btn press"
 input_expect=("kyou-board input: button press (uart)" "kyou-board led: on")
-echo "expect: \"$KYOU_HELLO_EXPECT\", then \"$KYOU_DISPLAY_EXPECT\", then after \"$input_send\": ${input_expect[*]}, then \"$KYOU_NET_EXPECT\" and \"$KYOU_TIME_EXPECT...\" (timeout ${timeout_s}s)"
+echo "expect: \"$KYOU_HELLO_EXPECT\", \"$KYOU_DISPLAY_EXPECT\", \"$KYOU_NET_EXPECT\", \"$KYOU_TIME_EXPECT...\" (fixed: $SIM_TEST_TIME), then the screen = $expect_png, then after \"$input_send\": ${input_expect[*]} (timeout ${timeout_s}s)"
 echo "--- qemu output"
 BUILDER_DOCKER_OPTS="$QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "
-$SNTP_SERVER_RUN
+$SNTP_SERVER_RUN_FIXED
 log=\$(mktemp); mon=/tmp/kyou-qemu-mon-\$\$.sock
 # シリアルの入力: 標準入力を FIFO にして、ボタンのコマンドを書き込む(phase05 Step 0 の調査 1)
 fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
@@ -34,8 +35,9 @@ wait_for() { # wait_for <文字列>: ログに出るまで待つ
 rc=1; step=hello
 if wait_for '$KYOU_HELLO_EXPECT'; then
   step=display
-  if wait_for '$KYOU_DISPLAY_EXPECT'; then
+  if wait_for '$KYOU_DISPLAY_EXPECT' && { step=time; wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT'; }; then
     step=screen
+    # 同期のあと、画面は「時刻を合わせています」からリマインダーの画面に変わる(250 ms ごとに描き直す。phase08a)
     # 画面を出し終えた行のあとでも、CI では screendump が真っ黒のことがある(約 2 割。phase03 close の #41 ほか)。
     # 1 秒おきに取り直し、スナップショットと一致したら成功(最大 $dump_tries 回)。何回目で一致したかを出す
     for try in \$(seq 1 $dump_tries); do
@@ -50,10 +52,7 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
     if [ \$rc -eq 0 ]; then
       rc=1; step=input
       printf '%s\\n' '$input_send' >&3
-      if wait_for '${input_expect[0]}' && wait_for '${input_expect[1]}'; then
-        step=time
-        wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT' && rc=0
-      fi
+      wait_for '${input_expect[0]}' && wait_for '${input_expect[1]}' && rc=0
     fi
   fi
 fi
@@ -64,5 +63,5 @@ echo '---'
 [ -f \$log.cmp ] && cat \$log.cmp
 cat /tmp/kyou-sntp-server.log
 if [ \$rc -ne 0 ]; then echo \"sim-test: FAIL (\$step)\"; exit 1; fi
-echo \"sim-test: PASS (screen matched on screendump \$try of $dump_tries; button press from uart lit the led; time synced over open_eth)\"
+echo \"sim-test: PASS (time synced over open_eth; reminder screen matched on screendump \$try of $dump_tries; button press from uart lit the led)\"
 "

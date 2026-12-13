@@ -46,7 +46,6 @@ int main(int argc, char** argv) {
         std::function<void(kyou::ui::Ui&)> show;
     };
     const Screen screens[] = {
-        {"placeholder", [](kyou::ui::Ui& u) { u.show_placeholder(KYOU_VERSION); }},
         // ふだん: 今日なし、明日 資源・枝木、4 行目は次の可燃(sim-test と同じ時刻)
         {"today-tomorrow", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 15, 0))); }},
         // 年末年始の休み: 今日・明日ともなし
