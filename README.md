@@ -55,7 +55,7 @@ AI エージェント(GitHub Copilot CLI / VS Code / Claude Code など)と一�
 
 | 場所 | 中身 |
 |---|---|
-| [`src/`](src/) | ソース(`core/`、`ui/`、`firmware/`(ESP-IDF)、`host/`(Linux + SDL)) |
+| [`src/`](src/) | ソース(`core/`、`ui/`、`firmware/`(ESP-IDF)、`host/`(Linux + SDL)、`rules/`(収集ルールのデータ)) |
 | [`docker/`](docker/) | コンテナの定義(ビルダー、設計書 PDF) |
 | [`docs/guide/`](docs/guide/README.md) | 組み立て・試し方のガイド |
 | [`docs/hw/`](docs/hw/) | 配線(ブレッドボード配置)、写真、KiCad |

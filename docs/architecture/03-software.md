@@ -25,6 +25,7 @@ state: draft
 | `src/` | プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」) |
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
 | `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL) |
+| `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストの単体テストが読む。ファームウェアへの埋め込みは phase08 |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |

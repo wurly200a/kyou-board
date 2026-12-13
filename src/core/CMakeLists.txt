@@ -3,6 +3,7 @@
 #   - ホストからは普通の CMake ライブラリとして(src/host/ の add_subdirectory)
 set(KYOU_CORE_SRCS
   src/collection.cpp
+  src/collection_parse.cpp
   src/hello.cpp
   src/input.cpp
   src/led.cpp
