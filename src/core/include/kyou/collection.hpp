@@ -38,9 +38,14 @@ struct EveryNWeeks {
 using Rule = std::variant<Weekly, NthWeekday, EveryNWeeks>;
 
 struct Item {
-    std::string code;  // 記号(例: "K")
-    std::string name;  // 名前(UTF-8。例: "可燃ごみ")
+    std::string code;        // 記号(例: "K")
+    std::string name;        // 名前(UTF-8。例: "可燃ごみ")
+    std::string short_name;  // 画面に出す名前(例: "可燃")。省けば名前の先頭 2 文字(ADR-0026)
+    std::string icon;        // アイコンの名前(kIconNames のどれか。省けば空 = アイコンなし)
 };
+
+// ルールのデータで使えるアイコンの名前(画面の側に同じ名前の絵がある。phase08 の Addendum)
+inline constexpr std::string_view kIconNames[] = {"fire", "bottle", "bulb", "branch"};
 
 struct ItemRule {
     std::string item;  // Item::code
@@ -70,7 +75,7 @@ std::vector<std::string> items_on(const Schedule& schedule, Date date);
 // from(その日を含む)から max_days 日のうちで、item が収集される最初の日。なければ nullopt
 std::optional<Date> next_collection(const Schedule& schedule, std::string_view item, Date from, int max_days = 366);
 
-// ルールのテキスト(1 行 1 ルール。書式は src/rules/default.rules の先頭と ADR-0022)を読む。
+// ルールのテキスト(1 行 1 ルール。書式は src/rules/default.rules の先頭と ADR-0022、ADR-0026)を読む。
 // 誤りがあれば、行番号(1 から)と理由をすべて返す。誤りが 1 つでもあれば schedule は使わない
 struct ParseError {
     int line;

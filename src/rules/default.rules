@@ -1,8 +1,10 @@
-# kyou-board の収集ルール(REQ-004、ADR-0022)
+# kyou-board の収集ルール(REQ-004、ADR-0022、ADR-0026)
 # wurly200a の地域。令和 8 年度(2026-04〜2027-03)の表から(docs/prompts/phase06.md の Addendum 2026-12-13)
 #
 # 書式(1 行 1 つ。# から行末まではコメント):
-#   item <記号> <名前>                   品目(この順で表示する)
+#   item <記号> <名前> [short=<表示名>] [icon=<アイコン>]
+#                                        品目(この順で表示する)。表示名は画面に出す漢字 2 文字(省けば名前の先頭 2 文字)。
+#                                        アイコン: fire bottle bulb branch(省けばなし。ADR-0026)
 #   <記号> weekly <曜日>...              毎週
 #   <記号> nth <n>... <曜日>...          第 n 曜日(n = 1〜5。例: X nth 2 4 wed)
 #   <記号> every <n> weeks from <日付>   基準日から n 週ごと(休みの日も数える)
@@ -10,10 +12,10 @@
 #   add <日付> <記号>...                 その日に品目を足す
 #   曜日: sun mon tue wed thu fri sat    日付: YYYY-MM-DD
 
-item K 可燃ごみ
-item S 資源ごみ
-item F 不燃ごみ
-item E 剪定枝木
+item K 可燃ごみ short=可燃 icon=fire
+item S 資源ごみ short=資源 icon=bottle
+item F 不燃ごみ short=不燃 icon=bulb
+item E 剪定枝木 short=枝木 icon=branch
 
 K weekly tue fri
 S weekly thu

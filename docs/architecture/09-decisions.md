@@ -32,5 +32,6 @@ state: agreed
 | 0023 | パーティション表をリポジトリに持ち(`src/firmware/partitions.csv`)、アプリの領域を 2 MB にする |
 | 0024 | Wi-Fi の認証情報はビルド時に `.env.local` から渡し(`build/secrets/`)、値そのものを `secret-scan` で検査する |
 | 0025 | 画面の日本語は PixelMplus 12 から使う字だけを 1bit のフォントにし(`src/ui/fonts/`)、生成物をコミットする |
+| 0026 | ルールの品目に表示名(`short=`)とアイコン(`icon=`)を持たせ、ルールのデータをビルド時に埋め込む |
 
 > この表は将来 `docs/adr/` から自動生成してよい。

@@ -24,7 +24,7 @@ constexpr Date ymd(int y, unsigned m, unsigned d) { return Date{year{y}, month{m
 // 火・金 K、木 S、木の F と E は 2 週ごとに交互(2026-12-17 が E)、2026-12-31 と 2027-01-01 は収集なし
 Schedule area_schedule() {
     Schedule s;
-    s.items = {{"K", "可燃ごみ"}, {"S", "資源ごみ"}, {"F", "不燃ごみ"}, {"E", "剪定枝木"}};
+    s.items = {{"K", "可燃ごみ", "可燃", "fire"}, {"S", "資源ごみ", "資源", "bottle"}, {"F", "不燃ごみ", "不燃", "bulb"}, {"E", "剪定枝木", "枝木", "branch"}};
     s.rules = {
         {"K", Weekly{WeekdayMask(weekday_bit(Tuesday) | weekday_bit(Friday))}},
         {"S", Weekly{weekday_bit(Thursday)}},
