@@ -54,6 +54,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `erc` | 回路図の ERC(KiCad の公式イメージ `kicad/kicad:10.0.8`、手元の uid。違反があれば失敗。ADR-0016) | 終了コード、`captures/erc/erc.rpt` |
 | `schematic` | 回路図を PDF・SVG・ネットリストに出し、設計書用の SVG(枠・背景なし、絵のある範囲に切り詰め、日時なし)、ガイドの接続表(`docs/guide/assemble.md` の印の間。`scripts/lib/wiring_table.py`)、ブレッドボードの配置図(`docs/hw/breadboard.toml` から。`scripts/lib/breadboard.py`。ADR-0019)を書き直す。回路図か配置を変えたら実行してコミットする | `build/hw/`、`docs/images/schematic/kyou-board.svg`、`docs/images/breadboard/kyou-board.svg` |
 | `schematic-check` | コミット済みの回路図の画像・ガイドの接続表・ブレッドボードの配置図が、今の回路図・配置から出したものと同じか、配置から求めたつながりが回路図のネットリストと同じか(違えば失敗。ADR-0017、ADR-0019) | 終了コード |
+| `font` | 画面のフォント(`src/ui/fonts/kyou_font_12.c`)を作り直す。PixelMplus の zip(SHA-256 で固定)と `lv_font_conv`(`node:22-alpine`)。字を足したら実行してコミットする(ADR-0025)。CI には入れない | `src/ui/fonts/` |
 | `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
 | `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
 
@@ -81,6 +82,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | 単体テスト | ホスト | 収集ルールの計算(GoogleTest。テスト名に REQ ID: `Req101_HelloMessage`) |
 | スモークテスト | QEMU | 起動してログに期待文字列が出て、画面がコミット済みのスナップショットと一致する(`sim-test`、既定のタイムアウト 30 秒) |
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。今は `sim-test` が、画面の照合のあとで QEMU の標準入力(FIFO)に `btn press` を書き、`kyou-board input: button press (uart)` と `kyou-board led: on` を待つ(phase05a) |
+| リマインダーの画面 | QEMU | `sim-test` の SNTP サーバが固定の時刻(`SIM_TEST_TIME` = 2026-12-16 15:00 JST)を返し、同期のあとの画面を `today-tomorrow.png` と画素単位で比べる(phase08a) |
 | ネットワークと時刻 | QEMU | `sim-test` が、QEMU と同じコンテナで SNTP サーバ(`scripts/lib/sntp_server.py`)を動かし、`kyou-board net: got ip 10.0.2.15` と `kyou-board time: synced ` を待つ。外のネットワークに頼らない。一般のユーザーで UDP 123 を開けるため、コンテナに `--sysctl net.ipv4.ip_unprivileged_port_start=0` を付ける(`scripts/lib/qemu.sh`。phase07) |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 
