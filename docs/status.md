@@ -332,3 +332,9 @@
   - 課題: 新しいものはなし。U-24 に、今日の日付を時刻の HAL から得ることを書き足した。
   - 注意: 手元の `build/` と `.env.local` には Wi-Fi のパスワードが入る(git 管理外)。人に渡さない。
   - 次: main から `p08/prompt` を切り、phase08(リマインダーの統合: 表示・通知・「済み」、[REQ-001](requirements/REQ-001.md)、[REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md)。U-24、U-7 も)の prompt を `docs/procedures/start-phase.md` で作る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
+
+## 2026-12-13 時点(phase08 開始)
+
+- **phase08 開始**(エージェントが #147 の報告で「マージ後に phase08 の prompt を作る」と伝え、wurly200a が #147 をマージした。会話、2026-12-13)。prompt は `docs/prompts/phase08.md`。
+  - 目的: ゴミ出しリマインダーとして使える形にする。今日・明日の品目を画面に出し、前の晩と当日の朝に LED と画面で知らせ、ボタンで「済み」にすると通知が止まる([REQ-001](requirements/REQ-001.md)、[REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))。U-24(収集ルールの接続)と U-7(REQ-002 の設計書の章)をこの phase に移した。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p08/s0-<slug>` を切って Step 0(日本語のフォントの大きさと見え方、時刻を固定したテスト、画面の案、通知の時刻と LED、「済み」と取り消し、アプリ層の形、マニュアルの形、分割の判断)。
