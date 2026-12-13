@@ -35,7 +35,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 06 [prompt](prompts/phase06.md) [results](results/phase06.md) | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | done |
 | 07 [prompt](prompts/phase07.md) [results](results/phase07.md) | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | done |
 | 08 [prompt](prompts/phase08.md) [results](results/phase08.md) | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | in-progress |
-| 08a [prompt](prompts/phase08a.md) | 表示: 日本語のフォント、ルールの書式と埋め込み(U-24)、今日・明日の画面、日付の変わり目、未同期、アプリのタスク | [REQ-001](requirements/REQ-001.md) | in-progress |
+| 08a [prompt](prompts/phase08a.md) [results](results/phase08a.md) | 表示: 日本語のフォント、ルールの書式と埋め込み(U-24)、今日・明日の画面、日付の変わり目、未同期、アプリのタスク | [REQ-001](requirements/REQ-001.md) | in-progress |
 | 08b | 通知と「済み」: 前の晩・当日の朝の LED と画面、ボタンの済み・取り消し、通知の章(U-7)、マニュアル | [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
 | 09 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
 
