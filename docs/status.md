@@ -338,3 +338,16 @@
 - **phase08 開始**(エージェントが #147 の報告で「マージ後に phase08 の prompt を作る」と伝え、wurly200a が #147 をマージした。会話、2026-12-13)。prompt は `docs/prompts/phase08.md`。
   - 目的: ゴミ出しリマインダーとして使える形にする。今日・明日の品目を画面に出し、前の晩と当日の朝に LED と画面で知らせ、ボタンで「済み」にすると通知が止まる([REQ-001](requirements/REQ-001.md)、[REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))。U-24(収集ルールの接続)と U-7(REQ-002 の設計書の章)をこの phase に移した。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p08/s0-<slug>` を切って Step 0(日本語のフォントの大きさと見え方、時刻を固定したテスト、画面の案、通知の時刻と LED、「済み」と取り消し、アプリ層の形、マニュアルの形、分割の判断)。
+
+## 2026-12-13 時点(phase08 Step 0 承認、08a・08b に分割)
+
+- **phase08 Step 0 承認**(wurly200a の回答、会話。wurly200a が #149 をマージ、2026-12-13)。`docs/prompts/phase08.md` の 2 つ目の Addendum。
+  - 決まったこと: PixelMplus 12 の 1bit フォント(生成した C をコミット、作り直しは `node` と `lv_font_conv`)、12 px の 4 行の画面(案は `docs/images/mockups/phase08/`)、通知は前の晩 20:00〜24:00・朝 6:00〜9:00 で LED は点滅、SW1 = 済み・SW2 = 取り消し、アプリのロジックは core、ルールの `item` に `short=`・`icon=`、マニュアルは `docs/manual/README.md`。
+  - 分割: 08a 表示([REQ-001](requirements/REQ-001.md))、08b 通知と「済み」([REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))。REQ の `phase:` を書き換えた。
+  - 次: 08a の prompt(`docs/prompts/phase08a.md`、この PR)。08b の prompt は 08a を閉じてから。
+
+## 2026-12-13 時点(phase08a 開始)
+
+- **phase08a 開始**。prompt は `docs/prompts/phase08a.md`(親は `docs/prompts/phase08.md`)。
+  - 目的: 今日・明日の品目を日本語(漢字 + アイコン)で画面に出し、日付が変わると描き直し、未同期は「時刻を合わせています」。3 ターゲットで同じ画面を、時刻を固定したスナップショットと `sim-test` で確かめる([REQ-001](requirements/REQ-001.md)。U-24 もここ)。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p08a/s0-<slug>` を切って Step 0(4 行目に出すもの、描き直しの間隔、アプリのロジックの型、フォントの字の集め方、ルールの埋め込み方、`sim-test` の固定の時刻)。
