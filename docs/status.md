@@ -289,3 +289,9 @@
   - 注意: ADR-0018 のころのファームウェア(GPIO19 = LED の出力)を、今の基板に書き込まない(SW2 を押すと出力が GND に直結する)。
   - 次: main から `p06/prompt` を切り、phase06(コアロジック: 収集ルールとスケジューラ、ホストの単体テスト、[REQ-004](requirements/REQ-004.md))の prompt を `docs/procedures/start-phase.md` で作る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
 
+
+## 2026-12-13 時点(phase06 開始)
+
+- **phase06 開始**(wurly200a の指示、会話、2026-12-13)。prompt は `docs/prompts/phase06.md`。
+  - 目的: 収集ルール(曜日、第 n 曜日、隔週、例外)をデータとして持ち、任意の日付の品目を求めるロジックを core に作り、ホストの単体テストで確かめる([REQ-004](requirements/REQ-004.md))。画面・通知・時刻の取得にはつながない。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p06/s0-<slug>` を切って Step 0(日付の計算に `std::chrono` の暦を使えるか、ルールの表し方、祝日・年末年始、データの形と入力手段、wurly200a の地域のルール)。
