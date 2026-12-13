@@ -155,3 +155,12 @@ TEST(Req001_RulesEmbedded, SameAsTheFileAndValid) {
         EXPECT_EQ(r.schedule.items[i].icon, expected[i].second);
     }
 }
+
+// 起動ログの行(3 ターゲットで同じ形。phase08a Step 0 の決めること 5)
+TEST(Req001_RulesLog, CountsAndErrors) {
+    EXPECT_EQ(kyou::collection::rules_log_lines(parse_schedule(kyou::default_rules_text())),
+              (std::vector<std::string>{"kyou-board rules: 4 items, 4 rules, 2 exceptions"}));
+    const auto lines = kyou::collection::rules_log_lines(parse_schedule("item K 可燃ごみ\nK weekly tueday\n"));
+    ASSERT_EQ(lines.size(), 1u);
+    EXPECT_EQ(lines[0].rfind("kyou-board rules: error line 2: unknown weekday 'tueday'", 0), 0u) << lines[0];
+}

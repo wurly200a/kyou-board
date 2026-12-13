@@ -10,6 +10,8 @@ set(KYOU_LVGL_SHA256 "b20ee3acc1bba13c62d854f9ebd62e4c51e0b443b1e0225892e86442de
 set(KYOU_UI_SRCS
   src/lvgl_display.cpp
   src/screens.cpp
+  src/reminder_screen.cpp
+  src/icons.cpp
   fonts/kyou_font_12.c
 )
 
@@ -20,7 +22,7 @@ if(ESP_PLATFORM)
     message(FATAL_ERROR "src/ui/idf_component.yml の lvgl/lvgl は \"~${KYOU_LVGL_VERSION}\" にする(ホストと同じ版)")
   endif()
   # lv_conf.h(src/ui/)は src/firmware/CMakeLists.txt が全体の include パスに足す(LVGL のコンポーネントからも読むため)
-  idf_component_register(SRCS ${KYOU_UI_SRCS} INCLUDE_DIRS include REQUIRES lvgl__lvgl)
+  idf_component_register(SRCS ${KYOU_UI_SRCS} INCLUDE_DIRS include REQUIRES lvgl__lvgl core)
   return()
 endif()
 
@@ -41,5 +43,5 @@ FetchContent_MakeAvailable(lvgl)
 add_library(kyou_ui STATIC ${KYOU_UI_SRCS})
 target_include_directories(kyou_ui PUBLIC include)
 target_compile_features(kyou_ui PUBLIC cxx_std_20)
-target_link_libraries(kyou_ui PUBLIC lvgl)
+target_link_libraries(kyou_ui PUBLIC lvgl kyou_core)
 target_compile_options(kyou_ui PRIVATE -Wall -Wextra)

@@ -196,6 +196,18 @@ private:
 
 }  // namespace
 
+std::vector<std::string> rules_log_lines(const ParseResult& r) {
+    std::vector<std::string> out;
+    if (r.ok()) {
+        out.push_back("kyou-board rules: " + std::to_string(r.schedule.items.size()) + " items, " +
+                      std::to_string(r.schedule.rules.size()) + " rules, " +
+                      std::to_string(r.schedule.exceptions.size()) + " exceptions");
+    }
+    for (const auto& e : r.errors)
+        out.push_back("kyou-board rules: error line " + std::to_string(e.line) + ": " + e.message);
+    return out;
+}
+
 ParseResult parse_schedule(std::string_view text) {
     Parser p;
     int no = 1;

@@ -2,6 +2,7 @@
 
 #include <string_view>
 
+#include "kyou/reminder.hpp"
 #include "kyou/ui/display.hpp"
 
 namespace kyou::ui {
@@ -17,6 +18,9 @@ public:
 
     // 仮の画面(phase03)。3 ターゲットで同じ内容にする(ターゲット名は出さない)
     void show_placeholder(std::string_view version);
+
+    // リマインダーの画面(phase08a。12 px の 4 行: 日付・時刻 / 今日 / 明日 / 知らせ)。中身は core の make_view が作る
+    void show(const reminder::View& view);
 
     // 変更があれば今すぐ描いて sink に渡す
     void refresh();

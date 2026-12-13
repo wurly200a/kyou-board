@@ -1,6 +1,11 @@
 #include <gtest/gtest.h>
 
 #include "display_memory.hpp"
+#include "kyou/clock.hpp"
+#include "kyou/collection.hpp"
+#include "kyou/reminder.hpp"
+#include "kyou/rules_data.hpp"
+#include "kyou/ui/font.hpp"
 #include "kyou/ui/ui.hpp"
 
 using kyou::host::MemoryDisplay;
@@ -63,4 +68,67 @@ TEST(Req111_Framebuffer, Ssd1306Pages) {
     int lit = 0;
     for (uint8_t b : pages) lit += __builtin_popcount(b);
     EXPECT_EQ(lit, 4);
+}
+
+namespace {
+
+std::chrono::sys_seconds jst_at(int y, unsigned m, unsigned d, int h, int min) {
+    using namespace std::chrono;
+    return sys_days{year{y} / m / d} + hours{h} + minutes{min} - kyou::kJstOffset;
+}
+
+kyou::ui::Frame render(const kyou::reminder::View& v) {
+    MemoryDisplay mem;
+    Ui ui(mem);
+    ui.show(v);
+    ui.refresh();
+    return mem.last;
+}
+
+// UTF-8 の文字列の字が、すべてフォントにあるか(ない字を返す)
+std::string missing_glyphs(const std::string& s) {
+    std::string missing;
+    for (std::size_t i = 0; i < s.size();) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        const int n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
+        uint32_t cp = n == 1 ? c : c & (0xFF >> (n + 1));
+        for (int k = 1; k < n; k++) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
+        lv_font_glyph_dsc_t dsc{};
+        if (!lv_font_get_glyph_dsc(&kyou_font_12, &dsc, cp, 0)) missing += s.substr(i, n);
+        i += n;
+    }
+    return missing;
+}
+
+}  // namespace
+
+// REQ-001: リマインダーの画面が描かれ、中身が変われば画面も変わる
+TEST(Req001_Screen, DrawsTheView) {
+    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto a = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 15, 0)));
+    const auto b = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 17, 15, 0)));
+    const auto c = render(kyou::reminder::make_view(rules, std::nullopt));
+    EXPECT_GT(a.lit_count(), 300);
+    EXPECT_NE(a.bits, b.bits);
+    EXPECT_NE(a.bits, c.bits);
+    EXPECT_EQ(a.bits, render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 15, 0))).bits);  // 決定的
+    // 横線(y = 14)は端から端まで点灯
+    for (int x = 0; x < kWidth; x++) EXPECT_TRUE(a.lit(x, 14)) << x;
+}
+
+// REQ-001: 画面に出す文字列(ロジックが作る文と、画面の側の「今日」「明日」「なし」)の字が、すべてフォントにある
+TEST(Req001_Screen, EveryShownCharIsInTheFont) {
+    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto bad = kyou::collection::parse_schedule("K weekly mon\n");
+    std::vector<kyou::reminder::View> views = {kyou::reminder::make_view(rules, std::nullopt),
+                                               kyou::reminder::make_view(bad, jst_at(2026, 12, 16, 15, 0))};
+    // 1 週間の毎日(すべての曜日・品目が出る)
+    for (unsigned d = 14; d <= 20; d++) views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 15, 0)));
+    std::string all = "今日明日なし";
+    for (const auto& v : views) {
+        all += v.header + v.message + v.note;
+        for (const auto* day : {&v.today, &v.tomorrow})
+            for (const auto& item : day->items) all += item.name;
+    }
+    EXPECT_EQ(missing_glyphs(all), "") << "scripts/run.sh font を実行する";
 }
