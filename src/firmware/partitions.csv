@@ -1,0 +1,7 @@
+# kyou-board のパーティション表(ADR-0023)。フラッシュは 4 MB(sdkconfig.defaults)
+# アプリの領域は 2 MB(Wi-Fi・Ethernet・SNTP を足すと 1 MB を超える見込み。docs/results/phase07.md の調査 2)。
+# 0x210000 から後ろ(約 1.9 MB)は、phase09 の保存と M2 の OTA のために空けておく
+# Name,   Type, SubType, Offset,  Size
+nvs,      data, nvs,     0x9000,  0x6000
+phy_init, data, phy,     0xf000,  0x1000
+factory,  app,  factory, 0x10000, 0x200000

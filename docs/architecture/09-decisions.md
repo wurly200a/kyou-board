@@ -29,5 +29,6 @@ state: agreed
 | 0020 | 外付けのボタンは SW1 = GPIO21、SW2 = GPIO19、LED は GPIO32(下側のブロックへ移した) |
 | 0021 | ホストと core を C++20 にし、日付は `std::chrono` の暦で計算する |
 | 0022 | 収集ルールは 1 行 1 ルールの独自のテキスト(`src/rules/default.rules`)にし、祝日の表は持たない |
+| 0023 | パーティション表をリポジトリに持ち(`src/firmware/partitions.csv`)、アプリの領域を 2 MB にする |
 
 > この表は将来 `docs/adr/` から自動生成してよい。
