@@ -358,3 +358,10 @@
   - 決まったこと: 4 行目は次の収集がいちばん近いほかの品目、文字列は core が作り画面は描くだけ、`sim-test` は `2026-12-16 15:00:00 JST` に固定。
   - 作業計画は `docs/results/phase08a.md`: 1 フォント / 2 ルールの書式と埋め込み / 3 表示のロジック / 4 画面とホスト / 5 ファームウェアと sim-test / 6(承認)実機と文書。
   - 次: Step 1(`p08a/s1-font`)と Step 2(`p08a/s2-rules-embed`)を main から並べて出す。
+
+## 2026-12-13 時点(phase08a 完了)
+
+- **phase08a 完了**。詳細は `docs/results/phase08a.md`。親の phase08 は 08b が残っているので、まだ閉じない。
+  - できたこと: 今日・明日の品目を日本語(漢字 2 文字 + アイコン)で OLED に出す。日付が変わると描き直し、時刻が合うまでは「時刻を合わせています」。フォントは PixelMplus 12 の 1bit(ADR-0025)、ルールは表示名・アイコン付きでビルド時に埋め込み(ADR-0026)。ホスト・QEMU・実機で同じ画面。
+  - 確かめたこと: wurly200a が実機の OLED で画面・字・アイコンを確認(写真 `docs/hw/photos/2026-12-13-01-reminder-screen.jpg`)。`sim-test` は固定の時刻(2026-12-16 15:00 JST)で画面を照合。[REQ-001](requirements/REQ-001.md) は verified。U-24 をクローズ。
+  - 次: main から `p08b/prompt` を切り、phase08b(通知と「済み」: 前の晩 20:00〜24:00・朝 6:00〜9:00 の LED の点滅と反転の帯、SW1 = 済み・SW2 = 取り消し、通知の設計書の章(U-7)、マニュアル `docs/manual/README.md`、README の先頭、[REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))の prompt を `docs/procedures/start-phase.md` で作る。親の Step 0(`docs/results/phase08.md`)で形は決まっている。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
