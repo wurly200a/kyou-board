@@ -316,3 +316,10 @@
 - **phase07 開始**(エージェントが #139 の報告で「マージ後に phase07 の prompt を作る」と伝え、wurly200a が #139 をマージした。会話、2026-12-13)。prompt は `docs/prompts/phase07.md`。
   - 目的: 3 ターゲットで今の日時(JST)を得る。実機は Wi-Fi、QEMU は open_eth でつなぎ NTP で同期し、ホストは PC の時計。秘密情報をリポジトリと CI の成果物に入れずにビルド・実行でき、入っていないことを確かめる手段を持つ([REQ-005](requirements/REQ-005.md)、[REQ-110](requirements/REQ-110.md))。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p07/s0-<slug>` を切って Step 0(QEMU の open_eth で DHCP・NTP が通るか(手元と CI)、JST の扱い、時刻の HAL、未同期のときの動き、認証情報の渡し方、秘密情報の確認の手段、分割の判断)。
+
+## 2026-12-13 時点(phase07 Step 0 承認)
+
+- **phase07 Step 0 承認**(wurly200a の回答、会話。wurly200a が #141 をマージ、2026-12-13)。`docs/prompts/phase07.md` の Addendum。
+  - 決まったこと: 時刻の HAL は core、JST は固定の +9 時間。未同期を扱い、起動ごとに同期。Wi-Fi の認証情報はビルド時に `.env.local` から。秘密情報の検査を `check` に。`sim-test` はコンテナの中の SNTP サーバ。アプリの領域 2 MB のパーティション表(ネットワークを足すと 1 MB を超える見込み)。
+  - 作業計画は `docs/results/phase07.md`: 1 時刻の HAL とホスト / 2 パーティション表 / 3 ファームウェアのネットワークと NTP、sim-test / 4 Wi-Fi と秘密情報 / 5(承認)実機 / 6 文書。
+  - 次: Step 1(`p07/s1-time-hal`)と Step 2(`p07/s2-partitions`)を main から並べて出す。Step 3 は両方のマージ後。
