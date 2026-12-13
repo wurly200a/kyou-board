@@ -5,11 +5,47 @@ state: draft
 
 # 7. 時刻・ネットワーク
 
-- 時刻は NTP で同期し、タイムゾーンは JST。
-- ネットワーク: 実機は Wi-Fi、QEMU は open_eth(ADR-0005)。アプリからは esp_netif 経由で区別しない。
-- Wi-Fi の認証情報はリポジトリに含めない(`.env.local` / CI secrets から渡す)。
+phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面に出すのは phase08。
+
+## 時刻の HAL と JST
+
+| もの | 中身 |
+|---|---|
+| `kyou::Clock`(`src/core/include/kyou/clock.hpp`) | 今の時刻(UTC、秒。`std::chrono::sys_seconds`)を返す。同期するまでは `nullopt`(未同期) |
+| JST | `kyou::to_jst` が UTC に固定の 9 時間を足し、日付(`year_month_day`)と時刻にする。日本に夏時間はない。ESP-IDF の `TZ` は使わない(ホストのタイムゾーンに左右されず、単体テストで確かめられる) |
+| ログ | `kyou-board time: synced 2026-12-13 21:57:33 JST`(最初の同期のとき)、`kyou-board time: not synced`(起動から 30 秒で同期していないとき。その後も同期を続ける) |
+
+| ターゲット | 時刻の取り方 | 実装 |
+|---|---|---|
+| ホスト | PC の時計(OS が合わせている前提で、いつも同期済み) | `src/host/clock_system.hpp` |
+| QEMU | SNTP。サーバはコンテナの中の SNTP サーバ(QEMU から `10.0.2.2`) | `src/firmware/main/net.*` |
+| 実機 | SNTP。サーバは `ntp.nict.jp`、`pool.ntp.org` | `src/firmware/main/net.*` |
+
+- SNTP は IP を得てから始める。先に始めると最初の要求が失敗し、再試行(既定 15 秒)まで同期が遅れる(phase07 Step 3 で測った)。同期のあとは ESP-IDF の既定で 1 時間ごとに合わせ直す。
+- 電源を切ると時刻は消える(RTC なし)。起動のたびに同期し直し、それまでは未同期として扱う。最後の時刻を保存して使うことはしない(ずれた日付で品目を出すおそれ)。外付けの RTC は M2 で検討する。
+- 未同期のときに画面に何を出すかは phase08。
+
+## ネットワーク
+
+アプリからは esp_netif 経由で区別しない(ADR-0005)。
+
+| ターゲット | つなぎ方 | ログ |
+|---|---|---|
+| QEMU | open_eth(QEMU の `-nic user,model=open_eth`)、DHCP で `10.0.2.15` | `kyou-board net: open_eth (qemu)`、`kyou-board net: got ip 10.0.2.15` |
+| 実機 | Wi-Fi の STA(WPA2 / WPA3 Personal)。切れたらすぐにつなぎ直す | `kyou-board net: wifi connecting` / `connected` / `disconnected (reason N), retrying`、`kyou-board net: got ip ...` |
+| 実機(認証情報なし) | つながない | `kyou-board net: no wifi credentials` |
+
+- QEMU かどうかは起動時に分かる(phase05a)。ファームウェアは 1 つで、QEMU と実機で同じ。
+- アプリの大きさは Wi-Fi を入れて約 1.12 MB。パーティション表でアプリの領域を 2 MB にした(ADR-0023)。
+
+## 秘密情報(ADR-0024、[REQ-110](../requirements/REQ-110.md))
+
+- Wi-Fi の SSID とパスワードは `.env.local`(git 管理外)の `KYOU_WIFI_SSID` / `KYOU_WIFI_PASSWORD`。`scripts/run.sh build` が `build/secrets/wifi_credentials.h` を作ってファームウェアに入れる。値はコンテナのコマンドライン・環境変数・ログに出さない。
+- ファームウェアは SSID もパスワードもログに出さない(ESP-IDF の Wi-Fi ライブラリの INFO のログも止める)。Wi-Fi の設定は RAM に置き、NVS に書かない(保存は phase09)。
+- CI は認証情報なしでビルドする(CI の `firmware` の成果物と Release の zip に入らない)。CI に `KYOU_WIFI_*` があれば `build` と `secret-scan` が失敗する。
+- `scripts/run.sh secret-scan`: `.env.local` が git に無視されていること、`.env.local` の値が追跡中のファイルと全ブランチの履歴にないことを確かめる(値は表示しない)。
 
 ## 未確定
 
-- 時刻未同期時の動作、電源断後の時刻保持 — phase07
-- 認証情報をファームウェアに渡す方法(ビルド時埋め込み / 実行時設定)— phase07
+- 未同期のときの画面の表示 — phase08
+- Wi-Fi の設定を画面やスマートフォンから変えること(プロビジョニング)、認証情報の保存 — phase09、M2

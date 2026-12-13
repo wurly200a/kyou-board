@@ -15,7 +15,7 @@ state: draft
 | ターゲット実装 | HAL の実装(ホスト / QEMU / 実機) | あり |
 
 - アプリ層・サービス層はホストの単体テスト(GoogleTest, ADR-0007)で検証する。
-- HAL のインターフェースは phase03〜09 で順に定義する。表示は phase03 で定義した(`kyou::ui::DisplaySink`。06 章、ADR-0013)。入力のイベント(`kyou::ButtonEvent`)と LED(`kyou::Led`)は phase05a で core に定義した(06 章)。
+- HAL のインターフェースは phase03〜09 で順に定義する。表示は phase03 で定義した(`kyou::ui::DisplaySink`。06 章、ADR-0013)。入力のイベント(`kyou::ButtonEvent`)と LED(`kyou::Led`)は phase05a で core に定義した(06 章)。時刻(`kyou::Clock`)は phase07 で core に定義した(07 章)。
 
 ## ディレクトリ構成(phase01a で決定、phase03 で ui/ を追加、ソースを src/ の下に移動)
 
@@ -24,13 +24,13 @@ state: draft
 | `VERSION` | 版(1 行)。ホストは CMake の project VERSION、ファームウェアは PROJECT_VER に読み込む |
 | `src/` | プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」) |
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
-| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL) |
+| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール) |
 | `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストの単体テストが読む。ファームウェアへの埋め込みは phase08 |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
 | `src/firmware/` | ESP-IDF のプロジェクト(ESP32)。`EXTRA_COMPONENT_DIRS` で `../core` と `../ui` を取り込む |
-| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク |
+| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章) |
 | `src/firmware/partitions.csv` | パーティション表(アプリ 2 MB。ADR-0023) |
 | `src/firmware/sdkconfig.defaults` | 設定の正(`sdkconfig` は `build/firmware/` に生成し、コミットしない) |
 | `src/firmware/dependencies.lock` | component manager の版の固定(`managed_components/` はコミットしない) |
@@ -41,6 +41,7 @@ state: draft
 | `src/host/tests/` | 単体テスト `host_tests`(GoogleTest) |
 | `docker/builder-host/` | ホスト用のビルダー(ビルダー + `libsdl2-dev`。ADR-0014) |
 | `build/host/`、`build/firmware/` | 出力(git 管理外) |
+| `build/secrets/` | Wi-Fi の認証情報のヘッダ(`.env.local` から `build` が作る。git 管理外。ADR-0024) |
 
 - QEMU と実機は**同じファームウェア**を使う。起動ログのターゲット名はチップ名(`target=esp32`)で、
   QEMU かどうかはファームウェアではなく実行側(タスク)が区別する。
