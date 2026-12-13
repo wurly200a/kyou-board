@@ -34,6 +34,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: check
         run: scripts/run.sh check
+      # 秘密情報(Wi-Fi の認証情報)がリポジトリに入っていないか、CI が認証情報を持っていないか(REQ-110、ADR-0024)
+      - name: secret-scan
+        run: scripts/run.sh secret-scan
       - name: upload logs
         if: always()
         uses: actions/upload-artifact@v4

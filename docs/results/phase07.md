@@ -134,6 +134,9 @@
 
 ## 判断と理由
 
+- 秘密情報の検査を、Step 0 の案の「`scripts/run.sh check` に足す」ではなく、プロジェクトのタスク `scripts/run.sh secret-scan` にした(Step 4、ADR-0024)。
+  `check` はハーネスの検査で、プロジェクトから足せるのは必須ファイルの一覧(`.harness/required-files`)だけ。`check` を変えるのはハーネスの変更(`docs/workflow.md` §7)になるので、`erc` などと同じく `ci.sh` の steps と CI の `check` のジョブに並べた
+
 ## 設計書・文書の更新
 
 ## 成果物の更新

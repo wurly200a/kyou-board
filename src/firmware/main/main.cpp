@@ -24,7 +24,7 @@ extern "C" void app_main(void) {
     esp_log_level_set("lcd_qemu.rgb", ESP_LOG_INFO);
     // 入力: UART のコマンドは両方、BOOT と外付けのボタン・LED は実機だけ(QEMU では GPIO に触らない。phase05a、05b)
     kyou::fw::start_input(!on_qemu);
-    // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi(phase07 Step 4)まではネットワークなし
+    // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi と外の NTP
     kyou::fw::start_network_and_time(on_qemu);
     if (on_qemu) {
         sink = &qemu;

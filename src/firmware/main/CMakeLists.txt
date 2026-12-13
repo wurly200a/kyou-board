@@ -14,9 +14,21 @@ idf_component_register(
     esp_driver_gpio
     esp_driver_uart
     esp_eth
+    esp_wifi
+    nvs_flash
     esp_netif
     esp_event
     esp_timer
     lwip
     espressif__esp_lcd_qemu_rgb
 )
+
+# Wi-Fi の認証情報(REQ-110、ADR-0024): scripts/run.sh build が .env.local から build/secrets/wifi_credentials.h を作り、
+# -D KYOU_SECRETS_DIR で渡す。渡されなければ(idf.py を直接使ったとき)、空の値のヘッダを使う(Wi-Fi を使わない)
+if(KYOU_SECRETS_DIR AND EXISTS "${KYOU_SECRETS_DIR}/wifi_credentials.h")
+  target_include_directories(${COMPONENT_LIB} PRIVATE "${KYOU_SECRETS_DIR}")
+else()
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/secrets/wifi_credentials.h"
+       "#pragma once\n#define KYOU_WIFI_SSID \"\"\n#define KYOU_WIFI_PASSWORD \"\"\n")
+  target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/secrets")
+endif()
