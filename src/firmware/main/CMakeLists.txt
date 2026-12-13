@@ -5,6 +5,10 @@ idf_component_register(
     "display_oled.cpp"
     "input.cpp"
     "net.cpp"
+    "rules_data.cpp"
+  # 収集ルールのデータ(ADR-0026)
+  EMBED_TXTFILES
+    "../../rules/default.rules"
   REQUIRES
     core
     ui

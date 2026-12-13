@@ -1,6 +1,7 @@
 // ルールのテキストを読む(ADR-0022)。書式:
 //   # コメント(行の途中の # 以降も)。空の行は無視
-//   item <記号> <名前>                       品目。名前は行の残り(空白を含んでよい)
+//   item <記号> <名前> [short=<表示名>] [icon=<アイコン>]
+//                                            品目。名前は行の残り(空白を含んでよい)。short= を省けば名前の先頭 2 文字(ADR-0026)
 //   <記号> weekly <曜日>...                  毎週
 //   <記号> nth <n>... <曜日>...              第 n 曜日(n = 1〜5)
 //   <記号> every <n> weeks from <日付>       基準日から n 週ごと
@@ -60,6 +61,22 @@ std::optional<Date> to_date(std::string_view s) {
 
 bool is_keyword(std::string_view s) { return s == "item" || s == "skip" || s == "add"; }
 
+// UTF-8 の先頭 n 文字
+std::string utf8_prefix(std::string_view s, int n) {
+    std::size_t i = 0;
+    for (int k = 0; k < n && i < s.size(); k++) {
+        i++;
+        while (i < s.size() && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80) i++;
+    }
+    return std::string(s.substr(0, i));
+}
+
+bool known_icon(std::string_view name) {
+    for (auto n : kIconNames)
+        if (n == name) return true;
+    return false;
+}
+
 class Parser {
 public:
     ParseResult result;
@@ -93,8 +110,28 @@ private:
         if (is_keyword(t[1])) return error("'" + std::string(t[1]) + "' cannot be an item code");
         for (const auto& i : result.schedule.items)
             if (i.code == t[1]) return error("item '" + std::string(t[1]) + "' is declared twice");
-        const auto name = trim(raw.substr(t[2].data() - raw.data()));
-        result.schedule.items.push_back({std::string(t[1]), std::string(name)});
+        // 後ろから key=value を取り出し、残りを名前にする
+        std::size_t end = t.size();
+        std::string short_name, icon;
+        while (end > 3 && t[end - 1].find('=') != std::string_view::npos) {
+            const auto kv = t[end - 1];
+            const auto eq = kv.find('=');
+            const auto key = kv.substr(0, eq), value = kv.substr(eq + 1);
+            if (value.empty()) return error("empty value: '" + std::string(kv) + "'");
+            if (key == "short") {
+                short_name = value;
+            } else if (key == "icon") {
+                if (!known_icon(value)) return error("unknown icon '" + std::string(value) + "' (use fire bottle bulb branch)");
+                icon = value;
+            } else {
+                return error("unknown option '" + std::string(key) + "' (use short= icon=)");
+            }
+            end--;
+        }
+        const auto* name_end = t[end - 1].data() + t[end - 1].size();
+        const auto name = std::string_view(t[2].data(), name_end - t[2].data());
+        if (short_name.empty()) short_name = utf8_prefix(name, 2);
+        result.schedule.items.push_back({std::string(t[1]), std::string(name), short_name, icon});
     }
 
     // 曜日の並びを読む(from から最後まで)。1 つもなければ、または誤りがあれば nullopt

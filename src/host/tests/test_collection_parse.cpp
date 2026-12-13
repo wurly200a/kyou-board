@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "kyou/collection.hpp"
+#include "kyou/rules_data.hpp"
 
 using namespace std::chrono;
 using kyou::collection::Date;
@@ -109,4 +110,48 @@ TEST(Req004_RulesText, EmptyTextIsAnEmptySchedule) {
     const auto r = parse_schedule("");
     EXPECT_TRUE(r.ok());
     EXPECT_TRUE(r.schedule.items.empty());
+}
+
+// 表示名とアイコン(ADR-0026)
+TEST(Req001_RulesItemDisplay, ShortNameAndIcon) {
+    const auto r = parse_schedule(
+        "item K 可燃ごみ short=可燃 icon=fire\n"
+        "item E 剪定 枝木 icon=branch\n"   // 名前は空白を含んでよい。short= を省けば先頭 2 文字
+        "item X びん\n");                  // どちらも省く
+    ASSERT_TRUE(r.ok()) << r.errors.front().message;
+    const auto& it = r.schedule.items;
+    ASSERT_EQ(it.size(), 3u);
+    EXPECT_EQ(it[0].name, "可燃ごみ");
+    EXPECT_EQ(it[0].short_name, "可燃");
+    EXPECT_EQ(it[0].icon, "fire");
+    EXPECT_EQ(it[1].name, "剪定 枝木");
+    EXPECT_EQ(it[1].short_name, "剪定");
+    EXPECT_EQ(it[1].icon, "branch");
+    EXPECT_EQ(it[2].short_name, "びん");
+    EXPECT_EQ(it[2].icon, "");
+}
+
+TEST(Req001_RulesItemDisplay, ReportsBadOptions) {
+    const auto errs = errors_of(
+        "item K 可燃ごみ icon=flame\n"   // 1: 知らないアイコン
+        "item S 資源ごみ color=red\n"    // 2: 知らない key
+        "item F 不燃ごみ short=\n");     // 3: 値が空
+    std::vector<int> lines;
+    for (const auto& [line, msg] : errs) lines.push_back(line);
+    EXPECT_EQ(lines, (std::vector<int>{1, 2, 3}));
+    EXPECT_NE(errs[0].second.find("unknown icon 'flame'"), std::string::npos);
+}
+
+// ルールのデータはビルド時に埋め込まれ、リポジトリのファイルと同じ(ADR-0026)
+TEST(Req001_RulesEmbedded, SameAsTheFileAndValid) {
+    EXPECT_EQ(std::string(kyou::default_rules_text()), read_file(KYOU_RULES_DIR "/default.rules"));
+    const auto r = parse_schedule(kyou::default_rules_text());
+    ASSERT_TRUE(r.ok());
+    ASSERT_EQ(r.schedule.items.size(), 4u);
+    const std::vector<std::pair<std::string, std::string>> expected = {
+        {"可燃", "fire"}, {"資源", "bottle"}, {"不燃", "bulb"}, {"枝木", "branch"}};
+    for (std::size_t i = 0; i < expected.size(); i++) {
+        EXPECT_EQ(r.schedule.items[i].short_name, expected[i].first);
+        EXPECT_EQ(r.schedule.items[i].icon, expected[i].second);
+    }
 }
