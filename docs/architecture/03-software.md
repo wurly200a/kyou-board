@@ -31,6 +31,7 @@ state: draft
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
 | `src/firmware/` | ESP-IDF のプロジェクト(ESP32)。`EXTRA_COMPONENT_DIRS` で `../core` と `../ui` を取り込む |
 | `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク |
+| `src/firmware/partitions.csv` | パーティション表(アプリ 2 MB。ADR-0023) |
 | `src/firmware/sdkconfig.defaults` | 設定の正(`sdkconfig` は `build/firmware/` に生成し、コミットしない) |
 | `src/firmware/dependencies.lock` | component manager の版の固定(`managed_components/` はコミットしない) |
 | `src/host/` | ホスト(Linux)用の CMake のプロジェクト。`add_subdirectory` で `../core`、`../ui` を取り込む |
