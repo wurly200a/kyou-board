@@ -35,6 +35,7 @@ enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 add_executable(host_tests
+  tests/test_collection.cpp
   tests/test_hello.cpp
   tests/test_input.cpp
   tests/test_ui.cpp
