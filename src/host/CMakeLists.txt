@@ -36,6 +36,7 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 add_executable(host_tests
   tests/test_collection.cpp
+  tests/test_clock.cpp
   tests/test_collection_parse.cpp
   tests/test_hello.cpp
   tests/test_input.cpp

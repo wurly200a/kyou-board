@@ -1,4 +1,4 @@
-// ホストの実行ファイル: 起動ログの 1 行を出し、SDL のウィンドウに画面を出す(REQ-101)。
+// ホストの実行ファイル: 起動ログの 1 行と時刻(JST)を出し、SDL のウィンドウに画面を出す(REQ-101)。
 // Space がボタン(押すたびに LED の代わりのタイトルとログが変わる。phase05a)
 //   kyou-host [--seconds N]   N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
 // 画面のない環境(DISPLAY なし、CI など)ではウィンドウを開かずに終わる
@@ -8,7 +8,9 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "clock_system.hpp"
 #include "display_sdl.hpp"
+#include "kyou/clock.hpp"
 #include "kyou/hello.hpp"
 #include "kyou/input.hpp"
 #include "kyou/led.hpp"
@@ -16,6 +18,9 @@
 
 int main(int argc, char** argv) {
     std::puts(kyou::hello_message("host", KYOU_VERSION).c_str());
+    // 時刻(REQ-005): ホストは PC の時計なので、起動時に同期済み
+    const kyou::host::SystemClock clock;
+    if (const auto now = clock.now()) std::puts(kyou::time_synced_message(*now).c_str());
     std::fflush(stdout);
 
     int seconds = 0;
