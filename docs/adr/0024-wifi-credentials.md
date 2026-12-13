@@ -31,7 +31,7 @@ supersedes:
 
 - `.env.local` に `KYOU_WIFI_SSID` と `KYOU_WIFI_PASSWORD` を書く。`scripts/run.sh build` が `scripts/lib/wifi_credentials.py` で `build/secrets/wifi_credentials.h`(権限 600)を作り、`-D KYOU_SECRETS_DIR` でファームウェアに渡す。値はコンテナの環境変数・コマンドラインに出さない。ビルドのログには `wifi credentials: none` / `from .env.local` だけを出す。
 - 認証情報がなければ Wi-Fi を使わない(ログ `kyou-board net: no wifi credentials`)。CI はこの形でビルドする。CI で `KYOU_WIFI_*` があれば、`build` と `secret-scan` が失敗する。
-- ファームウェアは SSID もパスワードもログに出さない。Wi-Fi の設定は RAM に置き、NVS に書かない(`esp_wifi_set_storage(WIFI_STORAGE_RAM)`)。
+- ファームウェアは SSID もパスワードもログに出さない。ESP-IDF の Wi-Fi ライブラリは INFO のログに SSID を出すので、タグ `wifi` のログを警告以上にする(phase07 Step 5 の実機で見つけた)。Wi-Fi の設定は RAM に置き、NVS に書かない(`esp_wifi_set_storage(WIFI_STORAGE_RAM)`)。
 - 検査はタスク `scripts/run.sh secret-scan`(`ci.sh` と CI の `check` のジョブ): `.env.local` が git に無視されていること、`.env.local` の値が追跡中のファイルと全ブランチの履歴にないこと、CI が `KYOU_WIFI_*` を持たないこと。値は表示しない。
 
 ## 理由と影響

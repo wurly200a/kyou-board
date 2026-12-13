@@ -9,6 +9,7 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "nvs_flash.h"
@@ -71,6 +72,9 @@ void start_wifi() {
     }
     ESP_ERROR_CHECK(err);
     esp_netif_create_default_wifi_sta();
+    // ESP-IDF の Wi-Fi ライブラリは INFO のログで SSID とルータの MAC アドレスを出す("wifi:connected with <SSID>, ...")。
+    // SSID もログに出さない(ADR-0024)ので、警告以上だけにする(phase07 Step 5 の実機で見つけた)
+    esp_log_level_set("wifi", ESP_LOG_WARN);
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&init));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi_event, nullptr));
