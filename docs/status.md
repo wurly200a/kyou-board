@@ -302,3 +302,11 @@
   - 決まったこと: C++20 の `std::chrono` の暦で日付を計算する(ホストと core を C++20 に)。ルールは毎週・第 n 曜日・n 週ごと・日付の例外で、1 行 1 ルールの独自のテキスト(`data/rules/default.rules`)に書く。祝日の表は持たない。
   - 作業計画は `docs/results/phase06.md`: Step 1 C++20 と ADR / Step 2 ルールのモデルと品目を求めるロジック / Step 3 テキストの読み込みと地域のルール / Step 4 設計書と [REQ-004](requirements/REQ-004.md) の verified。
   - 次: Step 1 の PR(`p06/s1-cxx20`)。Step 2 以降は、前の PR のマージ後に main から切る。
+
+## 2026-12-13 時点(phase06 完了)
+
+- **phase06 完了**。詳細は `docs/results/phase06.md`。
+  - できたこと: 収集ルール(毎週・第 n 曜日・n 週ごと・日付の例外)を 1 行 1 ルールのテキスト(`src/rules/default.rules`。wurly200a の地域の令和 8 年度)で持ち、任意の日付の品目と次の収集日を core(`kyou/collection.hpp`)で求める。ホストと core を C++20 にした(ADR-0021、ADR-0022)。
+  - 確かめたこと: ホストの単体テスト `Req004_*`(`default.rules` を読んで年末年始の品目を確かめる)。[REQ-004](requirements/REQ-004.md) は verified。
+  - 新しい課題: U-24(収集ルールは未接続。phase08 で表示につなぎ、データをファームウェアに埋め込む)。
+  - 次: main から `p07/prompt` を切り、phase07(時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い、[REQ-005](requirements/REQ-005.md)、[REQ-110](requirements/REQ-110.md))の prompt を `docs/procedures/start-phase.md` で作る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
