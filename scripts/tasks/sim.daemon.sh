@@ -20,5 +20,6 @@ if [[ -n "${DISPLAY:-}" && -d /tmp/.X11-unix ]]; then
     opts="$opts -e XAUTHORITY=/tmp/.Xauthority -v $XAUTHORITY:/tmp/.Xauthority:ro"
   fi
 fi
-BUILDER_DOCKER_OPTS="$opts ${BUILDER_DOCKER_OPTS:-}" in_builder "$QEMU_RUN" &
+# 時刻は、コンテナの中の SNTP サーバで合わせる(phase07)
+BUILDER_DOCKER_OPTS="$opts $QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "$SNTP_SERVER_RUN $QEMU_RUN" &
 wait $!
