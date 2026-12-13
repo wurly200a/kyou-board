@@ -295,3 +295,10 @@
 - **phase06 開始**(wurly200a の指示、会話、2026-12-13)。prompt は `docs/prompts/phase06.md`。
   - 目的: 収集ルール(曜日、第 n 曜日、隔週、例外)をデータとして持ち、任意の日付の品目を求めるロジックを core に作り、ホストの単体テストで確かめる([REQ-004](requirements/REQ-004.md))。画面・通知・時刻の取得にはつながない。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p06/s0-<slug>` を切って Step 0(日付の計算に `std::chrono` の暦を使えるか、ルールの表し方、祝日・年末年始、データの形と入力手段、wurly200a の地域のルール)。
+
+## 2026-12-13 時点(phase06 Step 0 承認)
+
+- **phase06 Step 0 承認**(wurly200a の回答、会話。wurly200a が #134 をマージ、2026-12-13)。`docs/prompts/phase06.md` の Addendum。
+  - 決まったこと: C++20 の `std::chrono` の暦で日付を計算する(ホストと core を C++20 に)。ルールは毎週・第 n 曜日・n 週ごと・日付の例外で、1 行 1 ルールの独自のテキスト(`data/rules/default.rules`)に書く。祝日の表は持たない。
+  - 作業計画は `docs/results/phase06.md`: Step 1 C++20 と ADR / Step 2 ルールのモデルと品目を求めるロジック / Step 3 テキストの読み込みと地域のルール / Step 4 設計書と [REQ-004](requirements/REQ-004.md) の verified。
+  - 次: Step 1 の PR(`p06/s1-cxx20`)。Step 2 以降は、前の PR のマージ後に main から切る。
