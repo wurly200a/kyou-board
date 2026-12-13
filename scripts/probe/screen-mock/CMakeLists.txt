@@ -1,0 +1,12 @@
+# phase08 Step 0 の調査用: 日本語の 1bit フォントで画面の案を描き、PNG にする(ホスト。src/ui の LVGL を使う)
+#   -D FONT_DIR=<lv_font_conv が出した .c のディレクトリ>
+cmake_minimum_required(VERSION 3.16)
+project(probe_screen_mock C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(ROOT ${CMAKE_CURRENT_LIST_DIR}/../../..)
+add_subdirectory(${ROOT}/src/ui ui)
+file(GLOB FONT_SRCS ${FONT_DIR}/*.c)
+add_executable(screen-mock main.cpp ${ROOT}/src/host/png.cpp ${FONT_SRCS})
+target_include_directories(screen-mock PRIVATE ${ROOT}/src/host)
+target_compile_definitions(screen-mock PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+target_link_libraries(screen-mock PRIVATE kyou_ui)
