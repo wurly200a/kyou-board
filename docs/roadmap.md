@@ -34,7 +34,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 05b [prompt](prompts/phase05b.md) [results](results/phase05b.md) | 外付けのボタン(2 個)と LED: ピンの選定、配線、回路図、ブレッドボードの配置図、ガイド | [REQ-107](requirements/REQ-107.md), [REQ-113](requirements/REQ-113.md), [REQ-114](requirements/REQ-114.md) | done |
 | 06 [prompt](prompts/phase06.md) [results](results/phase06.md) | コアロジック: 収集ルールとスケジューラ(ホスト単体テスト) | [REQ-004](requirements/REQ-004.md) | done |
 | 07 [prompt](prompts/phase07.md) [results](results/phase07.md) | 時刻とネットワーク: NTP / JST、Wi-Fi(実機)と open_eth(QEMU)、秘密情報の扱い | [REQ-005](requirements/REQ-005.md), [REQ-110](requirements/REQ-110.md) | done |
-| 08 | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | planned |
+| 08 [prompt](prompts/phase08.md) | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | in-progress |
 | 09 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
 
 - 2026-11-29: 回路図を phase03 から phase04 に分け、旧 phase04〜08 を 05〜09 に 1 つずつずらした(人の指示)。それより前の prompt・results・ADR に書かれたフェーズ番号は当時の番号のまま(旧 04 → 05、05 → 06、06 → 07、07 → 08、08 → 09)。
@@ -87,7 +87,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-4 | 保存形式 | キックオフ、ADR-0006 | phase09 |
 | ~~U-5~~ | **✅ クローズ(2026-11-28、harness #5)。** ~~`docs/workflow.md` §5 の既定のビルダーイメージの記述が元のイメージのまま~~。値を書かず `scripts/lib/builder.sh` と `ci.yml` を参照する書き方にした | phase01 | — |
 | U-6 | ハーネスの改善候補: `builder-info` の QEMU の検出(今のイメージでは PATH 上にあるので実害なし) | `docs/results/phase01a.md` | 低い |
-| U-7 | [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase08 まで |
+| U-7 | **➡ phase08 へ移した(2026-12-13)。** [REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | phase08 まで |
 | ~~U-8~~ | **✅ クローズ(2026-12-12、phase04c)。** ~~CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り。phase03 で測り直し(#36: doc 9 秒、全体 約 5 分。増えたのは build・test の LVGL)、doc を分けても縮むのは数秒なので 1 ジョブのまま~~。CI は領域ごとのジョブになった(#47、#49)ので、doc を分ける問題は済んだ。回路図はジョブ `hw` に置き、取得 19 秒・`erc` 9 秒(#101)。ほかのジョブと並ぶので全体の時間は延びない | PR #21、phase03 Step 6 | — |
 | U-9 | `doc`・`trace`・生成スクリプトを harness に移すか(ハーネスの作法だけに依存していて、他のプロジェクトでも使える) | `docs/results/phase02.md` Step 0 の決定 5 | phase02 の close で判断 |
 | ~~U-10~~ | **✅ クローズ(2026-11-29、harness #55)。** ~~リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった。phase03 でも #33 が同じ理由で入らず #34 で出し直した~~。2026-11-29 に `scripts/run.sh repo-settings` で、マージ方式とブランチの自動削除が §7 のとおりになっていることを確認した | `docs/results/phase02.md`「問題・学び」 | — |
@@ -104,4 +104,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-21 | ブレッドボードの配置図の道具([REQ-113](requirements/REQ-113.md))を、このプロジェクトの中のスクリプトではなく、専用の道具として別のプロジェクトで開発する案。CLI で使いやすく、メジャーなものが見つからなかった(会話での調査、2026-12-12)ので、ほかのプロジェクトでも使える形にする価値がある。まずこのプロジェクトで作って形を固めてから切り出すか、最初から別にするかも決める | wurly200a の発案(会話、2026-12-12) | 人の判断 |
 | U-22 | ガイドの「線を挿す」の表(`docs/guide/assemble.md`)を、配置のテキスト(`docs/hw/breadboard.toml`)から作り、CI で同じかを確かめる(接続の表と同じ形)。今は手で書いていて、phase05b Step 5 で GND の溝またぎの線(f2–g2)が抜けていた(#131 で直した)。線の番号・色・役目の書き方を toml に持たせる必要がある | phase05b results | 人の判断 |
 | U-23 | ハーネスの改善候補: 証拠の写真をコミットするときは、位置情報などのメタデータを消す(`convert -strip` など)と `docs/workflow.md` §5 に書く。phase05b で、スマートフォンの写真(HEIC)に GPS の情報が入っていた(コミットしたものは消してある) | phase05b results | 人の判断 |
-| U-24 | 収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る | `docs/results/phase06.md` | phase08 |
+| U-24 | **➡ phase08 へ移した(2026-12-13)。** 収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る | `docs/results/phase06.md` | phase08 |
