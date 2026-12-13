@@ -1,0 +1,8 @@
+idf_component_register(SRCS "main.c" REQUIRES esp_eth esp_netif esp_wifi nvs_flash esp_event lwip esp_timer)
+if(NOT DEFINED PROBE_NTP_SERVER)
+  set(PROBE_NTP_SERVER "pool.ntp.org")
+endif()
+target_compile_definitions(${COMPONENT_LIB} PRIVATE PROBE_NTP_SERVER="${PROBE_NTP_SERVER}")
+if(PROBE_MINIMAL)
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE PROBE_MINIMAL=1)
+endif()
