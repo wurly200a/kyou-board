@@ -26,6 +26,7 @@ state: draft
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
 | `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール) |
 | `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストの単体テストが読む。ファームウェアへの埋め込みは phase08 |
+| `src/ui/fonts/` | 画面のフォント(生成物 `kyou_font_12.c` と字の一覧。ADR-0025) |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
@@ -75,5 +76,16 @@ state: draft
 - テスト: ホストの単体テスト `Req004_*`(`src/host/tests/test_collection.cpp`、`test_collection_parse.cpp`)。`default.rules` そのものを読んで、年末年始の品目と次の収集日を確かめる。
 - ファームウェアは core として `collection` をコンパイルするが、まだ使わない。データの埋め込み(ESP-IDF の `EMBED_TXTFILES`)と、今日・明日の品目の表示は phase08、保存と書式の版は phase09。
 
+## アプリのループとタスク(phase08a)
+
+| ターゲット | ループ | 中身 |
+|---|---|---|
+| ホスト | `kyou-host` の SDL のループ(16 ms ごと) | 250 ms ごとに `make_view` を呼び、変わったときだけ描く。キーの入力も同じループ |
+| ファームウェア | `app_main`(戻らない。250 ms ごと) | 同じ。LVGL はこのタスクだけから触る |
+| ファームウェア | 入力のタスク(`src/firmware/main/input.cpp`、10 ms ごと) | UART・ボタンを読む。今は LED を反転するだけ。画面への反映(キューで渡す)は phase08b |
+| ファームウェア | ESP-IDF のタスク(Wi-Fi、SNTP など) | 時刻は `kyou::fw::clock()` から読む |
+
+- 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
+
 ## 未確定
-- イベントループ / タスク構成(FreeRTOS タスクとホストのループの対応)— phase03〜05
+- 入力のタスクから画面・LED への反映(通知と「済み」)— phase08b

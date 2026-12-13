@@ -99,6 +99,11 @@ View make_view(const collection::Schedule&, std::optional<std::chrono::sys_secon
 
 ## 証拠
 
+- Step 6(実機。書き込みとモニタは wurly200a の承認でエージェントが実行、会話、2026-12-13): `kyou-board rules: 4 items, 4 rules, 2 exceptions`、Wi-Fi につながり `kyou-board time: synced 2026-12-13 23:29:11 JST`。ログに SSID もパスワードもない(`.env.local` の値で検索)。`captures/phase08a-board/2026-12-13-monitor.log`(git 管理外)
+- wurly200a が OLED で確認(会話、2026-12-13): 画面(「12/13(日) 23:31 / 今日 なし / 明日 なし / 次の可燃 12/15(火)」)・字の読みやすさ・アイコンの絵(スナップショットで)はすべて OK。0 時の切り替わりは実機では見ていない(単体テストで確認)
+- 写真: `docs/hw/photos/2026-12-13-01-reminder-screen.jpg`(元は `captures/phase08a-board/IMG_0066.HEIC`。位置情報などのメタデータを消して JPEG にした)
+- QEMU: `sim-test` が固定の時刻(2026-12-16 15:00 JST)で `today-tomorrow.png` と一致。1 日ずらすと `differing pixels 11104` で落ちる(#156)
+
 ## 問題・学び
 
 ### ハーネスの観点
