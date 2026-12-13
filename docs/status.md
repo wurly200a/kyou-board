@@ -345,3 +345,9 @@
   - 決まったこと: PixelMplus 12 の 1bit フォント(生成した C をコミット、作り直しは `node` と `lv_font_conv`)、12 px の 4 行の画面(案は `docs/images/mockups/phase08/`)、通知は前の晩 20:00〜24:00・朝 6:00〜9:00 で LED は点滅、SW1 = 済み・SW2 = 取り消し、アプリのロジックは core、ルールの `item` に `short=`・`icon=`、マニュアルは `docs/manual/README.md`。
   - 分割: 08a 表示([REQ-001](requirements/REQ-001.md))、08b 通知と「済み」([REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))。REQ の `phase:` を書き換えた。
   - 次: 08a の prompt(`docs/prompts/phase08a.md`、この PR)。08b の prompt は 08a を閉じてから。
+
+## 2026-12-13 時点(phase08a 開始)
+
+- **phase08a 開始**。prompt は `docs/prompts/phase08a.md`(親は `docs/prompts/phase08.md`)。
+  - 目的: 今日・明日の品目を日本語(漢字 + アイコン)で画面に出し、日付が変わると描き直し、未同期は「時刻を合わせています」。3 ターゲットで同じ画面を、時刻を固定したスナップショットと `sim-test` で確かめる([REQ-001](requirements/REQ-001.md)。U-24 もここ)。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p08a/s0-<slug>` を切って Step 0(4 行目に出すもの、描き直しの間隔、アプリのロジックの型、フォントの字の集め方、ルールの埋め込み方、`sim-test` の固定の時刻)。
