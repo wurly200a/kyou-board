@@ -90,7 +90,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
   `generated: true` の章(要求一覧、トレーサビリティ)は `scripts/lib/trace.sh` が `build/doc/` に生成したものを使う。
 - 表紙: 生成日時(JST)、git のリビジョン(`git describe --always --dirty`)、REQ の状態集計。
 - 見た目の調整(表の左揃え・格子の罫線・ページをまたぐ表、セルの両端揃えなし、等幅フォント)は `docker/doc/header.typ` だけに書く。表の列の幅は中身に合わせる(pandoc の `--columns=1000`)。エンジンを変えるときは doc.sh の pandoc の引数とこのファイルを差し替える。
-- 画像: 章のファイルからの相対パスで書く(例: `../images/screens/placeholder.png`)。前処理した章は `build/doc/src/` にあるので、pandoc の `--resource-path=.:docs/architecture` で元の章の場所から探させる。
+- 画像: 章のファイルからの相対パスで書く(例: `../images/screens/today-tomorrow.png`)。前処理した章は `build/doc/src/` にあるので、pandoc の `--resource-path=.:docs/architecture` で元の章の場所から探させる。
 - 図(mermaid など)はまだ扱わない(必要になったら SVG にする手順を足す)。
 
 ## 成果物
