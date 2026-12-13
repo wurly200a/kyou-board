@@ -35,6 +35,6 @@ FetchContent_MakeAvailable(lvgl)
 
 add_library(kyou_ui STATIC ${KYOU_UI_SRCS})
 target_include_directories(kyou_ui PUBLIC include)
-target_compile_features(kyou_ui PUBLIC cxx_std_17)
+target_compile_features(kyou_ui PUBLIC cxx_std_20)
 target_link_libraries(kyou_ui PUBLIC lvgl)
 target_compile_options(kyou_ui PRIVATE -Wall -Wextra)
