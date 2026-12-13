@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110]
 state: draft
 ---
 
@@ -9,7 +9,7 @@ state: draft
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップも `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
-- ci の手順: `check` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`。
+- ci の手順: `check` → `secret-scan` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`。
 
 ### CI のジョブ
 
@@ -19,7 +19,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | ジョブ | 走るとき | 中身 |
 |---|---|---|
 | `areas` | 常に | 変更のあった領域を決める |
-| `check` | 常に | `check` |
+| `check` | 常に | `check`、`secret-scan` |
 | `program` | `src/` などが変わったとき | ビルダーイメージの取得(別ステップ)、`test` 〜 `sim-test`、ファームウェア |
 | `doc` | `docs/` などが変わったとき | `trace`、`doc`(設計書の PDF)。ビルダーは使わない |
 | `hw` | `docs/hw/kicad/`、`docs/images/schematic/`、`docs/guide/assemble.md` が変わったとき | KiCad のイメージの取得、`erc`、`schematic-check` |
@@ -44,9 +44,10 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `test` | ホストの単体テスト(GoogleTest、ctest) | テスト結果 |
 | `snapshot` | 画面スナップショットを描き直す(各画面を 4 倍の 1bit PNG に)。画面を変えたら実行してコミットする | `docs/images/screens/<名前>.png` |
 | `snapshot-check` | コミット済みの画面スナップショットが、今のソースで描いたものと同じか(違えば失敗) | 終了コード |
-| `build` | ファームウェアのビルド(`idf.py`、コンテナ内) | `build/firmware/` |
-| `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。停止は `run.sh stop sim` | `logs/sim.log` |
-| `sim-test` | QEMU のスモークテスト(hello の行が出て、仮想パネルの screendump がコミット済みのスナップショットと画素単位で一致したら成功) | 終了コード、`captures/sim-test/screen.png` |
+| `build` | ファームウェアのビルド(`idf.py`、コンテナ内)。`.env.local` の Wi-Fi の認証情報を `build/secrets/` に渡す(ADR-0024)。`sdkconfig.defaults` が新しければ `sdkconfig` を作り直す | `build/firmware/` |
+| `secret-scan` | `.env.local` が git に無視され、その値が追跡中のファイルと履歴にないこと、CI が認証情報を持たないことを確かめる(値は表示しない。ADR-0024) | 終了コード |
+| `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。時刻はコンテナの中の SNTP サーバで合わせる。停止は `run.sh stop sim` | `logs/sim.log` |
+| `sim-test` | QEMU のスモークテスト(hello の行が出て、仮想パネルの screendump がコミット済みのスナップショットと画素単位で一致し、ボタンの押下で LED のログが出て、open_eth で IP を得て時刻が同期したら成功) | 終了コード、`captures/sim-test/screen.png` |
 | `flash` | 実機に書き込む(`esptool.py write_flash @flash_args`、コンテナ内。再ビルドしない。モニタが動いていれば止める) | 終了コード |
 | `monitor`(常駐) | 実機のシリアルログを読み続ける(起動時にリセット。`--no-reset` も可)。停止は `run.sh stop monitor` | `logs/monitor.log` |
 | `backup-flash` | 実機のフラッシュを読み出す(読み取りのみ。既定 8MB) | `CAPTURE_DIR` の `.bin` |
@@ -80,6 +81,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | 単体テスト | ホスト | 収集ルールの計算(GoogleTest。テスト名に REQ ID: `Req101_HelloMessage`) |
 | スモークテスト | QEMU | 起動してログに期待文字列が出て、画面がコミット済みのスナップショットと一致する(`sim-test`、既定のタイムアウト 30 秒) |
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。今は `sim-test` が、画面の照合のあとで QEMU の標準入力(FIFO)に `btn press` を書き、`kyou-board input: button press (uart)` と `kyou-board led: on` を待つ(phase05a) |
+| ネットワークと時刻 | QEMU | `sim-test` が、QEMU と同じコンテナで SNTP サーバ(`scripts/lib/sntp_server.py`)を動かし、`kyou-board net: got ip 10.0.2.15` と `kyou-board time: synced ` を待つ。外のネットワークに頼らない。一般のユーザーで UDP 123 を開けるため、コンテナに `--sysctl net.ipv4.ip_unprivileged_port_start=0` を付ける(`scripts/lib/qemu.sh`。phase07) |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 
 ## 設計書の PDF(ADR-0012)

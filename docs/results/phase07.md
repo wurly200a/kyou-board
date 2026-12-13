@@ -145,6 +145,13 @@
 
 ## 証拠
 
+- Step 5(実機の Wi-Fi と NTP。wurly200a が `.env.local` に認証情報を書き、`secret-scan` と `build` を実行。書き込みとモニタは wurly200a の承認でエージェントが実行。会話、2026-12-13):
+  - 1 回目(#145 のマージ前のブランチ): `wifi connecting` → `wifi connected` → `got ip`(家の LAN のアドレス)→ `kyou-board time: synced 2026-12-13 21:54:43 JST`(2 秒後の PC の時計は 21:54:45 JST)。
+    ただし ESP-IDF の Wi-Fi ライブラリが INFO のログに SSID とルータの MAC アドレスを出していた。#145 の中で、タグ `wifi` を警告以上に絞った(ADR-0024)
+  - 2 回目(修正後): 同じ流れで `kyou-board time: synced 2026-12-13 21:57:33 JST`(2 秒後の PC の時計は 21:57:35 JST)。monitor・flash・build のログに SSID もパスワードもないことを、`.env.local` の値で検索して確かめた(値は表示していない)
+  - `captures/phase07-wifi/2026-12-13-monitor.log`(SSID は伏せ字にした)、`2026-12-13-monitor-2.log`(git 管理外)
+- QEMU: `scripts/run.sh sim-test`(手元と CI)。SNTP サーバなしで動かすと 30 秒で `kyou-board time: not synced`(`captures/phase07-not-synced/qemu.log`)
+
 - `captures/probe-net-qemu/`: QEMU のログ(`qemu-*.log`)、ビルドのログ、SNTP サーバのログ(git 管理外)
 - 出し直しに使うスクリプト: `scripts/tasks/probe-net-qemu.sh`、`scripts/probe/net-qemu/`
 

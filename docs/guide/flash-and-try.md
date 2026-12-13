@@ -13,15 +13,41 @@ cd kyou-board
 
 このあとのコマンドは、すべてこの `kyou-board` のフォルダーで実行します。
 
-## 2. ビルドする
+## 2. Wi-Fi を設定する
+
+時刻をインターネット(NTP)で合わせるために、家の Wi-Fi につなぎます。ESP32 がつなげるのは **2.4 GHz** の Wi-Fi(WPA2 / WPA3 Personal)です。
+
+`kyou-board` のフォルダーに `.env.local` というファイルを作り、次の 2 行を書きます。`'` と `'` の間を、自分の Wi-Fi の名前(SSID)とパスワードにします。
+
+```bash
+KYOU_WIFI_SSID='Wi-Fi の名前'
+KYOU_WIFI_PASSWORD='パスワード'
+```
+
+- `.env.local` は git に入らない設定になっています。**このファイルを人に渡したり、どこかに貼り付けたりしないでください。**
+- 名前やパスワードに `'` が入っているときは、`'` を `'\''` と書きます。
+- 書かなくても動きます。そのときは Wi-Fi につながず、時刻も合いません。
+
+書いたら、パスワードなどがリポジトリに入っていないことを確かめます。最後に `secret-scan: 0 error(s)` と出れば大丈夫です。
+
+```bash
+scripts/run.sh secret-scan
+```
+
+Wi-Fi の名前やパスワードを変えたときは、もう一度ビルドして書き込みます(次の 3・4)。
+
+## 3. ビルドする
 
 ```bash
 scripts/run.sh build
 ```
 
 最初の 1 回は、ビルド用のイメージを取ってくるので時間がかかります。最後に `Project build complete.` と出れば成功です。
+途中に `wifi credentials: from .env.local` と出れば、Wi-Fi の設定が入っています(`none` なら入っていません)。
 
-## 3. 書き込む
+ビルドしたファイル(`build/` のフォルダー)には Wi-Fi のパスワードが入るので、人に渡さないでください。
+
+## 4. 書き込む
 
 ESP32 とパソコンを USB ケーブルでつなぎます。ボードの赤い LED がつきます。
 
@@ -31,7 +57,7 @@ scripts/run.sh flash
 
 **ボードに今入っているプログラムは、上書きされて消えます。** 最後に `flash: done` と出れば成功です。
 
-## 4. 試す
+## 5. 試す
 
 書き込みが終わると、自動で動き始めます。画面に、枠と次の 3 行が出れば成功です。
 
@@ -60,9 +86,26 @@ scripts/run.sh stop monitor     # 見るのをやめる
 ```
 kyou-board hello target=esp32 version=0.1.0
 kyou-board input: ready (uart, boot, button gpio21, button2 gpio19; led gpio32)
+kyou-board net: wifi connecting
 kyou-board i2c scan: 0x3c
 kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
+kyou-board net: wifi connected
+kyou-board net: got ip 192.168.x.x
+kyou-board time: synced 2026-12-13 21:57:33 JST
 ```
+
+### 時刻を確かめる
+
+Wi-Fi につながると、数秒で `kyou-board time: synced` の行が出ます。日時が今の日本の時刻と合っていれば成功です(`got ip` のあとの数字は、家の Wi-Fi で変わります)。
+Wi-Fi の名前とパスワードは、ログに出ません。
+
+| ログ | 意味と、すること |
+|---|---|
+| `kyou-board net: no wifi credentials` | `.env.local` に Wi-Fi の設定がない。「2. Wi-Fi を設定する」をしてから、ビルドと書き込みをやり直す |
+| `kyou-board net: wifi disconnected (reason 数字), retrying` が続く | Wi-Fi につながらない。名前とパスワード、2.4 GHz の Wi-Fi か、ルーターとの距離を確かめる |
+| `kyou-board time: not synced`(起動から 30 秒) | 時刻がまだ合っていない。Wi-Fi につながっていれば、そのあとで `synced` が出ることがある |
+
+電源を切ると時刻は消えます。電源を入れるたびに、Wi-Fi につないで合わせ直します。画面にはまだ時刻を出しません。
 
 ### ボタンを押してみる
 
