@@ -323,3 +323,12 @@
   - 決まったこと: 時刻の HAL は core、JST は固定の +9 時間。未同期を扱い、起動ごとに同期。Wi-Fi の認証情報はビルド時に `.env.local` から。秘密情報の検査を `check` に。`sim-test` はコンテナの中の SNTP サーバ。アプリの領域 2 MB のパーティション表(ネットワークを足すと 1 MB を超える見込み)。
   - 作業計画は `docs/results/phase07.md`: 1 時刻の HAL とホスト / 2 パーティション表 / 3 ファームウェアのネットワークと NTP、sim-test / 4 Wi-Fi と秘密情報 / 5(承認)実機 / 6 文書。
   - 次: Step 1(`p07/s1-time-hal`)と Step 2(`p07/s2-partitions`)を main から並べて出す。Step 3 は両方のマージ後。
+
+## 2026-12-13 時点(phase07 完了)
+
+- **phase07 完了**。詳細は `docs/results/phase07.md`。
+  - できたこと: 3 ターゲットで今の日時(JST)を得る。実機は Wi-Fi、QEMU は open_eth でつなぎ NTP で同期、ホストは PC の時計。時刻の HAL(`kyou::Clock`)と JST の変換は core。Wi-Fi の認証情報は `.env.local` からビルド時に渡し、`secret-scan` で確かめる(ADR-0024)。パーティション表でアプリの領域を 2 MB に(ADR-0023)。
+  - 確かめたこと: 実機で Wi-Fi につながり `kyou-board time: synced ... JST`(wurly200a の承認でエージェントが書き込み・確認、2026-12-13)。QEMU は `sim-test`(手元と CI)。[REQ-005](requirements/REQ-005.md)、[REQ-110](requirements/REQ-110.md) は verified。README の今できることを更新。
+  - 課題: 新しいものはなし。U-24 に、今日の日付を時刻の HAL から得ることを書き足した。
+  - 注意: 手元の `build/` と `.env.local` には Wi-Fi のパスワードが入る(git 管理外)。人に渡さない。
+  - 次: main から `p08/prompt` を切り、phase08(リマインダーの統合: 表示・通知・「済み」、[REQ-001](requirements/REQ-001.md)、[REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md)。U-24、U-7 も)の prompt を `docs/procedures/start-phase.md` で作る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
