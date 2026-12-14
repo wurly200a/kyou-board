@@ -116,6 +116,40 @@ TEST(Req001_Screen, DrawsTheView) {
     for (int x = 0; x < kWidth; x++) EXPECT_TRUE(a.lit(x, 14)) << x;
 }
 
+// REQ-002: 前の晩は 4 行目、当日の朝は「今日」の行を反転の帯にする(帯の上端の行は端から端まで点灯)
+TEST(Req002_Screen, NotificationBands) {
+    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto evening = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 20, 0), {}));
+    const auto morning = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 17, 6, 30), {}));
+    const auto plain = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 15, 0), {}));
+    for (int x = 0; x < kWidth; x++) {
+        EXPECT_TRUE(evening.lit(x, 48)) << x;
+        EXPECT_TRUE(evening.lit(x, kHeight - 1)) << x;
+        EXPECT_TRUE(morning.lit(x, 15)) << x;
+    }
+    EXPECT_FALSE(morning.lit(0, 48));
+    EXPECT_FALSE(evening.lit(0, 15));
+    EXPECT_FALSE(plain.lit(0, 48));
+    EXPECT_FALSE(plain.lit(0, 15));
+}
+
+// REQ-003: 「済み」にした日の行の右端に「済」
+TEST(Req003_Screen, DoneMarkAtTheRightEnd) {
+    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const kyou::reminder::DoneState done{std::chrono::year_month_day{std::chrono::year{2026} / 12 / 17}};
+    const auto before = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 20, 0), {}));
+    const auto after = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 20, 0), done));
+    auto lit_in = [](const auto& f, int x0, int y0, int x1, int y1) {
+        int n = 0;
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++) n += f.lit(x, y);
+        return n;
+    };
+    EXPECT_EQ(lit_in(before, kWidth - 12, 31, kWidth, 45), 0);  // 「明日」の行の右端
+    EXPECT_GT(lit_in(after, kWidth - 12, 31, kWidth, 45), 10);
+    EXPECT_EQ(lit_in(after, kWidth - 12, 16, kWidth, 30), 0);  // 「今日」の行には出ない
+}
+
 // REQ-001: 画面に出す文字列(ロジックが作る文と、画面の側の「今日」「明日」「なし」)の字が、すべてフォントにある
 TEST(Req001_Screen, EveryShownCharIsInTheFont) {
     const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
@@ -124,7 +158,16 @@ TEST(Req001_Screen, EveryShownCharIsInTheFont) {
                                                kyou::reminder::make_view(bad, jst_at(2026, 12, 16, 15, 0))};
     // 1 週間の毎日(すべての曜日・品目が出る)
     for (unsigned d = 14; d <= 20; d++) views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 15, 0)));
-    std::string all = "今日明日なし";
+    // 知らせと「済み」(phase08b): 1 週間の毎日の前の晩と当日の朝、それぞれ「済み」の前と後
+    for (unsigned d = 14; d <= 20; d++) {
+        const kyou::reminder::DoneState done{std::chrono::year_month_day{std::chrono::year{2026} / 12 / (d + 1)}};
+        const kyou::reminder::DoneState today{std::chrono::year_month_day{std::chrono::year{2026} / 12 / d}};
+        views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 20, 0), {}));
+        views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 20, 0), done));
+        views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 7, 0), {}));
+        views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 7, 0), today));
+    }
+    std::string all = "今日明日なし済";
     for (const auto& v : views) {
         all += v.header + v.message + v.note;
         for (const auto* day : {&v.today, &v.tomorrow})
