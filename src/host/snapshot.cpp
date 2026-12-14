@@ -53,7 +53,7 @@ int main(int argc, char** argv) {
         {"today-tomorrow", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 15, 0))); }},
         // 年末年始の休み: 今日・明日ともなし
         {"no-items", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 31, 12, 0))); }},
-        {"three-items", [&](kyou::ui::Ui& u) { u.show(make_view(three, jst(2026, 12, 14, 8, 0))); }},
+        {"three-items", [&](kyou::ui::Ui& u) { u.show(make_view(three, jst(2026, 12, 14, 12, 0))); }},  // 知らせのない時刻
         {"unsynced", [&](kyou::ui::Ui& u) { u.show(make_view(area, std::nullopt)); }},
         // 前の晩の知らせ(4 行目の帯)と、「済み」にしたあと(sim-test と同じ時刻)
         {"notify-evening", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 20, 0), {})); }},

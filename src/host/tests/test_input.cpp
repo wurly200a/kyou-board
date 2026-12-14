@@ -3,7 +3,6 @@
 #include <vector>
 
 #include "kyou/input.hpp"
-#include "kyou/led.hpp"
 
 using kyou::ButtonAction;
 using kyou::ButtonEvent;
@@ -63,11 +62,11 @@ TEST(Req003_UartCommand, DropsBytesBeyondTheMaximumLine) {
 }
 
 TEST(Req003_UartCommand, ParsesButtonCommands) {
-    EXPECT_EQ(kyou::parse_button_command("btn press"), ButtonAction::Press);
-    EXPECT_EQ(kyou::parse_button_command("  btn release\t"), ButtonAction::Release);
-    EXPECT_EQ(kyou::parse_button_command("btn"), std::nullopt);
-    EXPECT_EQ(kyou::parse_button_command("BTN PRESS"), std::nullopt);
-    EXPECT_EQ(kyou::parse_button_command("btn  press"), std::nullopt);
+    EXPECT_EQ(kyou::parse_uart_command("btn press")->action, ButtonAction::Press);
+    EXPECT_EQ(kyou::parse_uart_command("  btn release\t")->action, ButtonAction::Release);
+    EXPECT_EQ(kyou::parse_uart_command("btn"), std::nullopt);
+    EXPECT_EQ(kyou::parse_uart_command("BTN PRESS"), std::nullopt);
+    EXPECT_EQ(kyou::parse_uart_command("btn  press"), std::nullopt);
 }
 
 // phase08b: UART で 2 つのボタンを区別する("btn" = 1 つ目、"btn2" = 2 つ目)
@@ -112,23 +111,4 @@ TEST(Req114_InputMessage, SecondButtonHasItsOwnSource) {
               "kyou-board input: button press (button2)");
     EXPECT_NE(kyou::input_message({ButtonAction::Press, InputSource::Button2}),
               kyou::input_message({ButtonAction::Press, InputSource::Button}));
-}
-
-namespace {
-struct FakeLed : kyou::Led {
-    std::vector<bool> calls;
-    void set(bool on) override { calls.push_back(on); }
-};
-}  // namespace
-
-TEST(Req003_LedToggle, TogglesOnPressOnly) {
-    FakeLed led;
-    kyou::LedToggle toggle(led);
-    toggle.on_event({ButtonAction::Press, InputSource::Key});
-    toggle.on_event({ButtonAction::Release, InputSource::Key});
-    toggle.on_event({ButtonAction::Press, InputSource::Uart});
-    EXPECT_EQ(led.calls, (std::vector<bool>{true, false}));
-    EXPECT_FALSE(toggle.on());
-    EXPECT_EQ(kyou::led_message(true), "kyou-board led: on");
-    EXPECT_EQ(kyou::led_message(false), "kyou-board led: off");
 }

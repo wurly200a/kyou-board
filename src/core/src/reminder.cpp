@@ -90,7 +90,8 @@ Icon icon_from_name(std::string_view name) {
     return Icon::None;
 }
 
-View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> now) {
+// 表示の部分(今日・明日の品目、見出し、次の収集。phase08a)
+static View display_view(const collection::ParseResult& rules, std::optional<sys_seconds> now) {
     View v;
     if (!now) {
         v.header = kUnsyncedHeader;
@@ -115,7 +116,7 @@ View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> 
 }
 
 View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> now, const DoneState& done) {
-    View v = make_view(rules, now);
+    View v = display_view(rules, now);
     if (!now || !v.show_days) return v;
     const auto jst = to_jst(*now);
     v.today.done = done.date == jst.date;

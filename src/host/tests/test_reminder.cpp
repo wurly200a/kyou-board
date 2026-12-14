@@ -88,7 +88,7 @@ TEST(Req001_View, ManyItemsAndDefaults) {
         "item A びん・缶 icon=bottle\nitem B 古紙\nitem C 金属 icon=bulb\n"
         "A weekly mon\nB weekly mon\nC weekly mon\n");
     ASSERT_TRUE(r.ok());
-    const auto v = make_view(r, jst(2026, 12, 14, 8, 0));  // 月
+    const auto v = make_view(r, jst(2026, 12, 14, 12, 0));  // 月(知らせのない時刻)
     ASSERT_EQ(v.today.items.size(), 3u);
     EXPECT_EQ(v.today.items[0], (ItemView{"びん", Icon::Bottle}));
     EXPECT_EQ(v.today.items[1], (ItemView{"古紙", Icon::None}));

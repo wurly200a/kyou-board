@@ -4,6 +4,7 @@
 
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
 #include "freertos/task.h"
 #include "kyou/input.hpp"
 
@@ -12,11 +13,14 @@ namespace kyou::fw {
 namespace {
 
 constexpr uart_port_t kUart = UART_NUM_0;
+constexpr int kQueueLength = 8;
+QueueHandle_t g_queue = nullptr;
 
 // 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去と、出どころ)
 struct GpioButton {
     gpio_num_t gpio;
     InputSource source;
+    ButtonId id;
     Debouncer debouncer;
 
     void open() {
@@ -36,15 +40,15 @@ struct GpioButton {
 struct InputState {
     bool on_board = false;
     LineBuffer line;
-    GpioButton buttons[3] = {{kBootGpio, InputSource::Boot, Debouncer()},
-                             {kButtonGpio, InputSource::Button, Debouncer()},
-                             {kButton2Gpio, InputSource::Button2, Debouncer()}};
-    LedToggle* toggle = nullptr;
+    GpioButton buttons[3] = {{kBootGpio, InputSource::Boot, ButtonId::First, Debouncer()},
+                             {kButtonGpio, InputSource::Button, ButtonId::First, Debouncer()},
+                             {kButton2Gpio, InputSource::Button2, ButtonId::Second, Debouncer()}};
 };
 
-void dispatch(InputState& s, const ButtonEvent& event) {
+// ログに出してからキューに入れる。キューがいっぱいなら捨てる(ログに出す)
+void dispatch(const ButtonEvent& event) {
     std::puts(input_message(event).c_str());
-    s.toggle->on_event(event);
+    if (xQueueSend(g_queue, &event, 0) != pdTRUE) std::puts("kyou-board input: queue full, event dropped");
 }
 
 void input_task(void* arg) {
@@ -58,21 +62,19 @@ void input_task(void* arg) {
             for (int i = 0; i < n; i++) {
                 const auto line = s.line.push(static_cast<char>(buf[i]));
                 if (!line) continue;
-                if (const auto action = parse_button_command(*line))
-                    dispatch(s, {*action, InputSource::Uart});
+                if (const auto event = parse_uart_command(*line))
+                    dispatch(*event);
                 else
                     std::puts(unknown_command_message(*line).c_str());
             }
         }
         if (!s.on_board) continue;
         for (auto& b : s.buttons)
-            if (const auto action = b.debouncer.sample(b.pressed())) dispatch(s, {*action, b.source});
+            if (const auto action = b.debouncer.sample(b.pressed())) dispatch({*action, b.source, b.id});
     }
 }
 
 }  // namespace
-
-void LogLed::set(bool on) { std::puts(led_message(on).c_str()); }
 
 void GpioLed::open() {
     const gpio_config_t io{
@@ -86,32 +88,31 @@ void GpioLed::open() {
     ESP_ERROR_CHECK(gpio_set_level(kLedGpio, 0));
 }
 
-void GpioLed::set(bool on) {
-    gpio_set_level(kLedGpio, on ? 1 : 0);
-    LogLed::set(on);
-}
+void GpioLed::set(bool on) { gpio_set_level(kLedGpio, on ? 1 : 0); }
 
-void start_input(bool on_board) {
+Led& start_input(bool on_board) {
     static InputState state;
-    static LogLed log_led;
+    static NoLed no_led;
     static GpioLed gpio_led;
+    g_queue = xQueueCreate(kQueueLength, sizeof(ButtonEvent));
     state.on_board = on_board;
     // UART0 はログと同じポート。ドライバを入れても printf の出力はそのまま出る(phase05 Step 0 の調査 1)
     ESP_ERROR_CHECK(uart_driver_install(kUart, 256, 0, 0, nullptr, 0));
-    Led* led = &log_led;
+    Led* led = &no_led;
     if (on_board) {
         for (auto& b : state.buttons) b.open();
         gpio_led.open();
         led = &gpio_led;
     }
-    static LedToggle toggle(*led);
-    state.toggle = &toggle;
     xTaskCreate(input_task, "input", 3072, &state, 5, nullptr);
     if (on_board)
         std::printf("kyou-board input: ready (uart, boot, button gpio%d, button2 gpio%d; led gpio%d)\n", kButtonGpio,
                     kButton2Gpio, kLedGpio);
     else
         std::printf("kyou-board input: ready (uart)\n");
+    return *led;
 }
+
+bool next_event(ButtonEvent& event, TickType_t wait) { return xQueueReceive(g_queue, &event, wait) == pdTRUE; }
 
 }  // namespace kyou::fw

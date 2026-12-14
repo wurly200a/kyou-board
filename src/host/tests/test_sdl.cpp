@@ -3,9 +3,11 @@
 #include <SDL.h>
 
 #include <cstdlib>
+#include <string>
 #include <vector>
 
 #include "display_sdl.hpp"
+#include "kyou/input.hpp"
 #include "kyou/ui/ui.hpp"
 
 using kyou::host::SdlDisplay;
@@ -26,26 +28,30 @@ TEST(Req101_SdlWindow, ShowsTheFrameScaled) {
     EXPECT_EQ(sdl.pixel(118 * 4, 54 * 4), SdlDisplay::kDark);
 }
 
-static void push_space(Uint32 type, bool repeat = false) {
+static void push_key(Uint32 type, bool repeat = false, SDL_Keycode key = SDLK_SPACE) {
     SDL_Event e{};
     e.type = type;
-    e.key.keysym.sym = SDLK_SPACE;
+    e.key.keysym.sym = key;
     e.key.repeat = repeat ? 1 : 0;
     ASSERT_EQ(SDL_PushEvent(&e), 1) << SDL_GetError();
 }
 
-// REQ-003(入力の土台): ホストではキー入力で同じ操作ができる(Space の押下・解放がボタンのイベントになる)
-TEST(Req003_HostKey, SpaceBecomesButtonEvents) {
+// REQ-003: ホストではキー入力で同じ操作ができる(Space = 1 つ目、Backspace = 2 つ目のボタン。押下・解放がイベントになる)
+TEST(Req003_HostKey, SpaceAndBackspaceBecomeButtonEvents) {
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     SdlDisplay sdl;
     ASSERT_EQ(sdl.error(), "");
-    std::vector<kyou::ButtonAction> got;
-    sdl.on_button = [&got](kyou::ButtonAction a) { got.push_back(a); };
-    push_space(SDL_KEYDOWN);
-    push_space(SDL_KEYDOWN, true);  // キーの自動の繰り返しは無視する
-    push_space(SDL_KEYUP);
+    std::vector<std::string> got;
+    sdl.on_button = [&got](const kyou::ButtonEvent& e) { got.push_back(kyou::input_message(e)); };
+    push_key(SDL_KEYDOWN);
+    push_key(SDL_KEYDOWN, true);  // キーの自動の繰り返しは無視する
+    push_key(SDL_KEYUP);
+    push_key(SDL_KEYDOWN, false, SDLK_BACKSPACE);
+    push_key(SDL_KEYDOWN, false, SDLK_a);  // ほかのキーは無視する
     EXPECT_TRUE(sdl.pump());
-    EXPECT_EQ(got, (std::vector<kyou::ButtonAction>{kyou::ButtonAction::Press, kyou::ButtonAction::Release}));
+    EXPECT_EQ(got, (std::vector<std::string>{"kyou-board input: button press (key)",
+                                             "kyou-board input: button release (key)",
+                                             "kyou-board input: button2 press (key)"}));
 }
 
 TEST(Req003_HostKey, TitleShowsTheLed) {
