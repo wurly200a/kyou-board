@@ -17,6 +17,30 @@ constexpr const char* kUnsyncedMessage = "時刻を合わせています";
 constexpr const char* kUnsyncedNote = "Wi-Fi を確かめて";
 constexpr const char* kRulesErrorMessage = "ルールに誤り";
 constexpr const char* kNextPrefix = "次の";
+constexpr const char* kEveningPrefix = "明日 ";
+constexpr const char* kNameSeparator = "・";
+constexpr const char* kMorningNote = "ボタンで「済み」";
+constexpr const char* kDoneNote = "済み 取り消しは左";
+
+// 時間帯の境目(JST の時。phase08b Step 0 の決めること 2)
+constexpr int kEveningFrom = 20;
+constexpr int kMorningFrom = 6;
+constexpr int kMorningUntil = 9;
+
+// 「済み」・取り消しの対象の日。なければ nullopt(9:00〜20:00)
+std::optional<year_month_day> target_day(const JstDateTime& t) {
+    const int h = static_cast<int>(t.time.hours().count());
+    if (h >= kEveningFrom) return year_month_day{sys_days{t.date} + days{1}};
+    if (h < kMorningUntil) return t.date;
+    return std::nullopt;
+}
+
+std::string iso_date(year_month_day d) {
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%04d-%02u-%02u", static_cast<int>(d.year()), static_cast<unsigned>(d.month()),
+                  static_cast<unsigned>(d.day()));
+    return buf;
+}
 
 std::string month_day_weekday(year_month_day d) {
     char buf[32];
@@ -88,6 +112,57 @@ View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> 
     v.tomorrow = day_view(rules.schedule, year_month_day{sys_days{jst.date} + days{1}});
     v.note = next_note(rules.schedule, jst.date, v);
     return v;
+}
+
+View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> now, const DoneState& done) {
+    View v = make_view(rules, now);
+    if (!now || !v.show_days) return v;
+    const auto jst = to_jst(*now);
+    v.today.done = done.date == jst.date;
+    v.tomorrow.done = done.date == year_month_day{sys_days{jst.date} + days{1}};
+
+    const auto target = target_day(jst);
+    if (!target) return v;
+    const int h = static_cast<int>(jst.time.hours().count());
+    const bool evening = h >= kEveningFrom;
+    const DayView& day = evening ? v.tomorrow : v.today;
+    if (day.items.empty()) return v;
+    if (day.done) {
+        v.note = kDoneNote;  // 取り消せる間だけ出す
+        return v;
+    }
+    if (evening) {
+        v.notify = Notify::Evening;
+        std::string names;
+        for (const auto& item : day.items) names += (names.empty() ? "" : kNameSeparator) + item.name;
+        v.note = kEveningPrefix + names;
+    } else if (h >= kMorningFrom) {
+        v.notify = Notify::Morning;
+        v.note = kMorningNote;
+    }
+    if (v.notify != Notify::None) v.led = LedMode::Blink;
+    return v;
+}
+
+ButtonResult on_button(const collection::ParseResult& rules, std::optional<sys_seconds> now, Button button,
+                       DoneState& done) {
+    const std::string prefix = "kyou-board reminder: ";
+    const char* what = button == Button::Done ? "done" : "undo";
+    if (!now) return {false, prefix + what + " ignored (time not synced)"};
+    if (!rules.ok()) return {false, prefix + what + " ignored (rules have errors)"};
+    const auto target = target_day(to_jst(*now));
+    if (!target) return {false, prefix + what + " ignored (outside the hours)"};
+    const std::string date = iso_date(*target);
+    if (collection::items_on(rules.schedule, *target).empty())
+        return {false, prefix + what + " ignored (no collection on " + date + ")"};
+    if (button == Button::Done) {
+        if (done.date == *target) return {false, prefix + "already done " + date};
+        done.date = *target;
+        return {true, prefix + "done " + date};
+    }
+    if (done.date != *target) return {false, prefix + "nothing to undo on " + date};
+    done.date.reset();
+    return {true, prefix + "undo " + date};
 }
 
 }  // namespace kyou::reminder

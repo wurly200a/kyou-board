@@ -54,6 +54,7 @@ add_executable(host_tests
   tests/test_collection_parse.cpp
   tests/test_font.cpp
   tests/test_reminder.cpp
+  tests/test_reminder_notify.cpp
   tests/test_hello.cpp
   tests/test_input.cpp
   tests/test_ui.cpp

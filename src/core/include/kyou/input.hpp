@@ -12,9 +12,14 @@ enum class ButtonAction { Press, Release };
 // Button = 外付けの 1 個目(SW1)、Button2 = 外付けの 2 個目(SW2。REQ-114)
 enum class InputSource { Key, Uart, Boot, Button, Button2 };
 
+// どのボタンか(phase08b Step 0 の決めること 3)。出どころとは別に持つ(UART とホストのキーでも 2 つを区別する)
+//   First = SW1・BOOT・ホストの Space・UART の "btn"、Second = SW2・ホストの Backspace・UART の "btn2"
+enum class ButtonId { First, Second };
+
 struct ButtonEvent {
     ButtonAction action;
     InputSource source;
+    ButtonId id = ButtonId::First;
 };
 
 // GPIO の読み値のチャタリングを除く。kSamplePeriodMs ごとに読み値を渡し、
@@ -49,8 +54,12 @@ private:
 // UART のコマンドの 1 行を解釈する: "btn press" / "btn release"(前後の空白は無視)。それ以外は nullopt
 std::optional<ButtonAction> parse_button_command(std::string_view line);
 
+// UART のコマンドの 1 行を、出どころ Uart のイベントにする: "btn press" / "btn release" / "btn2 press" / "btn2 release"
+// (前後の空白は無視)。それ以外は nullopt(phase08b)
+std::optional<ButtonEvent> parse_uart_command(std::string_view line);
+
 // ログの行(3 ターゲットで同じ形。sim-test はこの文字列で判定する。phase05a Step 0 の決めること 2)
-//   "kyou-board input: button press (uart)"
+//   "kyou-board input: button press (uart)"。2 つ目のボタンは "kyou-board input: button2 press (uart)"
 std::string input_message(const ButtonEvent& event);
 //   "kyou-board uart: unknown command 'xyz'"
 std::string unknown_command_message(std::string_view line);
