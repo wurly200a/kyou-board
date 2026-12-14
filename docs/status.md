@@ -365,3 +365,9 @@
   - できたこと: 今日・明日の品目を日本語(漢字 2 文字 + アイコン)で OLED に出す。日付が変わると描き直し、時刻が合うまでは「時刻を合わせています」。フォントは PixelMplus 12 の 1bit(ADR-0025)、ルールは表示名・アイコン付きでビルド時に埋め込み(ADR-0026)。ホスト・QEMU・実機で同じ画面。
   - 確かめたこと: wurly200a が実機の OLED で画面・字・アイコンを確認(写真 `docs/hw/photos/2026-12-13-01-reminder-screen.jpg`)。`sim-test` は固定の時刻(2026-12-16 15:00 JST)で画面を照合。[REQ-001](requirements/REQ-001.md) は verified。U-24 をクローズ。
   - 次: main から `p08b/prompt` を切り、phase08b(通知と「済み」: 前の晩 20:00〜24:00・朝 6:00〜9:00 の LED の点滅と反転の帯、SW1 = 済み・SW2 = 取り消し、通知の設計書の章(U-7)、マニュアル `docs/manual/README.md`、README の先頭、[REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))の prompt を `docs/procedures/start-phase.md` で作る。親の Step 0(`docs/results/phase08.md`)で形は決まっている。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23。
+
+## 2026-12-14 時点(phase08b 開始)
+
+- **phase08b 開始**(phase08a の close #158 を wurly200a がマージしたあと、wurly200a の依頼「次のフェーズに進んでください」、会話、2026-12-14)。prompt は `docs/prompts/phase08b.md`(親は `docs/prompts/phase08.md`)。
+  - 目的: 前の晩 20:00〜24:00・当日の朝 6:00〜9:00 に LED(点滅)と画面(反転の帯)で知らせ、SW1 で「済み」、SW2 で取り消し。3 ターゲットで同じ動きにし、通知の章(U-7)・マニュアル `docs/manual/README.md`・README の先頭を更新して phase08 を閉じる([REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))。取り込む `proposed` の REQ はなし。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p08b/s0-<slug>` を切って Step 0(`View` に通知・「済み」を足す形、時間帯の境目、イベントのキューと LED の点滅、SW2 の入力、`sim-test` で確かめること、通知の章の置き場所、マニュアルの目次)。
