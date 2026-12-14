@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻)で時刻が同期し、仮想パネルのリマインダーの画面がコミット済みのスナップショットと一致し、UART から送ったボタンの押下で LED のログが出れば成功。REQ-102、REQ-111、REQ-005、REQ-001)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn press" で済み → "btn2 press" で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出れば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -9,12 +9,13 @@ out=captures/sim-test
 
 qemu_prepare || exit 1
 # 比べる相手: コミット済みのスナップショット(今のソースと同じかは snapshot-check が確かめる。ADR-0015)
-# リマインダーの画面は、SNTP サーバが返す固定の時刻(SIM_TEST_TIME = 2026-12-16 15:00 JST)で描いたもの(phase08a)
-expect_png=docs/images/screens/today-tomorrow.png
-mkdir -p "$out" && rm -f "$out"/screen.*
-input_send="btn press"
-input_expect=("kyou-board input: button press (uart)" "kyou-board led: on")
-echo "expect: \"$KYOU_HELLO_EXPECT\", \"$KYOU_DISPLAY_EXPECT\", \"$KYOU_NET_EXPECT\", \"$KYOU_TIME_EXPECT...\" (fixed: $SIM_TEST_TIME), then the screen = $expect_png, then after \"$input_send\": ${input_expect[*]} (timeout ${timeout_s}s)"
+# SNTP サーバが返す固定の時刻(SIM_TEST_TIME = 2026-12-16 20:00 JST)で描いたもの(phase08a・08b)。
+# 見出しの時刻は分までなので、同期から 60 秒のうちに終える(phase08b Step 0 の決めること 5)
+notify_png=docs/images/screens/notify-evening.png
+done_png=docs/images/screens/done-evening.png
+mkdir -p "$out" && rm -f "$out"/screen*.p*m "$out"/screen*.png
+echo "expect: \"$KYOU_HELLO_EXPECT\", \"$KYOU_DISPLAY_EXPECT\", \"$KYOU_NET_EXPECT\", \"$KYOU_TIME_EXPECT...\" (fixed: $SIM_TEST_TIME),"
+echo "  then screen = $notify_png + led blink; \"btn press\" -> done, screen = $done_png + led off; \"btn2 press\" -> undo, screen = $notify_png + led blink (timeout ${timeout_s}s each)"
 echo "--- qemu output"
 BUILDER_DOCKER_OPTS="$QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "
 $SNTP_SERVER_RUN_FIXED
@@ -24,44 +25,49 @@ fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
 $QEMU_RUN -monitor unix:\$mon,server,nowait <\$fifo >\"\$log\" 2>&1 &
 pid=\$!
 exec 3>\$fifo
-wait_for() { # wait_for <文字列>: ログに出るまで待つ
+wait_for() { # wait_for <文字列> [回数]: ログにその回数(既定 1)出るまで待つ
   for i in \$(seq 1 $timeout_s); do
-    grep -qF \"\$1\" \"\$log\" && return 0
+    [ \"\$(grep -cF \"\$1\" \"\$log\")\" -ge \"\${2:-1}\" ] && return 0
     kill -0 \$pid 2>/dev/null || return 1
     sleep 1
   done
   return 1
 }
+# screen_is <名前> <スナップショット>: 画面を取り、スナップショットと一致するまで取り直す(最大 $dump_tries 回)。
+# 画面を出し終えたあとでも、CI では screendump が真っ黒のことがある(約 2 割。phase03 close の #41 ほか)。
+# 250 ms ごとに描き直すので、ボタンのあとの画面も 1 秒おきの取り直しで追いつく
+tries=''
+screen_is() {
+  for try in \$(seq 1 $dump_tries); do
+    rm -f $out/\$1.ppm
+    python3 -I -c \"import socket,sys; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(b'screendump ' + sys.argv[2].encode() + b'\\n')\" \$mon \$PWD/$out/\$1.ppm
+    for i in \$(seq 1 10); do [ -s $out/\$1.ppm ] && break; sleep 1; done
+    if [ -s $out/\$1.ppm ] && python3 -I scripts/lib/screen_compare.py $out/\$1.ppm \$2 $out/\$1.png > \$log.cmp.\$1; then
+      tries=\"\$tries \$1:\$try\"; return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+send() { printf '%s\\n' \"\$1\" >&3; }
 rc=1; step=hello
 if wait_for '$KYOU_HELLO_EXPECT'; then
   step=display
   if wait_for '$KYOU_DISPLAY_EXPECT' && { step=time; wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT'; }; then
-    step=screen
-    # 同期のあと、画面は「時刻を合わせています」からリマインダーの画面に変わる(250 ms ごとに描き直す。phase08a)
-    # 画面を出し終えた行のあとでも、CI では screendump が真っ黒のことがある(約 2 割。phase03 close の #41 ほか)。
-    # 1 秒おきに取り直し、スナップショットと一致したら成功(最大 $dump_tries 回)。何回目で一致したかを出す
-    for try in \$(seq 1 $dump_tries); do
-      rm -f $out/screen.ppm
-      python3 -I -c \"import socket,sys; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(b'screendump ' + sys.argv[2].encode() + b'\\n')\" \$mon \$PWD/$out/screen.ppm
-      for i in \$(seq 1 10); do [ -s $out/screen.ppm ] && break; sleep 1; done
-      if [ -s $out/screen.ppm ] && python3 -I scripts/lib/screen_compare.py $out/screen.ppm $expect_png $out/screen.png > \$log.cmp; then
-        rc=0; break
-      fi
-      sleep 1
-    done
-    if [ \$rc -eq 0 ]; then
-      rc=1; step=input
-      printf '%s\\n' '$input_send' >&3
-      wait_for '${input_expect[0]}' && wait_for '${input_expect[1]}' && rc=0
-    fi
+    # 同期のあと、画面は「時刻を合わせています」から前の晩の知らせに変わり、LED が点滅を始める
+    step=notify; screen_is 1-notify $notify_png && wait_for 'kyou-board led: blink' 1 &&
+    { step=done; send 'btn press'; wait_for 'kyou-board input: button press (uart)' && wait_for 'kyou-board reminder: done 2026-12-17' &&
+      wait_for 'kyou-board led: off' 1 && screen_is 2-done $done_png; } &&
+    { step=undo; send 'btn2 press'; wait_for 'kyou-board input: button2 press (uart)' && wait_for 'kyou-board reminder: undo 2026-12-17' &&
+      wait_for 'kyou-board led: blink' 2 && screen_is 3-undo $notify_png; } && rc=0
   fi
 fi
 kill \$pid 2>/dev/null; wait \$pid 2>/dev/null
 exec 3>&-; rm -f \$fifo
 cat \"\$log\"
 echo '---'
-[ -f \$log.cmp ] && cat \$log.cmp
+cat \$log.cmp.* 2>/dev/null
 cat /tmp/kyou-sntp-server.log
 if [ \$rc -ne 0 ]; then echo \"sim-test: FAIL (\$step)\"; exit 1; fi
-echo \"sim-test: PASS (time synced over open_eth; reminder screen matched on screendump \$try of $dump_tries; button press from uart lit the led)\"
+echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led)\"
 "

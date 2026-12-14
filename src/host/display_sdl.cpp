@@ -56,9 +56,12 @@ bool SdlDisplay::pump() {
     while (SDL_PollEvent(&e)) {
         if (e.type == SDL_QUIT) return false;
         if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) return false;
-        if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && e.key.keysym.sym == SDLK_SPACE && !e.key.repeat &&
-            on_button)
-            on_button(e.type == SDL_KEYDOWN ? ButtonAction::Press : ButtonAction::Release);
+        if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && !e.key.repeat && on_button) {
+            const auto key = e.key.keysym.sym;
+            const ButtonAction action = e.type == SDL_KEYDOWN ? ButtonAction::Press : ButtonAction::Release;
+            if (key == SDLK_SPACE) on_button({action, InputSource::Key, ButtonId::First});
+            if (key == SDLK_BACKSPACE) on_button({action, InputSource::Key, ButtonId::Second});
+        }
         // 隠れたあとなどの再描画
         if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_EXPOSED && impl_->renderer) {
             SDL_RenderClear(impl_->renderer);
@@ -76,8 +79,6 @@ void SdlDisplay::set_title(const std::string& title) {
 std::string SdlDisplay::title() const { return impl_->window ? SDL_GetWindowTitle(impl_->window) : ""; }
 
 void TitleLed::set(bool on) {
-    std::puts(led_message(on).c_str());
-    std::fflush(stdout);
     display_.set_title(on ? "kyou-board (LED on)" : "kyou-board (LED off)");
 }
 

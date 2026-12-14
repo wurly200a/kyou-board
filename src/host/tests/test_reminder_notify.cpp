@@ -60,7 +60,8 @@ TEST(Req002_Notify, Boundaries) {
     EXPECT_EQ(notify_at(jst(2026, 12, 17, 9, 0, 0)), Notify::None);
     // 知らせのない時刻は、4 行目も LED も 08a のまま
     const auto v = make_view(area(), jst(2026, 12, 16, 15, 0), {});
-    EXPECT_EQ(v, make_view(area(), jst(2026, 12, 16, 15, 0)));
+    EXPECT_EQ(v.notify, Notify::None);
+    EXPECT_EQ(v.note, "次の可燃 12/18(金)");
     EXPECT_EQ(v.led, LedMode::Off);
 }
 
@@ -78,14 +79,6 @@ TEST(Req002_Notify, NothingWhenUnsyncedOrRulesError) {
     EXPECT_EQ(v.note, "Wi-Fi を確かめて");
     const auto bad = kyou::collection::parse_schedule("item K 可燃ごみ\nK weekly tueday\n");
     EXPECT_EQ(make_view(bad, jst(2026, 12, 14, 20, 0), {}).notify, Notify::None);
-}
-
-// 08a の表示だけの形(各ターゲットが Step 3 まで使う)は知らせない
-TEST(Req002_Notify, DisplayOnlyFormHasNoNotification) {
-    const auto v = make_view(area(), jst(2026, 12, 16, 20, 0));
-    EXPECT_EQ(v.notify, Notify::None);
-    EXPECT_EQ(v.led, LedMode::Off);
-    EXPECT_EQ(v.note, "次の可燃 12/18(金)");
 }
 
 // REQ-003: 前の晩に「済み」にすると、その晩の知らせが止まり、翌朝も知らせない(「済み」は収集日に付ける)

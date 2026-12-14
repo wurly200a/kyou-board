@@ -1,5 +1,5 @@
 // ホストの実行ファイル: 起動ログの 1 行と時刻(JST)を出し、SDL のウィンドウにリマインダーの画面(今日・明日の品目。REQ-001)を出す(REQ-101)。
-// Space がボタン(押すたびに LED の代わりのタイトルとログが変わる。phase05a)
+// Space = 済み、Backspace = 取り消し。前の晩・当日の朝の知らせの間は、LED の代わりにタイトルが点滅する(REQ-002、REQ-003。phase08b)
 //   kyou-host [--seconds N]   N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
 // 画面のない環境(DISPLAY なし、CI など)ではウィンドウを開かずに終わる
 #include <SDL.h>
@@ -10,11 +10,11 @@
 
 #include "clock_system.hpp"
 #include "display_sdl.hpp"
+#include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
 #include "kyou/hello.hpp"
 #include "kyou/input.hpp"
-#include "kyou/led.hpp"
 #include "kyou/reminder.hpp"
 #include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
@@ -47,27 +47,28 @@ int main(int argc, char** argv) {
         return 0;
     }
     kyou::ui::Ui ui(sdl);
-    kyou::reminder::View shown;
-    bool first = true;
-    // 250 ms ごとに画面の中身を作り、変わったときだけ描く(phase08a Step 0 の決めること 2)
-    auto update = [&] {
-        const auto view = kyou::reminder::make_view(rules, clock.now());
-        if (!first && view == shown) return;
-        ui.show(view);
-        ui.refresh();
-        shown = view;
-        first = false;
-    };
-    update();
     kyou::host::TitleLed led(sdl);
-    kyou::LedToggle toggle(led);
-    sdl.on_button = [&toggle](kyou::ButtonAction action) {
-        const kyou::ButtonEvent event{action, kyou::InputSource::Key};
-        std::puts(kyou::input_message(event).c_str());
+    led.set(false);
+    kyou::reminder::App app(rules, led);
+    // 250 ms ごとに画面の中身を作り、変わったときだけ描く。LED のモードが変わったらログに 1 行(phase08a・08b)
+    auto update = [&](bool advance) {
+        const auto u = app.update(clock.now(), advance);
+        if (u.redraw) {
+            ui.show(*u.redraw);
+            ui.refresh();
+        }
+        if (!u.log.empty()) std::puts(u.log.c_str());
         std::fflush(stdout);
-        toggle.on_event(event);
     };
-    std::printf("kyou-host: window open (SDL video driver: %s; Space = button; close it or press Esc to quit)\n", driver);
+    update(true);
+    sdl.on_button = [&](const kyou::ButtonEvent& event) {
+        std::puts(kyou::input_message(event).c_str());
+        if (const auto log = app.on_event(event, clock.now()); !log.empty()) std::puts(log.c_str());
+        update(false);  // 押したらすぐ描き直す
+    };
+    std::printf(
+        "kyou-host: window open (SDL video driver: %s; Space = done, Backspace = undo; close it or press Esc to quit)\n",
+        driver);
     std::fflush(stdout);
 
     const Uint32 start = SDL_GetTicks();
@@ -75,8 +76,8 @@ int main(int argc, char** argv) {
     while (sdl.pump()) {
         const Uint32 t = SDL_GetTicks();
         if (seconds > 0 && t - start >= Uint32(seconds) * 1000) break;
-        if (t - last_update >= 250) {
-            update();
+        if (t - last_update >= kyou::reminder::App::kTickMs) {
+            update(true);
             last_update = t;
         }
         SDL_Delay(16);

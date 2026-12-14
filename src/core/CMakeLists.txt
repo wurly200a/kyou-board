@@ -2,12 +2,12 @@
 #   - ESP-IDF からはコンポーネントとして(src/firmware/ の EXTRA_COMPONENT_DIRS)
 #   - ホストからは普通の CMake ライブラリとして(src/host/ の add_subdirectory)
 set(KYOU_CORE_SRCS
+  src/app.cpp
   src/clock.cpp
   src/collection.cpp
   src/collection_parse.cpp
   src/hello.cpp
   src/input.cpp
-  src/led.cpp
   src/reminder.cpp
 )
 

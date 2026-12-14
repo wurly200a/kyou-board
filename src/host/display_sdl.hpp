@@ -28,9 +28,10 @@ public:
     void present(const ui::Frame& frame) override;
 
     // ウィンドウのイベントを処理する。閉じられたら false。
-    // Space の押下・解放はボタンのイベントとして on_button に渡す(キーの自動の繰り返しは無視。phase05a)
+    // Space(1 つ目のボタン)と Backspace(2 つ目のボタン。phase08b)の押下・解放を、ボタンのイベント
+    // (出どころ Key)として on_button に渡す(キーの自動の繰り返しは無視。phase05a)
     bool pump();
-    std::function<void(ButtonAction)> on_button;
+    std::function<void(const ButtonEvent&)> on_button;
 
     void set_title(const std::string& title);
     std::string title() const;
@@ -47,7 +48,7 @@ private:
     std::string error_;
 };
 
-// ホストの LED の代わり: ログに 1 行出し、ウィンドウのタイトルに状態を出す(phase05a)
+// ホストの LED の代わり: ウィンドウのタイトルに状態を出す(phase05a。ログはアプリがモードの変化だけ出す。phase08b)
 class TitleLed : public Led {
 public:
     explicit TitleLed(SdlDisplay& display) : display_(display) {}

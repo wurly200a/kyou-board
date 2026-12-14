@@ -1,6 +1,8 @@
 #pragma once
 
 #include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "kyou/input.hpp"
 #include "kyou/led.hpp"
 
 namespace kyou::fw {
@@ -11,24 +13,28 @@ constexpr gpio_num_t kButtonGpio = GPIO_NUM_21;   // 外付けのタクトスイ
 constexpr gpio_num_t kButton2Gpio = GPIO_NUM_19;  // 外付けのタクトスイッチ SW2(同上。REQ-114)
 constexpr gpio_num_t kLedGpio = GPIO_NUM_32;      // 外付けの LED(470 Ω を通して GND へ。High で点灯)
 
-// LED の代わり: ログに 1 行出す(QEMU。phase05a)
-class LogLed : public Led {
+// LED の代わり(QEMU): 何もしない。モードの変化のログはアプリが出す(実機と同じ行。phase08b)
+class NoLed : public Led {
 public:
-    void set(bool on) override;
+    void set(bool) override {}
 };
 
-// 外付けの LED(実機)。GPIO を動かし、ログの行も出す(実機のモニタと QEMU で同じ行を見られる。phase05b Step 0 の決めること 4)
-class GpioLed : public LogLed {
+// 外付けの LED(実機)
+class GpioLed : public Led {
 public:
     void open();
     void set(bool on) override;
 };
 
 // 入力のタスクを始める(phase05a Step 0 の決めること 3)。10 ms ごとに:
-//   - UART0 の受信を待たずに読み、行にまとめて "btn press" / "btn release" をボタンのイベントにする(ADR-0005)
+//   - UART0 の受信を待たずに読み、行にまとめて "btn press" / "btn2 press" などをボタンのイベントにする(ADR-0005)
 //   - on_board なら BOOT ボタンと外付けのボタン 2 個を読み、それぞれチャタリングを除いてボタンのイベントにする。
-//     QEMU では GPIO を読まない・動かさない(LED はログだけ)
-// イベントはログに 1 行出し、押下のたびに LED を反転する
-void start_input(bool on_board);
+//     QEMU では GPIO を読まない・動かさない
+// イベントはログに 1 行出し、キューでアプリのループ(app_main)に渡す(phase08b Step 0 の決めること 4)。
+// 返すのは LED(実機は GPIO、QEMU は NoLed)。LED に触るのはアプリのループだけ
+Led& start_input(bool on_board);
+
+// キューからイベントを 1 つ取る。wait の間に来なければ false
+bool next_event(ButtonEvent& event, TickType_t wait);
 
 }  // namespace kyou::fw

@@ -51,9 +51,6 @@ private:
     std::string line_;
 };
 
-// UART のコマンドの 1 行を解釈する: "btn press" / "btn release"(前後の空白は無視)。それ以外は nullopt
-std::optional<ButtonAction> parse_button_command(std::string_view line);
-
 // UART のコマンドの 1 行を、出どころ Uart のイベントにする: "btn press" / "btn release" / "btn2 press" / "btn2 release"
 // (前後の空白は無視)。それ以外は nullopt(phase08b)
 std::optional<ButtonEvent> parse_uart_command(std::string_view line);

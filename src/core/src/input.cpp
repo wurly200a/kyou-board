@@ -32,13 +32,6 @@ static std::string_view trim(std::string_view s) {
     return s.substr(first, last - first + 1);
 }
 
-std::optional<ButtonAction> parse_button_command(std::string_view line) {
-    const std::string_view cmd = trim(line);
-    if (cmd == "btn press") return ButtonAction::Press;
-    if (cmd == "btn release") return ButtonAction::Release;
-    return std::nullopt;
-}
-
 std::optional<ButtonEvent> parse_uart_command(std::string_view line) {
     const std::string_view cmd = trim(line);
     for (const auto& [text, id] : {std::pair{std::string_view("btn "), ButtonId::First},

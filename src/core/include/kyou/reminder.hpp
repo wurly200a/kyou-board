@@ -60,9 +60,7 @@ struct DoneState {
 
 // rules: 埋め込んだルールを読んだ結果。誤りがあれば品目を出さない。未同期・ルールの誤りのときは知らせない
 View make_view(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
-               const DoneState& done);
-// 08a の表示だけ(知らせ・「済」なし)。phase08b Step 3 で各ターゲットを上の形に移したら消す
-View make_view(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now);
+               const DoneState& done = {});
 
 // ボタンの意味(どの物理ボタンをどれにするかは各ターゲットのループで決める)
 enum class Button { Done, Undo };

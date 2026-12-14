@@ -5,6 +5,7 @@
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "input.hpp"
+#include "kyou/app.hpp"
 #include "net.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -31,7 +32,7 @@ extern "C" void app_main(void) {
     const bool on_qemu = qemu.open();
     esp_log_level_set("lcd_qemu.rgb", ESP_LOG_INFO);
     // 入力: UART のコマンドは両方、BOOT と外付けのボタン・LED は実機だけ(QEMU では GPIO に触らない。phase05a、05b)
-    kyou::fw::start_input(!on_qemu);
+    kyou::Led& led = kyou::fw::start_input(!on_qemu);
     // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi と外の NTP
     kyou::fw::start_network_and_time(on_qemu);
     if (on_qemu) {
@@ -43,23 +44,38 @@ extern "C" void app_main(void) {
         std::printf("kyou-board display: oled ssd1306 i2c 0x%02x (scl=%d sda=%d)\n", oled.address(),
                     kyou::fw::OledDisplay::kSclGpio, kyou::fw::OledDisplay::kSdaGpio);
     } else {
+        // 画面がなくても、ボタンと LED の知らせは動かす
         std::printf("kyou-board display: none\n");
-        return;
     }
-    static kyou::ui::Ui ui(*sink);
-    // アプリのループ(phase08a Step 0 の決めること 2): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
-    // LVGL はこのタスク(app_main)だけから触る
-    kyou::reminder::View shown;
-    bool first = true;
-    TickType_t last = xTaskGetTickCount();
-    for (;;) {
-        const auto view = kyou::reminder::make_view(rules, kyou::fw::clock().now());
-        if (first || !(view == shown)) {
-            ui.show(view);
-            ui.refresh();
-            shown = view;
-            first = false;
+    static kyou::ui::Ui* ui = nullptr;
+    if (sink) {
+        static kyou::ui::Ui sink_ui(*sink);
+        ui = &sink_ui;
+    }
+    // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
+    // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
+    static kyou::reminder::App reminder(rules, led);
+    auto update = [](bool advance) {
+        const auto u = reminder.update(kyou::fw::clock().now(), advance);
+        if (u.redraw && ui) {
+            ui->show(*u.redraw);
+            ui->refresh();
         }
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(250));
+        if (!u.log.empty()) std::printf("%s\n", u.log.c_str());
+    };
+    const TickType_t period = pdMS_TO_TICKS(kyou::reminder::App::kTickMs);
+    TickType_t next = xTaskGetTickCount();
+    for (;;) {
+        const TickType_t now = xTaskGetTickCount();
+        const TickType_t wait = static_cast<int32_t>(next - now) > 0 ? next - now : 0;
+        kyou::ButtonEvent event;
+        if (kyou::fw::next_event(event, wait)) {
+            const auto log = reminder.on_event(event, kyou::fw::clock().now());
+            if (!log.empty()) std::printf("%s\n", log.c_str());
+            update(false);
+            continue;
+        }
+        update(true);
+        next += period;
     }
 }
