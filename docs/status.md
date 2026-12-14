@@ -371,3 +371,10 @@
 - **phase08b 開始**(phase08a の close #158 を wurly200a がマージしたあと、wurly200a の依頼「次のフェーズに進んでください」、会話、2026-12-14)。prompt は `docs/prompts/phase08b.md`(親は `docs/prompts/phase08.md`)。
   - 目的: 前の晩 20:00〜24:00・当日の朝 6:00〜9:00 に LED(点滅)と画面(反転の帯)で知らせ、SW1 で「済み」、SW2 で取り消し。3 ターゲットで同じ動きにし、通知の章(U-7)・マニュアル `docs/manual/README.md`・README の先頭を更新して phase08 を閉じる([REQ-002](requirements/REQ-002.md)、[REQ-003](requirements/REQ-003.md))。取り込む `proposed` の REQ はなし。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p08b/s0-<slug>` を切って Step 0(`View` に通知・「済み」を足す形、時間帯の境目、イベントのキューと LED の点滅、SW2 の入力、`sim-test` で確かめること、通知の章の置き場所、マニュアルの目次)。
+
+## 2026-12-15 時点(phase08b Step 0 承認)
+
+- **phase08b Step 0 承認**(wurly200a の回答、#160 のコメント。wurly200a が #160 をマージ、2026-12-15)。`docs/prompts/phase08b.md` の Addendum。
+  - 決まったこと: 「済み」は収集日に付ける(前の晩に済みにすると翌朝も知らせない)。時間帯は 20:00〜24:00 = 翌日、0:00〜9:00 = 当日(知らせるのは 20〜24 時と 6〜9 時)。`ButtonId`(First = 済み、Second = 取り消し)、UART の `btn2 press`、ホストの Backspace。LED は 0.5 秒点灯・0.5 秒消灯、ログはモードの変化だけ。`sim-test` は 2026-12-16 20:00 JST で通知 → 済み → 取り消し。通知の設計書は 05 章の節(U-7)。
+  - 作業計画は `docs/results/phase08b.md`: 1 ロジック / 2 画面とフォント / 3 3 ターゲットと sim-test / 4(承認)実機 / 5 文書・マニュアル・README。
+  - 次: Step 1(`p08b/s1-logic`)。2 以降は前の PR のマージ後に main から切る。

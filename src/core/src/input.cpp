@@ -39,6 +39,18 @@ std::optional<ButtonAction> parse_button_command(std::string_view line) {
     return std::nullopt;
 }
 
+std::optional<ButtonEvent> parse_uart_command(std::string_view line) {
+    const std::string_view cmd = trim(line);
+    for (const auto& [text, id] : {std::pair{std::string_view("btn "), ButtonId::First},
+                                   std::pair{std::string_view("btn2 "), ButtonId::Second}}) {
+        if (!cmd.starts_with(text)) continue;
+        const std::string_view rest = cmd.substr(text.size());
+        if (rest == "press") return ButtonEvent{ButtonAction::Press, InputSource::Uart, id};
+        if (rest == "release") return ButtonEvent{ButtonAction::Release, InputSource::Uart, id};
+    }
+    return std::nullopt;
+}
+
 static const char* source_name(InputSource s) {
     switch (s) {
         case InputSource::Key: return "key";
@@ -51,7 +63,7 @@ static const char* source_name(InputSource s) {
 }
 
 std::string input_message(const ButtonEvent& event) {
-    return std::string("kyou-board input: button ") + (event.action == ButtonAction::Press ? "press" : "release") +
+    return std::string("kyou-board input: ") + (event.id == ButtonId::Second ? "button2 " : "button ") + (event.action == ButtonAction::Press ? "press" : "release") +
            " (" + source_name(event.source) + ")";
 }
 

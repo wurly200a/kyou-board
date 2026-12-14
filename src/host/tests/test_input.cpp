@@ -70,6 +70,34 @@ TEST(Req003_UartCommand, ParsesButtonCommands) {
     EXPECT_EQ(kyou::parse_button_command("btn  press"), std::nullopt);
 }
 
+// phase08b: UART で 2 つのボタンを区別する("btn" = 1 つ目、"btn2" = 2 つ目)
+TEST(Req003_UartCommand, ParsesBothButtons) {
+    using kyou::ButtonId;
+    const auto first = kyou::parse_uart_command(" btn press ");
+    ASSERT_TRUE(first);
+    EXPECT_EQ(first->action, ButtonAction::Press);
+    EXPECT_EQ(first->source, InputSource::Uart);
+    EXPECT_EQ(first->id, ButtonId::First);
+    const auto second = kyou::parse_uart_command("btn2 release");
+    ASSERT_TRUE(second);
+    EXPECT_EQ(second->action, ButtonAction::Release);
+    EXPECT_EQ(second->id, ButtonId::Second);
+    EXPECT_EQ(kyou::parse_uart_command("btn2"), std::nullopt);
+    EXPECT_EQ(kyou::parse_uart_command("btn3 press"), std::nullopt);
+    EXPECT_EQ(kyou::parse_uart_command("btn2  press"), std::nullopt);
+    EXPECT_EQ(kyou::parse_uart_command("btnpress"), std::nullopt);
+}
+
+TEST(Req003_InputMessage, SecondButtonIsNamedButton2) {
+    using kyou::ButtonId;
+    EXPECT_EQ(kyou::input_message({ButtonAction::Press, InputSource::Uart, ButtonId::Second}),
+              "kyou-board input: button2 press (uart)");
+    EXPECT_EQ(kyou::input_message({ButtonAction::Release, InputSource::Key, ButtonId::Second}),
+              "kyou-board input: button2 release (key)");
+    EXPECT_EQ(kyou::input_message({ButtonAction::Press, InputSource::Button2, ButtonId::Second}),
+              "kyou-board input: button2 press (button2)");
+}
+
 TEST(Req003_InputMessage, SameFormatForEverySource) {
     EXPECT_EQ(kyou::input_message({ButtonAction::Press, InputSource::Uart}), "kyou-board input: button press (uart)");
     EXPECT_EQ(kyou::input_message({ButtonAction::Release, InputSource::Key}), "kyou-board input: button release (key)");
