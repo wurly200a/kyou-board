@@ -11,3 +11,7 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 # ネットワーク(phase07): QEMU は open_eth。実機の SNTP は 2 つのサーバ(ntp.nict.jp、pool.ntp.org)
 CONFIG_ETH_USE_OPENETH=y
 CONFIG_LWIP_SNTP_MAX_SERVERS=2
+
+# app_main のスタック(phase08b): アプリのループ(画面の描画と知らせ)はこのタスクで動く。既定の 3584 では、
+# QEMU で測った使用量が 3492 バイトで残り 92 バイトしかなく、少し増えるとあふれて再起動する。測った値の 2 倍以上にする
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

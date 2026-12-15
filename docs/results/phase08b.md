@@ -152,6 +152,8 @@ ButtonResult on_button(const ParseResult& rules, std::optional<sys_seconds> now,
 
 ## 問題・学び
 
+- `app_main` のスタックがほとんど残っていなかった(2026-12-16)。実機の確認のために時計だけを差し替えたファームウェアを QEMU で動かすと、20:00 の知らせのあとに `stack overflow in task main` で再起動を繰り返した。測ると(`uxTaskGetStackHighWaterMark`、QEMU)、main のままの使用量は 3492 バイトで、既定の上限 3584 まで残り 92 バイト、差し替えた版は 3652 バイト。`CONFIG_ESP_MAIN_TASK_STACK_SIZE` を 8192 にした。`sim-test` は通っていたので、余裕のなさには気づけなかった
+
 ### ハーネスの観点
 
 ## 次フェーズへの申し送り
