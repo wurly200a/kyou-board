@@ -72,7 +72,7 @@ state: draft
 - 品目のない日、時刻が合う前、ルールに誤りがあるときは、知らせず、「済み」にもしない。
 - ボタンの意味は `kyou::reminder::button_meaning` の 1 か所で決める: 1 つ目(SW1・BOOT・Space・`btn`)= 済み、2 つ目(SW2・Backspace・`btn2`)= 取り消し。押下だけを使い、2 回押しても 1 回と同じ。
 - ログ: `kyou-board reminder: done 2026-12-17`、`undo 2026-12-17`、`already done ...`、何もしないときは理由(`done ignored (outside the hours)` など)。
-- 実機(2026-12-15、wurly200a): 当日の朝の帯と点滅、SW1 で済み、SW2 で取り消しを確かめた。前の晩の知らせは、実機ではまだ確かめていない(QEMU の `sim-test` では確認済み)。
+- 実機(2026-12-15、wurly200a): 当日の朝の帯と点滅、SW1 で済み、SW2 で取り消しを確かめた。2026-12-16 に、時計だけを差し替えたファームウェア(`scripts/probe/fake-clock/`)で、前の晩の知らせ・済み・取り消しと、前の晩に「済み」にした翌朝は知らせないことを確かめた。
 
 ![前の晩の知らせ(notify-evening)](../images/screens/notify-evening.png){width=40%} ![「済み」のあと(done-evening)](../images/screens/done-evening.png){width=40%}
 

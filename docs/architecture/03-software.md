@@ -92,4 +92,5 @@ state: draft
 | ファームウェア | 入力のタスク(`src/firmware/main/input.cpp`、10 ms ごと) | UART・ボタンを読み、ログに出して、FreeRTOS のキュー(8 個)で `app_main` に渡す |
 | ファームウェア | ESP-IDF のタスク(Wi-Fi、SNTP など) | 時刻は `kyou::fw::clock()` から読む |
 
+- `app_main` のスタックは 8192 バイト(`CONFIG_ESP_MAIN_TASK_STACK_SIZE`)。画面の描画と知らせがここで動き、QEMU で測った使用量は 3492 バイト(2026-12-16。既定の 3584 では残り 92 バイトだった)。
 - 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
