@@ -1,6 +1,6 @@
 # Phase 08b 結果: 通知と「済み」
 
-- 期間: 2026-12-14 〜
+- 期間: 2026-12-14 〜 2026-12-16
 - prompt: `docs/prompts/phase08b.md`(Addendum の有無: あり。Step 0 の承認、前の晩の実機の確認を後に回す)
 
 ## Step 0 の結果
@@ -129,17 +129,53 @@ ButtonResult on_button(const ParseResult& rules, std::optional<sys_seconds> now,
 
 ## 要約
 
+前の晩(20:00〜24:00)と当日の朝(6:00〜9:00)に、LED の点滅と画面の反転の帯で知らせ、SW1 で「済み」、SW2 で取り消せるようになった。ホスト・QEMU・実機で同じ動き。
+使う人向けのマニュアル(`docs/manual/README.md`)を作り、README とガイドを今の動きに合わせた。
+
 ## PR
+
+| Step | PR | マージ条件 |
+|---|---|---|
+| prompt | #159 | 文書のみ |
+| Step 0 | #160 | 文書のみ |
+| Step 1(通知と「済み」のロジック、2 個目のボタン) | #161 | 追加のみ |
+| Step 2(反転の帯と「済」、フォント、スナップショット) | #162 | 追加のみ |
+| Step 3(3 ターゲットへの接続、`sim-test`) | #163 | 動作変更 |
+| Step 4(承認。実機の朝の確認) | #164 | 文書のみ |
+| Step 5(設計書、ADR-0027、マニュアル、README、ガイド) | #165 | 文書のみ |
+| 修正(`app_main` のスタックを 8 KB に) | #166 | 動作変更(メモリだけ) |
+
+すべて wurly200a がマージ(2026-12-14〜16)。Step 5 だけ Step 4 の上に 1 段積んだ。
 
 ## REQ 達成状況
 
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-002](../requirements/REQ-002.md) | verified | 前の晩: 実機(時計を差し替えたファームウェア、2026-12-16)、`sim-test`。当日の朝: 実機(2026-12-15、写真)。境目: `Req002_Notify.Boundaries`。点滅: `Req002_App.BlinksWhileNotifying` |
+| [REQ-003](../requirements/REQ-003.md) | verified | 実機の SW1・SW2(ログと写真)、`Req003_Done.*`、`Req003_App.*`、`Req003_HostKey.SpaceAndBackspaceBecomeButtonEvents`、`sim-test` |
+
 ## 判断と理由
+
+- 「済み」は収集日に付け、前の晩に済みにしたら翌朝も知らせない。時間帯は core の定数(ADR-0027。wurly200a の回答、#160 のコメント、2026-12-14)
+- ループの中身は core の `kyou::reminder::App` に 1 つだけ置いた。ホストとファームウェアで動きがずれず、単体テストもできる
+- LED のログは、モードが変わったときだけ出す(点滅のたびに出すと 1 秒に 2 行になる)
+- ボタンの割り当て(右 = 済み、左 = 取り消し)は、実機で使ってもこのままでよい(wurly200a、会話、2026-12-15)
+- 実機の前の晩の確認は、いったん後に回し(prompt の Addendum)、wurly200a の提案(会話、2026-12-16)で、時計だけを差し替えたファームウェアで済ませた
+- スタックは測った使用量(3492 バイト)の 2 倍以上の 8192 バイトにした(#166)
 
 ## 設計書・文書の更新
 
+- 更新: `docs/architecture/05-display-input.md`(通知と「済み」の節。U-7 をクローズ)、`03-software.md`(`App`、キュー、スタック)、`08-build-test-ci.md`(`sim-test`)、`09-decisions.md`(ADR-0027)、`docs/hw/wiring.md`(写真)、[REQ-002](../requirements/REQ-002.md)、[REQ-003](../requirements/REQ-003.md)
+- 未反映: なし
+
 ## 成果物の更新
 
+- 更新: マニュアル(`docs/manual/README.md`。新規)、README の先頭、組み立て・試し方のガイド、設計書 PDF、ファームウェア
+- 更新しなかったもの: 回路図(配線の変更なし)、Release(`m1` で出す)
+
 ## 新規提案 REQ
+
+- なし
 
 ## 証拠
 
@@ -147,13 +183,26 @@ ButtonResult on_button(const ParseResult& rules, std::optional<sys_seconds> now,
   - ボタン(0 時台。対象は当日 12/15 の可燃): SW1 で `reminder: done 2026-12-15`、続けて押すと `already done`、SW2 で `reminder: undo 2026-12-15`。押下 1 回につきイベントは 1 回(チャタリングの二重の反応なし)
   - 当日の朝の知らせ(wurly200a が撮影、2026-12-15 7:10〜7:11。元は `captures/phase08b-board/` の `IMG_0067.MOV`・`IMG_0068.MOV`・`IMG_0069.HEIC`・`IMG_0070.HEIC`、git 管理外): 「今日」の行の反転の帯と LED の点滅 → SW1 で「済」が出て LED が消える → SW2 で帯と点滅が戻る。点滅は動画の明るさで測って点灯・消灯とも約 0.5 秒
   - wurly200a の確認(会話、2026-12-15): 帯の中の字は肉眼で問題なく読める(写真では薄く写る)。ボタンの割り当て(右 = 済み、左 = 取り消し)はこのまま
-  - 前の晩の知らせ: 実機では未確認(wurly200a が後で確認する。prompt の Addendum)。QEMU の `sim-test` では確認済み
+  - 前の晩の知らせ(2026-12-16。書き込みは wurly200a の承認、会話): 実際の 20:00 を待たず、時計だけを差し替えたファームウェア(`scripts/probe/fake-clock/`。スタックの修正入り)で確かめた。20:00 に `led: blink` → SW1 で `done 2026-12-17`・`led: off` → SW2 で `undo`・`led: blink` → SW1 で `done`・`led: off`。翌朝 6:00 から約 40 秒後まで `led: blink` は出ない。再起動なし。ログは `captures/phase08b-board/2026-12-16-monitor-test-clock.log`(git 管理外)。wurly200a も実機を見て OK(会話)
+  - 確認のあと、通常のファームウェア(#166 と同じソース)に書き戻し、`synced 2026-12-16 00:31:48 JST` を確かめた
 - 写真: `docs/hw/photos/2026-12-15-01-notify-morning.jpg`、`docs/hw/photos/2026-12-15-02-done-morning.jpg`(位置情報などのメタデータを消して JPEG にした)
 
 ## 問題・学び
 
-- `app_main` のスタックがほとんど残っていなかった(2026-12-16)。実機の確認のために時計だけを差し替えたファームウェアを QEMU で動かすと、20:00 の知らせのあとに `stack overflow in task main` で再起動を繰り返した。測ると(`uxTaskGetStackHighWaterMark`、QEMU)、main のままの使用量は 3492 バイトで、既定の上限 3584 まで残り 92 バイト、差し替えた版は 3652 バイト。`CONFIG_ESP_MAIN_TASK_STACK_SIZE` を 8192 にした。`sim-test` は通っていたので、余裕のなさには気づけなかった
+- `app_main` のスタックがほとんど残っていなかった(2026-12-16)。実機の確認のために時計だけを差し替えたファームウェアを QEMU で動かすと、20:00 の知らせのあとに `stack overflow in task main` で再起動を繰り返した。測ると(`uxTaskGetStackHighWaterMark`、QEMU)、main のままの使用量は 3492 バイトで、既定の上限 3584 まで残り 92 バイト、差し替えた版は 3652 バイト。`CONFIG_ESP_MAIN_TASK_STACK_SIZE` を 8192 にした。`sim-test` は通っていたので、余裕のなさには気づけなかった(U-25)
+- 実機の確認を「実際の時刻を待つ」形で計画し、時計を差し替える案を、調べずに大きな変更だと見積もって退けた。実際は数行で済み、5 分で前の晩から翌朝まで見られた。時刻に依存する確認は、先に時計の差し替えを考える
 
 ### ハーネスの観点
 
+- PR: 8 本(最大の差分 571 行 = #163。積んだ段数の最大 1)
+- マージ待ちで止まった回数: 7 回(どれも短い)
+- 承認ゲート以外で人の介入が必要だった場面: 実機の確認の方法(時計の差し替え)を wurly200a が提案した
+- 手順書どおりにいかなかった箇所: なし
+- ハーネスに反映したこと: なし
+- 反映しなかった改善候補: なし
+
 ## 次フェーズへの申し送り
+
+- phase09(保存): 「済み」(`DoneState`。日付 1 つ)は RAM だけにあり、電源を切ると消える。保存の対象にする([REQ-006](../requirements/REQ-006.md))。マニュアルの「電源を入れ直したとき」も直す
+- 知らせの時刻は `src/core/src/reminder.cpp` の定数。設定にするならここを置き換える
+- 保存の処理を `app_main` に足すときは、スタックの使用量を測り直す(U-25)

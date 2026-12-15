@@ -1,0 +1,33 @@
+diff --git a/src/firmware/main/main.cpp b/src/firmware/main/main.cpp
+index edb5eec..dfb3d01 100644
+--- a/src/firmware/main/main.cpp
++++ b/src/firmware/main/main.cpp
+@@ -77,5 +77,8 @@ extern "C" void app_main(void) {
+         }
+         update(true);
+         next += period;
++        static unsigned used = 0;
++        const unsigned u = CONFIG_ESP_MAIN_TASK_STACK_SIZE - uxTaskGetStackHighWaterMark(nullptr);
++        if (u != used) std::printf("PROBE main stack used %u at %lld ms\n", used = u, (long long)(xTaskGetTickCount() * portTICK_PERIOD_MS));
+     }
+ }
+diff --git a/src/firmware/main/net.cpp b/src/firmware/main/net.cpp
+index 998a1e3..646a99b 100644
+--- a/src/firmware/main/net.cpp
++++ b/src/firmware/main/net.cpp
+@@ -27,7 +27,14 @@ class SntpClock : public Clock {
+ public:
+     std::optional<std::chrono::sys_seconds> now() const override {
+         if (!s_synced.load()) return std::nullopt;
+-        return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
++        // 確認用(コミットしない): 最初の同期からの経過秒で、決めた時刻に飛ぶ
++        using namespace std::chrono;
++        static const int64_t t0 = esp_timer_get_time();
++        const int64_t e = (esp_timer_get_time() - t0) / 1000000;
++        const auto day = sys_days{year{2026} / 12 / 16} - hours{9};  // 12/16 0:00 JST
++        if (e < 150) return day + hours{19} + minutes{59} + seconds{45 + e};           // 12/16 19:59:45 から
++        if (e < 210) return day + hours{23} + minutes{59} + seconds{40 + (e - 150)};   // 12/16 23:59:40 から
++        return day + hours{24 + 5} + minutes{59} + seconds{40 + (e - 210)};            // 12/17 5:59:40 から
+     }
+ };
+ 

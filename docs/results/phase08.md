@@ -1,6 +1,6 @@
 # Phase 08 結果: リマインダーの統合(表示・通知・「済み」)
 
-- 期間: 2026-12-13 〜
+- 期間: 2026-12-13 〜 2026-12-16
 - prompt: `docs/prompts/phase08.md`(Addendum の有無: あり。prompt の PR への回答)
 
 ## Step 0 の結果
@@ -138,17 +138,35 @@ Step が 11 になるので、2 つに分ける(推奨)。どちらも別々に�
 
 ## 要約
 
+ゴミ出しリマインダーとして使えるようになった。今日・明日の品目を出し(08a)、前の晩と当日の朝に知らせ、ボタンで「済み」にできる(08b)。詳細は子の results: `docs/results/phase08a.md`、`docs/results/phase08b.md`。
+
 ## PR
+
+- 親: #148(prompt)、#149(Step 0)。子の PR は子の results
 
 ## REQ 達成状況
 
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-001](../requirements/REQ-001.md) | verified | `docs/results/phase08a.md` |
+| [REQ-002](../requirements/REQ-002.md) | verified | `docs/results/phase08b.md` |
+| [REQ-003](../requirements/REQ-003.md) | verified | `docs/results/phase08b.md` |
+
 ## 判断と理由
+
+- 表示(08a)と、通知・「済み」(08b)に分けた(wurly200a の回答、会話、2026-12-13)。ほかは子の results と ADR-0025〜0027
 
 ## 設計書・文書の更新
 
+- 子の results を参照
+
 ## 成果物の更新
 
+- 子の results を参照。マニュアル(`docs/manual/README.md`)を作った
+
 ## 新規提案 REQ
+
+- なし
 
 ## 証拠
 
@@ -158,6 +176,12 @@ Step が 11 になるので、2 つに分ける(推奨)。どちらも別々に�
 
 ## 問題・学び
 
+- 子の results を参照
+
 ### ハーネスの観点
 
+- 子の results を参照。親の PR は 2 本
+
 ## 次フェーズへの申し送り
+
+- `docs/results/phase08b.md` を参照
