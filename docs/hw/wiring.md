@@ -14,6 +14,8 @@ state: agreed
 
 | 写真 | 内容 |
 |---|---|
+| `photos/2026-12-15-01-notify-morning.jpg` | 今の配置で、当日の朝の知らせ(「今日」の行の反転の帯、LED が点いた瞬間。phase08b) |
+| `photos/2026-12-15-02-done-morning.jpg` | 同じ配置で、SW1 を押して「済み」にした状態(LED は消えている) |
 | `photos/2026-12-13-01-reminder-screen.jpg` | 今の配置で、OLED にリマインダーの画面(今日・明日の品目)を出した状態(phase08a) |
 | `photos/2026-12-12-02-two-buttons.jpg` | 全体。タクトスイッチを 2 個にし、LED を下側に移した状態(phase05b Step 6。今の配置)。動作中で、LED は消えている |
 | `photos/2026-12-12-04-two-buttons-led-on.jpg` | 同じ配置で動作中、ボタンを押して LED が点いた状態 |

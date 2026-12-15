@@ -2,9 +2,9 @@
 
 kyou-board の試作機を組み立てて、動かすまでのガイドです。電子工作が初めての人向けに書いています。
 
-**できあがり**: 小さな画面に、確認用の表示が出ます。ボタン(2 個のどちらでも)を押すたびに LED が点く・消えます。リマインダーの機能はまだありません。
+**できあがり**: 小さな画面に、今日と明日のゴミの品目が出ます。前の晩と当日の朝に LED が点滅して知らせ、ボタンで「済み」にできます。使い方は[マニュアル](../manual/README.md)にあります。
 
-<img src="../hw/photos/2026-12-12-04-two-buttons-led-on.jpg" width="480" alt="完成した試作機。OLED に kyou-board v0.1.0 と表示され、左上にタクトスイッチ 2 個、ESP32 の左下に点いた赤い LED がある">
+<img src="../hw/photos/2026-12-15-01-notify-morning.jpg" width="480" alt="完成した試作機。OLED に今日と明日の品目が表示され、左上にタクトスイッチ 2 個、ESP32 の左下に点いた赤い LED がある">
 
 ## 進め方
 
@@ -50,6 +50,6 @@ Docker が `permission denied` になるときは、`sudo usermod -aG docker $US
 | `USB シリアルが複数あります` | ほかの USB シリアル機器を抜く。または、表示されたものから選んで `ESPPORT=<パス> scripts/run.sh flash` |
 | `build/firmware がありません` | 先に `scripts/run.sh build` |
 | 書き込みの途中で失敗する(`Failed to connect` など) | ボードの Boot ボタンを押したまま、もう一度 `scripts/run.sh flash`。書き込みが始まったら離す |
-| ボタンを押してもログに `button press (button)` が出ない | USB を抜き、[タクトスイッチの向き](assemble.md#4-タクトスイッチ抵抗led-を挿す)と、線 7〜11 を見直す |
-| ログに `led: on` が出るのに LED が点かない | USB を抜き、LED の向き(長い足が l9)と、抵抗・線 12・13 を見直す |
+| ボタンを押してもログに `button press (button)` や `button2 press (button2)` が出ない | USB を抜き、[タクトスイッチの向き](assemble.md#4-タクトスイッチ抵抗led-を挿す)と、線 7〜11 を見直す |
+| ログに `led: blink` が出るのに LED が点滅しない | USB を抜き、LED の向き(長い足が l9)と、抵抗・線 12・13 を見直す |
 | 書き込めたのに画面が真っ暗 | [ログを見る](flash-and-try.md#ログを見る)。`kyou-board display: none` なら OLED が見つかっていないので、SCL と SDA の線を見直す |

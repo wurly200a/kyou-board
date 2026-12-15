@@ -13,7 +13,7 @@
 | 回路図 | [`docs/hw/kicad/`](hw/kicad/)(phase04b で作る) | 配線が変わったフェーズの close | CI の ERC |
 | アーキテクチャ設計書(PDF) | CI の artifact `design-doc`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*` | Release に PDF が添付されているかを見る |
 | ファームウェア | CI の artifact `firmware`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*`。それより前は、ガイドのとおりに自分でビルドする | Release に zip が添付されているかを見る |
-| 使う人向けのマニュアル | 未定(phase08 で決める) | phase08 から | phase08 で決める |
+| 使う人向けのマニュアル | [`docs/manual/`](manual/README.md) | 画面・ボタン・通知が変わったフェーズの close | 画面の画像・ボタン・時刻が、今の動きと一致するかを見る |
 
 ## Release のタイミング
 
@@ -26,3 +26,4 @@
 - 2026-12-06: 成果物の一覧と、マニュアルを phase08 からにすることを決めた(wurly200a との会話、wurly200a の回答、#91 のコメント、2026-12-06)。
 - 2026-12-12: 書き込みを Ubuntu native の今の環境に限定し、フェーズごとのプレリリースをやめた(wurly200a の依頼、会話、2026-12-12。wurly200a が #93 をマージ、2026-12-12)。
 - 2026-12-12: リポジトリのライセンスを MIT-0 にした(wurly200a の依頼、会話、2026-12-12)。
+- 2026-12-13: マニュアルを `docs/manual/README.md` に置くことを決めた(wurly200a の回答、会話。phase08 の Addendum)。phase08b で作った。
