@@ -1,7 +1,7 @@
 # Phase 08b 結果: 通知と「済み」
 
 - 期間: 2026-12-14 〜
-- prompt: `docs/prompts/phase08b.md`(Addendum の有無: なし)
+- prompt: `docs/prompts/phase08b.md`(Addendum の有無: あり。Step 0 の承認、前の晩の実機の確認を後に回す)
 
 ## Step 0 の結果
 
@@ -147,7 +147,7 @@ ButtonResult on_button(const ParseResult& rules, std::optional<sys_seconds> now,
   - ボタン(0 時台。対象は当日 12/15 の可燃): SW1 で `reminder: done 2026-12-15`、続けて押すと `already done`、SW2 で `reminder: undo 2026-12-15`。押下 1 回につきイベントは 1 回(チャタリングの二重の反応なし)
   - 当日の朝の知らせ(wurly200a が撮影、2026-12-15 7:10〜7:11。元は `captures/phase08b-board/` の `IMG_0067.MOV`・`IMG_0068.MOV`・`IMG_0069.HEIC`・`IMG_0070.HEIC`、git 管理外): 「今日」の行の反転の帯と LED の点滅 → SW1 で「済」が出て LED が消える → SW2 で帯と点滅が戻る。点滅は動画の明るさで測って点灯・消灯とも約 0.5 秒
   - wurly200a の確認(会話、2026-12-15): 帯の中の字は肉眼で問題なく読める(写真では薄く写る)。ボタンの割り当て(右 = 済み、左 = 取り消し)はこのまま
-  - 前の晩の知らせ: 未確認(2026-12-16 20:00 からの予定)
+  - 前の晩の知らせ: 実機では未確認(wurly200a が後で確認する。prompt の Addendum)。QEMU の `sim-test` では確認済み
 - 写真: `docs/hw/photos/2026-12-15-01-notify-morning.jpg`、`docs/hw/photos/2026-12-15-02-done-morning.jpg`(位置情報などのメタデータを消して JPEG にした)
 
 ## 問題・学び
