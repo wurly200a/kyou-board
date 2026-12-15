@@ -71,6 +71,8 @@ scripts/run.sh flash
 
 Wi-Fi を設定していないと、「時刻を合わせています」のままです(「2. Wi-Fi を設定する」)。次からは、USB をつなぐだけで同じように動きます。
 
+前の晩(20:00〜24:00)と当日の朝(6:00〜9:00)の知らせ、「済み」のボタンの使い方は、[マニュアル](../manual/README.md)を見てください。
+
 ## ログを見る
 
 画面が出ないときなど、ボードが何をしているかを見られます。
@@ -105,20 +107,34 @@ Wi-Fi の名前とパスワードは、ログに出ません。
 | `kyou-board net: wifi disconnected (reason 数字), retrying` が続く | Wi-Fi につながらない。名前とパスワード、2.4 GHz の Wi-Fi か、ルーターとの距離を確かめる |
 | `kyou-board time: not synced`(起動から 30 秒) | 時刻がまだ合っていない。Wi-Fi につながっていれば、そのあとで `synced` が出ることがある |
 
-電源を切ると時刻は消えます。電源を入れるたびに、Wi-Fi につないで合わせ直します。画面にはまだ時刻を出しません。
+電源を切ると時刻は消えます。電源を入れるたびに、Wi-Fi につないで合わせ直します。
 
 ### ボタンを押してみる
 
-ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。2 個のどちらでも、押すたびに LED が点く・消えるを繰り返します。
-ログには 1 回ごとに次の 3 行が出ます。`led:` の行は、押すたびに `on` と `off` が入れ替わります。
+ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。いつ押しても、1 回ごとに押した行と離した行が出ます。
+右のスイッチ(SW1)は「済み」、左のスイッチ(SW2)は「取り消し」です。
 
 ```
 kyou-board input: button press (button)
-kyou-board led: on
+kyou-board reminder: done ignored (outside the hours)
 kyou-board input: button release (button)
+kyou-board input: button2 press (button2)
+kyou-board reminder: undo ignored (outside the hours)
+kyou-board input: button2 release (button2)
 ```
 
-右のスイッチ(SW1)は `(button)`、左のスイッチ(SW2)は `(button2)` と出ます。ボードの「BOOT」と書かれたボタンでも同じように動きます(`(boot)`)。画面は変わりません。
+`reminder:` の行は、押した時刻と、その日がゴミの日かで変わります。
+
+| ログ | 意味 |
+|---|---|
+| `done 2026-12-17`、`undo 2026-12-17` | その日の分を「済み」にした、取り消した。画面も変わる |
+| `already done ...`、`nothing to undo on ...` | もう「済み」になっている、取り消すものがない |
+| `... ignored (outside the hours)` | 9:00〜20:00 なので、何もしない |
+| `... ignored (no collection on ...)` | ゴミの日ではないので、何もしない |
+| `... ignored (time not synced)` | 時刻がまだ合っていない |
+
+ボードの「BOOT」と書かれたボタンは、右のスイッチと同じです(ログは `(boot)`)。
+LED は、知らせの時間に点滅します。点滅を始めると `kyou-board led: blink`、止まると `kyou-board led: off` が出ます。
 
 BOOT ボタンを**押したまま**電源を入れたりリセットしたりすると、書き込みを待つ状態になって画面が出ません。そのときは、ボタンを離して USB を抜き差ししてください。
 

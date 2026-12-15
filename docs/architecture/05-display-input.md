@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-001, REQ-003, REQ-111]
+reqs: [REQ-001, REQ-002, REQ-003, REQ-111]
 state: draft
 ---
 
@@ -35,48 +35,69 @@ state: draft
 
 ## リマインダーの画面(phase08a。[REQ-001](../requirements/REQ-001.md))
 
-- 中身は core の `kyou::reminder::make_view(ルール, 今の時刻)`(`View`)が作る。文字列(日付・時刻、文、次の収集)もここで作り、画面(`Ui::show(view)`、`src/ui/src/reminder_screen.cpp`)は配置と絵だけ。
+- 中身は core の `kyou::reminder::make_view(ルール, 今の時刻, 「済み」の状態)`(`View`)が作る。文字列(日付・時刻、文、次の収集)もここで作り、画面(`Ui::show(view)`、`src/ui/src/reminder_screen.cpp`)は配置と絵だけ。
 - フォント: PixelMplus 12 から使う字だけを 1bit にした `kyou_font_12`(行の高さ 14 px。ADR-0025)。字を足したら `scripts/run.sh font`。
-- 4 行の配置(上端の y): 0 日付・曜日・時刻(`12/16(水) 15:00`)、14 横線、16「今日」、31「明日」、49 知らせ(通知がないときは、今日・明日に出ていない品目のうち次の収集がいちばん近いもの。例「次の可燃 12/18(金)」)。
+- 4 行の配置(上端の y): 0 日付・曜日・時刻(`12/16(水) 15:00`)、14 横線、16「今日」、31「明日」、49 知らせ(通知と「済み」の文は下の「通知と「済み」」の節。それ以外は、今日・明日に出ていない品目のうち次の収集がいちばん近いもの。例「次の可燃 12/18(金)」)。
 - 品目は 12×12 のアイコン + 表示名(漢字 2 文字。ルールの `short=`・`icon=`。ADR-0026)。品目がない日は「なし」、3 品目以上はアイコンだけ。
-  アイコンは炎(可燃)・びん(資源)・電球(不燃)・枝(剪定枝木)の点の絵(`src/ui/src/icons.cpp`)。反転の帯の中で使う絵もある(08b)。
+  アイコンは炎(可燃)・びん(資源)・電球(不燃)・枝(剪定枝木)の点の絵(`src/ui/src/icons.cpp`)。反転の帯の中では、点灯と消灯を入れ替えた絵を使う。
 - 時刻が合うまでは「時刻を合わせています」と「Wi-Fi を確かめて」、ルールに誤りがあれば「ルールに誤り」を、今日・明日の行の代わりに出す。
 - 描き直し: 250 ms ごとに `make_view` を呼び、前と変わったときだけ描く(ふつう 1 分に 1 回。日付の変わり目もこれで描き直る)。ホストは SDL のループ、ファームウェアは `app_main` のループ(03 章)。
 - 2026-12-13 に実機の OLED で確かめた(wurly200a。画面・字の読みやすさ・アイコンの絵(スナップショットで)を OK。写真 `docs/hw/photos/2026-12-13-01-reminder-screen.jpg`)。
 
 | スナップショット | 場面 |
 |---|---|
-| `today-tomorrow.png` | 2026-12-16(水)15:00。今日なし、明日 資源・枝木、次の可燃 12/18(金)。`sim-test` の固定の時刻と同じ |
+| `today-tomorrow.png` | 2026-12-16(水)15:00。今日なし、明日 資源・枝木、次の可燃 12/18(金) |
 | `no-items.png` | 2026-12-31。年末年始の休みで今日・明日ともなし |
 | `three-items.png` | 3 品目の日(アイコンだけ。テスト用のルール) |
 | `unsynced.png` | 時刻が合う前 |
+| `notify-evening.png` | 2026-12-16(水)20:00。前の晩の知らせ。`sim-test` の固定の時刻と同じ |
+| `done-evening.png` | 同じ時刻で、明日の分を「済み」にしたあと(`sim-test` でも照合) |
+| `notify-morning.png` | 2026-12-17(木)6:30。当日の朝の知らせ |
+| `done-morning.png` | 2026-12-17(木)6:45。今日の分を「済み」にしたあと |
 
 ![年末年始の休み(no-items)](../images/screens/no-items.png){width=40%} ![3 品目の日(three-items)](../images/screens/three-items.png){width=40%}
 
+## 通知と「済み」(phase08b。[REQ-002](../requirements/REQ-002.md)、[REQ-003](../requirements/REQ-003.md)、ADR-0027)
+
+| 時刻(JST) | 対象の日 | 知らせ(対象の日に品目があり、済みでないとき) | 「済み」・取り消し |
+|---|---|---|---|
+| 20:00〜24:00 | 翌日 | 前の晩: 4 行目を反転の帯にして「明日 資源・枝木」、LED 点滅 | 翌日に対して |
+| 0:00〜6:00 | 当日 | なし | 当日に対して |
+| 6:00〜9:00 | 当日 | 当日の朝: 「今日」の行を反転の帯、4 行目「ボタンで「済み」」、LED 点滅 | 当日に対して |
+| 9:00〜20:00 | — | なし | 何もしない(ログだけ) |
+
+- 境目は始まりを含み、終わりを含まない。時刻は core の定数(`src/core/src/reminder.cpp`)。
+- 「済み」は収集日に付ける。前の晩に「済み」にすると、翌朝も知らせない。状態(`DoneState`)は日付 1 つで、RAM に持つ(再起動で消える。保存は phase09)。
+- 「済み」の日は、行の右端に「済」を出す(9:00 を過ぎても、その日の行にある間は残る)。取り消せる時間帯は 4 行目に「済み 取り消しは左」を出す。
+- 品目のない日、時刻が合う前、ルールに誤りがあるときは、知らせず、「済み」にもしない。
+- ボタンの意味は `kyou::reminder::button_meaning` の 1 か所で決める: 1 つ目(SW1・BOOT・Space・`btn`)= 済み、2 つ目(SW2・Backspace・`btn2`)= 取り消し。押下だけを使い、2 回押しても 1 回と同じ。
+- ログ: `kyou-board reminder: done 2026-12-17`、`undo 2026-12-17`、`already done ...`、何もしないときは理由(`done ignored (outside the hours)` など)。
+- 実機(2026-12-15、wurly200a): 当日の朝の帯と点滅、SW1 で済み、SW2 で取り消しを確かめた。前の晩の知らせは、実機ではまだ確かめていない(QEMU の `sim-test` では確認済み)。
+
+![前の晩の知らせ(notify-evening)](../images/screens/notify-evening.png){width=40%} ![「済み」のあと(done-evening)](../images/screens/done-evening.png){width=40%}
+
+![当日の朝の知らせ(notify-morning)](../images/screens/notify-morning.png){width=40%} ![「済み」のあと(done-morning)](../images/screens/done-morning.png){width=40%}
+
 ## 入力(ADR-0005)
 
-- 入力は「ボタンのイベント」(`kyou::ButtonEvent`: 押下 / 解放と、出どころ)として上げる。型と、ハードウェアに依存しない処理は core の `kyou/input.hpp` にある(phase05a)。
+- 入力は「ボタンのイベント」(`kyou::ButtonEvent`: 押下 / 解放、出どころ、どちらのボタンか(`ButtonId`))として上げる。型と、ハードウェアに依存しない処理は core の `kyou/input.hpp` にある(phase05a)。
 - 入力の出どころ:
 
 | ターゲット | 入力 | 読み方 | 場所 |
 |---|---|---|---|
-| ホスト | Space キー(Esc は終了) | SDL のイベントループ(`SdlDisplay::pump()`)。キーの自動の繰り返しは無視 | `src/host/display_sdl.*` |
-| QEMU | UART0 のコマンド `btn press` / `btn release` | 入力のタスクが 10 ms ごとに UART0 を待たずに読み、行にまとめる(`LineBuffer`、`parse_button_command`)。知らない行には `kyou-board uart: unknown command '...'` | `src/firmware/main/input.*` |
+| ホスト | Space キー(1 つ目)、Backspace キー(2 つ目)。Esc は終了 | SDL のイベントループ(`SdlDisplay::pump()`)。キーの自動の繰り返しは無視 | `src/host/display_sdl.*` |
+| QEMU | UART0 のコマンド `btn press` / `btn release`(1 つ目)、`btn2 press` / `btn2 release`(2 つ目) | 入力のタスクが 10 ms ごとに UART0 を待たずに読み、行にまとめる(`LineBuffer`、`parse_uart_command`)。知らない行には `kyou-board uart: unknown command '...'` | `src/firmware/main/input.*` |
 | 実機 | BOOT ボタン(GPIO0)と外付けのタクトスイッチ 2 個(SW1 = GPIO21 は `button`、SW2 = GPIO19 は `button2`。ADR-0020)。どちらも内蔵プルアップで、押すと Low。UART0 のコマンドも | 同じタスクで GPIO も読む(ボタンごとにチャタリングの除去)。QEMU では GPIO を読まない | `src/firmware/main/input.*` |
 
 - チャタリングの除去(`Debouncer`)は GPIO だけにかける: 10 ms ごとに読み、今と違う値が 3 回続いたら変化とみなす(30 ms)。キーと UART のコマンドは揺れがないので、そのままイベントにする。
 - UART0 はログと同じポート。ESP-IDF の UART のドライバを入れても `printf` の出力はそのまま出る(phase05 Step 0 の調査 1)。
-- イベントごとにログの行を出す(3 ターゲットで同じ形): `kyou-board input: button press (key|uart|boot)`、`kyou-board input: button release (...)`。
+- イベントごとにログの行を出す(3 ターゲットで同じ形): `kyou-board input: button press (key|uart|boot)`、`kyou-board input: button release (...)`。2 つ目のボタンは `button2 press (...)`。
   ファームウェアは入力を始めるときに `kyou-board input: ready (uart)`(実機では `(uart, boot, button gpio21, button2 gpio19; led gpio32)`)を出す。
 
 ## LED
 
-- LED の HAL は `kyou::Led`(core の `kyou/led.hpp`。点ける・消すだけ)。
-- 実機は外付けの LED(GPIO32 → LED → 470 Ω → GND、High で点灯。ADR-0020)を `GpioLed` で動かし、ログ `kyou-board led: on` / `off` も出す。QEMU は `LogLed` でログだけ、ホストは `TitleLed` でログとウィンドウのタイトル `kyou-board (LED on|off)` に出す。
-- 確かめるための動き(`LedToggle`): ボタンの押下のたびに LED を反転する。画面は変えない(画面への反映は phase08)。
+- LED の HAL は `kyou::Led`(core の `kyou/led.hpp`。点ける・消すだけ)。実機は外付けの LED(GPIO32 → LED → 470 Ω → GND、High で点灯。ADR-0020)を `GpioLed` で動かす。QEMU は `NoLed`(何もしない)、ホストは `TitleLed`(ウィンドウのタイトル `kyou-board (LED on|off)`)。
+- 点滅は `kyou::reminder::App` が行う: 通知の間、0.5 秒点灯・0.5 秒消灯。ログは点滅のたびには出さず、モードが変わったときだけ `kyou-board led: blink` / `kyou-board led: off` を出す(3 ターゲットで同じ)。
+- 下の 2 件は、押すたびに LED を反転する前の動き(phase05。phase08b でやめた)での確認。
 - 2026-12-12 に、ホストの Space(wurly200a、#116)と実機の BOOT ボタン(wurly200a。6 回押して 6 回の押下・解放と交互の on/off、二重の反応なし)で確かめた。
 - 2026-12-12 に、実機の外付けのボタンと LED で確かめた(wurly200a。14 回押して 14 回の押下・解放、LED が交互に点いて消えた、二重の反応なし。`docs/hw/wiring.md`、phase05b)。
-
-## 未確定
-
-- 通知の画面(反転の帯)と「済み」の表示、ボタンの意味(SW1 = 済み、SW2 = 取り消し)— phase08b
