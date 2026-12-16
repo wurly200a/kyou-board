@@ -1,12 +1,14 @@
 // 「済み」の保存と復元(REQ-006。phase09 Step 0 の決めること 3・4)
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <map>
 
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/rules_data.hpp"
 #include "kyou/saved_state.hpp"
+#include "storage_file.hpp"
 
 using namespace std::chrono;
 using kyou::ButtonAction;
@@ -141,4 +143,16 @@ TEST(Req006_App, WorksWithoutStorage) {
     App app(area(), led);
     EXPECT_EQ(app.storage_log(), "");
     EXPECT_EQ(app.on_event(kDone, kEvening), "kyou-board reminder: done 2026-12-17");
+}
+
+// ホストの保存先(ファイル)。作り直しても読め、書けない場所では失敗を返す
+TEST(Req006_FileStorage, ReadsBackAndReportsFailure) {
+    const auto dir = std::filesystem::path(testing::TempDir()) / "kyou-file-storage";
+    std::filesystem::remove_all(dir);
+    EXPECT_FALSE(kyou::host::FileStorage(dir).read("state"));
+    EXPECT_TRUE(kyou::host::FileStorage(dir).write("state", "v1 done=2026-12-17"));
+    EXPECT_TRUE(kyou::host::FileStorage(dir).write("state", "v1 done="));
+    EXPECT_EQ(kyou::host::FileStorage(dir).read("state"), "v1 done=");
+    EXPECT_FALSE(kyou::host::FileStorage(dir / "state").write("x", "y"));  // ファイルの下には作れない
+    std::filesystem::remove_all(dir);
 }

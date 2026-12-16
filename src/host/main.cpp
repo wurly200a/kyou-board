@@ -1,12 +1,15 @@
 // ホストの実行ファイル: 起動ログの 1 行と時刻(JST)を出し、SDL のウィンドウにリマインダーの画面(今日・明日の品目。REQ-001)を出す(REQ-101)。
 // Space = 済み、Backspace = 取り消し。前の晩・当日の朝の知らせの間は、LED の代わりにタイトルが点滅する(REQ-002、REQ-003。phase08b)
-//   kyou-host [--seconds N]   N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
+//   kyou-host [--seconds N] [--state-dir DIR]
+//     --seconds N       N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
+//     --state-dir DIR   「済み」を DIR に保存し、次に起動したときに復元する(REQ-006。既定は保存しない)
 // 画面のない環境(DISPLAY なし、CI など)ではウィンドウを開かずに終わる
 #include <SDL.h>
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <optional>
 
 #include "clock_system.hpp"
 #include "display_sdl.hpp"
@@ -18,6 +21,7 @@
 #include "kyou/reminder.hpp"
 #include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
+#include "storage_file.hpp"
 
 int main(int argc, char** argv) {
     std::puts(kyou::hello_message("host", KYOU_VERSION).c_str());
@@ -30,8 +34,11 @@ int main(int argc, char** argv) {
     std::fflush(stdout);
 
     int seconds = 0;
-    for (int i = 1; i < argc; i++)
+    std::optional<kyou::host::FileStorage> storage;
+    for (int i = 1; i < argc; i++) {
         if (std::strcmp(argv[i], "--seconds") == 0 && i + 1 < argc) seconds = std::atoi(argv[++i]);
+        else if (std::strcmp(argv[i], "--state-dir") == 0 && i + 1 < argc) storage.emplace(argv[++i]);
+    }
 
     kyou::host::SdlDisplay sdl;
     if (!sdl.error().empty()) {
@@ -49,7 +56,8 @@ int main(int argc, char** argv) {
     kyou::ui::Ui ui(sdl);
     kyou::host::TitleLed led(sdl);
     led.set(false);
-    kyou::reminder::App app(rules, led);
+    kyou::reminder::App app(rules, led, storage ? &*storage : nullptr);
+    if (storage) std::puts(app.storage_log().c_str());
     // 250 ms ごとに画面の中身を作り、変わったときだけ描く。LED のモードが変わったらログに 1 行(phase08a・08b)
     auto update = [&](bool advance) {
         const auto u = app.update(clock.now(), advance);

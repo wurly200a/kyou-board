@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn press" で済み → "btn2 press" で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上なら成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn press" で済み → "btn2 press" で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままなら成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -18,16 +18,26 @@ notify_png=docs/images/screens/notify-evening.png
 done_png=docs/images/screens/done-evening.png
 mkdir -p "$out" && rm -f "$out"/screen*.p*m "$out"/screen*.png
 echo "expect: \"$KYOU_HELLO_EXPECT\", \"$KYOU_DISPLAY_EXPECT\", \"$KYOU_NET_EXPECT\", \"$KYOU_TIME_EXPECT...\" (fixed: $SIM_TEST_TIME),"
-echo "  then screen = $notify_png + led blink; \"btn press\" -> done, screen = $done_png + led off; \"btn2 press\" -> undo, screen = $notify_png + led blink (timeout ${timeout_s}s each)"
+echo "  then screen = $notify_png + led blink; \"btn press\" -> done, screen = $done_png + led off; \"btn2 press\" -> undo, screen = $notify_png + led blink; \"btn press\" -> restart -> still done (timeout ${timeout_s}s each)"
 echo "--- qemu output"
 BUILDER_DOCKER_OPTS="$QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "
 $SNTP_SERVER_RUN_FIXED
-log=\$(mktemp); mon=/tmp/kyou-qemu-mon-\$\$.sock
+sntp=\$!
+tmp=\$(mktemp -d); logs=''; mon=/tmp/kyou-qemu-mon-\$\$.sock
 # シリアルの入力: 標準入力を FIFO にして、ボタンのコマンドを書き込む(phase05 Step 0 の調査 1)
 fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
-$QEMU_RUN -monitor unix:\$mon,server,nowait <\$fifo >\"\$log\" 2>&1 &
-pid=\$!
-exec 3>\$fifo
+boot() { # boot <名前>: QEMU を起動する(2 回目も同じフラッシュイメージ)。ログは起動ごとに分ける
+  log=\$tmp/\$1.log; logs=\"\$logs \$log\"; rm -f \$mon
+  $QEMU_RUN -monitor unix:\$mon,server,nowait <\$fifo >\"\$log\" 2>&1 &
+  pid=\$!
+  exec 3>\$fifo
+}
+restart_sntp() {
+  kill \$sntp; wait \$sntp 2>/dev/null
+  $SNTP_SERVER_RUN_FIXED
+  sntp=\$!
+}
+halt() { kill \$pid 2>/dev/null; wait \$pid 2>/dev/null; exec 3>&-; }
 wait_for() { # wait_for <文字列> [回数]: ログにその回数(既定 1)出るまで待つ
   for i in \$(seq 1 $timeout_s); do
     [ \"\$(grep -cF \"\$1\" \"\$log\")\" -ge \"\${2:-1}\" ] && return 0
@@ -45,7 +55,7 @@ screen_is() {
     rm -f $out/\$1.ppm
     python3 -I -c \"import socket,sys; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(b'screendump ' + sys.argv[2].encode() + b'\\n')\" \$mon \$PWD/$out/\$1.ppm
     for i in \$(seq 1 10); do [ -s $out/\$1.ppm ] && break; sleep 1; done
-    if [ -s $out/\$1.ppm ] && python3 -I scripts/lib/screen_compare.py $out/\$1.ppm \$2 $out/\$1.png > \$log.cmp.\$1; then
+    if [ -s $out/\$1.ppm ] && python3 -I scripts/lib/screen_compare.py $out/\$1.ppm \$2 $out/\$1.png > \$tmp/cmp.\$1; then
       tries=\"\$tries \$1:\$try\"; return 0
     fi
     sleep 1
@@ -61,7 +71,7 @@ stack_ok() {
   return 1
 }
 send() { printf '%s\\n' \"\$1\" >&3; }
-rc=1; step=hello
+rc=1; step=hello; boot first
 if wait_for '$KYOU_HELLO_EXPECT'; then
   step=display
   if wait_for '$KYOU_DISPLAY_EXPECT' && { step=time; wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT'; }; then
@@ -71,15 +81,18 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
       wait_for 'kyou-board led: off' 1 && screen_is 2-done $done_png; } &&
     { step=undo; send 'btn2 press'; wait_for 'kyou-board input: button2 press (uart)' && wait_for 'kyou-board reminder: undo 2026-12-17' &&
       wait_for 'kyou-board led: blink' 2 && screen_is 3-undo $notify_png; } &&
-    { step=stack; stack_ok; } && rc=0
+    { step=stack; stack_ok; } &&
+    # 再起動(REQ-006): SNTP サーバも起動し直して、時刻を固定の時刻に戻す(見出しの分が進まないように)。もう一度「済み」にして止め、同じフラッシュイメージで起動し直す。書いてからログに出すので、ログのあとなら止めてよい
+    { step=restart; send 'btn press'; wait_for 'kyou-board reminder: done 2026-12-17' 2 && halt && restart_sntp && boot second &&
+      wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && screen_is 4-restored $done_png &&
+      ! grep -qF 'kyou-board led: blink' \"\$log\" && stack_ok; } && rc=0
   fi
 fi
-kill \$pid 2>/dev/null; wait \$pid 2>/dev/null
-exec 3>&-; rm -f \$fifo
-cat \"\$log\"
+halt; rm -f \$fifo
+for l in \$logs; do echo \"=== \$(basename \$l)\"; cat \$l; done
 echo '---'
-cat \$log.cmp.* 2>/dev/null
+cat \$tmp/cmp.* 2>/dev/null
 cat /tmp/kyou-sntp-server.log
 if [ \$rc -ne 0 ]; then echo \"sim-test: FAIL (\$step)\"; exit 1; fi
-echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led; \$stack)\"
+echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led; done survived a restart; \$stack)\"
 "

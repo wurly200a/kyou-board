@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: ホスト用の実行ファイルをビルドして実行する(開発機では SDL のウィンドウに画面を出す。引数は kyou-host へ: --seconds N)
+# desc: ホスト用の実行ファイルをビルドして実行する(開発機では SDL のウィンドウに画面を出す。「済み」は build/host-state に保存する。引数は kyou-host へ: --seconds N)
 set -euo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 "$REPO_ROOT/scripts/tasks/build-host.sh"
@@ -12,4 +12,4 @@ if [[ -n "${DISPLAY:-}" && -d /tmp/.X11-unix ]]; then
     opts="$opts -e XAUTHORITY=/tmp/.Xauthority -v $XAUTHORITY:/tmp/.Xauthority:ro"
   fi
 fi
-BUILDER_DOCKER_OPTS="$opts ${BUILDER_DOCKER_OPTS:-}" in_host_builder "build/host/kyou-host $*"
+BUILDER_DOCKER_OPTS="$opts ${BUILDER_DOCKER_OPTS:-}" in_host_builder "build/host/kyou-host --state-dir build/host-state $*"

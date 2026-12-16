@@ -6,6 +6,7 @@ idf_component_register(
     "input.cpp"
     "net.cpp"
     "rules_data.cpp"
+    "storage_nvs.cpp"
   # 収集ルールのデータ(ADR-0026)
   EMBED_TXTFILES
     "../../rules/default.rules"

@@ -51,7 +51,7 @@ struct View {
     bool operator==(const View&) const = default;
 };
 
-// 「済み」の状態(RAM に持つ。保存は phase09)。済みにした収集日を 1 つだけ持つ(同時に対象になるのは 1 日だけ)。
+// 「済み」の状態。保存は App が行う(kyou/saved_state.hpp。REQ-006)。済みにした収集日を 1 つだけ持つ(同時に対象になるのは 1 日だけ)。
 // 日が過ぎたら見ないだけで、次に済みにしたときに上書きする
 struct DoneState {
     std::optional<std::chrono::year_month_day> date;

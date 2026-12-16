@@ -8,6 +8,7 @@
 #include "input.hpp"
 #include "kyou/app.hpp"
 #include "net.hpp"
+#include "storage_nvs.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "kyou/collection.hpp"
@@ -34,6 +35,10 @@ extern "C" void app_main(void) {
     // 収集ルール(ビルド時に埋め込んだもの。ADR-0026)
     static const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
     for (const auto& line : kyou::collection::rules_log_lines(rules)) std::printf("%s\n", line.c_str());
+
+    // 保存先(REQ-006): Wi-Fi も NVS を使うので、ネットワークより前に初期化する
+    static kyou::fw::NvsStorage storage;
+    const bool can_save = kyou::fw::init_nvs();
 
     // 表示: QEMU の仮想パネルがあればそれ、なければ実機の OLED(phase03 Step 0 の決定 5)
     static kyou::fw::QemuDisplay qemu;
@@ -66,7 +71,8 @@ extern "C" void app_main(void) {
     }
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
-    static kyou::reminder::App reminder(rules, led);
+    static kyou::reminder::App reminder(rules, led, can_save ? &storage : nullptr);
+    if (can_save) std::printf("%s\n", reminder.storage_log().c_str());
     auto update = [](bool advance) {
         const auto u = reminder.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {

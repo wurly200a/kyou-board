@@ -12,7 +12,6 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
-#include "nvs_flash.h"
 #include "wifi_credentials.h"  // build/secrets/(生成物。git 管理外。ADR-0024)
 
 namespace kyou::fw {
@@ -65,12 +64,7 @@ void on_wifi_event(void*, esp_event_base_t, int32_t id, void* data) {
 }
 
 void start_wifi() {
-    esp_err_t err = nvs_flash_init();  // Wi-Fi は NVS を使う
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        err = nvs_flash_init();
-    }
-    ESP_ERROR_CHECK(err);
+    // Wi-Fi は NVS を使う。初期化は app_main が先に行う(init_nvs。phase09)
     esp_netif_create_default_wifi_sta();
     // ESP-IDF の Wi-Fi ライブラリは INFO のログで SSID とルータの MAC アドレスを出す("wifi:connected with <SSID>, ...")。
     // SSID もログに出さない(ADR-0024)ので、警告以上だけにする(phase07 Step 5 の実機で見つけた)
@@ -83,7 +77,7 @@ void start_wifi() {
     std::snprintf(reinterpret_cast<char*>(config.sta.password), sizeof config.sta.password, "%s", KYOU_WIFI_PASSWORD);
     config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;  // WPA2 / WPA3 Personal(wurly200a の環境。phase07 の Addendum)
     config.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));  // 認証情報を NVS に書かない(保存は phase09)
+    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));  // 認証情報を NVS に書かない(ADR-0024)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &config));
     ESP_ERROR_CHECK(esp_wifi_start());
