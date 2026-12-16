@@ -8,6 +8,7 @@
 #include "kyou/input.hpp"
 #include "kyou/led.hpp"
 #include "kyou/reminder.hpp"
+#include "kyou/storage.hpp"
 
 // アプリのループの中身(phase08b Step 0 の決めること 3・4)。ホストとファームウェアで同じにするため core に置く。
 // 各ターゲットは kTickMs ごとに update を呼び、ボタンのイベントが来たら on_event のあとに update(advance = false) を呼ぶ。
@@ -26,9 +27,13 @@ public:
     static constexpr int kTickMs = 250;
     static constexpr int kBlinkTicks = 2;  // 2 刻み(0.5 秒)ごとに点灯・消灯を入れ替える
 
-    App(const collection::ParseResult& rules, Led& led) : rules_(rules), led_(led) {}
+    // storage があれば「済み」を復元し、変わったときだけ書く(REQ-006)。nullptr なら保存しない(再起動で消える)
+    App(const collection::ParseResult& rules, Led& led, Storage* storage = nullptr);
 
-    // 押下だけを扱い、「済み」の状態を変える。ログの行を返す(解放は空)
+    // 復元の結果のログの行("kyou-board storage: restored done 2026-12-17" など)。storage がなければ空
+    const std::string& storage_log() const { return storage_log_; }
+
+    // 押下だけを扱い、「済み」の状態を変える。ログの行を返す(解放は空。保存に失敗したら 2 行)
     std::string on_event(const ButtonEvent& event, std::optional<std::chrono::sys_seconds> now);
 
     struct Update {
@@ -43,6 +48,8 @@ public:
 private:
     const collection::ParseResult& rules_;
     Led& led_;
+    Storage* storage_;
+    std::string storage_log_;
     DoneState done_;
     View shown_;
     bool first_ = true;

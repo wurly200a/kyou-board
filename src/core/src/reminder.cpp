@@ -35,13 +35,6 @@ std::optional<year_month_day> target_day(const JstDateTime& t) {
     return std::nullopt;
 }
 
-std::string iso_date(year_month_day d) {
-    char buf[16];
-    std::snprintf(buf, sizeof buf, "%04d-%02u-%02u", static_cast<int>(d.year()), static_cast<unsigned>(d.month()),
-                  static_cast<unsigned>(d.day()));
-    return buf;
-}
-
 std::string month_day_weekday(year_month_day d) {
     char buf[32];
     std::snprintf(buf, sizeof buf, "%u/%u(%s)", static_cast<unsigned>(d.month()), static_cast<unsigned>(d.day()),
@@ -81,6 +74,13 @@ std::string next_note(const collection::Schedule& s, year_month_day today, const
 }
 
 }  // namespace
+
+std::string iso_date(year_month_day d) {
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%04d-%02u-%02u", static_cast<int>(d.year()), static_cast<unsigned>(d.month()),
+                  static_cast<unsigned>(d.day()));
+    return buf;
+}
 
 Icon icon_from_name(std::string_view name) {
     if (name == "fire") return Icon::Fire;
