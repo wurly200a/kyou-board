@@ -15,6 +15,7 @@ namespace {
 constexpr uart_port_t kUart = UART_NUM_0;
 constexpr int kQueueLength = 8;
 QueueHandle_t g_queue = nullptr;
+TaskHandle_t g_task = nullptr;
 
 // 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去と、出どころ)
 struct GpioButton {
@@ -104,7 +105,7 @@ Led& start_input(bool on_board) {
         gpio_led.open();
         led = &gpio_led;
     }
-    xTaskCreate(input_task, "input", 3072, &state, 5, nullptr);
+    xTaskCreate(input_task, "input", 3072, &state, 5, &g_task);
     if (on_board)
         std::printf("kyou-board input: ready (uart, boot, button gpio%d, button2 gpio%d; led gpio%d)\n", kButtonGpio,
                     kButton2Gpio, kLedGpio);
@@ -112,6 +113,8 @@ Led& start_input(bool on_board) {
         std::printf("kyou-board input: ready (uart)\n");
     return *led;
 }
+
+unsigned input_stack_free() { return uxTaskGetStackHighWaterMark(g_task); }
 
 bool next_event(ButtonEvent& event, TickType_t wait) { return xQueueReceive(g_queue, &event, wait) == pdTRUE; }
 

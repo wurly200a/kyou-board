@@ -34,6 +34,9 @@ public:
 // 返すのは LED(実機は GPIO、QEMU は NoLed)。LED に触るのはアプリのループだけ
 Led& start_input(bool on_board);
 
+// 入力のタスクのスタックの残りの最小(バイト)。start_input のあとで呼ぶ(U-25)
+unsigned input_stack_free();
+
 // キューからイベントを 1 つ取る。wait の間に来なければ false
 bool next_event(ButtonEvent& event, TickType_t wait);
 
