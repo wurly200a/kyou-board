@@ -62,6 +62,9 @@ struct DoneState {
 View make_view(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
                const DoneState& done = {});
 
+// "2026-12-17"(ログと保存の形)
+std::string iso_date(std::chrono::year_month_day d);
+
 // ボタンの意味(どの物理ボタンをどれにするかは各ターゲットのループで決める)
 enum class Button { Done, Undo };
 

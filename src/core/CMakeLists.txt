@@ -9,6 +9,7 @@ set(KYOU_CORE_SRCS
   src/hello.cpp
   src/input.cpp
   src/reminder.cpp
+  src/saved_state.cpp
 )
 
 if(ESP_PLATFORM)
