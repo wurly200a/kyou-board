@@ -37,7 +37,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 08 [prompt](prompts/phase08.md) [results](results/phase08.md) | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | done |
 | 08a [prompt](prompts/phase08a.md) [results](results/phase08a.md) | 表示: 日本語のフォント、ルールの書式と埋め込み(U-24)、今日・明日の画面、日付の変わり目、未同期、アプリのタスク | [REQ-001](requirements/REQ-001.md) | done |
 | 08b [prompt](prompts/phase08b.md) [results](results/phase08b.md) | 通知と「済み」: 前の晩・当日の朝の LED と画面、ボタンの済み・取り消し、通知の章(U-7)、マニュアル | [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | done |
-| 09 | 保存: 設定・状態の永続化と再起動からの復帰 | [REQ-006](requirements/REQ-006.md) | planned |
+| 09 [prompt](prompts/phase09.md) | 保存: 設定・状態の永続化と再起動からの復帰(スタックの残りの見張り(U-25)も) | [REQ-006](requirements/REQ-006.md) | in-progress |
 
 - 2026-11-29: 回路図を phase03 から phase04 に分け、旧 phase04〜08 を 05〜09 に 1 つずつずらした(人の指示)。それより前の prompt・results・ADR に書かれたフェーズ番号は当時の番号のまま(旧 04 → 05、05 → 06、06 → 07、07 → 08、08 → 09)。
 
@@ -86,7 +86,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ~~U-1~~ | **✅ クローズ(2026-11-28、phase01)。** ~~ビルダーイメージに QEMU が含まれるか~~。含まれていなかったため、QEMU・GoogleTest 入りの派生イメージを作った(ADR-0010) | キックオフ、`docs/results/phase01.md` | — |
 | ~~U-2~~ | **✅ クローズ(2026-11-28、phase02 Step 0)。** ~~設計書 PDF のエンジン~~。Typst にした(ADR-0012) | キックオフ、ADR-0008、`docs/results/phase02.md` | — |
 | ~~U-3~~ | **✅ クローズ(2026-12-12、phase04b)。** ~~KiCad 用のコンテナイメージ~~。公式の `kicad/kicad:10.0.8` を手元の uid で使う(ADR-0016) | キックオフ、ADR-0009 | — |
-| U-4 | 保存形式 | キックオフ、ADR-0006 | phase09 |
+| U-4 | **➡ phase09 へ移した(2026-12-16)。** 保存形式 | キックオフ、ADR-0006 | phase09 |
 | ~~U-5~~ | **✅ クローズ(2026-11-28、harness #5)。** ~~`docs/workflow.md` §5 の既定のビルダーイメージの記述が元のイメージのまま~~。値を書かず `scripts/lib/builder.sh` と `ci.yml` を参照する書き方にした | phase01 | — |
 | U-6 | ハーネスの改善候補: `builder-info` の QEMU の検出(今のイメージでは PATH 上にあるので実害なし) | `docs/results/phase01a.md` | 低い |
 | ~~U-7~~ | **✅ クローズ(2026-12-15、phase08b)。** ~~[REQ-002](requirements/REQ-002.md)(前の晩と当日の朝に知らせる)を `reqs:` に持つ設計書の章がない~~。`docs/architecture/05-display-input.md` に「通知と「済み」」の節を足し、`reqs:` に入れた | `scripts/run.sh trace` の警告(phase02 Step 2、#19) | — |
@@ -107,4 +107,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-22 | ガイドの「線を挿す」の表(`docs/guide/assemble.md`)を、配置のテキスト(`docs/hw/breadboard.toml`)から作り、CI で同じかを確かめる(接続の表と同じ形)。今は手で書いていて、phase05b Step 5 で GND の溝またぎの線(f2–g2)が抜けていた(#131 で直した)。線の番号・色・役目の書き方を toml に持たせる必要がある | phase05b results | 人の判断 |
 | U-23 | ハーネスの改善候補: 証拠の写真をコミットするときは、位置情報などのメタデータを消す(`convert -strip` など)と `docs/workflow.md` §5 に書く。phase05b で、スマートフォンの写真(HEIC)に GPS の情報が入っていた(コミットしたものは消してある) | phase05b results | 人の判断 |
 | ~~U-24~~ | **✅ クローズ(2026-12-13、phase08a)。** ~~収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る~~。ルールはビルド時に埋め込み(ADR-0026)、時刻の HAL から今日の日付を得て画面につないだ(#153〜#156) | `docs/results/phase06.md` | phase08 |
-| U-25 | タスクのスタックの残りを、CI で確かめていない。phase08b で、`app_main` の残りが 92 バイトしかないことに `sim-test` では気づけなかった(8192 に上げた)。案: ファームウェアが残りをログに出し、`sim-test` が下限を確かめる。入力のタスク(3072 バイト)の残りは測っていない | `docs/results/phase08b.md` | 人の判断(phase09 で保存の処理を足す前が望ましい) |
+| U-25 | **➡ phase09 へ移した(2026-12-16、wurly200a の回答、会話)。** タスクのスタックの残りを、CI で確かめていない。phase08b で、`app_main` の残りが 92 バイトしかないことに `sim-test` では気づけなかった(8192 に上げた)。案: ファームウェアが残りをログに出し、`sim-test` が下限を確かめる。入力のタスク(3072 バイト)の残りは測っていない | `docs/results/phase08b.md` | phase09(保存の処理を足す前の Step) |
