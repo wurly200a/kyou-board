@@ -41,11 +41,11 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 ## 秘密情報(ADR-0024、[REQ-110](../requirements/REQ-110.md))
 
 - Wi-Fi の SSID とパスワードは `.env.local`(git 管理外)の `KYOU_WIFI_SSID` / `KYOU_WIFI_PASSWORD`。`scripts/run.sh build` が `build/secrets/wifi_credentials.h` を作ってファームウェアに入れる。値はコンテナのコマンドライン・環境変数・ログに出さない。
-- ファームウェアは SSID もパスワードもログに出さない(ESP-IDF の Wi-Fi ライブラリの INFO のログも止める)。Wi-Fi の設定は RAM に置き、NVS に書かない(保存は phase09)。
+- ファームウェアは SSID もパスワードもログに出さない(ESP-IDF の Wi-Fi ライブラリの INFO のログも止める)。Wi-Fi の設定は RAM に置き、NVS に書かない。
 - CI は認証情報なしでビルドする(CI の `firmware` の成果物と Release の zip に入らない)。CI に `KYOU_WIFI_*` があれば `build` と `secret-scan` が失敗する。
 - `scripts/run.sh secret-scan`: `.env.local` が git に無視されていること、`.env.local` の値が追跡中のファイルと全ブランチの履歴にないことを確かめる(値は表示しない)。
 
 ## 未確定
 
 - 未同期のときの画面の表示 — phase08
-- Wi-Fi の設定を画面やスマートフォンから変えること(プロビジョニング)、認証情報の保存 — phase09、M2
+- Wi-Fi の設定を画面やスマートフォンから変えること(プロビジョニング)、認証情報の保存 — M2

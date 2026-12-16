@@ -15,7 +15,7 @@ state: draft
 | ターゲット実装 | HAL の実装(ホスト / QEMU / 実機) | あり |
 
 - アプリ層・サービス層はホストの単体テスト(GoogleTest, ADR-0007)で検証する。
-- HAL のインターフェースは phase03〜09 で順に定義する。表示は phase03 で定義した(`kyou::ui::DisplaySink`。06 章、ADR-0013)。入力のイベント(`kyou::ButtonEvent`)と LED(`kyou::Led`)は phase05a で core に定義した(06 章)。時刻(`kyou::Clock`)は phase07 で core に定義した(07 章)。
+- HAL のインターフェースは phase03〜09 で順に定義する。表示は phase03 で定義した(`kyou::ui::DisplaySink`。06 章、ADR-0013)。入力のイベント(`kyou::ButtonEvent`)と LED(`kyou::Led`)は phase05a で core に定義した(06 章)。時刻(`kyou::Clock`)は phase07 で core に定義した(07 章)。保存(`kyou::Storage`)は phase09 で core に定義した(08 章)。
 
 ## ディレクトリ構成(phase01a で決定、phase03 で ui/ を追加、ソースを src/ の下に移動)
 
@@ -24,14 +24,14 @@ state: draft
 | `VERSION` | 版(1 行)。ホストは CMake の project VERSION、ファームウェアは PROJECT_VER に読み込む |
 | `src/` | プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」) |
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
-| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール、リマインダーの中身 `reminder.hpp`、アプリのループの中身 `app.hpp`) |
+| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール、リマインダーの中身 `reminder.hpp`、アプリのループの中身 `app.hpp`、保存の HAL `storage.hpp` と「済み」の形 `saved_state.hpp`) |
 | `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストとファームウェアにビルド時に埋め込む(ADR-0026) |
 | `src/ui/fonts/` | 画面のフォント(生成物 `kyou_font_12.c` と字の一覧。ADR-0025) |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
 | `src/firmware/` | ESP-IDF のプロジェクト(ESP32)。`EXTRA_COMPONENT_DIRS` で `../core` と `../ui` を取り込む |
-| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章) |
+| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章)、保存(`storage_nvs.*`。08 章) |
 | `src/firmware/partitions.csv` | パーティション表(アプリ 2 MB。ADR-0023) |
 | `src/firmware/sdkconfig.defaults` | 設定の正(`sdkconfig` は `build/firmware/` に生成し、コミットしない) |
 | `src/firmware/dependencies.lock` | component manager の版の固定(`managed_components/` はコミットしない) |
@@ -39,6 +39,7 @@ state: draft
 | `src/host/main.cpp` | 実行ファイル `kyou-host`(SDL のウィンドウ) |
 | `src/host/snapshot.cpp`、`png.*` | 画面スナップショット `kyou-snapshot` |
 | `src/host/display_*` | 表示の実装(メモリ、SDL) |
+| `src/host/storage_file.hpp` | 保存の実装(ファイル) |
 | `src/host/tests/` | 単体テスト `host_tests`(GoogleTest) |
 | `docker/builder-host/` | ホスト用のビルダー(ビルダー + `libsdl2-dev`。ADR-0014) |
 | `build/host/`、`build/firmware/` | 出力(git 管理外) |
@@ -74,11 +75,11 @@ state: draft
   ```
 
 - テスト: ホストの単体テスト `Req004_*`(`src/host/tests/test_collection.cpp`、`test_collection_parse.cpp`)。`default.rules` そのものを読んで、年末年始の品目と次の収集日を確かめる。
-- 画面と通知につなぐのはアプリ層(下の節)。保存と書式の版は phase09。
+- 画面と通知につなぐのはアプリ層(下の節)。ルールは保存せず、アプリに埋め込んだものを使う(ADR-0028)。
 
 ## アプリのループとタスク(phase08a、08b)
 
-ループの中身は core の `kyou::reminder::App`(`kyou/app.hpp`)にあり、ホストとファームウェアで同じ。「済み」の状態を持ち、次の 2 つを呼ぶ側に提供する。
+ループの中身は core の `kyou::reminder::App`(`kyou/app.hpp`)にあり、ホストとファームウェアで同じ。「済み」の状態を持ち(起動時に復元し、変わったら保存する。08 章)、次の 2 つを呼ぶ側に提供する。
 
 | 関数 | 中身 |
 |---|---|
@@ -92,5 +93,6 @@ state: draft
 | ファームウェア | 入力のタスク(`src/firmware/main/input.cpp`、10 ms ごと) | UART・ボタンを読み、ログに出して、FreeRTOS のキュー(8 個)で `app_main` に渡す |
 | ファームウェア | ESP-IDF のタスク(Wi-Fi、SNTP など) | 時刻は `kyou::fw::clock()` から読む |
 
-- `app_main` のスタックは 8192 バイト(`CONFIG_ESP_MAIN_TASK_STACK_SIZE`)。画面の描画と知らせがここで動き、QEMU で測った使用量は 3492 バイト(2026-12-16。既定の 3584 では残り 92 バイトだった)。
+- `app_main` のスタックは 8192 バイト(`CONFIG_ESP_MAIN_TASK_STACK_SIZE`)。画面の描画と知らせがここで動き、QEMU で測った使用量は 3492 バイト(2026-12-16。既定の 3584 では残り 92 バイトだった)。入力のタスクは 3072 バイト。
+- 両方のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main 4716 input 1896` と出し、`sim-test` が下限(2048 と 1024)と比べる。保存を足したあとの実機の残りは 4636 と 1892(2026-12-16)。
 - 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
