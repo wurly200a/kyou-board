@@ -37,7 +37,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 08 [prompt](prompts/phase08.md) [results](results/phase08.md) | リマインダーの統合: 表示・通知・「済み」 | [REQ-001](requirements/REQ-001.md), [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | done |
 | 08a [prompt](prompts/phase08a.md) [results](results/phase08a.md) | 表示: 日本語のフォント、ルールの書式と埋め込み(U-24)、今日・明日の画面、日付の変わり目、未同期、アプリのタスク | [REQ-001](requirements/REQ-001.md) | done |
 | 08b [prompt](prompts/phase08b.md) [results](results/phase08b.md) | 通知と「済み」: 前の晩・当日の朝の LED と画面、ボタンの済み・取り消し、通知の章(U-7)、マニュアル | [REQ-002](requirements/REQ-002.md), [REQ-003](requirements/REQ-003.md) | done |
-| 09 [prompt](prompts/phase09.md) [results](results/phase09.md) | 保存: 設定・状態の永続化と再起動からの復帰(スタックの残りの見張り(U-25)も) | [REQ-006](requirements/REQ-006.md) | in-progress |
+| 09 [prompt](prompts/phase09.md) [results](results/phase09.md) | 保存: 設定・状態の永続化と再起動からの復帰(スタックの残りの見張り(U-25)も) | [REQ-006](requirements/REQ-006.md) | done |
 
 - 2026-11-29: 回路図を phase03 から phase04 に分け、旧 phase04〜08 を 05〜09 に 1 つずつずらした(人の指示)。それより前の prompt・results・ADR に書かれたフェーズ番号は当時の番号のまま(旧 04 → 05、05 → 06、06 → 07、07 → 08、08 → 09)。
 
@@ -108,3 +108,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-23 | ハーネスの改善候補: 証拠の写真をコミットするときは、位置情報などのメタデータを消す(`convert -strip` など)と `docs/workflow.md` §5 に書く。phase05b で、スマートフォンの写真(HEIC)に GPS の情報が入っていた(コミットしたものは消してある) | phase05b results | 人の判断 |
 | ~~U-24~~ | **✅ クローズ(2026-12-13、phase08a)。** ~~収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る~~。ルールはビルド時に埋め込み(ADR-0026)、時刻の HAL から今日の日付を得て画面につないだ(#153〜#156) | `docs/results/phase06.md` | phase08 |
 | ~~U-25~~ | **✅ クローズ(2026-12-16、phase09)。** ~~タスクのスタックの残りを、CI で確かめていない。phase08b で、`app_main` の残りが 92 バイトしかないことに `sim-test` では気づけなかった(8192 に上げた)。案: ファームウェアが残りをログに出し、`sim-test` が下限を確かめる。入力のタスク(3072 バイト)の残りは測っていない~~。ファームウェアが `app_main` と入力のタスクの残りをログに出し、`sim-test` が下限(2048 と 1024 バイト)を確かめる(#170) | `docs/results/phase08b.md` | — |
+| U-26 | ハーネスの改善候補: herdr のペインで動かすと、呼び出し側で一時的に設定した環境変数が、`RUN_PASS_ENV` にあるもの以外は何も言わずに捨てられる(例: `SIM_TEST_STACK_MIN_MAIN`)。案: タスクが使う変数を `RUN_PASS_ENV` に足せるようにする、または渡らなかったことを知らせる。今は `RUN_BACKEND=direct` を付ければ渡る | `docs/results/phase09.md` | 人の判断 |
