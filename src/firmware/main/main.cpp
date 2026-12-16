@@ -1,3 +1,4 @@
+#include <climits>
 #include <cstdio>
 
 #include "display_oled.hpp"
@@ -14,6 +15,17 @@
 #include "kyou/reminder.hpp"
 #include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
+
+// スタックの残りの最小(バイト)を、減ったときだけログに出す。sim-test が下限と比べる(U-25。phase09 Step 0 の決めること 6)
+static void log_stack_free() {
+    static unsigned shown_main = UINT_MAX, shown_input = UINT_MAX;
+    const unsigned app = uxTaskGetStackHighWaterMark(nullptr);
+    const unsigned input = kyou::fw::input_stack_free();
+    if (app == shown_main && input == shown_input) return;
+    shown_main = app;
+    shown_input = input;
+    std::printf("kyou-board stack: free main %u input %u\n", app, input);
+}
 
 extern "C" void app_main(void) {
     // QEMU と実機で同じファームウェア。ターゲット名はチップ名(esp32)で、QEMU かどうかは実行側が区別する。
@@ -76,6 +88,7 @@ extern "C" void app_main(void) {
             continue;
         }
         update(true);
+        log_stack_free();
         next += period;
     }
 }

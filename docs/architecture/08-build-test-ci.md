@@ -47,7 +47,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `build` | ファームウェアのビルド(`idf.py`、コンテナ内)。`.env.local` の Wi-Fi の認証情報を `build/secrets/` に渡す(ADR-0024)。`sdkconfig.defaults` が新しければ `sdkconfig` を作り直す | `build/firmware/` |
 | `secret-scan` | `.env.local` が git に無視され、その値が追跡中のファイルと履歴にないこと、CI が認証情報を持たないことを確かめる(値は表示しない。ADR-0024) | 終了コード |
 | `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。時刻はコンテナの中の SNTP サーバで合わせる。停止は `run.sh stop sim` | `logs/sim.log` |
-| `sim-test` | QEMU のスモークテスト(hello の行が出て、open_eth で IP を得て時刻が同期し、仮想パネルの画面が、前の晩の知らせ → 「済み」 → 取り消しの順にコミット済みのスナップショットと画素単位で一致したら成功) | 終了コード、`captures/sim-test/` の PNG |
+| `sim-test` | QEMU のスモークテスト(hello の行が出て、open_eth で IP を得て時刻が同期し、仮想パネルの画面が、前の晩の知らせ → 「済み」 → 取り消しの順にコミット済みのスナップショットと画素単位で一致し、タスクのスタックの残りが下限以上なら成功) | 終了コード、`captures/sim-test/` の PNG |
 | `flash` | 実機に書き込む(`esptool.py write_flash @flash_args`、コンテナ内。再ビルドしない。モニタが動いていれば止める) | 終了コード |
 | `monitor`(常駐) | 実機のシリアルログを読み続ける(起動時にリセット。`--no-reset` も可)。停止は `run.sh stop monitor` | `logs/monitor.log` |
 | `backup-flash` | 実機のフラッシュを読み出す(読み取りのみ。既定 8MB) | `CAPTURE_DIR` の `.bin` |
@@ -83,6 +83,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | スモークテスト | QEMU | 起動してログに期待文字列が出て、画面がコミット済みのスナップショットと一致する(`sim-test`、既定のタイムアウト 30 秒) |
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。`sim-test` が QEMU の標準入力(FIFO)に `btn press`(済み)、`btn2 press`(取り消し)を書き、`reminder: done` / `undo` と `led: off` / `blink` のログを待って、画面を `done-evening.png`・`notify-evening.png` と比べる(phase08b) |
 | リマインダーの画面 | QEMU | `sim-test` の SNTP サーバが固定の時刻(`SIM_TEST_TIME` = 2026-12-16 20:00 JST。前の晩の知らせの時刻)を返し、同期のあとの画面を `notify-evening.png` と画素単位で比べる。見出しの時刻は分までなので、同期から 60 秒のうちに終える(phase08a、08b)。当日の朝は単体テストとスナップショットで確かめる |
+| スタックの残り | QEMU | ファームウェアが、`app_main` と入力のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main <バイト> input <バイト>` と出す。`sim-test` が最後の行を下限(`app_main` 2048、入力 1024。`SIM_TEST_STACK_MIN_MAIN`・`SIM_TEST_STACK_MIN_INPUT` で変えられる)と比べる(phase09、U-25) |
 | ネットワークと時刻 | QEMU | `sim-test` が、QEMU と同じコンテナで SNTP サーバ(`scripts/lib/sntp_server.py`)を動かし、`kyou-board net: got ip 10.0.2.15` と `kyou-board time: synced ` を待つ。外のネットワークに頼らない。一般のユーザーで UDP 123 を開けるため、コンテナに `--sysctl net.ipv4.ip_unprivileged_port_start=0` を付ける(`scripts/lib/qemu.sh`。phase07) |
 | 実機確認 | 実機 | 人が手順に沿って確認し、results に記録 |
 

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn press" で済み → "btn2 press" で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出れば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn press" で済み → "btn2 press" で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上なら成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
 timeout_s="${SIM_TEST_TIMEOUT:-30}"
 dump_tries="${SIM_TEST_DUMP_TRIES:-10}"
 out=captures/sim-test
+# スタックの残りの下限(バイト。U-25、phase09 Step 0 の決めること 6)
+stack_min_main="${SIM_TEST_STACK_MIN_MAIN:-2048}"
+stack_min_input="${SIM_TEST_STACK_MIN_INPUT:-1024}"
 
 qemu_prepare || exit 1
 # 比べる相手: コミット済みのスナップショット(今のソースと同じかは snapshot-check が確かめる。ADR-0015)
@@ -49,6 +52,14 @@ screen_is() {
   done
   return 1
 }
+# ファームウェアは残りの最小が減るたびに出すので、最後の行を見る
+stack_ok() {
+  stack=\$(grep -a 'kyou-board stack: free main ' \"\$log\" | tail -1 | tr -d '\r')
+  set -- \$stack
+  [ \"\${5:-0}\" -ge $stack_min_main ] && [ \"\${7:-0}\" -ge $stack_min_input ] && return 0
+  echo \"sim-test: stack below the floor (main $stack_min_main, input $stack_min_input): \${stack:-no stack line}\" >&2
+  return 1
+}
 send() { printf '%s\\n' \"\$1\" >&3; }
 rc=1; step=hello
 if wait_for '$KYOU_HELLO_EXPECT'; then
@@ -59,7 +70,8 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
     { step=done; send 'btn press'; wait_for 'kyou-board input: button press (uart)' && wait_for 'kyou-board reminder: done 2026-12-17' &&
       wait_for 'kyou-board led: off' 1 && screen_is 2-done $done_png; } &&
     { step=undo; send 'btn2 press'; wait_for 'kyou-board input: button2 press (uart)' && wait_for 'kyou-board reminder: undo 2026-12-17' &&
-      wait_for 'kyou-board led: blink' 2 && screen_is 3-undo $notify_png; } && rc=0
+      wait_for 'kyou-board led: blink' 2 && screen_is 3-undo $notify_png; } &&
+    { step=stack; stack_ok; } && rc=0
   fi
 fi
 kill \$pid 2>/dev/null; wait \$pid 2>/dev/null
@@ -69,5 +81,5 @@ echo '---'
 cat \$log.cmp.* 2>/dev/null
 cat /tmp/kyou-sntp-server.log
 if [ \$rc -ne 0 ]; then echo \"sim-test: FAIL (\$step)\"; exit 1; fi
-echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led)\"
+echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led; \$stack)\"
 "
