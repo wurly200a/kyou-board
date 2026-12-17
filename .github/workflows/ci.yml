@@ -70,6 +70,10 @@ jobs:
       - name: build
         run: scripts/run.sh build
 
+      # 第三者のライセンス表示。表にないものがリンクされていれば失敗する(ADR-0029)
+      - name: notices
+        run: scripts/run.sh notices
+
       - name: sim-test
         run: scripts/run.sh sim-test
 
@@ -83,6 +87,7 @@ jobs:
             build/firmware/bootloader/bootloader.bin
             build/firmware/partition_table/partition-table.bin
             build/firmware/flasher_args.json
+            build/firmware/THIRD-PARTY-NOTICES.txt
           if-no-files-found: error
 
       - name: upload logs and captures

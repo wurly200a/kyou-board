@@ -32,7 +32,7 @@
 
 - `docs/hw/kicad/kyou-board.kicad_sym` のシンボル: CC-BY-SA 4.0(設計とそこから作ったファイルへの例外付き)。出所と条件は [`docs/hw/kicad/README.md`](docs/hw/kicad/README.md)
 - `src/ui/fonts/kyou_font_12.c`(画面のフォント): PixelMplus から作った生成物。元のフォントは M+ FONT LICENSE(使用・改変・再配布が自由)。出所と条件は [`src/ui/fonts/README.md`](src/ui/fonts/README.md)
-- ビルドのときに取得するもの(ESP-IDF、LVGL など): リポジトリには含みません。それぞれのライセンスに従います。ファームウェアのバイナリを配るときの表示は [`docs/roadmap.md`](docs/roadmap.md) の U-18
+- ビルドのときに取得するもの(ESP-IDF、LVGL など): リポジトリには含みません。それぞれのライセンスに従います。ファームウェアのバイナリに入るものの表示とライセンス文は、Release の zip の `THIRD-PARTY-NOTICES.txt` にあります(手元では `scripts/run.sh build` のあと `scripts/run.sh notices`。一覧は [`src/firmware/third_party.toml`](src/firmware/third_party.toml))
 
 ## 開発の進め方
 

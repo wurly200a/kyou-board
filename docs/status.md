@@ -415,3 +415,9 @@
 - **task-20261217-third-party-notices 開始**(wurly200a の依頼、会話、2026-12-17)。prompt は `docs/prompts/task-20261217-third-party-notices.md`。
   - 目的: M1 の Release の前に、ファームウェアに入る第三者のソフトウェア・フォントのライセンス表示を zip に同梱し、設計書の PDF のフォントの表示も足す(U-18)。
   - 次: prompt の PR が wurly200a にマージされたら、main から `t/third-party-notices/notices` を切って作業する(close も同じ PR に含める)。そのあと、承認を得てタグ `m1` の Release(U-11)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-17 時点(task-20261217-third-party-notices 完了)
+
+- **task-20261217-third-party-notices 完了**。詳細は `docs/results/task-20261217-third-party-notices.md`。
+  - できたこと: ファームウェアの artifact と Release の zip に `THIRD-PARTY-NOTICES.txt` が入る。表(`src/firmware/third_party.toml`)にないものがリンクされると CI の `notices` が失敗する(ADR-0029)。設計書に、PDF に埋め込んだフォントの表を足した。U-18 をクローズ。
+  - 次: **M1 の Release。** wurly200a の承認を得て、main にタグ `m1` を push する(`.github/workflows/release.yml` が公開の Release を作る)。PDF と zip が添付され、zip に `THIRD-PARTY-NOTICES.txt` が入っていることを確かめ、[REQ-108](requirements/REQ-108.md) を verified にして U-11 をクローズし、M1 を閉じる。そのあと M2 のフェーズを 10 から切る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
