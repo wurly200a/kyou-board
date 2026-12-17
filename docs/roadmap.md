@@ -71,6 +71,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | task-20261206-human-attribution [prompt](prompts/task-20261206-human-attribution.md) [results](results/task-20261206-human-attribution.md) | ハーネス | 記録の「人」を GitHub のユーザー名(`@` なし)で書く(作法の「人」は役割のまま) | 会話(wurly200a、2026-12-06) | #74 | done |
 | task-20261206-deliverables [prompt](prompts/task-20261206-deliverables.md) [results](results/task-20261206-deliverables.md) | ハーネス | 成果物定義(`docs/deliverables.md`)を必須にし、フェーズの計画と close で読む | 会話(wurly200a、2026-12-06) | #85 | done |
 | task-20261206-readme-ownership [prompt](prompts/task-20261206-readme-ownership.md) [results](results/task-20261206-readme-ownership.md) | ハーネス | README をプロジェクトのものにし、ハーネスの説明をリンク付きで文書の地図(`docs/README.md`)と workflow.md に移す | 会話(wurly200a、2026-12-06) | #86 | done |
+| task-20261217-third-party-notices [prompt](prompts/task-20261217-third-party-notices.md) | 保守 | Release の zip に第三者のライセンス表示を同梱し、設計書の PDF に埋め込んだフォントの表示を足す | U-18 | — | in-progress |
 
 ---
 

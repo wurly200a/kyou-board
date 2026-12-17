@@ -409,3 +409,9 @@
   - 確かめていないこと: 書き込みの最中の電源断、NVS を消して初期化し直す処理。
   - 新しい課題: U-26(herdr のペインに環境変数が渡らないことがある)。
   - 次: **M1 の Release(タグ `m1`)の準備。** 先に U-18(ファームウェアと PDF に入る第三者のソフトウェア・フォントのライセンス表示)を、フェーズ外作業(`docs/procedures/task.md`)として契約を作って片づける。そのあと、人の承認でタグ `m1` を push し、Release を確かめて [REQ-108](requirements/REQ-108.md) を verified にする(U-11)。M2 のフェーズは、M1 の完了時に番号を振る(10 から)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-17 時点(task-20261217-third-party-notices 開始)
+
+- **task-20261217-third-party-notices 開始**(wurly200a の依頼、会話、2026-12-17)。prompt は `docs/prompts/task-20261217-third-party-notices.md`。
+  - 目的: M1 の Release の前に、ファームウェアに入る第三者のソフトウェア・フォントのライセンス表示を zip に同梱し、設計書の PDF のフォントの表示も足す(U-18)。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `t/third-party-notices/notices` を切って作業する(close も同じ PR に含める)。そのあと、承認を得てタグ `m1` の Release(U-11)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
