@@ -9,11 +9,11 @@
 | 成果物 | 置き場所 | 提供・更新の時期 | 確かめ方 |
 |---|---|---|---|
 | 製品の紹介(何か、今の姿、今できること) | [`README.md`](../README.md) の先頭 | 外から見える動きが変わったフェーズの close | 写真・画面・「今できること」が、今の動きと一致するかを見る |
-| 組み立て・試し方のガイド(電子工作の初心者向け。Ubuntu native と Docker の環境) | [`docs/guide/`](guide/README.md) | 部品・配線・書き込み・試し方が変わったフェーズの close | 手順が今の配線・タスクと一致するかを見る。書き込みの手順が変わったら、人が実機で試す |
-| 回路図 | [`docs/hw/kicad/`](hw/kicad/)(phase04b で作る) | 配線が変わったフェーズの close | CI の ERC |
+| 組み立て・試し方のガイド(電子工作の初心者向け。Ubuntu native と Docker の環境) | [`docs/guide/`](guide/README.md)(Release の説明からリンクする) | 部品・配線・書き込み・試し方が変わったフェーズの close | 手順が今の配線・タスクと一致するかを見る。書き込みの手順が変わったら、人が実機で試す |
+| 回路図(PDF、KiCad のプロジェクト) | [`docs/hw/kicad/`](hw/kicad/)、CI の artifact `schematic`・`kicad`、GitHub Release | 配線が変わったフェーズの close。Release はマイルストーンのタグ `m*` | CI の ERC。Release に PDF と zip が添付されているかを見る |
 | アーキテクチャ設計書(PDF) | CI の artifact `design-doc`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*` | Release に PDF が添付されているかを見る |
 | ファームウェア(第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt` を同梱) | CI の artifact `firmware`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*`。それより前は、ガイドのとおりに自分でビルドする | Release に zip が添付され、`THIRD-PARTY-NOTICES.txt` が入っているかを見る |
-| 使う人向けのマニュアル | [`docs/manual/`](manual/README.md) | 画面・ボタン・通知が変わったフェーズの close | 画面の画像・ボタン・時刻が、今の動きと一致するかを見る |
+| 使う人向けのマニュアル | [`docs/manual/`](manual/README.md)(Release の説明からリンクする) | 画面・ボタン・通知が変わったフェーズの close | 画面の画像・ボタン・時刻が、今の動きと一致するかを見る |
 
 ## Release のタイミング
 
@@ -27,3 +27,4 @@
 - 2026-12-12: 書き込みを Ubuntu native の今の環境に限定し、フェーズごとのプレリリースをやめた(wurly200a の依頼、会話、2026-12-12。wurly200a が #93 をマージ、2026-12-12)。
 - 2026-12-12: リポジトリのライセンスを MIT-0 にした(wurly200a の依頼、会話、2026-12-12)。
 - 2026-12-13: マニュアルを `docs/manual/README.md` に置くことを決めた(wurly200a の回答、会話。phase08 の Addendum)。phase08b で作った。
+- 2026-12-17: 回路図を Release に添付することを決めた(wurly200a の依頼、会話、2026-12-17)。
