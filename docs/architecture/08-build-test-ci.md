@@ -100,7 +100,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 
 ## 成果物
 
-- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`、第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt`)
+- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`、第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt`)、`schematic`(回路図の PDF)、`kicad`(KiCad のプロジェクト)
 - Release(`.github/workflows/release.yml`。`ci.yml` を呼び、同じ実行の artifact を添付する):
-  - タグ `m*`(マイルストーン。例: `m1`)の push → 公開の Release。`kyou-board-architecture-<タグ>.pdf`、`kyou-board-firmware-<タグ>.zip`
+  - タグ `m*`(マイルストーン。例: `m1`)の push → 公開の Release。`kyou-board-architecture-<タグ>.pdf`、`kyou-board-schematic-<タグ>.pdf`、`kyou-board-kicad-<タグ>.zip`、`kyou-board-firmware-<タグ>.zip`
   - 手動実行(`workflow_dispatch`)→ draft の Release `draft-<実行番号>`(確認用。書き込み権限のある人にしか見えない)

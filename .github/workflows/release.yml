@@ -1,6 +1,6 @@
 name: release
 
-# 設計書 PDF とファームウェアを Release に添付する(ADR-0012、REQ-108)。
+# 設計書 PDF・回路図(PDF と KiCad のファイル)・ファームウェアを Release に添付する(ADR-0012、REQ-108)。
 # - タグ `m*`(マイルストーン。例: m1)の push: その名前の Release を公開する
 # - 手動実行(workflow_dispatch): 確認用。draft の Release を作る(書き込み権限のある人にしか見えない。確かめたら消す)
 # ビルドとテストは ci.yml をそのまま呼ぶ(同じ run の artifact を受け取る)。
@@ -35,6 +35,8 @@ jobs:
           mkdir -p out
           cp dist/design-doc/kyou-board-architecture.pdf "out/kyou-board-architecture-$label.pdf"
           (cd dist/firmware && zip -r "$GITHUB_WORKSPACE/out/kyou-board-firmware-$label.zip" .)
+          cp dist/schematic/kyou-board.pdf "out/kyou-board-schematic-$label.pdf"
+          (cd dist/kicad && zip -r "$GITHUB_WORKSPACE/out/kyou-board-kicad-$label.zip" .)
           ls -l out
 
       - name: create release
@@ -43,13 +45,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          guide="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/guide/README.md"
-          notes="設計書 PDF とファームウェア(commit ${GITHUB_SHA::7})。
+          docs="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs"
+          notes="設計書 PDF、回路図、ファームウェア(commit ${GITHUB_SHA::7})。
 
-          **この zip のファームウェアには Wi-Fi の設定が入っていません。** 実機にそのまま書き込むと、時刻を合わせられず「時刻を合わせています」のままになります。使うときは、[組み立て・試し方のガイド]($guide)のとおりに、自分の Wi-Fi の設定を入れてビルドしてください。
+          **ファームウェアの zip には Wi-Fi の設定が入っていません。** 実機にそのまま書き込むと、時刻を合わせられず「時刻を合わせています」のままになります。使うときは、[組み立て・試し方のガイド]($docs/guide/README.md)のとおりに、自分の Wi-Fi の設定を入れてビルドしてください。
 
-          - 書き込みの引数: zip 内の \`flasher_args.json\`
-          - 第三者のソフトウェアのライセンス表示: zip 内の \`THIRD-PARTY-NOTICES.txt\`"
+          - 使い方: [マニュアル]($docs/manual/README.md)
+          - 回路図: PDF と、KiCad 10 のプロジェクト(zip。同梱したシンボルのライセンスは zip 内の \`README.md\`)
+          - 書き込みの引数: ファームウェアの zip 内の \`flasher_args.json\`
+          - 第三者のソフトウェアのライセンス表示: ファームウェアの zip 内の \`THIRD-PARTY-NOTICES.txt\`"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             gh release create "$LABEL" out/* --verify-tag --title "$LABEL" --notes "$notes"
           else

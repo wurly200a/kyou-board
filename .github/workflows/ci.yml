@@ -149,6 +149,21 @@ jobs:
       - name: schematic-check
         run: scripts/run.sh schematic-check
 
+      # 回路図(Release に添付する): PDF は schematic-check が出したもの、KiCad のファイルはプロジェクトのディレクトリごと
+      - name: upload schematic
+        uses: actions/upload-artifact@v4
+        with:
+          name: schematic
+          path: build/schematic-check/kyou-board.pdf
+          if-no-files-found: error
+
+      - name: upload kicad project
+        uses: actions/upload-artifact@v4
+        with:
+          name: kicad
+          path: docs/hw/kicad/
+          if-no-files-found: error
+
       - name: upload logs and captures
         if: always()
         uses: actions/upload-artifact@v4
