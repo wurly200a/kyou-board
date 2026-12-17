@@ -421,3 +421,11 @@
 - **task-20261217-third-party-notices 完了**。詳細は `docs/results/task-20261217-third-party-notices.md`。
   - できたこと: ファームウェアの artifact と Release の zip に `THIRD-PARTY-NOTICES.txt` が入る。表(`src/firmware/third_party.toml`)にないものがリンクされると CI の `notices` が失敗する(ADR-0029)。設計書に、PDF に埋め込んだフォントの表を足した。U-18 をクローズ。
   - 次: **M1 の Release。** wurly200a の承認を得て、main にタグ `m1` を push する(`.github/workflows/release.yml` が公開の Release を作る)。PDF と zip が添付され、zip に `THIRD-PARTY-NOTICES.txt` が入っていることを確かめ、[REQ-108](requirements/REQ-108.md) を verified にして U-11 をクローズし、M1 を閉じる。そのあと M2 のフェーズを 10 から切る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-17 時点(M1 完了)
+
+- **M1(試作機)完了**。wurly200a の承認(「リリースを作成してください」、会話、2026-12-17)で、エージェントが main の `21c7cfb` にタグ `m1` を push し、公開の [Release](https://github.com/wurly200a/kyou-board/releases/tag/m1) ができた。
+  - 添付: 設計書 PDF、回路図(PDF、KiCad のプロジェクトの zip)、ファームウェアの zip(`THIRD-PARTY-NOTICES.txt` 入り)。説明文から、その版のマニュアルとガイドへリンクしている(#178、#179)。ダウンロードして中身を確かめた。
+  - 注意: Release のファームウェアには Wi-Fi の設定が入っていない(ADR-0024)ので、実機で使うには自分でビルドする。説明文にも書いた。
+  - 要件: 20 件すべて verified([REQ-108](requirements/REQ-108.md) を最後に確認)。U-11 をクローズ。
+  - 次: **M2(製品化とクラウド対応)の計画。** 内容は `docs/roadmap.md` の M2 の表(クラウド対応・OTA、基板・電池、筐体)だけで、要件はまだない。wurly200a と、何から始めるか・何がほしいかを話し、`docs/procedures/intake-requirement.md` で要件にしてから、フェーズを 10 から切る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
