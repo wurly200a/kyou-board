@@ -9,7 +9,7 @@ state: draft
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップも `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
-- ci の手順: `check` → `secret-scan` → `test` → `snapshot-check` → `build` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`。
+- ci の手順: `check` → `secret-scan` → `test` → `snapshot-check` → `build` → `notices` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`。
 
 ### CI のジョブ
 
@@ -45,6 +45,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `snapshot` | 画面スナップショットを描き直す(各画面を 4 倍の 1bit PNG に)。画面を変えたら実行してコミットする | `docs/images/screens/<名前>.png` |
 | `snapshot-check` | コミット済みの画面スナップショットが、今のソースで描いたものと同じか(違えば失敗) | 終了コード |
 | `build` | ファームウェアのビルド(`idf.py`、コンテナ内)。`.env.local` の Wi-Fi の認証情報を `build/secrets/` に渡す(ADR-0024)。`sdkconfig.defaults` が新しければ `sdkconfig` を作り直す | `build/firmware/` |
+| `notices` | ファームウェアに入る第三者のライセンス表示を作る。`.map` と表(`src/firmware/third_party.toml`)を突き合わせ、表にないアーカイブがあれば失敗する(ADR-0029) | `build/firmware/THIRD-PARTY-NOTICES.txt` |
 | `secret-scan` | `.env.local` が git に無視され、その値が追跡中のファイルと履歴にないこと、CI が認証情報を持たないことを確かめる(値は表示しない。ADR-0024) | 終了コード |
 | `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。時刻はコンテナの中の SNTP サーバで合わせる。停止は `run.sh stop sim` | `logs/sim.log` |
 | `sim-test` | QEMU のスモークテスト(hello の行が出て、open_eth で IP を得て時刻が同期し、仮想パネルの画面が、前の晩の知らせ → 「済み」 → 取り消しの順にコミット済みのスナップショットと画素単位で一致し、タスクのスタックの残りが下限以上なら成功) | 終了コード、`captures/sim-test/` の PNG |
@@ -99,7 +100,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 
 ## 成果物
 
-- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`)
+- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`、第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt`)
 - Release(`.github/workflows/release.yml`。`ci.yml` を呼び、同じ実行の artifact を添付する):
   - タグ `m*`(マイルストーン。例: `m1`)の push → 公開の Release。`kyou-board-architecture-<タグ>.pdf`、`kyou-board-firmware-<タグ>.zip`
   - 手動実行(`workflow_dispatch`)→ draft の Release `draft-<実行番号>`(確認用。書き込み権限のある人にしか見えない)

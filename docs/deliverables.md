@@ -12,14 +12,14 @@
 | 組み立て・試し方のガイド(電子工作の初心者向け。Ubuntu native と Docker の環境) | [`docs/guide/`](guide/README.md) | 部品・配線・書き込み・試し方が変わったフェーズの close | 手順が今の配線・タスクと一致するかを見る。書き込みの手順が変わったら、人が実機で試す |
 | 回路図 | [`docs/hw/kicad/`](hw/kicad/)(phase04b で作る) | 配線が変わったフェーズの close | CI の ERC |
 | アーキテクチャ設計書(PDF) | CI の artifact `design-doc`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*` | Release に PDF が添付されているかを見る |
-| ファームウェア | CI の artifact `firmware`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*`。それより前は、ガイドのとおりに自分でビルドする | Release に zip が添付されているかを見る |
+| ファームウェア(第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt` を同梱) | CI の artifact `firmware`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*`。それより前は、ガイドのとおりに自分でビルドする | Release に zip が添付され、`THIRD-PARTY-NOTICES.txt` が入っているかを見る |
 | 使う人向けのマニュアル | [`docs/manual/`](manual/README.md) | 画面・ボタン・通知が変わったフェーズの close | 画面の画像・ボタン・時刻が、今の動きと一致するかを見る |
 
 ## Release のタイミング
 
 - マイルストーンの完了時に、タグ `m*`(最初は `m1`)を push して公開の Release を作る(`.github/workflows/release.yml`)。マイルストーンは [`docs/roadmap.md`](roadmap.md)。
 - フェーズごとの Release・プレリリースは作らない。
-- リポジトリのライセンスは MIT-0(README の「ライセンス」)。最初の公開の Release の前に、ファームウェアに入る第三者のソフトウェアのライセンス表示を決める(roadmap の U-18)。
+- リポジトリのライセンスは MIT-0(README の「ライセンス」)。ファームウェアに入る第三者のソフトウェアの表示は、zip に同梱する(ADR-0029)。
 
 ## 決めた経緯
 

@@ -1,0 +1,137 @@
+# ファームウェアに入る第三者のソフトウェアと、そのライセンス文の場所。scripts/run.sh notices が読む。
+# ビルドの結果(アプリとブートローダーの .map)に、ここにないアーカイブ(*.a)があると失敗する。
+#   archives  この部品のコードが入っているアーカイブの名前(版は ESP-IDF・component manager の固定に従う)
+#   files     ライセンス文。"idf:" = ESP-IDF の中、"toolchain:" = コンパイラの share/licenses の中、ほかはリポジトリの中
+#   always    アーカイブでは見分けられないもの(別の部品のアーカイブの中にある、ソースに直接入れている)
+
+# このリポジトリのコード(MIT-0)。表示は要らない
+own = ["libcore.a", "libui.a", "libmain.a"]
+
+[[component]]
+name = "ESP-IDF (including the second-stage bootloader and the prebuilt Wi-Fi, PHY and coexistence libraries)"
+license = "Apache-2.0"
+files = ["idf:LICENSE", "idf:docs/en/COPYRIGHT.rst"]
+archives = [
+  "libapp_update.a",
+  "libbootloader_support.a",
+  "libcxx.a",
+  "libefuse.a",
+  "libesp_app_format.a",
+  "libesp_bootloader_format.a",
+  "libesp_coex.a",
+  "libesp_common.a",
+  "libesp_driver_gpio.a",
+  "libesp_driver_i2c.a",
+  "libesp_driver_spi.a",
+  "libesp_driver_uart.a",
+  "libesp_eth.a",
+  "libesp_event.a",
+  "libesp_hw_support.a",
+  "libesp_lcd.a",
+  "libesp_mm.a",
+  "libesp_netif.a",
+  "libesp_partition.a",
+  "libesp_phy.a",
+  "libesp_pm.a",
+  "libesp_ringbuf.a",
+  "libesp_rom.a",
+  "libesp_security.a",
+  "libesp_system.a",
+  "libesp_timer.a",
+  "libesp_vfs_console.a",
+  "libesp_wifi.a",
+  "libespnow.a",
+  "libhal.a",
+  "libheap.a",
+  "liblog.a",
+  "libmesh.a",
+  "libnet80211.a",
+  "libnewlib.a",
+  "libnvs_flash.a",
+  "libnvs_sec_provider.a",
+  "libphy.a",
+  "libpp.a",
+  "libpthread.a",
+  "librtc.a",
+  "libsoc.a",
+  "libspi_flash.a",
+  "libvfs.a",
+]
+
+[[component]]
+name = "espressif/esp_lcd_qemu_rgb"
+license = "Apache-2.0"
+files = ["src/firmware/managed_components/espressif__esp_lcd_qemu_rgb/LICENSE"]
+archives = ["libespressif__esp_lcd_qemu_rgb.a"]
+
+[[component]]
+name = "LVGL"
+license = "MIT"
+files = ["src/firmware/managed_components/lvgl__lvgl/LICENCE.txt"]
+archives = ["liblvgl__lvgl.a"]
+
+[[component]]
+name = "FreeRTOS kernel"
+license = "MIT"
+files = ["idf:components/freertos/FreeRTOS-Kernel/LICENSE.md"]
+archives = ["libfreertos.a"]
+
+[[component]]
+name = "lwIP"
+license = "BSD-3-Clause"
+files = ["idf:components/lwip/lwip/COPYING"]
+archives = ["liblwip.a"]
+
+[[component]]
+name = "Mbed TLS"
+license = "Apache-2.0 (dual-licensed with GPL-2.0-or-later; used here under Apache-2.0)"
+files = ["idf:components/mbedtls/mbedtls/LICENSE"]
+archives = ["libmbedcrypto.a", "libmbedtls.a", "libmbedx509.a"]
+
+[[component]]
+name = "wpa_supplicant"
+license = "BSD-3-Clause"
+files = ["idf:components/wpa_supplicant/COPYING", "idf:components/wpa_supplicant/README"]
+archives = ["libwpa_supplicant.a"]
+
+[[component]]
+name = "Xtensa HAL and headers (Tensilica / Cadence)"
+license = "MIT (full text in the ESP-IDF COPYRIGHT.rst section above)"
+files = []
+archives = ["libxt_hal.a", "libxtensa.a"]
+
+[[component]]
+name = "Newlib (C library)"
+license = "BSD and similar (see the text)"
+files = ["toolchain:newlib/COPYING.NEWLIB"]
+archives = ["libc.a"]
+
+[[component]]
+name = "GCC runtime libraries (libgcc, libstdc++)"
+license = "GPL-3.0-or-later WITH GCC-exception-3.1"
+files = ["toolchain:gcc/COPYING.RUNTIME", "toolchain:gcc/COPYING3"]
+archives = ["libgcc.a", "libstdc++.a"]
+
+[[component]]
+name = "TLSF allocator (in the ESP-IDF heap component)"
+license = "BSD-3-Clause"
+files = ["src/firmware/licenses/tlsf.txt"]
+always = true
+
+[[component]]
+name = "FreeBSD net80211 (in the prebuilt Wi-Fi library)"
+license = "BSD-2-Clause"
+files = ["src/firmware/licenses/net80211.txt"]
+always = true
+
+[[component]]
+name = "UnitBezier (in LVGL lv_math.c)"
+license = "MIT"
+files = ["src/firmware/licenses/unit-bezier.txt"]
+always = true
+
+[[component]]
+name = "PixelMplus 12 (screen font, converted to a bitmap)"
+license = "M+ FONT LICENSE"
+files = ["src/ui/fonts/README.md"]
+always = true
