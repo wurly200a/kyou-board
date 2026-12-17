@@ -161,7 +161,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kicad
-          path: docs/hw/kicad/
+          # .kicad_prl は kicad-cli が作る手元の表示の設定なので入れない
+          path: |
+            docs/hw/kicad/
+            !docs/hw/kicad/*.kicad_prl
           if-no-files-found: error
 
       - name: upload logs and captures
