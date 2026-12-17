@@ -18,6 +18,8 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 - `scripts/run.sh ci` が通り、CI も通る
 - タグ `m1` で Release が作られ、設計書 PDF が添付されている
 
+**✅ 完了(2026-12-17)。** 対象 REQ はすべて verified。タグ `m1`(`21c7cfb`)の [Release](https://github.com/wurly200a/kyou-board/releases/tag/m1)に、設計書 PDF、回路図(PDF、KiCad のプロジェクト)、ファームウェアを添付した。
+
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
 | 01 [prompt](prompts/phase01.md) [results](results/phase01.md) | 開発基盤: 3 ターゲットで "hello" をログに出す。run.sh タスク・ビルダー・QEMU・CI を整える | [REQ-101](requirements/REQ-101.md), [REQ-102](requirements/REQ-102.md), [REQ-103](requirements/REQ-103.md), [REQ-104](requirements/REQ-104.md), [REQ-105](requirements/REQ-105.md), [REQ-106](requirements/REQ-106.md), [REQ-109](requirements/REQ-109.md) | done |
@@ -94,7 +96,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ~~U-8~~ | **✅ クローズ(2026-12-12、phase04c)。** ~~CI の doc を別ジョブにして build と並列にするか(ハーネスの「ジョブは 1 つ」の規則の変更)。#21 の計測では doc 11 秒 / 全体 約 3.5 分で、効果が小さいので見送り。phase03 で測り直し(#36: doc 9 秒、全体 約 5 分。増えたのは build・test の LVGL)、doc を分けても縮むのは数秒なので 1 ジョブのまま~~。CI は領域ごとのジョブになった(#47、#49)ので、doc を分ける問題は済んだ。回路図はジョブ `hw` に置き、取得 19 秒・`erc` 9 秒(#101)。ほかのジョブと並ぶので全体の時間は延びない | PR #21、phase03 Step 6 | — |
 | U-9 | `doc`・`trace`・生成スクリプトを harness に移すか(ハーネスの作法だけに依存していて、他のプロジェクトでも使える) | `docs/results/phase02.md` Step 0 の決定 5 | phase02 の close で判断 |
 | ~~U-10~~ | **✅ クローズ(2026-11-29、harness #55)。** ~~リポジトリの設定が workflow.md §7「リポジトリの設定」と違う(`delete_branch_on_merge=false`、`allow_rebase_merge=true`)。積んだ PR の base が付け替わらず、#16 が main に入らなかった。phase03 でも #33 が同じ理由で入らず #34 で出し直した~~。2026-11-29 に `scripts/run.sh repo-settings` で、マージ方式とブランチの自動削除が §7 のとおりになっていることを確認した | `docs/results/phase02.md`「問題・学び」 | — |
-| U-11 | [REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み) | `docs/results/phase02.md` | M1 の完了時(`m1`) |
+| ~~U-11~~ | **✅ クローズ(2026-12-17)。** ~~[REQ-108](requirements/REQ-108.md) のタグ(`m*`)での Release を確認して verified にする(手動実行の draft では確認済み)~~。タグ `m1` の [Release](https://github.com/wurly200a/kyou-board/releases/tag/m1)で確認した | `docs/results/phase02.md` | — |
 | ~~U-12~~ | **✅ クローズ(2026-11-29、harness #28、main へは #29)。** ~~ハーネスの改善候補: harness ブランチの運用を「任意」として書き分ける。衝突があるときはマージ用のブランチで main 側で解決し、マージコミットで入れること(#12・#23 の形)を workflow.md §7 に明記する~~ | phase02 の作業中(#18・#23 の議論) | — |
 | ~~U-13~~ | **✅ クローズ(2026-11-29、harness #52、main へは #57)。** ~~ハーネスの改善候補: 並行する PR の衝突を減らす。(1) results の「PR」の表は Step ごとの PR では足さず、close でまとめて書く(open-pr.md の手順 5)。(2) CMake などで並べるソースは 1 ファイル 1 行にする。#34・#35・#36 で、results の表と `host/CMakeLists.txt` の同じ行を別々に変えて衝突した(マージ方式に関係なく起きる)~~。(1) results の「PR」の表は close でまとめて書く、(2) 並べるものは 1 項目 1 行、に加えて U-番号の重なりは後からマージする側が振り直す、を workflow.md §7「並行する PR の衝突を減らす」に書いた | phase03 の作業中(#35・#36) | — |
 | ~~U-14~~ | **✅ クローズ(2026-12-12、phase04a)。** ~~`docs/hw/wiring.md` の「不明・未確認」の OLED の I2C アドレスを 0x3C に直す(phase03 Step 5 で実機の I2C スキャンで確認。プルアップ抵抗の有無は不明のまま)~~。部品の表に 0x3C を書いた | `docs/results/phase03.md` | — |
