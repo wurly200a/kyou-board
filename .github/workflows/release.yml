@@ -43,7 +43,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          notes="設計書 PDF とファームウェア(commit ${GITHUB_SHA::7})。ファームウェアの書き込みの引数は zip 内の flasher_args.json。"
+          guide="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/guide/README.md"
+          notes="設計書 PDF とファームウェア(commit ${GITHUB_SHA::7})。
+
+          **この zip のファームウェアには Wi-Fi の設定が入っていません。** 実機にそのまま書き込むと、時刻を合わせられず「時刻を合わせています」のままになります。使うときは、[組み立て・試し方のガイド]($guide)のとおりに、自分の Wi-Fi の設定を入れてビルドしてください。
+
+          - 書き込みの引数: zip 内の \`flasher_args.json\`
+          - 第三者のソフトウェアのライセンス表示: zip 内の \`THIRD-PARTY-NOTICES.txt\`"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             gh release create "$LABEL" out/* --verify-tag --title "$LABEL" --notes "$notes"
           else
