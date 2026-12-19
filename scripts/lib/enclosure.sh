@@ -6,7 +6,8 @@
 #
 # イメージは .github/workflows/enclosure-image.yml が ghcr に push したもの。タグの正は docker/enclosure/TAG
 # (手元と CI で同じタグを使う。手元だけ試すなら .env.local で ENCLOSURE_IMAGE を上書きする)。
-# 手元の uid で動かし、作業ディレクトリはリポジトリのルート。
+# 手元の uid で動かし、作業ディレクトリはリポジトリのルート。ENCLOSURE_DOCKER_OPTS で docker run の引数を足せる
+# (enclosure-show は --network host を足して、ホストの OCP CAD Viewer に送る)。
 
 : "${ENCLOSURE_IMAGE:=ghcr.io/wurly200a/kyou-board/enclosure:$(tr -d '[:space:]' < "$REPO_ROOT/docker/enclosure/TAG")}"
 
@@ -15,5 +16,6 @@ in_enclosure() {
     -v "$REPO_ROOT":/work -w /work \
     -u "$(id -u):$(id -g)" \
     -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+    ${ENCLOSURE_DOCKER_OPTS:-} \
     "$ENCLOSURE_IMAGE" "$@"
 }

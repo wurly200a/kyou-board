@@ -1,4 +1,5 @@
-"""python -m enclosure build <出力先>: 部品ごとの STEP・STL を書き、大きさと体積を出す。"""
+"""python -m enclosure build <出力先>: 部品ごとの STEP・STL を書き、大きさと体積を出す。
+python -m enclosure show [--port N]: 部品と中の部品を OCP CAD Viewer(既定はポート 3939)に送る。"""
 
 from __future__ import annotations
 
@@ -11,9 +12,48 @@ from . import model, proxies
 from .spec import Spec
 
 
+USAGE = "usage: python -m enclosure build <出力先> | show [--port N]"
+
+# OCP CAD Viewer での色(筐体は半透明の灰色、中の部品は線画と同じ系統の色)
+COLORS = {"breadboard": "#d8d8d8", "esp32": "#1e8c3c", "oled": "#2850c8", "sw1": "#c81e1e", "sw2": "#c81e1e",
+          "led": "#dc3c96", "resistor": "#8c28a0"}
+
+
+def show(port: int) -> int:
+    import socket
+
+    from ocp_vscode import set_port, show as ocp_show
+
+    # ビューアがなくても ocp_vscode は失敗しないので、先に接続できるかを確かめる
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=2).close()
+    except OSError:
+        print(f"enclosure: no viewer on port {port}. Open OCP CAD Viewer (VS Code: Ctrl+Alt+V) first", file=sys.stderr)
+        return 1
+
+    spec = Spec.load()
+    contents = proxies.build(spec)
+    parts = model.build(spec, contents)
+    names = list(parts) + list(contents)
+    set_port(port)
+    ocp_show(*parts.values(), *contents.values(), names=names,
+             colors=["#909090"] * len(parts) + [COLORS.get(n, "#000000") for n in contents],
+             alphas=[0.5] * len(parts) + [1.0] * len(contents))
+    print(f"enclosure: sent {', '.join(names)} to port {port}")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["show"]:
+        rest = argv[1:]
+        if not rest:
+            return show(3939)
+        if len(rest) == 2 and rest[0] == "--port" and rest[1].isdigit():
+            return show(int(rest[1]))
+        print(USAGE, file=sys.stderr)
+        return 2
     if len(argv) != 2 or argv[0] != "build":
-        print("usage: python -m enclosure build <出力先>", file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 2
     out = Path(argv[1])
     out.mkdir(parents=True, exist_ok=True)
