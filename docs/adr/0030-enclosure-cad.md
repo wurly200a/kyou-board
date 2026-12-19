@@ -36,6 +36,7 @@ CAD の道具と、それを動かす場所を決める必要があった(phase1
 - コードと寸法はリポジトリ直下の `enclosure/`。寸法は `enclosure/parts.toml` に、値ごとに出どころ(`datasheet:` / `measured:` / `estimate:` / `design:`)を付けて書き、ないと `enclosure-check` が失敗する。
   部品の位置は `docs/hw/breadboard.toml`(ADR-0019)の穴から計算する
 - タスクは `scripts/run.sh enclosure`(STEP・STL を `build/enclosure/` へ)と `scripts/run.sh enclosure-check`(pytest)。CI は領域とジョブ `enclosure`、artifact `enclosure`
+- 形を見るのは `scripts/run.sh enclosure-show`。同じイメージ(`ocp_vscode` 入り、`0.15.0-2` から)を `--network host` で動かし、ホストの OCP CAD Viewer(ポート 3939)に送る。手元に Python の環境(`.venv`)は作らない(wurly200a の依頼と同意、会話、2026-12-19。prompt の Addendum)
 
 ## 理由と影響
 
