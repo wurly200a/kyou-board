@@ -8,49 +8,122 @@
 #
 # 座標: ブレッドボードの左下の角(下面)が原点。X は列が増える向き(右)、Y は l 段から a 段の向き(上)、
 # Z はブレッドボードの下面から上。部品の位置は docs/hw/breadboard.toml の穴から決める(enclosure/breadboard.py)。
-# 高さ(*_z、*_top)は、とくに書かなければブレッドボードの上面からの高さ。
+# 高さ(*_top など)は、とくに書かなければブレッドボードの上面からの高さ。
+# 「上・下・左・右」は、ブレッドボードを上から、a 段を上にして見たときの向き。壁に掛けたときもこの向きになる。
 #
-# phase10 Step 1b の時点では、ブレッドボードの外形のほかは推定。Step 2 で実測の値に置き換える(docs/results/phase10.md 調査 2)。
+# 実測は wurly200a がノギスで測った値(phase10 Step 2、会話、2026-12-19。docs/results/phase10.md 調査 2 の項目)。
 
 [breadboard]
 size = { value = [83.0, 52.0, 9.0], source = "datasheet:https://shop.sunhayato.co.jp/en/products/sad-101" }
 pitch = { value = 2.54, source = "estimate:一般的な 0.1 インチ。写真 2026-12-12-03 で 1〜30 列の幅が 29 ピッチと合う" }
-col1_x = { value = 4.67, source = "estimate:1 列と 30 列が左右の縁から同じ距離にあるとした((83 - 29 × 2.54) / 2)" }
-row_a_from_top = { value = 3.4, source = "estimate:写真 2026-12-12-03 で、上の縁から a 段まで" }
-channel = { value = 3.0, source = "estimate:f 段と g 段の間のピッチ数。写真 2026-12-12-03 で約 3。ESP32 のピン列の間隔(1 インチ)とも合う" }
+# a1 の穴の中心の位置
+col1_x = { value = 4.0, source = "measured:2026-12-20 wurly200a(左の縁から a1 の穴の中心まで、約)" }
+row_a_from_top = { value = 3.7, source = "measured:2026-12-20 wurly200a(上の縁から a1 の穴の中心まで、約)" }
+# f 段と g 段の間(ピッチ数)。実測は約 7 mm。ESP32 のピン列(c 段と k 段、1 インチ)が入るので 3 ピッチ(7.62 mm)とする
+channel = { value = 3.0, source = "estimate:ESP32 のピン列の間隔(1 インチ = c〜f の 3 + 溝 + g〜k の 4 ピッチ)から。実測(2026-12-20 wurly200a)は約 7 mm" }
+# 連結のための出っ張り: 上の縁に 2 つ、右の縁に 1 つ
+tab_protrusion = { value = 2.0, source = "measured:2026-12-19 wurly200a" }
+tab_width = { value = 9.5, source = "measured:2026-12-19 wurly200a(約)" }
+tab_top_from_ends = { value = 10.8, source = "measured:2026-12-19 wurly200a(上の縁の 2 つの中心が、左右の端から)" }
+tab_right_from_top = { value = 20.0, source = "measured:2026-12-19 wurly200a(右の縁の 1 つの中心が、上の縁から)" }
+tab_height = { value = 9.0, source = "estimate:本体と同じ高さとした(重なりを確かめるのに大きい側をとる)" }
 
 [esp32]
-# 基板は、ピン 1(k12)とピン 19(k30)の列の外側にはみ出す。USB は右(30 列の側)
+# 基板は、ピン 1(k12)の列の左へはみ出す(アンテナの側)。USB のコネクタは右(30 列の側)で、ブレッドボードの右の縁からははみ出さない
 left_of_pin1 = { value = 7.0, source = "estimate:写真 2026-12-15-01 で、基板の左の端(アンテナの側)がピン 1 から約 7 mm" }
-right_of_pin19 = { value = 4.5, source = "estimate:写真 2026-12-15-01 で、USB のコネクタの先がピン 19 から約 4.5 mm" }
+usb_overhang = { value = 0.0, source = "measured:2026-12-19 wurly200a(USB のコネクタは右の縁からはみ出さない)" }
 width = { value = 28.0, source = "estimate:ピン列の間隔(1 インチ)に、両側の縁を足した" }
-pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
+pcb_top = { value = 4.4, source = "measured:2026-12-19 wurly200a(基板の上面)" }
 pcb_thickness = { value = 1.6, source = "estimate:一般的な基板の厚み" }
-module_top = { value = 7.5, source = "estimate:基板の上の WROVER のシールドの上面" }
+shield_top = { value = 8.0, source = "measured:2026-12-19 wurly200a(金属のシールドの上面)" }
 module_size = { value = [31.4, 18.0], source = "estimate:ESP32-WROVER-E の外形。写真 2026-12-15-01 で長い辺が X 向き、基板の左の端にある" }
-usb_size = { value = [6.0, 8.0, 3.0], source = "estimate:micro USB のレセプタクルの外形(X 奥行き、Y 幅、Z 高さ)" }
+antenna_length = { value = 6.4, source = "estimate:WROVER のアンテナの部分(シールドの左)。写真 2026-12-15-01 でシールドは約 26 × 18 mm" }
+usb_size = { value = [6.0, 8.0, 3.0], source = "estimate:micro USB のレセプタクルの外形(X 奥行き、Y 幅、Z 高さ)。基板の上面に載る" }
+
+[usb_plug]
+# 挿したケーブルのプラグ(根元の樹脂の部分)。X が長さ
+size = { value = [23.5, 10.0, 6.5], source = "measured:2026-12-19 wurly200a(根元からの長さ、幅、高さ)" }
 
 [oled]
-# モジュールのピンは上の縁にあり、モジュールは下(レールの側)へ広がる
-size = { value = [27.3, 27.8], source = "estimate:0.96 インチの I2C OLED のモジュールの一般的な外形" }
-pins_from_top = { value = 1.8, source = "estimate:ピンの列が上の縁から" }
+# モジュールの位置は、ブレッドボードの縁からのはみ出しで決める(ピンの段は breadboard.toml で推定のため)
+size = { value = [25.1, 26.1], source = "measured:2026-12-19 wurly200a(基板の横、縦)" }
+overhang_left = { value = 1.5, source = "measured:2026-12-19 wurly200a(左の縁からのはみ出し)" }
+overhang_bottom = { value = 3.2, source = "measured:2026-12-19 wurly200a(下の縁からのはみ出し)" }
 pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
-top = { value = 6.0, source = "estimate:基板とガラスの厚みを足した、ガラスの上面" }
+top = { value = 6.0, source = "measured:2026-12-19 wurly200a(ガラスの上面)" }
+active_size = { value = [24.8, 13.2], source = "measured:2026-12-19 wurly200a(光る部分の横、縦)" }
+active_from_top = { value = 5.0, source = "measured:2026-12-19 wurly200a(光る部分は、横はモジュールの中心、縦はモジュールの上の縁から 5 mm で始まる)" }
 
 [tact]
-body = { value = [6.0, 6.0, 3.5], source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
-actuator_diameter = { value = 3.5, source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
-top = { value = 5.0, source = "estimate:押す部分(軸)の上面" }
+body_size = { value = [6.2, 6.0], source = "measured:2026-12-19 wurly200a(横、縦)" }
+body_height = { value = 3.5, source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
+actuator_diameter = { value = 3.5, source = "measured:2026-12-20 wurly200a" }
+top = { value = 5.2, source = "measured:2026-12-19 wurly200a(押す部分の上面。押し込める量はごくわずか)" }
 
 [led]
-diameter = { value = 3.0, source = "estimate:写真 2026-12-12-03 から" }
-top = { value = 8.0, source = "estimate:足を含めた上面" }
+diameter = { value = 4.0, source = "measured:2026-12-19 wurly200a" }
+top = { value = 9.0, source = "measured:2026-12-19 wurly200a" }
 
 [resistor]
 diameter = { value = 2.5, source = "estimate:1/4 W の抵抗の胴" }
-top = { value = 11.0, source = "estimate:立てて挿したときの上面" }
+top = { value = 9.0, source = "measured:2026-12-19 wurly200a(抵抗と線のいちばん高いところ)" }
+
+[wires]
+top = { value = 9.0, source = "measured:2026-12-19 wurly200a(抵抗と線のいちばん高いところ)" }
+
+[magnet]
+size = { value = [10.0, 10.0, 1.2], source = "measured:2026-12-19 wurly200a(100 均の四角い板の磁石。何枚かある)" }
+
+[screw]
+# 壁のネジ。だるま穴と、スタンドの突起の大きさに使う
+head_diameter = { value = 7.0, source = "measured:2026-12-19 wurly200a" }
+head_thickness = { value = 3.0, source = "measured:2026-12-19 wurly200a" }
+neck_diameter = { value = 3.0, source = "measured:2026-12-19 wurly200a" }
+protrusion = { value = 5.0, source = "measured:2026-12-19 wurly200a(壁から頭の先まで)" }
+
+[printer]
+# Bambu Lab A1 mini、PLA ベーシック(wurly200a、会話、2026-12-19)
+build_volume = { value = [180.0, 180.0, 180.0], source = "datasheet:https://bambulab.com/en/a1-mini" }
+nozzle = { value = 0.4, source = "estimate:A1 mini に標準で付くノズル" }
 
 [case]
-wall = { value = 2.0, source = "design:FDM で 0.4 mm のノズルの 5 本分" }
-floor = { value = 2.0, source = "design:wall と同じ" }
+wall = { value = 2.0, source = "design:0.4 mm のノズルの 5 本分" }
 clearance = { value = 0.5, source = "design:中の部品との隙間。印刷の誤差を見込む(Step 3 で直す)" }
+fit = { value = 0.2, source = "design:蓋のふちと底の壁のすき間。FDM の一般的な値(Step 3 で印刷して直す)" }
+top_gap = { value = 1.0, source = "design:いちばん高い部品・線と蓋の裏のすき間" }
+lid_thickness = { value = 2.0, source = "design:wall と同じ" }
+lip = { value = [1.2, 3.0], source = "design:蓋の裏のふち(底の壁の内側に差し込む)の厚みと高さ" }
+back_skin = { value = 2.0, source = "design:背面の板の厚み(だるま穴のネジの首が通る部分)" }
+
+[button]
+# 蓋と一体の板ばね(片持ちのはり)。根元は下、先がスイッチの上
+tongue = { value = [4.0, 12.0, 1.2], source = "design:はりの幅、長さ、厚み。PLA で軽く曲がる厚み(Step 3 で印刷して直す)" }
+slot = { value = 1.0, source = "design:はりのまわりの切れ目の幅" }
+nub_diameter = { value = 3.0, source = "design:はりの裏の、スイッチの軸を押す突起" }
+nub_gap = { value = 0.3, source = "design:突起の先とスイッチの軸のすき間(押していないとき)" }
+tip_beyond = { value = 2.0, source = "design:はりの先が、スイッチの中心からさらに伸びる長さ" }
+
+[openings]
+window_margin = { value = 0.0, source = "design:OLED の窓は光る部分と同じ大きさ(右隣の LED の穴と離すため)" }
+led_hole = { value = 3.0, source = "design:LED の光が見える穴。窓と離すため、LED より小さい" }
+usb_margin = { value = 0.5, source = "design:USB のプラグのまわりのすき間" }
+slit = { value = [2.0, 4.0, 1.0], source = "design:ESP32 のシールドの上のスリットの幅、ピッチ、シールドの縁からの内側の余白(熱を逃がす。wurly200a の希望、会話、2026-12-19)" }
+
+[keyhole]
+# 背面のだるま穴。ネジの頭が入る丸い穴から、首が上へ滑る。X は筐体の中心
+head_clearance = { value = 0.5, source = "design:ネジの頭と丸い穴の半径のすき間" }
+neck_clearance = { value = 0.3, source = "design:ネジの首と細い溝の半径のすき間" }
+travel = { value = 6.0, source = "design:丸い穴の中心から溝の上の端まで" }
+center_y = { value = 30.0, source = "design:丸い穴の中心の Y。筐体の中心より上で掛ける" }
+
+[magnets]
+inset = { value = 3.0, source = "design:背面の角から、磁石の穴の縁まで" }
+clearance = { value = 0.2, source = "design:磁石の穴の、磁石とのすき間(横)と深さの余り。接着剤で留める" }
+
+[stand]
+tilt = { value = 20.0, source = "design:机に置いたときの、垂直からの後ろへの傾き(度)" }
+width = { value = 40.0, source = "design:スタンドの幅" }
+thickness = { value = 3.0, source = "design:板の厚み" }
+foot_back = { value = 25.0, source = "design:後ろへ倒れないよう、足を後ろへ伸ばす長さ" }
+peg_drop = { value = 1.5, source = "design:突起を溝の上の端より下に置く量(筐体の重さを棚で受け、突起は外れ止め)" }
+neck_extra = { value = 0.3, source = "design:突起の首を、背面の板より長くする量" }

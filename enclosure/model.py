@@ -1,33 +1,205 @@
-"""筐体の部品を作る。
+"""筐体の部品を作る: 底(tray)、蓋(lid)、スタンド(stand)。
 
-phase10 Step 1b の時点では、仮の底(中の部品を包む箱を、上を開けてくりぬいたもの。右の側面に USB の口)だけ。
-蓋・スタンド・板ばねのボタン・だるま穴と磁石の穴は Step 2 で作る。
+- 底: ブレッドボードを入れ、四方を壁で囲う。右の壁に USB の口(上へ開いた切り欠き)。
+  背面の板に、壁のネジに掛けるだるま穴と、四隅に磁石を入れる四角い穴
+- 蓋(前面): 底の壁の上に載り、裏のふちを壁の内側に差し込む。OLED の窓、LED の穴、
+  ESP32 のシールドの上のスリット、SW1・SW2 を押す板ばね(裏に突起)
+- スタンド: 机に置く台。壁のネジと同じ形の突起に、底のだるま穴を掛ける
+
+部品は組み立てた位置で作る(座標は enclosure/parts.toml の先頭)。印刷の向きは、底は背面を下、蓋は表を下。
 """
 
 from __future__ import annotations
 
-from build123d import Box, Compound, Part, Pos
+import math
+from dataclasses import dataclass
 
+from build123d import (Box, Compound, Cylinder, Location, Part, Plane, Polyline, Pos, extrude,
+                       make_face)
+
+from . import proxies as px
+from .proxies import box
 from .spec import Spec
 
 
-def tray(spec: Spec, proxies: dict[str, Part]) -> Part:
-    bb = Compound(children=list(proxies.values())).bounding_box()
-    c, wall, floor = spec["case.clearance"], spec["case.wall"], spec["case.floor"]
-    x0, x1 = bb.min.X - c - wall, bb.max.X + c + wall
-    y0, y1 = bb.min.Y - c - wall, bb.max.Y + c + wall
-    z0, z1 = bb.min.Z - floor, bb.max.Z + c
-    outer = Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
-    ix0, ix1, iy0, iy1 = x0 + wall, x1 - wall, y0 + wall, y1 - wall
-    inner = Pos((ix0 + ix1) / 2, (iy0 + iy1) / 2, (bb.min.Z + z1) / 2 + 0.5) * Box(ix1 - ix0, iy1 - iy0, z1 - bb.min.Z + 1)
-    # USB の口: ESP32 の USB の前(右の壁)を、USB の高さで抜く
-    ub = proxies["esp32"].bounding_box()
-    _, uy, uz = spec["esp32.usb_size"]
-    ym = (ub.min.Y + ub.max.Y) / 2
-    usb_z = spec["breadboard.size"][2] + spec["esp32.pcb_z"] + spec["esp32.pcb_thickness"] + uz / 2
-    usb = Pos(x1 - wall / 2, ym, usb_z) * Box(wall + 2, uy + 2 * c, uz + 2 * c)
-    return outer - inner - usb
+@dataclass(frozen=True)
+class Frame:
+    """部品どうしで使う位置。"""
+
+    x0: float  # 外形
+    x1: float
+    y0: float
+    y1: float
+    z0: float  # 背面
+    rim: float  # 底の壁の上の端 = 蓋の裏
+    z1: float  # 蓋の表
+    ix0: float  # 底の内側
+    ix1: float
+    iy0: float
+    iy1: float
 
 
-def build(spec: Spec, proxies: dict[str, Part]) -> dict[str, Part]:
-    return {"tray": tray(spec, proxies)}
+def frame(spec: Spec, contents: dict[str, Part]) -> Frame:
+    inner = [p for n, p in contents.items() if n != "usb_plug"]
+    bb = Compound(children=inner).bounding_box()
+    c, wall = spec["case.clearance"], spec["case.wall"]
+    top = spec["breadboard.size"][2]
+    floor = spec["case.back_skin"] + spec["screw.head_thickness"] + spec["case.clearance"]
+    rim = top + max(spec["wires.top"], bb.max.Z - top) + spec["case.top_gap"]
+    ix0, ix1, iy0, iy1 = bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c
+    return Frame(ix0 - wall, ix1 + wall, iy0 - wall, iy1 + wall, -floor, rim, rim + spec["case.lid_thickness"],
+                 ix0, ix1, iy0, iy1)
+
+
+def _usb_opening(spec: Spec, f: Frame) -> tuple[float, float, float]:
+    """USB の口の (Y の中心, 幅, 下の端)。口は上(蓋の側)へ開いている。"""
+    e = px.esp32_frame(spec)
+    _, py, pz = spec["usb_plug.size"]
+    m = spec["openings.usb_margin"]
+    return e["ym"], py + 2 * m, e["usb_z"] - pz / 2 - m
+
+
+def keyhole_center(spec: Spec, f: Frame) -> tuple[float, float]:
+    return (f.x0 + f.x1) / 2, spec["keyhole.center_y"]
+
+
+def tray(spec: Spec, f: Frame) -> Part:
+    part = box(f.x0, f.x1, f.y0, f.y1, f.z0, f.rim) - box(f.ix0, f.ix1, f.iy0, f.iy1, 0, f.rim + 1)
+
+    # USB の口: 右の壁を、プラグの高さから上の端まで切り欠く
+    uy, uw, uz0 = _usb_opening(spec, f)
+    part -= box(f.ix1 - 1, f.x1 + 1, uy - uw / 2, uy + uw / 2, uz0, f.rim + 1)
+
+    # だるま穴: 丸い穴(頭が通る)は背面の板を貫く。溝(首が滑る)は背面の板だけ。
+    # 溝の内側(背面の板より上)は、頭が入る深さで、丸い穴と同じ幅にくりぬく(上はブレッドボードの下面で、内側へ開く)
+    kx, ky = keyhole_center(spec, f)
+    rh = spec["screw.head_diameter"] / 2 + spec["keyhole.head_clearance"]
+    rn = spec["screw.neck_diameter"] / 2 + spec["keyhole.neck_clearance"]
+    travel = spec["keyhole.travel"]
+    skin_top = f.z0 + spec["case.back_skin"]
+    part -= Pos(kx, ky, (f.z0 + 0) / 2) * Cylinder(rh, -f.z0 + 0.02)
+    part -= Pos(kx, ky + travel / 2, (f.z0 + skin_top) / 2) * Box(2 * rn, travel, spec["case.back_skin"] + 0.02)
+    part -= Pos(kx, ky + travel, (f.z0 + skin_top) / 2) * Cylinder(rn, spec["case.back_skin"] + 0.02)
+    pocket = box(kx - rh, kx + rh, ky, ky + travel, skin_top, 0.01) + Pos(kx, ky + travel, (skin_top + 0) / 2) * Cylinder(rh, -skin_top + 0.01)
+    part -= pocket
+
+    # 磁石の穴: 背面の四隅に、背面から
+    mx, my, mz = spec["magnet.size"]
+    mc, inset = spec["magnets.clearance"], spec["magnets.inset"]
+    w, h, depth = mx + 2 * mc, my + 2 * mc, mz + mc
+    for x in (f.x0 + inset, f.x1 - inset - w):
+        for y in (f.y0 + inset, f.y1 - inset - h):
+            part -= box(x, x + w, y, y + h, f.z0 - 0.01, f.z0 + depth)
+    return part
+
+
+def _tongues(spec: Spec) -> dict[str, tuple[float, float, float, float]]:
+    """板ばねのはりの (x0, x1, y0, y1)。根元は下(y0)、先はスイッチの中心より tip_beyond だけ上。"""
+    tw, tl, _ = spec["button.tongue"]
+    out = {}
+    for name, (cx, cy) in px.switch_centers(spec).items():
+        y1 = cy + spec["button.tip_beyond"]
+        out[name] = (cx - tw / 2, cx + tw / 2, y1 - tl, y1)
+    return out
+
+
+def slits(spec: Spec) -> list[tuple[float, float, float, float]]:
+    """ESP32 のシールドの上のスリットの (x0, x1, y0, y1)。Y 向きに長く、X 向きに並べる。"""
+    e = px.esp32_frame(spec)
+    sw, pitch, margin = spec["openings.slit"]
+    x0, x1 = e["shield_x0"] + margin, e["module_x1"] - margin
+    y0, y1 = e["ym"] - e["module_half"] + margin, e["ym"] + e["module_half"] - margin
+    n = int((x1 - x0 - sw) // pitch) + 1
+    start = (x0 + x1) / 2 - ((n - 1) * pitch + sw) / 2
+    return [(start + i * pitch, start + i * pitch + sw, y0, y1) for i in range(n)]
+
+
+def lid(spec: Spec, f: Frame) -> Part:
+    part = box(f.x0, f.x1, f.y0, f.y1, f.rim, f.z1)
+
+    # 裏のふち: 底の壁の内側に差し込む。USB の口の上は空ける
+    lt, lh = spec["case.lip"]
+    g = spec["case.fit"]
+    o = (f.ix0 + g, f.ix1 - g, f.iy0 + g, f.iy1 - g)
+    lip = box(*o, f.rim - lh, f.rim) - box(o[0] + lt, o[1] - lt, o[2] + lt, o[3] - lt, f.rim - lh - 1, f.rim + 1)
+    uy, uw, _ = _usb_opening(spec, f)
+    lip -= box(o[1] - lt - 1, o[1] + 1, uy - uw / 2, uy + uw / 2, f.rim - lh - 1, f.rim + 1)
+    part += lip
+
+    # OLED の窓、LED の穴、スリット
+    m = spec["openings.window_margin"]
+    ax0, ax1, ay0, ay1 = px.oled_active(spec)
+    part -= box(ax0 - m, ax1 + m, ay0 - m, ay1 + m, f.rim - 1, f.z1 + 1)
+    lx, ly = px.led_center(spec)
+    part -= Pos(lx, ly, (f.rim + f.z1) / 2) * Cylinder(spec["openings.led_hole"] / 2, f.z1 - f.rim + 2)
+    for sx0, sx1, sy0, sy1 in slits(spec):
+        part -= box(sx0, sx1, sy0, sy1, f.rim - 1, f.z1 + 1)
+
+    # 板ばね: はりのまわりを U 字に切り、はりを裏から薄くし、先の裏に突起
+    s = spec["button.slot"]
+    _, _, tt = spec["button.tongue"]
+    top = spec["breadboard.size"][2]
+    nub_end = top + spec["tact.top"] + spec["button.nub_gap"]
+    for name, (x0, x1, y0, y1) in _tongues(spec).items():
+        part -= box(x0 - s, x1 + s, y0, y1 + s, f.rim - 1, f.z1 + 1) - box(x0, x1, y0 - 1, y1, f.rim - 2, f.z1 + 2)
+        part -= box(x0, x1, y0, y1, f.rim - 1, f.z1 - tt)
+        cx, cy = px.switch_centers(spec)[name]
+        h = f.z1 - tt - nub_end
+        part += Pos(cx, cy, nub_end + h / 2) * Cylinder(spec["button.nub_diameter"] / 2, h + 0.01)
+    return part
+
+
+def stand(spec: Spec, f: Frame) -> Part:
+    """机に置く台。横から見た形(L 字の板と足)を X 向きに押し出し、壁のネジと同じ形の突起を付ける。
+
+    向き: 筐体の背面を傾いた板に当て、筐体の下の端を棚に載せる。Y が前、Z が上。机の面が Z = 0。
+    """
+    t = math.radians(spec["stand.tilt"])
+    p, wd = spec["stand.thickness"], spec["stand.width"]
+    u = (-math.sin(t), math.cos(t))  # 板の表に沿って上へ
+    n = (math.cos(t), math.sin(t))  # 板の表から前へ
+    depth = f.z1 - f.z0  # 筐体の厚み
+
+    def at(base, a, v):
+        return base[0] + a * v[0], base[1] + a * v[1]
+
+    _, ky = keyhole_center(spec, f)
+    peg_h = ky + spec["keyhole.travel"] - f.y0 - spec["stand.peg_drop"]  # 棚から突起の中心まで(板に沿って)
+    length = peg_h + spec["screw.head_diameter"] + 8
+    p0 = (0.0, 0.0)  # 板の表と棚の上の面の角
+    a = at(p0, length, u)
+    b = at(a, -p, n)
+    bmid = at(at(p0, length * 0.45, u), -p, n)
+    c = at(at(p0, -p, n), -p, u)
+    e = at(p0, depth + 2, n)
+    d = at(e, -p, u)
+    zmin = min(c[1], d[1])
+    foot_back = (c[0] - spec["stand.foot_back"], zmin)
+    pts = [p0, a, b, bmid, foot_back, (d[0], zmin), d, e, p0]
+    pts = [(y, z - zmin) for y, z in pts]
+    side = make_face(Polyline(*pts))
+    part = extrude(Plane.YZ * side, amount=wd / 2, both=True)
+
+    # 突起: 首(背面の板より少し長い)と頭。板の表から n の向きへ
+    py0, pz0 = at(p0, peg_h, u)
+    pz0 -= zmin
+    neck = spec["case.back_skin"] + spec["stand.neck_extra"]
+    head = spec["screw.head_thickness"]
+    rot = Location((0, 0, 0), (math.degrees(t) - 90, 0, 0))
+    for r, a0, a1 in ((spec["screw.neck_diameter"] / 2, -0.5, neck), (spec["screw.head_diameter"] / 2, neck, neck + head)):
+        mid = (a0 + a1) / 2
+        loc = Location((0, py0 + mid * n[0], pz0 + mid * n[1])) * rot
+        part += loc * Cylinder(r, a1 - a0)
+    return part
+
+
+def build(spec: Spec, contents: dict[str, Part]) -> dict[str, Part]:
+    f = frame(spec, contents)
+    return {"tray": tray(spec, f), "lid": lid(spec, f), "stand": stand(spec, f)}
+
+
+def wall_hung(spec: Spec, contents: dict[str, Part]) -> dict[str, Part]:
+    """組み立てた位置にある部品(スタンドを除く)。重なりの確かめに使う。"""
+    return {k: v for k, v in build(spec, contents).items() if k != "stand"}
+
+

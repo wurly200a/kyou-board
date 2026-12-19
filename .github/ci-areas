@@ -22,4 +22,5 @@ hw       docs/images/breadboard/
 # 筐体: 寸法・部品の位置・重ならないことの確認と、STEP・STL(build123d のイメージ。ADR-0030)。部品の位置はブレッドボードの配置から読む
 enclosure enclosure/
 enclosure docker/enclosure/
+enclosure docs/images/enclosure/
 enclosure docs/hw/breadboard.toml
