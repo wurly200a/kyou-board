@@ -1,0 +1,56 @@
+# 筐体の寸法(寸法の正。REQ-115、ADR-0030)。単位は mm。
+#
+# 値はすべて { value = ..., source = "..." } で書き、出どころを付ける(付けないと enclosure-check が失敗する):
+#   datasheet:<URL>          メーカーの資料
+#   measured:<日付> <人>      ノギスなどで実物を測った値
+#   estimate:<根拠>          推定(写真から読んだ、一般的な値など)。実測の値として扱わない
+#   design:<理由>            設計で決めた値(壁の厚み、隙間など)
+#
+# 座標: ブレッドボードの左下の角(下面)が原点。X は列が増える向き(右)、Y は l 段から a 段の向き(上)、
+# Z はブレッドボードの下面から上。部品の位置は docs/hw/breadboard.toml の穴から決める(enclosure/breadboard.py)。
+# 高さ(*_z、*_top)は、とくに書かなければブレッドボードの上面からの高さ。
+#
+# phase10 Step 1b の時点では、ブレッドボードの外形のほかは推定。Step 2 で実測の値に置き換える(docs/results/phase10.md 調査 2)。
+
+[breadboard]
+size = { value = [83.0, 52.0, 9.0], source = "datasheet:https://shop.sunhayato.co.jp/en/products/sad-101" }
+pitch = { value = 2.54, source = "estimate:一般的な 0.1 インチ。写真 2026-12-12-03 で 1〜30 列の幅が 29 ピッチと合う" }
+col1_x = { value = 4.67, source = "estimate:1 列と 30 列が左右の縁から同じ距離にあるとした((83 - 29 × 2.54) / 2)" }
+row_a_from_top = { value = 3.4, source = "estimate:写真 2026-12-12-03 で、上の縁から a 段まで" }
+channel = { value = 3.0, source = "estimate:f 段と g 段の間のピッチ数。写真 2026-12-12-03 で約 3。ESP32 のピン列の間隔(1 インチ)とも合う" }
+
+[esp32]
+# 基板は、ピン 1(k12)とピン 19(k30)の列の外側にはみ出す。USB は右(30 列の側)
+left_of_pin1 = { value = 7.0, source = "estimate:写真 2026-12-15-01 で、基板の左の端(アンテナの側)がピン 1 から約 7 mm" }
+right_of_pin19 = { value = 4.5, source = "estimate:写真 2026-12-15-01 で、USB のコネクタの先がピン 19 から約 4.5 mm" }
+width = { value = 28.0, source = "estimate:ピン列の間隔(1 インチ)に、両側の縁を足した" }
+pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
+pcb_thickness = { value = 1.6, source = "estimate:一般的な基板の厚み" }
+module_top = { value = 7.5, source = "estimate:基板の上の WROVER のシールドの上面" }
+module_size = { value = [31.4, 18.0], source = "estimate:ESP32-WROVER-E の外形。写真 2026-12-15-01 で長い辺が X 向き、基板の左の端にある" }
+usb_size = { value = [6.0, 8.0, 3.0], source = "estimate:micro USB のレセプタクルの外形(X 奥行き、Y 幅、Z 高さ)" }
+
+[oled]
+# モジュールのピンは上の縁にあり、モジュールは下(レールの側)へ広がる
+size = { value = [27.3, 27.8], source = "estimate:0.96 インチの I2C OLED のモジュールの一般的な外形" }
+pins_from_top = { value = 1.8, source = "estimate:ピンの列が上の縁から" }
+pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
+top = { value = 6.0, source = "estimate:基板とガラスの厚みを足した、ガラスの上面" }
+
+[tact]
+body = { value = [6.0, 6.0, 3.5], source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
+actuator_diameter = { value = 3.5, source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
+top = { value = 5.0, source = "estimate:押す部分(軸)の上面" }
+
+[led]
+diameter = { value = 3.0, source = "estimate:写真 2026-12-12-03 から" }
+top = { value = 8.0, source = "estimate:足を含めた上面" }
+
+[resistor]
+diameter = { value = 2.5, source = "estimate:1/4 W の抵抗の胴" }
+top = { value = 11.0, source = "estimate:立てて挿したときの上面" }
+
+[case]
+wall = { value = 2.0, source = "design:FDM で 0.4 mm のノズルの 5 本分" }
+floor = { value = 2.0, source = "design:wall と同じ" }
+clearance = { value = 0.5, source = "design:中の部品との隙間。印刷の誤差を見込む(Step 3 で直す)" }

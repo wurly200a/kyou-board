@@ -18,6 +18,8 @@ steps+=(trace)
 steps+=(doc)
 steps+=(erc)
 steps+=(schematic-check)
+steps+=(enclosure-check)
+steps+=(enclosure)
 
 for s in "${steps[@]}"; do
   echo "=== ci: $s"
