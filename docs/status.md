@@ -436,3 +436,11 @@
 - **phase10 開始**(wurly200a の依頼、会話、2026-12-19)。prompt は `docs/prompts/phase10.md`。
   - 目的: M1 のブレッドボードの試作機を 3D プリントの筐体に収める。筐体は build123d のコードと設定のテキストから作り、手元と CI で同じモデルと画像を作る。[REQ-115](requirements/REQ-115.md) を取り込んだ(planned)。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p10/s0-<slug>` を切って Step 0(収め方、ボタンの押し方、置き方、寸法と出どころ、build123d を動かす場所、タスクと CI、画像の確かめ方、印刷の条件、M2 の完了条件、成果物)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-19 時点(phase10 Step 0 承認)
+
+- **phase10 Step 0 承認**(wurly200a の回答、#183 のコメント。wurly200a が #183 をマージ、2026-12-19)。`docs/prompts/phase10.md` の Addendum。
+  - 決まったこと: 筐体は底・蓋・スタンドの 3 つ(スタンドは壁のネジと同じだるま穴で載せる)。ボタンは蓋と一体の板ばね。build123d は筐体用のイメージで動かし、イメージは手動のワークフローで ghcr に push して手元と CI で使う。コードと寸法はリポジトリ直下の `enclosure/`、部品の位置は `docs/hw/breadboard.toml` から読む。線画の SVG をコミットし、形は数値で確かめる。M2 の完了は、[REQ-115](requirements/REQ-115.md) が verified で、タグ `m2` の Release に筐体の zip があること。
+  - 作業計画は `docs/results/phase10.md`: 1a イメージ / 1b タスクと CI / 2 形と画像 / 3(承認)印刷と実機 / 4 文書と Release。
+  - 待っているもの: 印刷の条件と 8 項目の実測(wurly200a、Step 2 まで)。
+  - 次: Step 1a(`p10/s1a-image`)。マージのあと、ワークフローを手動で実行してイメージを公開し、Step 1b へ。
