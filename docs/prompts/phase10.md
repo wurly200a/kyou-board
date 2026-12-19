@@ -117,3 +117,14 @@ M1 のブレッドボードの試作機を 3D プリントの筐体に収め、�
 - 筐体用のイメージに `ocp_vscode` を足す(4.4.0。イメージは 992 → 997 MB)。タスクはそのイメージを `--network host` で動かし、ホストの 3939 番に送る。手元に `.venv` は作らない
 - PR は 2 つ: イメージ(`requirements.in`、`TAG` を `0.15.0-2`)と、タスク(Step 1b の上に積む)。イメージの PR のマージのあと、ワークフローを実行して `0.15.0-2` を公開する
 - 確認(Step 1b の時点、会話): 確認用のスタンドアロンのビューア(`python -m ocp_viewer`)をコンテナで立て、底と中の部品を送れた。画面の表示は目で見ていない
+
+## Addendum 2026-12-19: ビューアのための手元の .venv(`viewer-venv`)
+
+(wurly200a の報告と同意、会話、2026-12-19。上の Addendum の「手元に `.venv` は作らない」を改める)
+
+- code-cad で OCP CAD Viewer を開く(`Ctrl+Alt+V`)と、「OCP VS Code not found for "<リポジトリ>/.venv/bin/python"」と出て、ビューアが開かなかった。
+  拡張(4.4.0)は、選ばれた Python に `ocp_vscode` がないとビューアを開かず、その Python で測る道具の backend(`python -m ocp_vscode --backend`)も起動する
+- タスク `scripts/run.sh viewer-venv` を足す。uv でリポジトリ直下に `.venv` を作り、`ocp_vscode` 4.4.0 と `nanocct` 8.0.2.2 だけを入れる(ハッシュで固定した `docker/enclosure/viewer-requirements.txt`。
+  版はイメージの固定の一覧を制約にして合わせ、`enclosure-check` が一致を確かめる)。build123d は入れず、形はこれまでどおりコンテナで作る。`.venv/` は git の管理外
+- 測った値(会話、2026-12-19): `.venv` は 369 MB。`ocp_vscode` だけだと backend が「ocp_tessellate needs OCP (cadquery-ocp) or nanocct」で起動しないため、`nanocct` を入れる。
+  入れたあと、backend は起動し、拡張が使う `uv pip list` に `ocp-vscode 4.4.0` が出た
