@@ -57,7 +57,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
-| 10 [prompt](prompts/phase10.md) | ブレッドボードの筐体: 収め方・寸法・道具を決め、build123d でモデルと画像を作り、印刷して実機で確かめる | [REQ-115](requirements/REQ-115.md) | in-progress |
+| 10 [prompt](prompts/phase10.md) [results](results/phase10.md) | ブレッドボードの筐体: 収め方・寸法・道具を決め、build123d でモデルと画像を作り、印刷して実機で確かめる | [REQ-115](requirements/REQ-115.md) | in-progress |
 
 - 2026-12-19: M2 を「ブレッドボードの筐体」だけにし、それまで M2 に予定していたもの(製品化とクラウド対応)を M3 以降に移した(wurly200a の指示、会話)。
   それより前の prompt・results・ADR に書かれた「M2」(基板、電池、クラウド、OTA、RTC、スマートフォンからの設定など)は、今の M3 以降のこと。
