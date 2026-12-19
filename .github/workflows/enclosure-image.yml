@@ -1,0 +1,52 @@
+name: enclosure-image
+
+# 筐体の CAD(build123d)のイメージを作り、ghcr に push する(phase10、ADR-0030)。手動で実行する。
+# - イメージ: ghcr.io/<owner>/kyou-board/enclosure:<docker/enclosure/TAG>
+# - 同じタグがすでにあれば失敗する(上書きしない)。中身を変えたら、先に TAG を上げる
+# - 手元と CI は、このタグのイメージを pull して使う(タスクのたびには作らない)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: name
+        id: name
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          tag="$(tr -d '[:space:]' < docker/enclosure/TAG)"
+          [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || { echo "TAG の形が違います: $tag" >&2; exit 1; }
+          echo "image=ghcr.io/$owner/kyou-board/enclosure:$tag" >> "$GITHUB_OUTPUT"
+
+      - name: login
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: refuse to overwrite
+        run: |
+          if docker manifest inspect "${{ steps.name.outputs.image }}" >/dev/null 2>&1; then
+            echo "すでにあります: ${{ steps.name.outputs.image }}。docker/enclosure/TAG を上げてください" >&2
+            exit 1
+          fi
+
+      - name: build
+        run: docker build -t "${{ steps.name.outputs.image }}" docker/enclosure
+
+      # 仮の筐体を作って、STEP・STL・SVG が書けることを確かめる(scripts/probe/enclosure/model.py)
+      - name: smoke test
+        run: |
+          mkdir -p build/smoke
+          docker run --rm -v "$PWD":/work -w /work -u "$(id -u):$(id -g)" -e HOME=/tmp \
+            "${{ steps.name.outputs.image }}" python -I scripts/probe/enclosure/model.py build/smoke
+          docker run --rm "${{ steps.name.outputs.image }}" sh -c 'pip check && python -m pytest --version'
+
+      - name: push
+        run: |
+          docker push "${{ steps.name.outputs.image }}"
+          docker image inspect -f '{{index .RepoDigests 0}}' "${{ steps.name.outputs.image }}" | tee -a "$GITHUB_STEP_SUMMARY"
