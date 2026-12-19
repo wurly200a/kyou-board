@@ -25,3 +25,6 @@ _autosave-*
 
 # Python のキャッシュ
 __pycache__/
+
+# OCP CAD Viewer 拡張が使う手元の Python(scripts/run.sh viewer-venv が作る。ADR-0030)
+.venv/
