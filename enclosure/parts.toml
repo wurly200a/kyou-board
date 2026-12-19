@@ -16,11 +16,11 @@
 [breadboard]
 size = { value = [83.0, 52.0, 9.0], source = "datasheet:https://shop.sunhayato.co.jp/en/products/sad-101" }
 pitch = { value = 2.54, source = "estimate:一般的な 0.1 インチ。写真 2026-12-12-03 で 1〜30 列の幅が 29 ピッチと合う" }
-# a1 の穴の中心の位置。実測は左・上とも約 7.5 だが、写真 2026-12-12-03 では左 約 4.1・上 約 3.3 で合わない。確かめ中(推定のまま)
-col1_x = { value = 4.67, source = "estimate:1 列と 30 列が左右の縁から同じ距離にあるとした((83 - 29 × 2.54) / 2)。写真では約 4.1" }
-row_a_from_top = { value = 3.4, source = "estimate:写真 2026-12-12-03 で、上の縁から a 段まで" }
-# f 段と g 段の間(ピッチ数)。実測は約 8.2 mm(3.23 ピッチ)だが、ESP32 のピン列(c 段と k 段、1 インチ)が入るには 3 ピッチ(7.62 mm)でなければならない
-channel = { value = 3.0, source = "estimate:ESP32 のピン列の間隔(1 インチ = c〜f の 3 + 溝 + g〜k の 4 ピッチ)から。写真 2026-12-12-03 でも約 7.5 mm" }
+# a1 の穴の中心の位置
+col1_x = { value = 4.0, source = "measured:2026-12-20 wurly200a(左の縁から a1 の穴の中心まで、約)" }
+row_a_from_top = { value = 3.7, source = "measured:2026-12-20 wurly200a(上の縁から a1 の穴の中心まで、約)" }
+# f 段と g 段の間(ピッチ数)。実測は約 7 mm。ESP32 のピン列(c 段と k 段、1 インチ)が入るので 3 ピッチ(7.62 mm)とする
+channel = { value = 3.0, source = "estimate:ESP32 のピン列の間隔(1 インチ = c〜f の 3 + 溝 + g〜k の 4 ピッチ)から。実測(2026-12-20 wurly200a)は約 7 mm" }
 # 連結のための出っ張り: 上の縁に 2 つ、右の縁に 1 つ
 tab_protrusion = { value = 2.0, source = "measured:2026-12-19 wurly200a" }
 tab_width = { value = 9.5, source = "measured:2026-12-19 wurly200a(約)" }
@@ -57,8 +57,7 @@ active_from_top = { value = 5.0, source = "measured:2026-12-19 wurly200a(光る�
 [tact]
 body_size = { value = [6.2, 6.0], source = "measured:2026-12-19 wurly200a(横、縦)" }
 body_height = { value = 3.5, source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
-# 実測で「軸の直径 8.4」と聞いたが、写真 2026-12-15-01 の軸は約 3.5 mm で、本体(6.2 mm)より大きい値は軸にならない。確かめ中(推定のまま)
-actuator_diameter = { value = 3.5, source = "estimate:写真 2026-12-15-01 で約 3.5 mm。一般的な 6 mm 角のタクトスイッチ" }
+actuator_diameter = { value = 3.5, source = "measured:2026-12-20 wurly200a" }
 top = { value = 5.2, source = "measured:2026-12-19 wurly200a(押す部分の上面。押し込める量はごくわずか)" }
 
 [led]
