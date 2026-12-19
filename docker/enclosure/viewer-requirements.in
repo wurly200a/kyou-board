@@ -1,0 +1,10 @@
+# 手元の .venv(VS Code の OCP CAD Viewer 拡張が使う Python)に入れるもの。scripts/run.sh viewer-venv が使う(ADR-0030)
+# 拡張は、選ばれた Python に ocp_vscode がないとビューアを開かず、その Python で測る道具の backend も起動する。
+# backend は形のカーネルがないと起動しないので、イメージと同じ nanocct を入れる。build123d は入れない(形はコンテナで作る)
+# 版はイメージに合わせる(イメージの固定の一覧を制約に使う)。enclosure-check が一致を確かめる
+# 固定の一覧を作り直す:
+#   uv pip compile --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28 --no-header \
+#     -c docker/enclosure/requirements.txt \
+#     docker/enclosure/viewer-requirements.in -o docker/enclosure/viewer-requirements.txt
+nanocct==8.0.2.2
+ocp_vscode==4.4.0
