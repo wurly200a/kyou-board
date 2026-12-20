@@ -46,9 +46,9 @@ size = { value = [23.5, 10.0, 6.5], source = "measured:2026-12-19 wurly200a(根�
 
 [oled]
 # モジュールの位置は、ブレッドボードの縁からのはみ出しで決める(ピンの段は breadboard.toml で推定のため)
-size = { value = [25.1, 26.1], source = "measured:2026-12-19 wurly200a(基板の横、縦)" }
+size = { value = [25.1, 26.0], source = "measured:2026-12-20 wurly200a(基板の横、縦。2026-12-19 の縦は 26.1)" }
 overhang_left = { value = 1.5, source = "measured:2026-12-19 wurly200a(左の縁からのはみ出し)" }
-overhang_bottom = { value = 3.2, source = "measured:2026-12-19 wurly200a(下の縁からのはみ出し)" }
+overhang_bottom = { value = 1.0, source = "measured:2026-12-20 wurly200a(下の縁からのはみ出し。2026-12-19 の 3.2 は測り違いで、2 回目の印刷で蓋のふちが OLED の上の縁に当たった)" }
 pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
 top = { value = 6.0, source = "measured:2026-12-19 wurly200a(ガラスの上面)" }
 active_width = { value = 24.8, source = "measured:2026-12-19 wurly200a(光る部分の横。横はモジュールの中心)" }
@@ -93,6 +93,7 @@ fit = { value = 0.2, source = "design:蓋のふちと底の壁のすき間。FDM
 top_gap = { value = 1.0, source = "design:いちばん高い部品・線と蓋の裏のすき間" }
 lid_thickness = { value = 2.0, source = "design:wall と同じ" }
 lip = { value = [1.2, 6.0], source = "design:蓋の裏のふち(底の壁の内側に差し込む)の厚みと高さ。1 回目の印刷(高さ 3)は蓋がゆるかった。中の部品に当たるところは浅くする" }
+cavity_below = { value = 3.7, source = "design:底の内側の下の壁から、ブレッドボードの下の縁まで。OLED のはみ出しを 3.2 としていたときの値(0.5 のすき間を含む)。2 回目に印刷した底のまま使い、底は印刷し直さない(wurly200a、会話、2026-12-20)" }
 back_skin = { value = 2.0, source = "design:背面の板の厚み(だるま穴のネジの首が通る部分)" }
 
 [restraint]

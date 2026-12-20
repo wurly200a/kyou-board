@@ -48,7 +48,8 @@ def frame(spec: Spec, contents: dict[str, Part]) -> Frame:
     top = spec["breadboard.size"][2]
     floor = spec["case.back_skin"] + spec["screw.head_thickness"] + spec["case.clearance"]
     rim = top + max(spec["wires.top"], bb.max.Z - top) + spec["case.top_gap"]
-    ix0, ix1, iy0, iy1 = bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c
+    # 下の壁は、中のものより低ければ cavity_below の位置(印刷した底を使い続ける)
+    ix0, ix1, iy0, iy1 = bb.min.X - c, bb.max.X + c, min(bb.min.Y - c, -spec["case.cavity_below"]), bb.max.Y + c
     return Frame(ix0 - wall, ix1 + wall, iy0 - wall, iy1 + wall, -floor, rim, rim + spec["case.lid_thickness"],
                  ix0, ix1, iy0, iy1)
 
