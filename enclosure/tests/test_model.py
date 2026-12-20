@@ -19,7 +19,8 @@ def overlap(a, b):
 
 
 def test_all_contents_are_built():
-    assert set(contents) == {"breadboard", "esp32", "usb_plug", "oled", "sw1", "sw2", "led", "resistor"}
+    assert set(contents) == {"breadboard", "esp32", "usb_plug", "oled", "sw1", "sw2", "boot", "en",
+                             "led", "resistor"}
 
 
 @pytest.mark.parametrize("part", sorted(assembled))
@@ -70,11 +71,31 @@ def test_lid_clears_the_wires():
 
 def test_req115_buttons_reach_the_switches():
     # 板ばねの突起の先は、スイッチの軸の上 nub_gap にある(押すと届く)
-    for name, (cx, cy) in proxies.switch_centers(spec).items():
-        probe = Pos(cx, cy, TOP + spec["tact.top"] + spec["button.nub_gap"] / 2) * _thin_disk()
+    centers = proxies.button_centers(spec)
+    assert set(centers) == {"sw1", "sw2", "boot"}
+    for name, (cx, cy) in centers.items():
+        z = TOP + proxies.button_top(spec, name)
+        probe = Pos(cx, cy, z + spec["button.nub_gap"] / 2) * _thin_disk()
         assert overlap(parts["lid"], probe) == pytest.approx(0, abs=1e-6), name
-        probe = Pos(cx, cy, TOP + spec["tact.top"] + spec["button.nub_gap"] + 0.1) * _thin_disk()
+        probe = Pos(cx, cy, z + spec["button.nub_gap"] + 0.1) * _thin_disk()
         assert overlap(parts["lid"], probe) > 0, name
+
+
+def test_req115_buttons_are_free_to_bend():
+    # はりのまわりの切れ目は、蓋の表から裏まで抜けている(はりの先の外)
+    s = spec["button.slot"]
+    for name, (x0, x1, y0, y1, axis) in model._tongues(spec).items():
+        gap = (proxies.box(x1 + 0.1, x1 + s - 0.1, y0, y1, f.rim - 0.01, f.z1 + 0.01) if axis == "x"
+               else proxies.box(x0, x1, y1 + 0.1, y1 + s - 0.1, f.rim - 0.01, f.z1 + 0.01))
+        assert overlap(parts["lid"], gap) == pytest.approx(0, abs=1e-6), name
+
+
+def test_req115_en_is_covered():
+    # EN(リセット)の上の蓋は、切れ目のない板のまま
+    from build123d import Cylinder
+    ex, ey = proxies.esp32_buttons(spec)["en"]
+    plate = Pos(ex, ey, (f.rim + f.z1) / 2) * Cylinder(spec["button.nub_diameter"], f.z1 - f.rim - 0.02)
+    assert overlap(parts["lid"], plate) == pytest.approx(plate.volume, rel=1e-6)
 
 
 def _thin_disk():

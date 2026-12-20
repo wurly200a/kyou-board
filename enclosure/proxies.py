@@ -81,6 +81,15 @@ def build(spec: Spec, layout: dict | None = None) -> dict[str, Part]:
         h = spec["tact.top"] - bz
         out[ref.lower()] = body + Pos(cx, cy, top + bz + h / 2) * Cylinder(spec["tact.actuator_diameter"] / 2, h)
 
+    # ESP32 の BOOT と EN のボタン: 基板の上の本体と、押す部分
+    bx, by = spec["boot.body_size"]
+    b0 = f["pcb_top"]
+    b1 = b0 + spec["boot.body_height"]
+    for name, (cx, cy) in esp32_buttons(spec, layout).items():
+        body = box(cx - bx / 2, cx + bx / 2, cy - by / 2, cy + by / 2, b0, b1)
+        h = top + spec["boot.top"] - b1
+        out[name] = body + Pos(cx, cy, b1 + h / 2) * Cylinder(spec["boot.actuator_diameter"] / 2, h)
+
     for ref, name in (("D1", "led"), ("R1", "resistor")):
         cx, cy = _center(spec, pin_holes(refs[ref]))
         h = spec[f"{name}.top"]
@@ -100,6 +109,24 @@ def oled_active(spec: Spec) -> tuple[float, float, float, float]:
 def switch_centers(spec: Spec, layout: dict | None = None) -> dict[str, tuple[float, float]]:
     refs = parts_by_ref(layout or load_layout())
     return {ref.lower(): _center(spec, pin_holes(refs[ref])) for ref in ("SW1", "SW2")}
+
+
+def esp32_buttons(spec: Spec, layout: dict | None = None) -> dict[str, tuple[float, float]]:
+    """ESP32 の BOOT と EN のボタンの中心。EN は USB のコネクタの中心(Y)をはさんで BOOT の反対側。"""
+    x = spec["breadboard.size"][0] - spec["boot.from_right"]
+    y = spec["boot.center_y"]
+    ym = esp32_frame(spec, layout)["ym"]
+    return {"boot": (x, y), "en": (x, 2 * ym - y)}
+
+
+def button_centers(spec: Spec, layout: dict | None = None) -> dict[str, tuple[float, float]]:
+    """蓋の板ばねで押すボタン(SW1、SW2、BOOT)の中心。EN(リセット)は押さない。"""
+    return {**switch_centers(spec, layout), "boot": esp32_buttons(spec, layout)["boot"]}
+
+
+def button_top(spec: Spec, name: str) -> float:
+    """押す部分の上面の高さ(ブレッドボードの上面から)。"""
+    return spec["boot.top"] if name == "boot" else spec["tact.top"]
 
 
 def led_center(spec: Spec, layout: dict | None = None) -> tuple[float, float]:

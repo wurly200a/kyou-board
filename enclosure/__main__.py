@@ -17,6 +17,7 @@ USAGE = "usage: python -m enclosure build <出力先> | views [出力先] | show
 
 # OCP CAD Viewer での色(筐体は半透明の灰色、中の部品は線画と同じ系統の色)
 COLORS = {"breadboard": "#d8d8d8", "esp32": "#1e8c3c", "oled": "#2850c8", "sw1": "#c81e1e", "sw2": "#c81e1e",
+          "boot": "#c81e1e", "en": "#606060",
           "led": "#dc3c96", "resistor": "#8c28a0", "usb_plug": "#303030"}
 
 

@@ -60,6 +60,15 @@ body_height = { value = 3.5, source = "estimate:一般的な 6 mm 角のタク�
 actuator_diameter = { value = 3.5, source = "measured:2026-12-20 wurly200a" }
 top = { value = 5.2, source = "measured:2026-12-19 wurly200a(押す部分の上面。押し込める量はごくわずか)" }
 
+[boot]
+# ESP32-DevKitC の BOOT ボタン(GPIO0)。EN(リセット)は、USB のコネクタの中心をはさんで反対側にある(wurly200a、会話、2026-12-20)
+from_right = { value = 6.0, source = "measured:2026-12-20 wurly200a(ブレッドボードの右の縁から BOOT の中心まで)" }
+center_y = { value = 37.0, source = "measured:2026-12-20 wurly200a(ブレッドボードの下の縁から BOOT の中心まで)" }
+top = { value = 6.5, source = "measured:2026-12-20 wurly200a(押す部分の上面)" }
+actuator_diameter = { value = 1.6, source = "measured:2026-12-20 wurly200a" }
+body_size = { value = [4.8, 3.0], source = "measured:2026-12-20 wurly200a(四角い本体。横、縦とした)" }
+body_height = { value = 1.5, source = "estimate:ESP32 の基板の上面から本体の上面まで。一般的な面実装のボタン" }
+
 [led]
 diameter = { value = 4.0, source = "measured:2026-12-19 wurly200a" }
 top = { value = 9.0, source = "measured:2026-12-19 wurly200a" }

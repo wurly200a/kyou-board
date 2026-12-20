@@ -4,7 +4,7 @@
   背面の板に、壁のネジに掛けるだるま穴。ブレッドボードの下の四隅に、内側から磁石を入れる四角い穴
 - 底の床から立てる規制で、ブレッドボードを決まった位置に留める。壁に、蓋のツメがはまる穴
 - 蓋(前面): 底の壁の上に載り、裏のふちを壁の内側に差し込み、ふちのツメで留める。ブレッドボードの上面の縁を押さえる足。OLED の窓、LED の穴、
-  ESP32 のシールドの上のスリット、SW1・SW2 を押す板ばね(裏に突起)
+  ESP32 のシールドの上のスリット、SW1・SW2・BOOT を押す板ばね(裏に突起)
 - スタンド: 机に置く台。壁のネジと同じ形の突起に、底のだるま穴を掛ける
 - 詰め物(spacer): 底の磁石の穴で、磁石の上の空きを埋める直方体(4 つ)
 
@@ -198,13 +198,19 @@ def spacer(spec: Spec, f: Frame) -> Part:
     return part
 
 
-def _tongues(spec: Spec) -> dict[str, tuple[float, float, float, float]]:
-    """板ばねのはりの (x0, x1, y0, y1)。根元は下(y0)、先はスイッチの中心より tip_beyond だけ上。"""
+def _tongues(spec: Spec) -> dict[str, tuple[float, float, float, float, str]]:
+    """板ばねのはりの (x0, x1, y0, y1, 向き)。SW1・SW2 は縦(根元は下、先はスイッチの中心より tip_beyond だけ上)。
+    BOOT は横(根元は左、先は右)。ESP32 の基板の右の端と USB の口に近いので(wurly200a の提案、会話、2026-12-20)。"""
     tw, tl, _ = spec["button.tongue"]
+    tb = spec["button.tip_beyond"]
     out = {}
-    for name, (cx, cy) in px.switch_centers(spec).items():
-        y1 = cy + spec["button.tip_beyond"]
-        out[name] = (cx - tw / 2, cx + tw / 2, y1 - tl, y1)
+    for name, (cx, cy) in px.button_centers(spec).items():
+        if name == "boot":
+            x1 = cx + tb
+            out[name] = (x1 - tl, x1, cy - tw / 2, cy + tw / 2, "x")
+        else:
+            y1 = cy + tb
+            out[name] = (cx - tw / 2, cx + tw / 2, y1 - tl, y1, "y")
     return out
 
 
@@ -256,11 +262,15 @@ def lid(spec: Spec, f: Frame, contents: dict[str, Part]) -> Part:
     s = spec["button.slot"]
     _, _, tt = spec["button.tongue"]
     top = spec["breadboard.size"][2]
-    nub_end = top + spec["tact.top"] + spec["button.nub_gap"]
-    for name, (x0, x1, y0, y1) in _tongues(spec).items():
-        part -= box(x0 - s, x1 + s, y0, y1 + s, f.rim - 1, f.z1 + 1) - box(x0, x1, y0 - 1, y1, f.rim - 2, f.z1 + 2)
+    centers = px.button_centers(spec)
+    for name, (x0, x1, y0, y1, axis) in _tongues(spec).items():
+        if axis == "y":  # 根元は下
+            part -= box(x0 - s, x1 + s, y0, y1 + s, f.rim - 1, f.z1 + 1) - box(x0, x1, y0 - 1, y1, f.rim - 2, f.z1 + 2)
+        else:  # 根元は左
+            part -= box(x0, x1 + s, y0 - s, y1 + s, f.rim - 1, f.z1 + 1) - box(x0 - 1, x1, y0, y1, f.rim - 2, f.z1 + 2)
         part -= box(x0, x1, y0, y1, f.rim - 1, f.z1 - tt)
-        cx, cy = px.switch_centers(spec)[name]
+        cx, cy = centers[name]
+        nub_end = top + px.button_top(spec, name) + spec["button.nub_gap"]
         h = f.z1 - tt - nub_end
         part += Pos(cx, cy, nub_end + h / 2) * Cylinder(spec["button.nub_diameter"] / 2, h + 0.01)
     return part
