@@ -51,8 +51,8 @@ overhang_left = { value = 1.5, source = "measured:2026-12-19 wurly200a(左の縁
 overhang_bottom = { value = 3.2, source = "measured:2026-12-19 wurly200a(下の縁からのはみ出し)" }
 pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
 top = { value = 6.0, source = "measured:2026-12-19 wurly200a(ガラスの上面)" }
-active_size = { value = [24.8, 13.2], source = "measured:2026-12-19 wurly200a(光る部分の横、縦)" }
-active_from_top = { value = 5.0, source = "measured:2026-12-19 wurly200a(光る部分は、横はモジュールの中心、縦はモジュールの上の縁から 5 mm で始まる)" }
+active_width = { value = 24.8, source = "measured:2026-12-19 wurly200a(光る部分の横。横はモジュールの中心)" }
+active_y = { value = [6.7, 20.8], source = "measured:2026-12-20 wurly200a(ブレッドボードの下の縁から、光る部分の下の端と上の端まで。モジュールの縦とはみ出しから計算した 4.7〜17.9 は、1 回目の印刷で窓とずれた)" }
 
 [tact]
 body_size = { value = [6.2, 6.0], source = "measured:2026-12-19 wurly200a(横、縦)" }

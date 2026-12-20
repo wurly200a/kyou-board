@@ -89,12 +89,12 @@ def build(spec: Spec, layout: dict | None = None) -> dict[str, Part]:
 
 
 def oled_active(spec: Spec) -> tuple[float, float, float, float]:
-    """OLED の光る部分の (x0, x1, y0, y1)。"""
-    sx, sy = spec["oled.size"]
-    ax, ay = spec["oled.active_size"]
+    """OLED の光る部分の (x0, x1, y0, y1)。横はモジュールの中心、縦はブレッドボードの下の縁から測った値。"""
+    sx, _ = spec["oled.size"]
+    aw = spec["oled.active_width"]
     cx = -spec["oled.overhang_left"] + sx / 2
-    ytop = -spec["oled.overhang_bottom"] + sy - spec["oled.active_from_top"]
-    return cx - ax / 2, cx + ax / 2, ytop - ay, ytop
+    y0, y1 = spec["oled.active_y"]
+    return cx - aw / 2, cx + aw / 2, y0, y1
 
 
 def switch_centers(spec: Spec, layout: dict | None = None) -> dict[str, tuple[float, float]]:
