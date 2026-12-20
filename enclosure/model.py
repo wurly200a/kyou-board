@@ -217,7 +217,8 @@ def slits(spec: Spec) -> list[tuple[float, float, float, float]]:
     y0, y1 = e["ym"] - e["module_half"] + margin, e["ym"] + e["module_half"] - margin
     n = int((x1 - x0 - sw) // pitch) + 1
     start = (x0 + x1) / 2 - ((n - 1) * pitch + sw) / 2
-    return [(start + i * pitch, start + i * pitch + sw, y0, y1) for i in range(n)]
+    skip = int(spec["openings.slit_skip_left"])  # 並びは変えず、左の端から抜く
+    return [(start + i * pitch, start + i * pitch + sw, y0, y1) for i in range(skip, n)]
 
 
 def lid(spec: Spec, f: Frame, contents: dict[str, Part]) -> Part:
