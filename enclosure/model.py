@@ -1,10 +1,11 @@
 """筐体の部品を作る: 底(tray)、蓋(lid)、スタンド(stand)。
 
 - 底: ブレッドボードを入れ、四方を壁で囲う。右の壁に USB の口(上へ開いた切り欠き)。
-  背面の板に、壁のネジに掛けるだるま穴と、四隅に磁石を入れる四角い穴
+  背面の板に、壁のネジに掛けるだるま穴。ブレッドボードの下の四隅に、内側から磁石を入れる四角い穴
 - 蓋(前面): 底の壁の上に載り、裏のふちを壁の内側に差し込む。OLED の窓、LED の穴、
   ESP32 のシールドの上のスリット、SW1・SW2 を押す板ばね(裏に突起)
 - スタンド: 机に置く台。壁のネジと同じ形の突起に、底のだるま穴を掛ける
+- 詰め物(spacer): 底の磁石の穴で、磁石の上の空きを埋める直方体(4 つ)
 
 部品は組み立てた位置で作る(座標は enclosure/parts.toml の先頭)。印刷の向きは、底は背面を下、蓋は表を下。
 """
@@ -83,13 +84,35 @@ def tray(spec: Spec, f: Frame) -> Part:
     pocket = box(kx - rh, kx + rh, ky, ky + travel, skin_top, 0.01) + Pos(kx, ky + travel, (skin_top + 0) / 2) * Cylinder(rh, -skin_top + 0.01)
     part -= pocket
 
-    # 磁石の穴: 背面の四隅に、背面から
-    mx, my, mz = spec["magnet.size"]
+    # 磁石の穴: ブレッドボードの下の四隅に、内側から。底に背面の薄い板(skin)を残し、磁力を通す。
+    # 磁石を 1 枚入れ、上の空きに詰め物(spacer)を入れる。穴の内側の端に、ピンセットを入れる溝
+    nw, nd = spec["magnets.notch"]
+    for x0, y0, w, h in magnet_pockets(spec):
+        part -= box(x0, x0 + w, y0, y0 + h, f.z0 + spec["magnets.skin"], 0.01)
+        cx = x0 + w / 2
+        ny0, ny1 = (y0 + h, y0 + h + nd) if y0 < spec["breadboard.size"][1] / 2 else (y0 - nd, y0)
+        part -= box(cx - nw / 2, cx + nw / 2, ny0, ny1, f.z0 + spec["magnets.skin"], 0.01)
+    return part
+
+
+def magnet_pockets(spec: Spec) -> list[tuple[float, float, float, float]]:
+    """磁石の穴の (x0, y0, 幅, 奥行き)。ブレッドボードの下の四隅から inset だけ内側。"""
+    mx, my, _ = spec["magnet.size"]
     mc, inset = spec["magnets.clearance"], spec["magnets.inset"]
-    w, h, depth = mx + 2 * mc, my + 2 * mc, mz + mc
-    for x in (f.x0 + inset, f.x1 - inset - w):
-        for y in (f.y0 + inset, f.y1 - inset - h):
-            part -= box(x, x + w, y, y + h, f.z0 - 0.01, f.z0 + depth)
+    w, d, _ = spec["breadboard.size"]
+    pw, ph = mx + 2 * mc, my + 2 * mc
+    return [(x, y, pw, ph) for x in (inset, w - inset - pw) for y in (inset, d - inset - ph)]
+
+
+def spacer(spec: Spec, f: Frame) -> Part:
+    """磁石の上の空きを埋める詰め物(4 つ印刷する)。組み立てた位置(最初の穴の、磁石の上)で作る。
+    真ん中の穴に鉄の先(ドライバーなど)を差すと、下の磁石が吸い付いて取り出せる。"""
+    x0, y0, w, h = magnet_pockets(spec)[0]
+    c = spec["magnets.clearance"]
+    z0 = f.z0 + spec["magnets.skin"] + spec["magnet.size"][2] + c
+    z1 = -spec["magnets.top_gap"]
+    part = box(x0 + c, x0 + w - c, y0 + c, y0 + h - c, z0, z1)
+    part -= Pos(x0 + w / 2, y0 + h / 2, (z0 + z1) / 2) * Cylinder(spec["magnets.spacer_hole"] / 2, z1 - z0 + 1)
     return part
 
 
@@ -195,7 +218,7 @@ def stand(spec: Spec, f: Frame) -> Part:
 
 def build(spec: Spec, contents: dict[str, Part]) -> dict[str, Part]:
     f = frame(spec, contents)
-    return {"tray": tray(spec, f), "lid": lid(spec, f), "stand": stand(spec, f)}
+    return {"tray": tray(spec, f), "lid": lid(spec, f), "stand": stand(spec, f), "spacer": spacer(spec, f)}
 
 
 def wall_hung(spec: Spec, contents: dict[str, Part]) -> dict[str, Part]:

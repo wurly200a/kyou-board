@@ -117,8 +117,14 @@ travel = { value = 6.0, source = "design:丸い穴の中心から溝の上の端
 center_y = { value = 30.0, source = "design:丸い穴の中心の Y。筐体の中心より上で掛ける" }
 
 [magnets]
-inset = { value = 3.0, source = "design:背面の角から、磁石の穴の縁まで" }
-clearance = { value = 0.2, source = "design:磁石の穴の、磁石とのすき間(横)と深さの余り。接着剤で留める" }
+# 磁石はブレッドボードの下の四隅に、内側から入れる。背面には薄い板を残し、磁力はそれを通す。磁石の上の空きは、印刷した詰め物で埋める
+# (強い磁石は、外から貼ると鉄の面に取られる。wurly200a の希望、会話、2026-12-20)
+inset = { value = 2.0, source = "design:ブレッドボードの角から、磁石の穴の縁まで(ブレッドボードが穴を覆う)" }
+clearance = { value = 0.2, source = "design:磁石の穴と磁石、穴と詰め物のすき間" }
+skin = { value = 0.6, source = "design:磁石の下に残す背面の板の厚み(0.2 mm の層で 3 層)" }
+top_gap = { value = 0.1, source = "design:詰め物の上の面を、ブレッドボードを載せる面より下げる量" }
+spacer_hole = { value = 3.0, source = "design:詰め物の真ん中の、上下に抜ける穴(鉄の先を差して磁石を取り出す)" }
+notch = { value = [2.5, 2.0], source = "design:穴の内側の端の、ピンセットを入れる溝の幅と長さ" }
 
 [stand]
 tilt = { value = 20.0, source = "design:机に置いたときの、垂直からの後ろへの傾き(度)" }
