@@ -198,19 +198,14 @@ def spacer(spec: Spec, f: Frame) -> Part:
     return part
 
 
-def _tongues(spec: Spec) -> dict[str, tuple[float, float, float, float, str]]:
-    """板ばねのはりの (x0, x1, y0, y1, 向き)。SW1・SW2 は縦(根元は下、先はスイッチの中心より tip_beyond だけ上)。
-    BOOT は横(根元は左、先は右)。ESP32 の基板の右の端と USB の口に近いので(wurly200a の提案、会話、2026-12-20)。"""
+def _tongues(spec: Spec) -> dict[str, tuple[float, float, float, float]]:
+    """板ばねのはりの (x0, x1, y0, y1)。3 つとも同じ大きさと向き(見た目を揃える。wurly200a の希望、会話、2026-12-20)。
+    根元は下(y0)、先はボタンの中心より tip_beyond だけ上。"""
     tw, tl, _ = spec["button.tongue"]
-    tb = spec["button.tip_beyond"]
     out = {}
     for name, (cx, cy) in px.button_centers(spec).items():
-        if name == "boot":
-            x1 = cx + tb
-            out[name] = (x1 - tl, x1, cy - tw / 2, cy + tw / 2, "x")
-        else:
-            y1 = cy + tb
-            out[name] = (cx - tw / 2, cx + tw / 2, y1 - tl, y1, "y")
+        y1 = cy + spec["button.tip_beyond"]
+        out[name] = (cx - tw / 2, cx + tw / 2, y1 - tl, y1)
     return out
 
 
@@ -263,11 +258,8 @@ def lid(spec: Spec, f: Frame, contents: dict[str, Part]) -> Part:
     _, _, tt = spec["button.tongue"]
     top = spec["breadboard.size"][2]
     centers = px.button_centers(spec)
-    for name, (x0, x1, y0, y1, axis) in _tongues(spec).items():
-        if axis == "y":  # 根元は下
-            part -= box(x0 - s, x1 + s, y0, y1 + s, f.rim - 1, f.z1 + 1) - box(x0, x1, y0 - 1, y1, f.rim - 2, f.z1 + 2)
-        else:  # 根元は左
-            part -= box(x0, x1 + s, y0 - s, y1 + s, f.rim - 1, f.z1 + 1) - box(x0 - 1, x1, y0, y1, f.rim - 2, f.z1 + 2)
+    for name, (x0, x1, y0, y1) in _tongues(spec).items():
+        part -= box(x0 - s, x1 + s, y0, y1 + s, f.rim - 1, f.z1 + 1) - box(x0, x1, y0 - 1, y1, f.rim - 2, f.z1 + 2)
         part -= box(x0, x1, y0, y1, f.rim - 1, f.z1 - tt)
         cx, cy = centers[name]
         nub_end = top + px.button_top(spec, name) + spec["button.nub_gap"]
