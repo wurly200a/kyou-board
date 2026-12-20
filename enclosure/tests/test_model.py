@@ -11,7 +11,7 @@ contents = proxies.build(spec)
 parts = model.build(spec, contents)
 f = model.frame(spec, contents)
 TOP = spec["breadboard.size"][2]
-assembled = {k: parts[k] for k in ("tray", "lid")}
+assembled = {k: parts[k] for k in ("tray", "lid", "spacer")}
 
 
 def overlap(a, b):
@@ -28,8 +28,28 @@ def test_req115_case_does_not_overlap_contents(part, inner):
     assert overlap(assembled[part], contents[inner]) == pytest.approx(0, abs=1e-6)
 
 
-def test_lid_and_tray_do_not_overlap():
-    assert overlap(parts["tray"], parts["lid"]) == pytest.approx(0, abs=1e-6)
+@pytest.mark.parametrize("a,b", [("tray", "lid"), ("tray", "spacer"), ("lid", "spacer")])
+def test_parts_do_not_overlap_each_other(a, b):
+    assert overlap(parts[a], parts[b]) == pytest.approx(0, abs=1e-6)
+
+
+def test_magnet_sits_under_the_spacer_on_a_thin_skin():
+    x0, y0, w, h = model.magnet_pockets(spec)[0]
+    mx, my, mz = spec["magnet.size"]
+    skin = f.z0 + spec["magnets.skin"]
+    magnet = proxies.box(x0 + (w - mx) / 2, x0 + (w + mx) / 2, y0 + (h - my) / 2, y0 + (h + my) / 2, skin, skin + mz)
+    for name in ("tray", "spacer"):
+        assert overlap(parts[name], magnet) == pytest.approx(0, abs=1e-6), name
+    # 背面の板は磁石の下だけ薄い。詰め物は磁石のすぐ上から、ブレッドボードを載せる面の下まで
+    bb = parts["spacer"].bounding_box()
+    assert bb.min.Z - (skin + mz) <= spec["magnets.clearance"] + 1e-6
+    assert -spec["magnets.top_gap"] - 1e-6 <= bb.max.Z <= 0
+
+
+def test_magnet_pockets_are_under_the_breadboard():
+    w, d, _ = spec["breadboard.size"]
+    for x0, y0, pw, ph in model.magnet_pockets(spec):
+        assert 0 < x0 and x0 + pw < w and 0 < y0 and y0 + ph < d
 
 
 @pytest.mark.parametrize("name", sorted(parts))
