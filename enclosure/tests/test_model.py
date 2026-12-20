@@ -118,3 +118,24 @@ def test_stand_peg_fits_the_keyhole():
 def test_stand_stands_on_the_table():
     bb = parts["stand"].bounding_box()
     assert bb.min.Z == pytest.approx(0, abs=1e-6)
+
+
+@pytest.mark.parametrize("move,part", [
+    ((-1, 0, 0), "tray"), ((0, -1, 0), "tray"), ((0, 1, 0), "tray"), ((1, 0, 0), "tray"), ((0, 0, 1), "lid"),
+])
+def test_breadboard_is_held_in_place(move, part):
+    # 規制(底)と押さえの足(蓋)で、ブレッドボードは gap(右は出っ張りと壁の clearance)より動かない
+    limit = spec["case.clearance"] if move == (1, 0, 0) else spec["restraint.gap"]
+    d = limit + 0.05
+    moved = Pos(move[0] * d, move[1] * d, move[2] * d) * contents["breadboard"]
+    assert overlap(parts[part], moved) > 0
+
+
+def test_lid_snaps_reach_into_the_wall_holes():
+    # ツメは壁の穴に入る(蓋と底は重ならない: test_parts_do_not_overlap_each_other)。ツメは壁の内側の面より外へ出る
+    _, _, out = spec["snap.hook"]
+    assert out > spec["case.fit"]
+    hooks = parts["lid"] & proxies.box(f.x0, f.x1, f.iy1, f.y1, f.z0, f.rim)
+    assert hooks.volume > 0
+    hooks = parts["lid"] & proxies.box(f.x0, f.x1, f.y0, f.iy0, f.z0, f.rim)
+    assert hooks.volume > 0

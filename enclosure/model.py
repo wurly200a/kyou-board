@@ -2,7 +2,8 @@
 
 - 底: ブレッドボードを入れ、四方を壁で囲う。右の壁に USB の口(上へ開いた切り欠き)。
   背面の板に、壁のネジに掛けるだるま穴。ブレッドボードの下の四隅に、内側から磁石を入れる四角い穴
-- 蓋(前面): 底の壁の上に載り、裏のふちを壁の内側に差し込む。OLED の窓、LED の穴、
+- 底の床から立てる規制で、ブレッドボードを決まった位置に留める。壁に、蓋のツメがはまる穴
+- 蓋(前面): 底の壁の上に載り、裏のふちを壁の内側に差し込み、ふちのツメで留める。ブレッドボードの上面の縁を押さえる足。OLED の窓、LED の穴、
   ESP32 のシールドの上のスリット、SW1・SW2 を押す板ばね(裏に突起)
 - スタンド: 机に置く台。壁のネジと同じ形の突起に、底のだるま穴を掛ける
 - 詰め物(spacer): 底の磁石の穴で、磁石の上の空きを埋める直方体(4 つ)
@@ -60,12 +61,92 @@ def _usb_opening(spec: Spec, f: Frame) -> tuple[float, float, float]:
     return e["ym"], py + 2 * m, e["usb_z"] - pz / 2 - m
 
 
+def _restraint_spans(spec: Spec) -> dict[str, tuple[float, float]]:
+    """規制と押さえの足の、壁に沿った範囲。キーは位置の名前。"""
+    w, d, _ = spec["breadboard.size"]
+    L = spec["restraint.rib_length"]
+    # 上の角は、連結の出っ張りの手前まで
+    Lt = min(L, spec["breadboard.tab_top_from_ends"] - spec["breadboard.tab_width"] / 2 - spec["case.clearance"])
+    return {"top_left": (0.0, Lt), "top_right": (w - Lt, w), "top_center": (w / 2 - L / 2, w / 2 + L / 2),
+            "bottom_left": (0.0, L), "bottom_center": (w / 2 - L / 2, w / 2 + L / 2),
+            "left_top": (d - L, d), "left_bottom": (0.0, L)}
+
+
+def ribs(spec: Spec, f: Frame) -> Part:
+    """底の床から立てる規制。壁からブレッドボードの縁(すき間 gap)まで。上の 2 つの角と上の中心は上の壁、
+    左の 2 つの角は左の壁、左下の角と下の中心は下の壁から。"""
+    w, d, _ = spec["breadboard.size"]
+    g, zt = spec["restraint.gap"], spec["restraint.rib_top"]
+    sp = _restraint_spans(spec)
+    out = []
+    for k in ("top_left", "top_right", "top_center"):
+        a, b = sp[k]
+        out.append(box(a, b, d + g, f.iy1 + 0.01, -0.01, zt))
+    for k in ("bottom_left", "bottom_center"):
+        a, b = sp[k]
+        out.append(box(a, b, f.iy0 - 0.01, -g, -0.01, zt))
+    for k in ("left_top", "left_bottom"):
+        a, b = sp[k]
+        out.append(box(f.ix0 - 0.01, -g, a, b, -0.01, zt))
+    part = out[0]
+    for o in out[1:]:
+        part += o
+    return part
+
+
+def feet(spec: Spec, f: Frame) -> Part:
+    """蓋から下ろし、ブレッドボードの上面の縁を押さえる足(すき間 gap)。左下は OLED が上にあるので置かない。"""
+    w, d, top = spec["breadboard.size"]
+    g, inset = spec["restraint.gap"], spec["restraint.foot_inset"]
+    sp = _restraint_spans(spec)
+    z0 = top + g
+    out = [box(*sp[k], d - inset, f.iy1, z0, f.rim + 0.01) for k in ("top_left", "top_right", "top_center")]
+    out.append(box(*sp["bottom_center"], f.iy0, inset, z0, f.rim + 0.01))
+    part = out[0]
+    for o in out[1:]:
+        part += o
+    return part
+
+
+def snaps(spec: Spec, f: Frame) -> list[tuple[str, float, float, float]]:
+    """ツメの (壁, X の中心, 斜めの面の下の端の Z, 引っ掛かる面の Z)。"""
+    w = spec["breadboard.size"][0]
+    _, lh = spec["case.lip"]
+    _, hh, _ = spec["snap.hook"]
+    zb = f.rim - lh + spec["snap.from_lip_bottom"]
+    return ([("top", r * w, zb, zb + hh) for r in spec["snap.top_x"]]
+            + [("bottom", r * w, zb, zb + hh) for r in spec["snap.bottom_x"]])
+
+
+def _hook(spec: Spec, f: Frame, side: str, x: float, zb: float, zc: float) -> Part:
+    """ふちの外の面のツメ。下が斜め(差し込むとふちが内へ曲がる)、上が平ら(壁の穴の上の縁に掛かる)。"""
+    hw, _, out = spec["snap.hook"]
+    g = spec["case.fit"]
+    if side == "top":
+        y0, sgn = f.iy1 - g, 1
+    else:
+        y0, sgn = f.iy0 + g, -1
+    pts = [(y0 - sgn * 0.01, zb), (y0 + sgn * out, zc), (y0 - sgn * 0.01, zc), (y0 - sgn * 0.01, zb)]
+    face = make_face(Polyline(*pts))
+    return Pos(x, 0, 0) * extrude(Plane.YZ * face, amount=hw / 2, both=True)
+
+
 def keyhole_center(spec: Spec, f: Frame) -> tuple[float, float]:
     return (f.x0 + f.x1) / 2, spec["keyhole.center_y"]
 
 
 def tray(spec: Spec, f: Frame) -> Part:
     part = box(f.x0, f.x1, f.y0, f.y1, f.z0, f.rim) - box(f.ix0, f.ix1, f.iy0, f.iy1, 0, f.rim + 1)
+
+    # ブレッドボードの規制
+    part += ribs(spec, f)
+
+    # 蓋のツメがはまる穴: 壁を貫く
+    hw, _, _ = spec["snap.hook"]
+    hc = spec["snap.hole_clearance"]
+    for side, x, zb, zc in snaps(spec, f):
+        y0, y1 = (f.iy1 - 1, f.y1 + 1) if side == "top" else (f.y0 - 1, f.iy0 + 1)
+        part -= box(x - hw / 2 - hc, x + hw / 2 + hc, y0, y1, zb - hc, zc + hc / 3)
 
     # USB の口: 右の壁を、プラグの高さから上の端まで切り欠く
     uy, uw, uz0 = _usb_opening(spec, f)
@@ -137,7 +218,7 @@ def slits(spec: Spec) -> list[tuple[float, float, float, float]]:
     return [(start + i * pitch, start + i * pitch + sw, y0, y1) for i in range(n)]
 
 
-def lid(spec: Spec, f: Frame) -> Part:
+def lid(spec: Spec, f: Frame, contents: dict[str, Part]) -> Part:
     part = box(f.x0, f.x1, f.y0, f.y1, f.rim, f.z1)
 
     # 裏のふち: 底の壁の内側に差し込む。USB の口の上は空ける
@@ -147,7 +228,19 @@ def lid(spec: Spec, f: Frame) -> Part:
     lip = box(*o, f.rim - lh, f.rim) - box(o[0] + lt, o[1] - lt, o[2] + lt, o[3] - lt, f.rim - lh - 1, f.rim + 1)
     uy, uw, _ = _usb_opening(spec, f)
     lip -= box(o[1] - lt - 1, o[1] + 1, uy - uw / 2, uy + uw / 2, f.rim - lh - 1, f.rim + 1)
+    # 中の部品(OLED など)に当たるところは、部品の上(すき間 clearance)まで浅くする
+    c = spec["case.clearance"]
+    for name, p in contents.items():
+        if name == "usb_plug":
+            continue
+        bb = p.bounding_box()
+        if bb.max.Z + c <= f.rim - lh:
+            continue
+        lip -= box(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c, f.rim - lh - 1, bb.max.Z + c)
+    for side, x, zb, zc in snaps(spec, f):
+        lip += _hook(spec, f, side, x, zb, zc)
     part += lip
+    part += feet(spec, f)
 
     # OLED の窓、LED の穴、スリット
     m = spec["openings.window_margin"]
@@ -218,7 +311,7 @@ def stand(spec: Spec, f: Frame) -> Part:
 
 def build(spec: Spec, contents: dict[str, Part]) -> dict[str, Part]:
     f = frame(spec, contents)
-    return {"tray": tray(spec, f), "lid": lid(spec, f), "stand": stand(spec, f), "spacer": spacer(spec, f)}
+    return {"tray": tray(spec, f), "lid": lid(spec, f, contents), "stand": stand(spec, f), "spacer": spacer(spec, f)}
 
 
 def wall_hung(spec: Spec, contents: dict[str, Part]) -> dict[str, Part]:
