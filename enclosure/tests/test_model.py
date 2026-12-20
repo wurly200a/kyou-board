@@ -19,7 +19,8 @@ def overlap(a, b):
 
 
 def test_all_contents_are_built():
-    assert set(contents) == {"breadboard", "esp32", "usb_plug", "oled", "sw1", "sw2", "led", "resistor"}
+    assert set(contents) == {"breadboard", "esp32", "usb_plug", "oled", "sw1", "sw2", "boot", "en",
+                             "led", "resistor"}
 
 
 @pytest.mark.parametrize("part", sorted(assembled))
@@ -70,11 +71,31 @@ def test_lid_clears_the_wires():
 
 def test_req115_buttons_reach_the_switches():
     # 板ばねの突起の先は、スイッチの軸の上 nub_gap にある(押すと届く)
-    for name, (cx, cy) in proxies.switch_centers(spec).items():
-        probe = Pos(cx, cy, TOP + spec["tact.top"] + spec["button.nub_gap"] / 2) * _thin_disk()
+    centers = proxies.button_centers(spec)
+    assert set(centers) == {"sw1", "sw2", "boot"}
+    for name, (cx, cy) in centers.items():
+        z = TOP + proxies.button_top(spec, name)
+        probe = Pos(cx, cy, z + spec["button.nub_gap"] / 2) * _thin_disk()
         assert overlap(parts["lid"], probe) == pytest.approx(0, abs=1e-6), name
-        probe = Pos(cx, cy, TOP + spec["tact.top"] + spec["button.nub_gap"] + 0.1) * _thin_disk()
+        probe = Pos(cx, cy, z + spec["button.nub_gap"] + 0.1) * _thin_disk()
         assert overlap(parts["lid"], probe) > 0, name
+
+
+def test_req115_buttons_are_free_to_bend():
+    # はりのまわりの切れ目は、蓋の表から裏まで抜けている(はりの先の外)
+    s = spec["button.slot"]
+    for name, (x0, x1, y0, y1, axis) in model._tongues(spec).items():
+        gap = (proxies.box(x1 + 0.1, x1 + s - 0.1, y0, y1, f.rim - 0.01, f.z1 + 0.01) if axis == "x"
+               else proxies.box(x0, x1, y1 + 0.1, y1 + s - 0.1, f.rim - 0.01, f.z1 + 0.01))
+        assert overlap(parts["lid"], gap) == pytest.approx(0, abs=1e-6), name
+
+
+def test_req115_en_is_covered():
+    # EN(リセット)の上の蓋は、切れ目のない板のまま
+    from build123d import Cylinder
+    ex, ey = proxies.esp32_buttons(spec)["en"]
+    plate = Pos(ex, ey, (f.rim + f.z1) / 2) * Cylinder(spec["button.nub_diameter"], f.z1 - f.rim - 0.02)
+    assert overlap(parts["lid"], plate) == pytest.approx(plate.volume, rel=1e-6)
 
 
 def _thin_disk():
@@ -118,3 +139,24 @@ def test_stand_peg_fits_the_keyhole():
 def test_stand_stands_on_the_table():
     bb = parts["stand"].bounding_box()
     assert bb.min.Z == pytest.approx(0, abs=1e-6)
+
+
+@pytest.mark.parametrize("move,part", [
+    ((-1, 0, 0), "tray"), ((0, -1, 0), "tray"), ((0, 1, 0), "tray"), ((1, 0, 0), "tray"), ((0, 0, 1), "lid"),
+])
+def test_breadboard_is_held_in_place(move, part):
+    # 規制(底)と押さえの足(蓋)で、ブレッドボードは gap(右は出っ張りと壁の clearance)より動かない
+    limit = spec["case.clearance"] if move == (1, 0, 0) else spec["restraint.gap"]
+    d = limit + 0.05
+    moved = Pos(move[0] * d, move[1] * d, move[2] * d) * contents["breadboard"]
+    assert overlap(parts[part], moved) > 0
+
+
+def test_lid_snaps_reach_into_the_wall_holes():
+    # ツメは壁の穴に入る(蓋と底は重ならない: test_parts_do_not_overlap_each_other)。ツメは壁の内側の面より外へ出る
+    _, _, out = spec["snap.hook"]
+    assert out > spec["case.fit"]
+    hooks = parts["lid"] & proxies.box(f.x0, f.x1, f.iy1, f.y1, f.z0, f.rim)
+    assert hooks.volume > 0
+    hooks = parts["lid"] & proxies.box(f.x0, f.x1, f.y0, f.iy0, f.z0, f.rim)
+    assert hooks.volume > 0

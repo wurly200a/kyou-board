@@ -14,7 +14,7 @@
 # 実測は wurly200a がノギスで測った値(phase10 Step 2、会話、2026-12-19。docs/results/phase10.md 調査 2 の項目)。
 
 [breadboard]
-size = { value = [83.0, 52.0, 9.0], source = "datasheet:https://shop.sunhayato.co.jp/en/products/sad-101" }
+size = { value = [81.3, 50.5, 8.8], source = "measured:2026-12-20 wurly200a(出っ張りを除く横・縦と高さ。製品ページ https://shop.sunhayato.co.jp/en/products/sad-101 の 83 × 52 × 9 より小さい)" }
 pitch = { value = 2.54, source = "estimate:一般的な 0.1 インチ。写真 2026-12-12-03 で 1〜30 列の幅が 29 ピッチと合う" }
 # a1 の穴の中心の位置
 col1_x = { value = 4.0, source = "measured:2026-12-20 wurly200a(左の縁から a1 の穴の中心まで、約)" }
@@ -26,7 +26,7 @@ tab_protrusion = { value = 2.0, source = "measured:2026-12-19 wurly200a" }
 tab_width = { value = 9.5, source = "measured:2026-12-19 wurly200a(約)" }
 tab_top_from_ends = { value = 10.8, source = "measured:2026-12-19 wurly200a(上の縁の 2 つの中心が、左右の端から)" }
 tab_right_from_top = { value = 20.0, source = "measured:2026-12-19 wurly200a(右の縁の 1 つの中心が、上の縁から)" }
-tab_height = { value = 9.0, source = "estimate:本体と同じ高さとした(重なりを確かめるのに大きい側をとる)" }
+tab_height = { value = 8.8, source = "estimate:本体と同じ高さとした(重なりを確かめるのに大きい側をとる)" }
 
 [esp32]
 # 基板は、ピン 1(k12)の列の左へはみ出す(アンテナの側)。USB のコネクタは右(30 列の側)で、ブレッドボードの右の縁からははみ出さない
@@ -46,19 +46,28 @@ size = { value = [23.5, 10.0, 6.5], source = "measured:2026-12-19 wurly200a(根�
 
 [oled]
 # モジュールの位置は、ブレッドボードの縁からのはみ出しで決める(ピンの段は breadboard.toml で推定のため)
-size = { value = [25.1, 26.1], source = "measured:2026-12-19 wurly200a(基板の横、縦)" }
+size = { value = [25.1, 26.0], source = "measured:2026-12-20 wurly200a(基板の横、縦。2026-12-19 の縦は 26.1)" }
 overhang_left = { value = 1.5, source = "measured:2026-12-19 wurly200a(左の縁からのはみ出し)" }
-overhang_bottom = { value = 3.2, source = "measured:2026-12-19 wurly200a(下の縁からのはみ出し)" }
+overhang_bottom = { value = 1.0, source = "measured:2026-12-20 wurly200a(下の縁からのはみ出し。2026-12-19 の 3.2 は測り違いで、2 回目の印刷で蓋のふちが OLED の上の縁に当たった)" }
 pcb_z = { value = 2.5, source = "estimate:ピンヘッダーの樹脂の厚み" }
 top = { value = 6.0, source = "measured:2026-12-19 wurly200a(ガラスの上面)" }
-active_size = { value = [24.8, 13.2], source = "measured:2026-12-19 wurly200a(光る部分の横、縦)" }
-active_from_top = { value = 5.0, source = "measured:2026-12-19 wurly200a(光る部分は、横はモジュールの中心、縦はモジュールの上の縁から 5 mm で始まる)" }
+active_width = { value = 24.8, source = "measured:2026-12-19 wurly200a(光る部分の横。横はモジュールの中心)" }
+active_y = { value = [6.7, 20.8], source = "measured:2026-12-20 wurly200a(ブレッドボードの下の縁から、光る部分の下の端と上の端まで。モジュールの縦とはみ出しから計算した 4.7〜17.9 は、1 回目の印刷で窓とずれた)" }
 
 [tact]
 body_size = { value = [6.2, 6.0], source = "measured:2026-12-19 wurly200a(横、縦)" }
 body_height = { value = 3.5, source = "estimate:一般的な 6 mm 角のタクトスイッチ" }
 actuator_diameter = { value = 3.5, source = "measured:2026-12-20 wurly200a" }
 top = { value = 5.2, source = "measured:2026-12-19 wurly200a(押す部分の上面。押し込める量はごくわずか)" }
+
+[boot]
+# ESP32-DevKitC の BOOT ボタン(GPIO0)。EN(リセット)は、USB のコネクタの中心をはさんで反対側にある(wurly200a、会話、2026-12-20)
+from_right = { value = 6.0, source = "measured:2026-12-20 wurly200a(ブレッドボードの右の縁から BOOT の中心まで)" }
+center_y = { value = 37.0, source = "measured:2026-12-20 wurly200a(ブレッドボードの下の縁から BOOT の中心まで)" }
+top = { value = 6.5, source = "measured:2026-12-20 wurly200a(押す部分の上面)" }
+actuator_diameter = { value = 1.6, source = "measured:2026-12-20 wurly200a" }
+body_size = { value = [4.8, 3.0], source = "measured:2026-12-20 wurly200a(四角い本体。横、縦とした)" }
+body_height = { value = 1.5, source = "estimate:ESP32 の基板の上面から本体の上面まで。一般的な面実装のボタン" }
 
 [led]
 diameter = { value = 4.0, source = "measured:2026-12-19 wurly200a" }
@@ -92,8 +101,26 @@ clearance = { value = 0.5, source = "design:中の部品との隙間。印刷の
 fit = { value = 0.2, source = "design:蓋のふちと底の壁のすき間。FDM の一般的な値(Step 3 で印刷して直す)" }
 top_gap = { value = 1.0, source = "design:いちばん高い部品・線と蓋の裏のすき間" }
 lid_thickness = { value = 2.0, source = "design:wall と同じ" }
-lip = { value = [1.2, 3.0], source = "design:蓋の裏のふち(底の壁の内側に差し込む)の厚みと高さ" }
+lip = { value = [1.2, 6.0], source = "design:蓋の裏のふち(底の壁の内側に差し込む)の厚みと高さ。1 回目の印刷(高さ 3)は蓋がゆるかった。中の部品に当たるところは浅くする" }
+cavity_below = { value = 3.7, source = "design:底の内側の下の壁から、ブレッドボードの下の縁まで。OLED のはみ出しを 3.2 としていたときの値(0.5 のすき間を含む)。2 回目に印刷した底のまま使い、底は印刷し直さない(wurly200a、会話、2026-12-20)" }
 back_skin = { value = 2.0, source = "design:背面の板の厚み(だるま穴のネジの首が通る部分)" }
+
+[restraint]
+# ブレッドボードを決まった位置に留める。底の床から立てる規制(左上・右上・左下の角、上と下の中心)と、
+# 蓋から下ろしてブレッドボードの上面の縁を押さえる足(左上・右上の角、上と下の中心。左下は OLED が上にあるので置かない)
+# (1 回目の印刷で、ブレッドボードが底の中でゆるく、OLED の窓もずれた。wurly200a の報告と希望、会話、2026-12-20)
+rib_top = { value = 5.0, source = "design:底の規制の上の端(ブレッドボードの下面から)。ブレッドボードの高さより低く、OLED より十分下" }
+rib_length = { value = 8.0, source = "design:規制の、壁に沿った長さ" }
+gap = { value = 0.2, source = "design:規制・押さえの足とブレッドボードのすき間" }
+foot_inset = { value = 1.2, source = "design:押さえの足が、ブレッドボードの縁から内側へ載る幅(穴と線にかからない)" }
+
+[snap]
+# 蓋のふちのツメを、底の壁の穴にはめて留める(wurly200a の希望、会話、2026-12-20)
+hook = { value = [6.0, 1.5, 0.8], source = "design:ツメの幅、高さ、外への出っ張り(壁とのすき間 0.2 を含む)" }
+from_lip_bottom = { value = 0.5, source = "design:ふちの下の端から、ツメの斜めの面の始まりまで" }
+hole_clearance = { value = 0.3, source = "design:壁の穴の、ツメとのすき間" }
+top_x = { value = [0.3, 0.7], source = "design:上の壁のツメの位置(ブレッドボードの横幅に対する割合)" }
+bottom_x = { value = [0.6, 0.85], source = "design:下の壁のツメの位置(左は OLED があるので右寄り)" }
 
 [button]
 # 蓋と一体の板ばね(片持ちのはり)。根元は下、先がスイッチの上
