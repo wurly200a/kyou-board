@@ -135,6 +135,7 @@ window_margin = { value = 0.0, source = "design:OLED の窓は光る部分と同
 led_hole = { value = 3.0, source = "design:LED の光が見える穴。窓と離すため、LED より小さい" }
 usb_margin = { value = 0.5, source = "design:USB のプラグのまわりのすき間" }
 slit = { value = [2.0, 4.0, 1.0], source = "design:ESP32 のシールドの上のスリットの幅、ピッチ、シールドの縁からの内側の余白(熱を逃がす。wurly200a の希望、会話、2026-12-19)" }
+slit_skip_left = { value = 1, source = "design:左の端から抜くスリットの本数。その下はシールドが欠けていて、基板が見える(wurly200a、2 回目の印刷、会話、2026-12-20)" }
 
 [keyhole]
 # 背面のだるま穴。ネジの頭が入る丸い穴から、首が上へ滑る。X は筐体の中心

@@ -84,9 +84,8 @@ def test_req115_buttons_reach_the_switches():
 def test_req115_buttons_are_free_to_bend():
     # はりのまわりの切れ目は、蓋の表から裏まで抜けている(はりの先の外)
     s = spec["button.slot"]
-    for name, (x0, x1, y0, y1, axis) in model._tongues(spec).items():
-        gap = (proxies.box(x1 + 0.1, x1 + s - 0.1, y0, y1, f.rim - 0.01, f.z1 + 0.01) if axis == "x"
-               else proxies.box(x0, x1, y1 + 0.1, y1 + s - 0.1, f.rim - 0.01, f.z1 + 0.01))
+    for name, (x0, x1, y0, y1) in model._tongues(spec).items():
+        gap = proxies.box(x0, x1, y1 + 0.1, y1 + s - 0.1, f.rim - 0.01, f.z1 + 0.01)
         assert overlap(parts["lid"], gap) == pytest.approx(0, abs=1e-6), name
 
 
