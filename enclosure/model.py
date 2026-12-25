@@ -246,9 +246,7 @@ def lid(spec: Spec, f: Frame, contents: dict[str, Part]) -> Part:
     part += feet(spec, f)
 
     # OLED の窓、LED の穴、スリット
-    m = spec["openings.window_margin"]
-    ax0, ax1, ay0, ay1 = px.oled_active(spec)
-    part -= box(ax0 - m, ax1 + m, ay0 - m, ay1 + m, f.rim - 1, f.z1 + 1)
+    part = _oled_window(spec, f, part)
     lx, ly = px.led_center(spec)
     part -= Pos(lx, ly, (f.rim + f.z1) / 2) * Cylinder(spec["openings.led_hole"] / 2, f.z1 - f.rim + 2)
     for sx0, sx1, sy0, sy1 in slits(spec):
@@ -267,6 +265,31 @@ def lid(spec: Spec, f: Frame, contents: dict[str, Part]) -> Part:
         h = f.z1 - tt - nub_end
         part += Pos(cx, cy, nub_end + h / 2) * Cylinder(spec["button.nub_diameter"] / 2, h + 0.01)
     return part
+
+
+def _oled_window(spec: Spec, f: Frame, part: Part) -> Part:
+    """OLED の窓。上と下は、ガラスの面で光る部分のふちを通る斜めの面(漏斗の形)で、蓋の表へ向かって開く。
+    斜めの面は、蓋の裏から下へ下ろす羽根(ガラスの clearance 上まで)に続く。左と右は垂直(右隣に LED があるので)。"""
+    m = spec["openings.window_margin"]
+    ax0, ax1, ay0, ay1 = px.oled_active(spec)
+    xa, xb, ya, yb = ax0 - m, ax1 + m, ay0 - m, ay1 + m
+    ang, ft = spec["openings.window_flap"]
+    k = math.tan(math.radians(ang))
+    zg = spec["breadboard.size"][2] + spec["oled.top"]  # ガラスの上面
+    zb = zg + spec["case.clearance"]  # 羽根の下の端
+    cx, hx = (xa + xb) / 2, (xb - xa) / 2
+
+    def prism(pts: list[tuple[float, float]], half: float) -> Part:
+        return Pos(cx, 0, 0) * extrude(Plane.YZ * make_face(Polyline(*pts, pts[0])), amount=half, both=True)
+
+    # 羽根: 蓋の裏から zb まで。外側の面は垂直
+    reach = (f.rim - zg) * k + ft
+    for y0, y1 in ((ya - reach, ya), (yb, yb + reach)):
+        part += box(xa, xb, y0, y1, zb, f.rim + 0.01)
+    # 漏斗の形の切り抜き: ガラスの面で (ya, yb)、上へ k の傾きで開く
+    zt = f.z1 + 1
+    pts = [(ya, zb - 1), (yb, zb - 1), (yb, zg), (yb + (zt - zg) * k, zt), (ya - (zt - zg) * k, zt), (ya, zg)]
+    return part - prism(pts, hx)
 
 
 def stand(spec: Spec, f: Frame) -> Part:

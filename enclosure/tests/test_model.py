@@ -1,5 +1,7 @@
 """筐体と中の部品(REQ-115: 筐体に収めた状態で使える)。"""
 
+import math
+
 import pytest
 from build123d import Pos
 
@@ -106,6 +108,20 @@ def test_req115_oled_is_visible_through_the_window():
     ax0, ax1, ay0, ay1 = proxies.oled_active(spec)
     window = proxies.box(ax0 + 0.01, ax1 - 0.01, ay0 + 0.01, ay1 - 0.01, f.rim - 0.5, f.z1 + 0.5)
     assert overlap(parts["lid"], window) == pytest.approx(0, abs=1e-6)
+
+
+@pytest.mark.parametrize("side", ["top", "bottom"])
+def test_req115_oled_is_visible_at_an_angle(side):
+    # 上か下へ、羽根の角度より少し浅く傾けて見ても、光る部分のふちが隠れない(ふちからその向きへ延ばした細い板が蓋に当たらない)
+    from build123d import Plane, Polyline, extrude, make_face
+    ax0, ax1, ay0, ay1 = proxies.oled_active(spec)
+    k = math.tan(math.radians(spec["openings.window_flap"][0] - 1))
+    zg = TOP + spec["oled.top"] + 0.01
+    zt = f.z1 + 1
+    y, sgn = (ay1 - 0.06, 1) if side == "top" else (ay0 + 0.01, -1)
+    pts = [(y, zg), (y + 0.05, zg), (y + 0.05 + sgn * (zt - zg) * k, zt), (y + sgn * (zt - zg) * k, zt), (y, zg)]
+    ray = Pos((ax0 + ax1) / 2, 0, 0) * extrude(Plane.YZ * make_face(Polyline(*pts)), amount=(ax1 - ax0) / 2 - 0.01, both=True)
+    assert overlap(parts["lid"], ray) == pytest.approx(0, abs=1e-6)
 
 
 def test_req115_led_is_visible():
