@@ -93,6 +93,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | task-20261206-deliverables [prompt](prompts/task-20261206-deliverables.md) [results](results/task-20261206-deliverables.md) | ハーネス | 成果物定義(`docs/deliverables.md`)を必須にし、フェーズの計画と close で読む | 会話(wurly200a、2026-12-06) | #85 | done |
 | task-20261206-readme-ownership [prompt](prompts/task-20261206-readme-ownership.md) [results](results/task-20261206-readme-ownership.md) | ハーネス | README をプロジェクトのものにし、ハーネスの説明をリンク付きで文書の地図(`docs/README.md`)と workflow.md に移す | 会話(wurly200a、2026-12-06) | #86 | done |
 | task-20261217-third-party-notices [prompt](prompts/task-20261217-third-party-notices.md) [results](results/task-20261217-third-party-notices.md) | 保守 | Release の zip に第三者のライセンス表示を同梱し、設計書の PDF に埋め込んだフォントの表示を足す | U-18 | — | done |
+| task-20261226-m3-direction [prompt](prompts/task-20261226-m3-direction.md) | その他 | 今後の方向(M3 で一区切り)と置き場所を brief・README・roadmap などに反映し、README の先頭に 3 通りの置き方の図を載せる | 会話(wurly200a、2026-12-26) | — | in-progress |
 
 ---
 
