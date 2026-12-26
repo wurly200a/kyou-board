@@ -124,6 +124,15 @@ def test_req115_oled_is_visible_at_an_angle(side):
     assert overlap(parts["lid"], ray) == pytest.approx(0, abs=1e-6)
 
 
+def test_oled_and_led_are_divided():
+    # OLED と LED の間に、蓋の裏から OLED のガラスの高さまで仕切りがある(窓の縦の範囲)
+    ay0, ay1 = proxies.oled_active(spec)[2:]
+    xm, t = model.divider_x(spec), spec["openings.divider"]
+    zg = TOP + spec["oled.top"]
+    probe = proxies.box(xm - t / 2 + 0.01, xm + t / 2 - 0.01, ay0, ay1, zg + 0.01, f.rim)
+    assert overlap(parts["lid"], probe) == pytest.approx(probe.volume, rel=1e-6)
+
+
 def test_req115_led_is_visible():
     lx, ly = proxies.led_center(spec)
     from build123d import Cylinder

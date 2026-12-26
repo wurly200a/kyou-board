@@ -91,7 +91,7 @@ def build(spec: Spec, layout: dict | None = None) -> dict[str, Part]:
         out[name] = body + Pos(cx, cy, b1 + h / 2) * Cylinder(spec["boot.actuator_diameter"] / 2, h)
 
     for ref, name in (("D1", "led"), ("R1", "resistor")):
-        cx, cy = _center(spec, pin_holes(refs[ref]))
+        cx, cy = led_center(spec, layout) if ref == "D1" else _center(spec, pin_holes(refs[ref]))
         h = spec[f"{name}.top"]
         out[name] = Pos(cx, cy, top + h / 2) * Cylinder(spec[f"{name}.diameter"] / 2, h)
     return out
@@ -129,5 +129,12 @@ def button_top(spec: Spec, name: str) -> float:
     return spec["boot.top"] if name == "boot" else spec["tact.top"]
 
 
+def oled_right(spec: Spec) -> float:
+    """OLED の基板の右の縁の X。"""
+    return -spec["oled.overhang_left"] + spec["oled.size"][0]
+
+
 def led_center(spec: Spec, layout: dict | None = None) -> tuple[float, float]:
-    return _center(spec, pin_holes(parts_by_ref(layout or load_layout())["D1"]))
+    """LED の中心。横は OLED の基板の右の縁からのすき間(実測)、縦はブレッドボードの穴から。"""
+    _, cy = _center(spec, pin_holes(parts_by_ref(layout or load_layout())["D1"]))
+    return oled_right(spec) + spec["led.gap_to_oled"] + spec["led.diameter"] / 2, cy
