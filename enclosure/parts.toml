@@ -135,7 +135,7 @@ tip_beyond = { value = 2.0, source = "design:はりの先が、スイッチの�
 [openings]
 window_margin = { value = 0.0, source = "design:OLED の窓は光る部分と同じ大きさ(右隣の LED の穴と離すため)" }
 window_flap = { value = [45.0, 1.2], source = "design:窓の上と下の斜めの羽根の、垂直からの角度(度)と厚み。羽根の面は光る部分のふちを通り、この角度まで斜めから見ても表示が欠けない。45° は蓋を表を下にして印刷するとき、サポートなしで出せる張り出し(wurly200a の提案、会話、2026-12-25)" }
-divider = { value = 0.5, source = "design:OLED と LED の間の仕切り(蓋の裏から OLED のガラスの高さまで)の厚み。すき間 0.85 の真ん中に置き、両側に約 0.17 残す。0.4 mm のノズルで 1 本の線(wurly200a の希望、会話、2026-12-26)" }
+divider = { value = 0.5, source = "design:OLED と LED の間の仕切りの厚み。窓の右の縁から下ろし、上下の羽根と一体にする(下の端も羽根と同じ、ガラスの 0.5 mm 上)。LED の胴まで 0.5 残る。0.4 mm のノズルで 1 本の線(wurly200a の希望、会話、2026-12-26)" }
 led_hole = { value = 3.0, source = "design:LED の光が見える穴。窓と離すため、LED より小さい" }
 usb_margin = { value = 0.5, source = "design:USB のプラグのまわりのすき間" }
 slit = { value = [2.0, 4.0, 1.0], source = "design:ESP32 のシールドの上のスリットの幅、ピッチ、シールドの縁からの内側の余白(熱を逃がす。wurly200a の希望、会話、2026-12-19)" }
