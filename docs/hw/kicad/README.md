@@ -1,9 +1,9 @@
 # KiCad
 
-電気的な接続の正([ADR-0009](../../adr/0009-schematic-source.md))。回路図・基板はここに置く。
+電気的な接続の正([ADR-0009](../../adr/0009-schematic-source.md))。回路図はここに置く。
 
 - 回路図は phase04b(OLED まで)、phase05(ボタン・LED)で作成・更新する
-- M2 の JLCPCB 基板はこの回路図から起こす
+- 専用の基板は、このリポジトリでは作らない(ブレッドボード版が完成形。`docs/roadmap.md` の M3)
 - KiCad の版は 10.0.8(CI のイメージ `kicad/kicad:10.0.8` と同じ版の GUI で開く。[ADR-0016](../../adr/0016-kicad-runtime-and-symbols.md))
 
 ## ファイル

@@ -5,7 +5,7 @@
 	(uuid "74e467a1-7502-44b4-887f-7dedd05460eb")
 	(paper "A4")
 	(title_block
-		(title "kyou-board 試作機(ブレッドボード)")
+		(title "kyou-board(ブレッドボード版)")
 		(rev "1")
 		(comment 1 "OLED、ボタン、LED(phase05b)")
 		(comment 2 "配置は docs/hw/wiring.md")
