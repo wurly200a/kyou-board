@@ -489,5 +489,5 @@
 ## 2026-12-26 時点(task-20261226-github-pages 開始)
 
 - **task-20261226-github-pages 開始**(wurly200a の依頼、会話、2026-12-26)。prompt は `docs/prompts/task-20261226-github-pages.md`。
-  - 目的: GitHub Pages で、紹介・ガイド・マニュアルのサイトを公開する。元の文章は今の `docs/guide/`・`docs/manual/` のままにする。公開の前に、ゴミの日を自分の地域に合わせる手順をガイドに足す。
-  - 次: prompt の PR が wurly200a にマージされたら、main から `t/github-pages/guide-rules` を切って始める。M3 の要件の登録は、この task のあと。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+  - 目的: GitHub Pages で、紹介・ガイド・マニュアルのサイトを公開する。今ある情報をそのまま載せ、`docs/guide/`・`docs/manual/` の中身は変えない。ゴミの日を自分の地域に合わせる手順は M3 で扱う(roadmap の U-27)。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `t/github-pages/site` を切って始める。M3 の要件の登録は、この task のあと。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。

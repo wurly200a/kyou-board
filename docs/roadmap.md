@@ -107,7 +107,7 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | task-20261206-readme-ownership [prompt](prompts/task-20261206-readme-ownership.md) [results](results/task-20261206-readme-ownership.md) | ハーネス | README をプロジェクトのものにし、ハーネスの説明をリンク付きで文書の地図(`docs/README.md`)と workflow.md に移す | 会話(wurly200a、2026-12-06) | #86 | done |
 | task-20261217-third-party-notices [prompt](prompts/task-20261217-third-party-notices.md) [results](results/task-20261217-third-party-notices.md) | 保守 | Release の zip に第三者のライセンス表示を同梱し、設計書の PDF に埋め込んだフォントの表示を足す | U-18 | — | done |
 | task-20261226-m3-direction [prompt](prompts/task-20261226-m3-direction.md) [results](results/task-20261226-m3-direction.md) | その他 | 今後の方向(M3 で一区切り)と置き場所を brief・README・roadmap などに反映し、README の概要に 3 通りの置き方の図を載せる | 会話(wurly200a、2026-12-26) | — | done |
-| task-20261226-github-pages [prompt](prompts/task-20261226-github-pages.md) | その他 | GitHub Pages で紹介とガイドのサイトを公開する。公開の前に、ゴミの日を自分の地域に合わせる手順をガイドに足す | 会話(wurly200a、2026-12-26) | — | in-progress |
+| task-20261226-github-pages [prompt](prompts/task-20261226-github-pages.md) | その他 | GitHub Pages で、今の紹介・ガイド・マニュアルをそのままサイトとして公開する | 会話(wurly200a、2026-12-26) | — | in-progress |
 
 ---
 
@@ -146,3 +146,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | ~~U-24~~ | **✅ クローズ(2026-12-13、phase08a)。** ~~収集ルールとスケジューラ(`kyou::collection`、`src/rules/default.rules`)は未接続のまま main にある。表示につなぎ、ルールのデータをファームウェアに埋め込む。今日の日付は時刻の HAL(`kyou::Clock` と `to_jst`。phase07)から得る~~。ルールはビルド時に埋め込み(ADR-0026)、時刻の HAL から今日の日付を得て画面につないだ(#153〜#156) | `docs/results/phase06.md` | phase08 |
 | ~~U-25~~ | **✅ クローズ(2026-12-16、phase09)。** ~~タスクのスタックの残りを、CI で確かめていない。phase08b で、`app_main` の残りが 92 バイトしかないことに `sim-test` では気づけなかった(8192 に上げた)。案: ファームウェアが残りをログに出し、`sim-test` が下限を確かめる。入力のタスク(3072 バイト)の残りは測っていない~~。ファームウェアが `app_main` と入力のタスクの残りをログに出し、`sim-test` が下限(2048 と 1024 バイト)を確かめる(#170) | `docs/results/phase08b.md` | — |
 | U-26 | ハーネスの改善候補: herdr のペインで動かすと、呼び出し側で一時的に設定した環境変数が、`RUN_PASS_ENV` にあるもの以外は何も言わずに捨てられる(例: `SIM_TEST_STACK_MIN_MAIN`)。案: タスクが使う変数を `RUN_PASS_ENV` に足せるようにする、または渡らなかったことを知らせる。今は `RUN_BACKEND=direct` を付ければ渡る | `docs/results/phase09.md` | 人の判断 |
+| U-27 | ガイドに、ゴミの日を自分の地域に合わせる手順がない。`src/rules/default.rules` は wurly200a の地域のデータ(2027 年 3 月までの表から)で、書き換えることはマニュアルの「困ったとき」にだけ書いてある。ガイドのとおりに作ると、ほかの地域では違う日に知らせる | [task-20261226-github-pages](prompts/task-20261226-github-pages.md) の調査 | M3 で扱う(wurly200a の回答、会話、2026-12-26) |
