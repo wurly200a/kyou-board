@@ -289,7 +289,16 @@ def _oled_window(spec: Spec, f: Frame, part: Part) -> Part:
     # 漏斗の形の切り抜き: ガラスの面で (ya, yb)、上へ k の傾きで開く
     zt = f.z1 + 1
     pts = [(ya, zb - 1), (yb, zb - 1), (yb, zg), (yb + (zt - zg) * k, zt), (ya - (zt - zg) * k, zt), (ya, zg)]
-    return part - prism(pts, hx)
+    part -= prism(pts, hx)
+    # OLED と LED の間の仕切り: 窓の右の縁から下ろし、羽根と同じ高さ(ガラスの clearance 上)まで。羽根とつながり、窓の右を閉じる
+    t = spec["openings.divider"]
+    return part + box(xb, xb + t, ya - reach, yb + reach, zb, f.rim + 0.01)
+
+
+def divider(spec: Spec) -> tuple[float, float]:
+    """OLED と LED の間の仕切りの X の範囲。左の面は窓の右の縁(光る部分の右の端)と揃う。"""
+    xb = px.oled_active(spec)[1] + spec["openings.window_margin"]
+    return xb, xb + spec["openings.divider"]
 
 
 def stand(spec: Spec, f: Frame) -> Part:
