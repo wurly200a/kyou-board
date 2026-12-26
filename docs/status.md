@@ -452,3 +452,8 @@
   - 写真は `docs/hw/photos/2026-12-26-*`。知らせの写真は、時計だけを差し替えたファームウェア(`scripts/probe/photo-clock/`)で撮り、撮影のあと通常のファームウェアに書き戻した
   - [REQ-115](requirements/REQ-115.md) の受け入れ基準のうち、収めた状態で使える・BOOT・スリット・実機の記録を満たした
   - 次: Step 4(文書・成果物): ガイド(印刷と組み立て)、設計書の 04・08 章、`docs/deliverables.md`、README の先頭、`release.yml`(筐体の zip)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-26 時点(phase10 Step 4 の PR)
+
+- **phase10 Step 4(文書・成果物)の PR**: 筐体のガイド(`docs/guide/enclosure.md`)、設計書の 04 章(筐体)と 08 章(ジョブ・タスク・イメージ・Release)、`docs/deliverables.md` の筐体の行、README の先頭と「成果物」の画像(`docs/images/readme/`、`scripts/run.sh readme-images`)、`release.yml` に筐体の zip、マニュアルのボタンの押し方。[REQ-115](requirements/REQ-115.md) の受け入れ基準はすべて満たした。
+  - 次: PR が wurly200a にマージされたら、phase10 を閉じる(close-phase)。そのあと、承認を得てタグ `m2` の Release。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
