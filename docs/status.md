@@ -476,5 +476,5 @@
 ## 2026-12-26 時点(task-20261226-m3-direction 開始)
 
 - **task-20261226-m3-direction 開始**(wurly200a の依頼、会話、2026-12-26)。prompt は `docs/prompts/task-20261226-m3-direction.md`。
-  - 目的: M3 を最後のマイルストーンにし、ブレッドボード版をこのリポジトリの完成形とする方向と、置き場所(主にキッチン。スタンド・磁石・壁)を、brief・README・roadmap・設計書に反映する。README の先頭に 3 通りの置き方の図を載せる。
+  - 目的: M3 で一区切りにし(機能を足す M4 はありうる。ハードウェアの大きな変更は予定しない)、ブレッドボード版をこのリポジトリのハードウェアの完成形とする方向と、置き場所(主にキッチン。スタンド・磁石・壁)を、brief・README・roadmap・設計書に反映する。README の先頭に 3 通りの置き方の図を載せる。
   - 次: prompt の PR が wurly200a にマージされたら、main から `t/m3-direction/docs` を切って文書を直し、そのあと `t/m3-direction/placement-image` で図を作る。close のあと、M3 の要件を `docs/procedures/intake-requirement.md` で登録する。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
