@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115]
 state: draft
 ---
 
@@ -23,6 +23,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `program` | `src/` などが変わったとき | ビルダーイメージの取得(別ステップ)、`test` 〜 `sim-test`、ファームウェア |
 | `doc` | `docs/` などが変わったとき | `trace`、`doc`(設計書の PDF)。ビルダーは使わない |
 | `hw` | `docs/hw/kicad/`、`docs/images/schematic/`、`docs/guide/assemble.md` が変わったとき | KiCad のイメージの取得、`erc`、`schematic-check` |
+| `enclosure` | `enclosure/`、`docker/enclosure/`、`docs/images/enclosure/`、`docs/hw/breadboard.toml` が変わったとき | 筐体のイメージの取得(別ステップ)、`enclosure-check`、`enclosure`(STEP・STL を artifact に) |
 | `checkpoint` | 常に | ほかのジョブが、走るべきときに走って通ったかを確かめる |
 
 ### 所要時間の目安
@@ -56,6 +57,11 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `schematic` | 回路図を PDF・SVG・ネットリストに出し、設計書用の SVG(枠・背景なし、絵のある範囲に切り詰め、日時なし)、ガイドの接続表(`docs/guide/assemble.md` の印の間。`scripts/lib/wiring_table.py`)、ブレッドボードの配置図(`docs/hw/breadboard.toml` から。`scripts/lib/breadboard.py`。ADR-0019)を書き直す。回路図か配置を変えたら実行してコミットする | `build/hw/`、`docs/images/schematic/kyou-board.svg`、`docs/images/breadboard/kyou-board.svg` |
 | `schematic-check` | コミット済みの回路図の画像・ガイドの接続表・ブレッドボードの配置図が、今の回路図・配置から出したものと同じか、配置から求めたつながりが回路図のネットリストと同じか(違えば失敗。ADR-0017、ADR-0019) | 終了コード |
 | `font` | 画面のフォント(`src/ui/fonts/kyou_font_12.c`)を作り直す。PixelMplus の zip(SHA-256 で固定)と `lv_font_conv`(`node:22-alpine`)。字を足したら実行してコミットする(ADR-0025)。CI には入れない | `src/ui/fonts/` |
+| `enclosure` | 筐体のモデルを作る(build123d、筐体のイメージ。ADR-0030)。部品ごとの STEP・STL と、線画の SVG(数方向) | `build/enclosure/`、`docs/images/enclosure/` |
+| `enclosure-check` | 筐体を確かめる(pytest): 寸法の出どころ、ブレッドボードの配置からの部品の位置、筐体と中の部品が重ならないこと、ボタン・窓・ツメ、コミット済みの SVG が作り直したものと同じか | 終了コード |
+| `enclosure-show` | 筐体の形を、手元の OCP CAD Viewer(ポート 3939)に送る。CI には入れない | ビューアの画面 |
+| `viewer-venv` | VS Code の OCP CAD Viewer 拡張が使う `.venv` を作る(`ocp_vscode` と `nanocct` だけ。版はイメージに合わせる)。CI には入れない | `.venv/` |
+| `readme-images` | README の「成果物」の小さい画像を作り直す(回路図・配置図・筐体の SVG を白い背景の PNG に、設計書の PDF のページを並べた PNG に)。手元の google-chrome、poppler、ImageMagick を使う。CI には入れない | `docs/images/readme/` |
 | `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
 | `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
 
@@ -75,6 +81,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | ホストのビルド・実行・単体テスト・スナップショット | `docker/builder-host/Dockerfile`(上のビルダー + `libsdl2-dev`)。実行時に `docker build`(公開しない) | 0014 |
 | 設計書の PDF 化 | `docker/doc/Dockerfile`(`pandoc/typst:3.14` + Noto CJK)。`doc` の実行時に `docker build`(公開しない) | 0008, 0012 |
 | 回路図の ERC・出力 | kicad-cli を含むイメージ(phase04 で決定) | 0009 |
+| 筐体のモデル | `ghcr.io/wurly200a/kyou-board/enclosure:0.15.0-2`(build123d 0.15.0。タグの正は `docker/enclosure/TAG`)。手動のワークフローで作って公開する | 0030 |
 
 ## テストの種類
 
@@ -100,7 +107,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 
 ## 成果物
 
-- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`、第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt`)、`schematic`(回路図の PDF)、`kicad`(KiCad のプロジェクト)
+- CI の実行ごと(artifact): `logs`(ログと captures)、`design-doc`(設計書 PDF)、`firmware`(`kyou-board.bin`、ブートローダ、パーティションテーブル、`flasher_args.json`、第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt`)、`schematic`(回路図の PDF)、`kicad`(KiCad のプロジェクト)、`enclosure`(筐体の部品ごとの STEP・STL)
 - Release(`.github/workflows/release.yml`。`ci.yml` を呼び、同じ実行の artifact を添付する):
-  - タグ `m*`(マイルストーン。例: `m1`)の push → 公開の Release。`kyou-board-architecture-<タグ>.pdf`、`kyou-board-schematic-<タグ>.pdf`、`kyou-board-kicad-<タグ>.zip`、`kyou-board-firmware-<タグ>.zip`
+  - タグ `m*`(マイルストーン。例: `m1`)の push → 公開の Release。`kyou-board-architecture-<タグ>.pdf`、`kyou-board-schematic-<タグ>.pdf`、`kyou-board-kicad-<タグ>.zip`、`kyou-board-firmware-<タグ>.zip`、`kyou-board-enclosure-<タグ>.zip`(筐体の STEP・STL。M2 から)
   - 手動実行(`workflow_dispatch`)→ draft の Release `draft-<実行番号>`(確認用。書き込み権限のある人にしか見えない)

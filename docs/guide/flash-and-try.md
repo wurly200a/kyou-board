@@ -1,6 +1,6 @@
 # 書き込んで、試す
 
-[ガイドの最初に戻る](README.md) / 前: [組み立てる](assemble.md)
+[ガイドの最初に戻る](README.md) / 前: [組み立てる](assemble.md) / 次: [筐体に収める](enclosure.md)
 
 コマンドは、Ubuntu の「端末」で 1 行ずつ実行します。
 
