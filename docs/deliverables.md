@@ -15,6 +15,7 @@
 | ファームウェア(第三者のライセンス表示 `THIRD-PARTY-NOTICES.txt` を同梱) | CI の artifact `firmware`(実行ごと)、GitHub Release | Release はマイルストーンのタグ `m*`。それより前は、ガイドのとおりに自分でビルドする | Release に zip が添付され、`THIRD-PARTY-NOTICES.txt` が入っているかを見る |
 | 筐体のモデル(部品ごとの STEP・STL)と、印刷・組み立てのガイド | CI の artifact `enclosure`(実行ごと)、GitHub Release(`kyou-board-enclosure-<タグ>.zip`)。ガイドは [`docs/guide/enclosure.md`](guide/enclosure.md) | Release はマイルストーンのタグ `m*`(最初は `m2`) | Release に zip が添付されているかを見る。印刷して合うかは、形を変えたフェーズで人が確かめる |
 | 使う人向けのマニュアル | [`docs/manual/`](manual/README.md)(Release の説明からリンクする) | 画面・ボタン・通知が変わったフェーズの close | 画面の画像・ボタン・時刻が、今の動きと一致するかを見る |
+| 紹介とガイドのサイト | <https://wurly200a.github.io/kyou-board/>(GitHub Pages)。トップページは `site/`、ガイドとマニュアルは `docs/` から作る(ADR-0031) | main に入ると自動で公開する。トップページの文は、外から見える動きが変わったフェーズの close で直す | リンク切れは CI の `site`。公開のあとに、サイトを開いて見る |
 
 ## Release のタイミング
 
@@ -31,3 +32,4 @@
 - 2026-12-17: 回路図を Release に添付することを決めた(wurly200a の依頼、会話、2026-12-17)。
 - 2026-12-26: 筐体のモデルを成果物に足した(phase10 Step 0 の決めること 8、wurly200a の承認、#183)。README の「成果物」に、回路図・配置図・設計書・筐体・OCP CAD Viewer・画面の小さい画像を載せ、クリックで拡大できるようにした(wurly200a の依頼、会話、2026-12-26)。
 - 2026-12-26: README の概要に、3 通りの置き方の図を足した(wurly200a の依頼、会話、2026-12-26。task-20261226-m3-direction)。
+- 2026-12-26: GitHub Pages のサイトを足した(wurly200a の依頼、会話、2026-12-26。task-20261226-github-pages)。

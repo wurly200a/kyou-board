@@ -9,7 +9,7 @@ state: draft
 
 - すべての実行は `scripts/run.sh <task>` 経由。ログは `logs/<task>.log`。
 - CI(GitHub Actions)の各ステップも `scripts/run.sh <task>` で、並びは `scripts/tasks/ci.sh` と同じ。手元の `scripts/run.sh ci` が通れば CI も通る。
-- ci の手順: `check` → `secret-scan` → `test` → `snapshot-check` → `build` → `notices` → `sim-test` → `trace` → `doc` → `erc` → `schematic-check`。
+- ci の手順: `check` → `secret-scan` → `test` → `snapshot-check` → `build` → `notices` → `sim-test` → `trace` → `doc` → `site` → `erc` → `schematic-check` → `enclosure-check` → `enclosure`。
 
 ### CI のジョブ
 
@@ -21,7 +21,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `areas` | 常に | 変更のあった領域を決める |
 | `check` | 常に | `check`、`secret-scan` |
 | `program` | `src/` などが変わったとき | ビルダーイメージの取得(別ステップ)、`test` 〜 `sim-test`、ファームウェア |
-| `doc` | `docs/` などが変わったとき | `trace`、`doc`(設計書の PDF)。ビルダーは使わない |
+| `doc` | `docs/`、`site/` などが変わったとき | `trace`、`doc`(設計書の PDF)、`site`(サイトが作れるか、リンク切れがないか)。ビルダーは使わない |
 | `hw` | `docs/hw/kicad/`、`docs/images/schematic/`、`docs/guide/assemble.md` が変わったとき | KiCad のイメージの取得、`erc`、`schematic-check` |
 | `enclosure` | `enclosure/`、`docker/enclosure/`、`docs/images/enclosure/`、`docs/hw/breadboard.toml` が変わったとき | 筐体のイメージの取得(別ステップ)、`enclosure-check`、`enclosure`(STEP・STL を artifact に) |
 | `checkpoint` | 常に | ほかのジョブが、走るべきときに走って通ったかを確かめる |
@@ -64,6 +64,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `readme-images` | README の「成果物」の小さい画像を作り直す(回路図・配置図・筐体の SVG を白い背景の PNG に、設計書の PDF のページを並べた PNG に)。手元の google-chrome、poppler、ImageMagick を使う。CI には入れない | `docs/images/readme/` |
 | `trace` | 要求一覧とトレーサビリティの章を生成し、REQ・設計書・テスト・results のずれを警告で出す(失敗にはしない) | `build/doc/01-requirements.md`、`10-traceability.md` |
 | `doc` | `trace` の生成を含めて、設計書を `book.yaml` の順で 1 つの PDF にする(文書用コンテナ) | `build/doc/kyou-board-architecture.pdf` |
+| `site` | 紹介とガイドのサイトを作る(文書用コンテナと `scripts/lib/site.py`)。中のリンク・画像・見出しが切れていれば失敗する(ADR-0031) | `build/site/` |
 
 `build` 以外の実機のタスクは CI に入れない(ランナーに実機がない)。
 
@@ -79,7 +80,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 |---|---|---|
 | ファームウェアのビルド、QEMU、実機への書き込み・モニタ | `ghcr.io/wurly200a/builder-esp32/esp-idf-v5.5-qemu:5.5.5`(QEMU・GoogleTest 入りの派生版) | 0001, 0010, 0011 |
 | ホストのビルド・実行・単体テスト・スナップショット | `docker/builder-host/Dockerfile`(上のビルダー + `libsdl2-dev`)。実行時に `docker build`(公開しない) | 0014 |
-| 設計書の PDF 化 | `docker/doc/Dockerfile`(`pandoc/typst:3.14` + Noto CJK)。`doc` の実行時に `docker build`(公開しない) | 0008, 0012 |
+| 設計書の PDF 化、サイトの変換 | `docker/doc/Dockerfile`(`pandoc/typst:3.14` + Noto CJK)。`doc`・`site` の実行時に `docker build`(公開しない) | 0008, 0012, 0031 |
 | 回路図の ERC・出力 | kicad-cli を含むイメージ(phase04 で決定) | 0009 |
 | 筐体のモデル | `ghcr.io/wurly200a/kyou-board/enclosure:0.15.0-2`(build123d 0.15.0。タグの正は `docker/enclosure/TAG`)。手動のワークフローで作って公開する | 0030 |
 
@@ -104,6 +105,11 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 - 見た目の調整(表の左揃え・格子の罫線・ページをまたぐ表、セルの両端揃えなし、等幅フォント)は `docker/doc/header.typ` だけに書く。表の列の幅は中身に合わせる(pandoc の `--columns=1000`)。エンジンを変えるときは doc.sh の pandoc の引数とこのファイルを差し替える。
 - 画像: 章のファイルからの相対パスで書く(例: `../images/screens/today-tomorrow.png`)。前処理した章は `build/doc/src/` にあるので、pandoc の `--resource-path=.:docs/architecture` で元の章の場所から探させる。
 - 図(mermaid など)はまだ扱わない(必要になったら SVG にする手順を足す)。
+
+## サイト(GitHub Pages、ADR-0031)
+
+- 元: `docs/guide/` と `docs/manual/` の Markdown、トップページ `site/index.html`、ひな形と CSS(`site/`)。トップページの費用は、ガイドの「部品」から読む。
+- 公開: `.github/workflows/pages.yml`。main への push(元が変わったとき)と手動実行で、`https://wurly200a.github.io/kyou-board/` に出す。Pages が有効でなければ、公開を飛ばす。
 
 ## 成果物
 

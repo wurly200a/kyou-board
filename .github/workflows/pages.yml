@@ -1,0 +1,83 @@
+name: pages
+
+# 紹介とガイドのサイトを作り、GitHub Pages に公開する(ADR-0031)。
+# - main への push(サイトの元になるものが変わったとき)と、手動実行。PR では ci.yml の doc ジョブが、作れることとリンク切れだけを確かめる
+# - Pages の Source が「GitHub Actions」になっていなければ、公開を飛ばす(失敗にはしない)
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - site/**
+      - docker/doc/**
+      - scripts/run.sh
+      - scripts/lib/doc.sh
+      - scripts/lib/site.py
+      - scripts/tasks/site.sh
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 公開は 1 つずつ。途中の公開は止めず、待っているものは新しいほうだけを残す
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # 手動実行でも、main 以外からは公開しない
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: site
+        run: scripts/run.sh site
+
+      - name: is Pages enabled?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if out="$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1)"; then
+            type="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)"
+          elif grep -q 'HTTP 404' <<< "$out"; then
+            type=none
+          else
+            echo "$out" >&2; exit 1
+          fi
+          if [[ "$type" == workflow ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Pages が有効でないので公開しない(今の設定: $type)。Settings → Pages → Source を「GitHub Actions」にする"
+          fi
+
+      - name: upload site
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
