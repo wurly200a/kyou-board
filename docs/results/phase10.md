@@ -1,7 +1,7 @@
 # Phase 10 結果: ブレッドボードの筐体
 
-- 期間: 2026-12-19 〜
-- prompt: `docs/prompts/phase10.md`(Addendum の有無: なし)
+- 期間: 2026-12-19 〜 2026-12-26
+- prompt: `docs/prompts/phase10.md`(Addendum の有無: あり)
 
 ## Step 0 の結果
 
@@ -138,6 +138,59 @@ wurly200a に聞きたい: プリンタの機種(造形できる大きさ)、ノ
 6. M2 の完了条件(決めること 9)でよいですか?
 7. 印刷の条件(決めること 7)と、実測の 8 項目(調査 2)を教えてください。実測は Step 2 までにあれば足ります
 
+## 要約
+
+M1 のブレッドボードの試作機を、3D プリントの筐体(底・蓋・スタンド・磁石の詰め物)に収め、机・棚・壁・冷蔵庫に置いて使えるようになった。蓋の上から 3 つのボタン(SW1・SW2・BOOT)が押せる。
+筐体は `enclosure/` の build123d のコードと `parts.toml` から作り、`scripts/run.sh enclosure` で手元と CI が同じ STEP・STL・線画の SVG を出す。
+
+## PR
+
+| Step | PR | マージ条件 |
+|---|---|---|
+| prompt | #182 | 文書のみ |
+| Step 0 | #183 | 文書のみ(ほかに確認用のスクリプト) |
+| Step 1a(筐体のイメージと、公開する手動のワークフロー) | #184 | 追加のみ |
+| Step 1b(`enclosure/`、タスク、CI のジョブ、ADR-0030) | #185 | 追加のみ |
+| Step 1b(イメージに `ocp_vscode`、`enclosure-show`、`viewer-venv`) | #186、#187、#188 | 追加のみ |
+| Step 2(底・蓋・スタンド、板ばね、線画の SVG。磁石を内側から) | #189、#190 | 追加のみ |
+| Step 3(承認。印刷に合わせた寸法の直し) | #191、#192、#193、#194 | 差し替え(寸法の修正) |
+| Step 3(実機の記録と写真) | #195 | 文書のみ |
+| Step 4(ガイド、設計書、README、成果物、`release.yml`) | #196 | 文書のみ(`release.yml` はタグを push するまで動かない) |
+
+すべて wurly200a がマージ(2026-12-19〜26)。`enclosure-show`(#187)は Step 1b(#185)の上に 1 段積んだ(Addendum 2026-12-19)。#191 は最後の 2 コミットを push する前にマージされたので、その 2 つを #192 に移した。
+
+## REQ 達成状況
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-115](../requirements/REQ-115.md) | verified | コードから作る・出どころ・画像: `enclosure/tests/test_model.py`(75 件)と `enclosure-check`(CI のジョブ `enclosure`)、`scripts/run.sh ci` の成功(`logs/ci.log`、2026-12-26)。収めた状態で使える・BOOT・スリット・実機の記録: 下の「証拠」の Step 3(wurly200a の確認と写真、2026-12-26)。ガイドと設計書の図: `docs/guide/enclosure.md`、`docs/architecture/04-hardware.md` の「筐体」(PDF の図 4) |
+
+## 判断と理由
+
+- 筐体は底・蓋・スタンドの 3 つ。ボタンは蓋と一体の板ばね。道具は ghcr に置く筐体用のイメージ、置き場所は `enclosure/`、画像は線画の SVG をコミットし形は数値で確かめる([ADR-0030](../adr/0030-enclosure-cad.md)。wurly200a の回答、#183、2026-12-19)
+- 磁石は外から貼るのではなく、ブレッドボードの下に内側から入れ、印刷した詰め物で押さえる(wurly200a の依頼、会話、2026-12-20)
+- 寸法は印刷して実測で直した。ブレッドボードは製品ページの値より小さく(81.3 × 50.5 mm)、OLED の位置と光る部分も計算と違った。実測の値を `measured:` で `parts.toml` に入れ、計算の値を正にしない(会話、2026-12-20〜26)
+- 2 回目からは、底を印刷し直さず蓋だけを直した。底の下の壁の位置は `case.cavity_below` で固定した(wurly200a の判断、会話、2026-12-20)
+- BOOT も板ばねで押せるようにし、見た目を揃えて縦向きにした。EN は押せない(wurly200a の依頼と希望、会話、2026-12-20)
+- OLED の窓は、上下だけ 45° の羽根で漏斗にした。羽根の面をガラスの面で光る部分のふちに合わせ、45° 傾けて見ても欠けないことをテストで確かめる。左右は LED があるので垂直のまま(wurly200a の提案と承認、会話、2026-12-25)
+- OLED と LED の間の仕切りは、窓の右の縁に寄せて羽根と一体にした(wurly200a の希望、会話、2026-12-26)
+
+## 設計書・文書の更新
+
+- 更新: `docs/architecture/04-hardware.md`(筐体の節、分解図、部品の表)、`docs/architecture/08-build-test-ci.md`(ジョブ、タスク、イメージ、artifact と Release)、[ADR-0030](../adr/0030-enclosure-cad.md)、[REQ-115](../requirements/REQ-115.md)
+- `docs/architecture/02-system.md` は変えていない(構成の図・表は電子回路とソフトウェアで、筐体は出てこない)
+- 未反映: なし
+
+## 成果物の更新
+
+- 更新: 筐体のモデル(新しい成果物。CI の artifact `enclosure`、Release の `kyou-board-enclosure-<タグ>.zip`)、組み立て・試し方のガイド(`docs/guide/enclosure.md`)、README の先頭と「成果物」の画像、設計書の PDF、マニュアル(蓋の上からボタンを押す)
+- 更新しなかったもの: 回路図(配線の変更なし)、ファームウェア(`src/` はタグ `m1` から変わっていない)
+- Release: タグ `m2` は、この close のあとに wurly200a の承認で push する。筐体の zip が添付されることは、まだ確かめていない
+
+## 新規提案 REQ
+
+- なし
+
 ## 証拠
 
 ### Step 3: 印刷・組み立て・実機
@@ -160,3 +213,28 @@ wurly200a に聞きたい: プリンタの機種(造形できる大きさ)、ノ
 | `docs/hw/photos/2026-12-26-06-enclosure-usb-side.jpg` | 右の側面の USB の口と、挿したケーブル |
 | `docs/hw/photos/2026-12-26-07-enclosure-open.jpg` | 蓋を外した状態。底にブレッドボードを入れた |
 | `docs/hw/photos/2026-12-26-08-enclosure-parts.jpg` | 蓋の裏、底、磁石と詰め物 |
+
+- 出し直しに使うスクリプト: `scripts/run.sh enclosure`・`enclosure-check`・`enclosure-show`・`viewer-venv`(`scripts/tasks/`)、README の画像は `scripts/run.sh readme-images`、知らせの写真の時計は `scripts/probe/photo-clock/`
+- `captures/`(git 管理外): `enclosure-photos/`(写真の元)、`enclosure-s2/`(形を目で見た HTML と画像)、`ocp-cad-viewer/`(ビューアの画面)、`enclosure-s3-monitor-photo-clock.log`
+
+## 問題・学び
+
+- 実物の寸法は、製品ページやモジュールの寸法からの計算と何度も違った(ブレッドボードの大きさ、OLED の位置と光る部分、BOOT の高さ、LED の位置)。印刷は底 2 回・蓋 4 回。合わないところは推定で直さず、毎回実測をお願いして直したので、直したところはそれぞれ 1 回で合った
+- 漏斗の羽根を最初はガラスの 0.5 mm 上から始める形で考え、それだと 44° で光る部分の端が隠れることに、テストを書いて気づいた。羽根の面をガラスの面で合わせ直したので、蓋の表での開口は、最初に伝えた 25.1 mm ではなく 26.1 mm になった
+- #191 は、最後の 2 コミットを push する前にマージされた(squash)。マージのあとの push は main に入らないので、新しい PR(#192)に移した。PR を出したあとに足すコミットは、マージされていないことを確かめてから push する
+- 以前の時計の差し替え(`fake-clock.patch`)は、今のソースに当たらなかった。写真のために `scripts/probe/photo-clock/` を作り直した
+- 成果物の説明に、手元の `build/enclosure/` に残っていた古い 3MF を、出力として書きかけた。タスクが出すのは STEP・STL・SVG だけで、3MF は出さない
+
+### ハーネスの観点
+
+- PR: 15 本と close(最大の差分 1948 行 = #191。積んだ段数の最大 1)
+- マージ待ちで止まった回数: 不明(Step 3 は印刷のたびに待った。どれも人の作業の待ちで、長くはない)
+- 承認ゲート以外で人の介入が必要だった場面: 実測(Step 2 と Step 3 で何度も)、印刷と組み立て、BOOT・羽根・仕切りの追加の要求
+- 手順書どおりにいかなかった箇所: Step 3 の PR を重ねるとき、マージのあとに push したコミットが落ちた(#191 → #192)
+- ハーネスに反映したこと: なし
+- 反映しなかった改善候補: PR を出したあとにコミットを足すときは、push の前に `gh pr view --json state` でマージされていないかを確かめる、を `docs/procedures/open-pr.md` に書くか(一度だけで、気づいて直せたので積まない)
+
+## 次フェーズへの申し送り
+
+- M2 の残りは、タグ `m2` の Release。wurly200a の承認で main にタグを push し、設計書 PDF・回路図・ファームウェアに加えて筐体の zip が添付されていることを確かめて、M2 を閉じる
+- M3 以降の基板の筐体で、どこまで使い回すかは未定([REQ-115](../requirements/REQ-115.md) の未確定事項)
