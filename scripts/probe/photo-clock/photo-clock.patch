@@ -1,0 +1,19 @@
+diff --git a/src/firmware/main/net.cpp b/src/firmware/main/net.cpp
+index 0dbddb2..7c761cc 100644
+--- a/src/firmware/main/net.cpp
++++ b/src/firmware/main/net.cpp
+@@ -26,7 +26,13 @@ class SntpClock : public Clock {
+ public:
+     std::optional<std::chrono::sys_seconds> now() const override {
+         if (!s_synced.load()) return std::nullopt;
+-        return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
++        // 確認用(コミットしない): 最初の同期からの経過秒で、過ぎた可燃の日(12/22 火)の知らせの時刻に飛ぶ
++        using namespace std::chrono;
++        static const int64_t t0 = esp_timer_get_time();
++        const int64_t e = (esp_timer_get_time() - t0) / 1000000;
++        const auto day = sys_days{year{2026} / 12 / 21} - hours{9};  // 12/21 0:00 JST
++        if (e < 300) return day + hours{19} + minutes{59} + seconds{45 + e};          // 12/21 19:59:45 から(前の晩)
++        return day + hours{24 + 5} + minutes{59} + seconds{40 + (e - 300)};           // 12/22 5:59:40 から(当日の朝)
+     }
+ };
+ 

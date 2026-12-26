@@ -137,3 +137,26 @@ wurly200a に聞きたい: プリンタの機種(造形できる大きさ)、ノ
 5. 画像は線画の SVG をコミットし、形は数値で確かめる(決めること 5・6)でよいですか?
 6. M2 の完了条件(決めること 9)でよいですか?
 7. 印刷の条件(決めること 7)と、実測の 8 項目(調査 2)を教えてください。実測は Step 2 までにあれば足ります
+
+## 証拠
+
+### Step 3: 印刷・組み立て・実機
+
+- 印刷: wurly200a が Bambu Lab A1 mini、PLA ベーシックで印刷し、組み立てた。底は 2 回目(#191)の形、蓋は 4 回目(#191〜#194 の形)。合わなかった寸法と直し方は、`docs/prompts/phase10.md` の Addendum(2026-12-20〜2026-12-26)
+- 実機の確認(wurly200a、会話、2026-12-26): 筐体に収めた状態で、表示、知らせ(LED の点滅と画面の帯)、「済み」と取り消しが動いた。蓋の上から押す 3 つのボタン(右 = 済み、左 = 取り消し、BOOT = 済み)とも押せる。
+  OLED の表示は窓とぴったり合い、上下から斜めに見ても欠けない。ESP32 の電源の LED の光が蓋を透けて見えるが、このままでよい(wurly200a)
+- 知らせの写真: 時計だけを差し替えたファームウェア(`scripts/probe/photo-clock/`。もう過ぎた 2026-12-22 の可燃に飛ぶ)を、wurly200a の依頼でエージェントが書き込んだ(会話、2026-12-26)。
+  ログ(`captures/enclosure-s3-monitor-photo-clock.log`、git 管理外): `time: synced 2026-12-21 19:59:45 JST` → `led: blink` → `reminder: done 2026-12-22`・`led: off` → `reminder: undo 2026-12-22`・`led: blink` を繰り返した。
+  撮影のあと、通常のファームウェア(main の `398f1f0` のソース。`src/` はタグ `m1` から変わっていない)に書き戻し、`time: synced 2026-12-26 12:42:29 JST` を確かめた
+- 写真(wurly200a が撮影。位置情報などのメタデータを消し、1280 px の JPEG にした。元は `captures/enclosure-photos/`、git 管理外):
+
+| 写真 | 内容 |
+|---|---|
+| `docs/hw/photos/2026-12-26-01-enclosure-notify-evening.jpg` | 前の晩の知らせ。「明日 可燃」の帯と、LED の点灯(窓の右) |
+| `docs/hw/photos/2026-12-26-02-enclosure-done-evening.jpg` | 右のボタンで「済み」にしたあと。「済」が出て、LED が消える |
+| `docs/hw/photos/2026-12-26-03-enclosure-on-stand.jpg` | スタンドに載せて、斜めから。表示が欠けない |
+| `docs/hw/photos/2026-12-26-04-enclosure-stand-back.jpg` | スタンドに載せて、後ろから |
+| `docs/hw/photos/2026-12-26-05-enclosure-back-keyhole.jpg` | 背面のだるま穴。磁石の 4 つの位置が透けて見える |
+| `docs/hw/photos/2026-12-26-06-enclosure-usb-side.jpg` | 右の側面の USB の口と、挿したケーブル |
+| `docs/hw/photos/2026-12-26-07-enclosure-open.jpg` | 蓋を外した状態。底にブレッドボードを入れた |
+| `docs/hw/photos/2026-12-26-08-enclosure-parts.jpg` | 蓋の裏、底、磁石と詰め物 |
