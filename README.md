@@ -3,7 +3,7 @@
 家族が毎日の小さな用事を忘れないための、キッチンなどに置く小さなデバイスです。スタンドで立てても、冷蔵庫に磁石で付けても、壁に掛けても使えます。
 最初の機能はゴミ出し日のリマインダー。前の晩と当日の朝に知らせ、ボタンで「済み」にします。
 
-| スタンドで立てる | 冷蔵庫に磁石で付ける | 壁に掛ける(おまけ) |
+| スタンドで立てる | 冷蔵庫に磁石で付ける | 壁に掛ける |
 |---|---|---|
 | <a href="docs/images/readme/place-stand.png"><img src="docs/images/readme/place-stand.png" width="240" alt="線画。スタンドに載せて机に置いた筐体。少し後ろへ傾いている"></a> | <a href="docs/images/readme/place-magnet.png"><img src="docs/images/readme/place-magnet.png" width="240" alt="線画。冷蔵庫の扉に付けた筐体。背面の四隅に磁石(青)があり、となりにメモと取っ手がある"></a> | <a href="docs/images/readme/place-wall.png"><img src="docs/images/readme/place-wall.png" width="240" alt="線画。壁のネジ(青)に掛けた筐体。となりに照明のスイッチがある"></a> |
 
