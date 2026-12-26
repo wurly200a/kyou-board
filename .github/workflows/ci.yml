@@ -101,7 +101,7 @@ jobs:
             captures/
           if-no-files-found: ignore
 
-  # 文書: 要求一覧・トレーサビリティと設計書の PDF(ビルダーは使わない。文書用イメージは docker/doc/Dockerfile。ADR-0012、ADR-0015)
+  # 文書: 要求一覧・トレーサビリティ、設計書の PDF、サイト(ビルダーは使わない。文書用イメージは docker/doc/Dockerfile。ADR-0012、ADR-0015)
   doc:
     needs: areas
     if: needs.areas.outputs.doc == 'true'
@@ -115,6 +115,10 @@ jobs:
 
       - name: doc
         run: scripts/run.sh doc
+
+      # サイト(GitHub Pages)が作れて、リンクが切れていないか。公開は pages.yml が main でだけ行う(ADR-0031)
+      - name: site
+        run: scripts/run.sh site
 
       - name: upload design doc
         uses: actions/upload-artifact@v4

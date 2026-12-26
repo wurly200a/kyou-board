@@ -9,9 +9,10 @@ program  src/
 program  docker/builder-host/
 program  VERSION
 program  docs/images/screens/
-# 文書: トレーサビリティ(src/ のテスト名を読む)と設計書の PDF
+# 文書: トレーサビリティ(src/ のテスト名を読む)と設計書の PDF、サイト(ADR-0031)
 doc      docs/
 doc      docker/doc/
+doc      site/
 doc      src/
 # 回路図: ERC とコミット済みの画像の確認(KiCad のイメージ)
 hw       docs/hw/kicad/
