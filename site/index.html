@@ -1,0 +1,59 @@
+<section class="hero">
+<div>
+<h1>ゴミの日を、<br>前の晩と朝に知らせる</h1>
+<p>kyou-board(今日ボード)は、家族が毎日の小さな用事を忘れないための、キッチンなどに置く小さなデバイスです。画面の帯と LED で知らせ、ボタンで「済み」にすると止まります。</p>
+<p class="actions"><a class="button" href="guide/README.md">作り方を見る</a><a href="manual/README.md">使い方を見る</a></p>
+</div>
+<img src="hw/photos/2026-12-26-01-enclosure-notify-evening.jpg" width="1280" height="960" alt="白い 3D プリントの筐体に収めた kyou-board。左下の窓の画面に「明日 可燃」の白い帯が出て、窓の右の LED が光っている">
+</section>
+
+<section>
+<h2>一日の動き</h2>
+<ol class="screens">
+<li><img src="images/screens/today-tomorrow.png" width="512" height="256" alt="12/16(水) 15:00、今日 なし、明日 資源 枝木、次の可燃 12/18(金)"><h3>ふだん</h3><p>今日と明日の品目と、次に来るゴミの日を出します。</p></li>
+<li><img src="images/screens/notify-evening.png" width="512" height="256" alt="4 行目が白い帯になり、明日 資源・枝木 と出ている"><h3>前の晩 20:00〜24:00</h3><p>明日がゴミの日なら、白い帯が出て LED が点滅します。</p></li>
+<li><img src="images/screens/notify-morning.png" width="512" height="256" alt="「今日」の行が白い帯になっている"><h3>当日の朝 6:00〜9:00</h3><p>まだ「済み」にしていなければ、もう一度知らせます。</p></li>
+<li><img src="images/screens/done-morning.png" width="512" height="256" alt="「今日」の行の右端に済と出ている"><h3>ボタンを押したあと</h3><p>「済」が出て、知らせが止まります。もう 1 つのボタンで取り消せます。</p></li>
+</ol>
+</section>
+
+<section>
+<h2>作るのに要るもの</h2>
+<dl class="needs">
+<div><dt>費用</dt><dd><strong>{{cost}}</strong>。全部を新しく買って、送料を入れたときの目安です({{cost_date}} の参考価格。筐体の材料は別)。<a href="guide/README.md#部品">部品と買う店</a></dd></div>
+<div><dt>はんだ付け</dt><dd>いりません。ピンヘッダが付いた部品を選び、ブレッドボードに挿します。</dd></div>
+<div><dt>パソコン</dt><dd>Ubuntu と Docker。ほかの OS や仮想環境では確かめていません。<a href="guide/README.md#パソコン">確かめた版</a></dd></div>
+<div><dt>Wi-Fi</dt><dd>2.4 GHz。時刻を合わせるのに使います。</dd></div>
+<div><dt>3D プリンター</dt><dd>あれば筐体に収められます。なくても使えます。</dd></div>
+</dl>
+</section>
+
+<section>
+<h2>作る順番</h2>
+<ol class="order">
+<li><a href="guide/README.md">部品とパソコンを用意する</a></li>
+<li><a href="guide/assemble.md">組み立てる</a></li>
+<li><a href="guide/flash-and-try.md">書き込んで、試す</a></li>
+<li><a href="guide/enclosure.md">筐体に収める</a>(3D プリンターがあれば)</li>
+</ol>
+<p>入っているゴミの日は、作った人の地域のデータです。自分の地域に合わせるときは、<a href="manual/README.md#困ったとき">マニュアルの「困ったとき」</a>を見てください。</p>
+</section>
+
+<section>
+<h2>置き方</h2>
+<p>筐体に収めた場合は、次の 3 通りで置けます。青は、筐体の裏に隠れている磁石とネジです。</p>
+<ul class="places">
+<li><img src="images/readme/place-stand.png" alt="線画。スタンドに載せて机に置いた筐体。少し後ろへ傾いている">スタンドで立てる</li>
+<li><img src="images/readme/place-magnet.png" alt="線画。冷蔵庫の扉に付けた筐体。背面の四隅に磁石(青)がある">冷蔵庫に磁石で付ける</li>
+<li><img src="images/readme/place-wall.png" alt="線画。壁のネジ(青)に掛けた筐体">壁に掛ける</li>
+</ul>
+</section>
+
+<section>
+<h2>AI と一緒に開発した記録</h2>
+<p>筐体・回路・ソフトウェア・文書を、AI エージェントと同時に進めました。進め方と記録も含めて公開しています。</p>
+<ul>
+<li><a href="https://github.com/wurly200a/kyou-board/releases">Release</a>: 設計書(PDF)、回路図、ファームウェア、筐体のモデル</li>
+<li><a href="../README.md#開発の進め方">開発の進め方</a>と<a href="roadmap.md">これまでとこれからの計画</a></li>
+</ul>
+</section>

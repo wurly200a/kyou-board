@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="kyou-board">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{og_image}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="{{root}}/favicon.svg">
+<link rel="stylesheet" href="{{root}}/style.css">
+</head>
+<body class="{{kind}}">
+<a class="skip" href="#main">本文へ</a>
+<header>
+<a class="name" href="{{root}}/index.html">kyou-board</a>
+<nav aria-label="サイト">
+{{menu}}
+</nav>
+</header>
+{{steps}}
+<main id="main">
+{{body}}
+</main>
+<footer>
+<p>kyou-board は <a href="{{repo}}/blob/main/LICENSE">MIT-0</a> で公開しています(<a href="{{repo}}#ライセンス">一部を除く</a>)。</p>
+<p><a href="{{repo}}">ソースと開発の記録(GitHub)</a></p>
+</footer>
+</body>
+</html>
