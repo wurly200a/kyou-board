@@ -465,3 +465,10 @@
   - 確かめたこと: `scripts/run.sh ci` が通る(2026-12-26)。印刷して組み立て、実機で表示・知らせ・「済み」と取り消しが動く(wurly200a、2026-12-26)。[REQ-115](requirements/REQ-115.md) を verified にした。
   - 持ち越し・新しい課題: なし。
   - 次: **M2 の Release。** wurly200a の承認を得て、main にタグ `m2` を push する(`.github/workflows/release.yml` が公開の Release を作る)。設計書 PDF・回路図・ファームウェアの zip に加えて、筐体の zip(`kyou-board-enclosure-m2.zip`)が添付され、中に部品ごとの STEP・STL があることを確かめて、M2 を閉じる。そのあと、M3 以降の分け方とフェーズを wurly200a と決める。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-26 時点(M2 完了)
+
+- **M2(ブレッドボードの筐体)完了**。wurly200a の承認(「m2 のリリースに進んでください」、会話、2026-12-26)を受け、wurly200a が close の PR(#197)をマージしたあとに、エージェントが main の `76e97e8` にタグ `m2` を push した。それで公開の [Release](https://github.com/wurly200a/kyou-board/releases/tag/m2) ができた。
+  - 添付: 設計書 PDF、回路図(PDF、KiCad のプロジェクトの zip)、ファームウェアの zip、筐体の zip(`kyou-board-enclosure-m2.zip`)。筐体の zip をダウンロードして、底・蓋・スタンド・詰め物の 4 部品の STEP と STL(8 ファイル)が入っていることを確かめた。説明文から、その版の筐体のガイドへリンクしている。
+  - 要件: [REQ-115](requirements/REQ-115.md) は verified(phase10 の close)。
+  - 次: **M3 以降(製品化とクラウド対応)の計画。** 内容は `docs/roadmap.md` の M3 以降の表(クラウド対応と OTA、基板と電池、基板の筐体)だけで、要件はまだない。wurly200a と何から始めるかを話し、`docs/procedures/intake-requirement.md` に従って要件にしてから、フェーズを 11 から切る。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。

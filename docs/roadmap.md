@@ -55,6 +55,8 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 - `scripts/run.sh ci` が通り、CI も通る
 - タグ `m2` で Release が作られ、これまでのもの(設計書 PDF、回路図、ファームウェア)に加えて、筐体のモデル(STEP・STL)の zip が添付されている
 
+**✅ 完了(2026-12-26)。** 対象 REQ はすべて verified。タグ `m2`(`76e97e8`)の [Release](https://github.com/wurly200a/kyou-board/releases/tag/m2)に、設計書 PDF、回路図(PDF、KiCad のプロジェクト)、ファームウェア、筐体のモデル(STEP・STL の zip)を添付した。
+
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
 | 10 [prompt](prompts/phase10.md) [results](results/phase10.md) | ブレッドボードの筐体: 収め方・寸法・道具を決め、build123d でモデルと画像を作り、印刷して実機で確かめる | [REQ-115](requirements/REQ-115.md) | done |
