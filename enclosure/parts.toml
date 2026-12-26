@@ -83,7 +83,7 @@ top = { value = 9.0, source = "measured:2026-12-19 wurly200a(抵抗と線のい�
 top = { value = 9.0, source = "measured:2026-12-19 wurly200a(抵抗と線のいちばん高いところ)" }
 
 [magnet]
-size = { value = [10.0, 10.0, 1.2], source = "measured:2026-12-19 wurly200a(100 均の四角い板の磁石。何枚かある)" }
+size = { value = [10.0, 10.0, 1.2], source = "measured:2026-12-19 wurly200a(四角い板の磁石。何枚かある。ポータブルディスプレイのカバーから取り出したもの。2026-12-26 に出どころを訂正)" }
 
 [screw]
 # 壁のネジ。だるま穴と、スタンドの突起の大きさに使う
