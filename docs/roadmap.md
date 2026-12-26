@@ -50,14 +50,14 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 **ゴール**: M1 のブレッドボードの構成を 3D プリントの筐体に収め、机や棚に置いて日常で使えるようにする。
 筐体はコードベース CAD(build123d)で作り、コードと設定のテキストから同じものを作り直せる。
 
-**完了条件**(案。M2 の最初のフェーズの Step 0 で確定する)
-- 下の表の対象 REQ がすべて implemented 以上
+**完了条件**(phase10 の Step 0 で確定。wurly200a の承認、#183、2026-12-19)
+- 下の表の対象 REQ がすべて verified(印刷して実機で確かめることが受け入れ基準に入っているため)
 - `scripts/run.sh ci` が通り、CI も通る
-- タグ `m2` で Release が作られ、筐体のモデル(STEP・STL)が添付されている
+- タグ `m2` で Release が作られ、これまでのもの(設計書 PDF、回路図、ファームウェア)に加えて、筐体のモデル(STEP・STL)の zip が添付されている
 
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
-| 10 [prompt](prompts/phase10.md) [results](results/phase10.md) | ブレッドボードの筐体: 収め方・寸法・道具を決め、build123d でモデルと画像を作り、印刷して実機で確かめる | [REQ-115](requirements/REQ-115.md) | in-progress |
+| 10 [prompt](prompts/phase10.md) [results](results/phase10.md) | ブレッドボードの筐体: 収め方・寸法・道具を決め、build123d でモデルと画像を作り、印刷して実機で確かめる | [REQ-115](requirements/REQ-115.md) | done |
 
 - 2026-12-19: M2 を「ブレッドボードの筐体」だけにし、それまで M2 に予定していたもの(製品化とクラウド対応)を M3 以降に移した(wurly200a の指示、会話)。
   それより前の prompt・results・ADR に書かれた「M2」(基板、電池、クラウド、OTA、RTC、スマートフォンからの設定など)は、今の M3 以降のこと。
