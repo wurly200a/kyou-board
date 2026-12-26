@@ -1,4 +1,5 @@
 """筐体の線画(SVG)を書く。docs/images/enclosure/ にコミットし、enclosure-check が作り直して同じかを比べる(ADR-0030)。
+置き方の図(place-*.svg)は scenes.py が書く。
 
 向き(壁に掛けたとき): 正面 = 蓋の側(+Z から)、背面 = -Z から、右側面 = +X から(USB の口)、上面 = +Y から。
 """

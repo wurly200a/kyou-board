@@ -57,7 +57,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `schematic` | 回路図を PDF・SVG・ネットリストに出し、設計書用の SVG(枠・背景なし、絵のある範囲に切り詰め、日時なし)、ガイドの接続表(`docs/guide/assemble.md` の印の間。`scripts/lib/wiring_table.py`)、ブレッドボードの配置図(`docs/hw/breadboard.toml` から。`scripts/lib/breadboard.py`。ADR-0019)を書き直す。回路図か配置を変えたら実行してコミットする | `build/hw/`、`docs/images/schematic/kyou-board.svg`、`docs/images/breadboard/kyou-board.svg` |
 | `schematic-check` | コミット済みの回路図の画像・ガイドの接続表・ブレッドボードの配置図が、今の回路図・配置から出したものと同じか、配置から求めたつながりが回路図のネットリストと同じか(違えば失敗。ADR-0017、ADR-0019) | 終了コード |
 | `font` | 画面のフォント(`src/ui/fonts/kyou_font_12.c`)を作り直す。PixelMplus の zip(SHA-256 で固定)と `lv_font_conv`(`node:22-alpine`)。字を足したら実行してコミットする(ADR-0025)。CI には入れない | `src/ui/fonts/` |
-| `enclosure` | 筐体のモデルを作る(build123d、筐体のイメージ。ADR-0030)。部品ごとの STEP・STL と、線画の SVG(数方向) | `build/enclosure/`、`docs/images/enclosure/` |
+| `enclosure` | 筐体のモデルを作る(build123d、筐体のイメージ。ADR-0030)。部品ごとの STEP・STL と、線画の SVG(数方向と、3 通りの置き方の図) | `build/enclosure/`、`docs/images/enclosure/` |
 | `enclosure-check` | 筐体を確かめる(pytest): 寸法の出どころ、ブレッドボードの配置からの部品の位置、筐体と中の部品が重ならないこと、ボタン・窓・ツメ、コミット済みの SVG が作り直したものと同じか | 終了コード |
 | `enclosure-show` | 筐体の形を、手元の OCP CAD Viewer(ポート 3939)に送る。CI には入れない | ビューアの画面 |
 | `viewer-venv` | VS Code の OCP CAD Viewer 拡張が使う `.venv` を作る(`ocp_vscode` と `nanocct` だけ。版はイメージに合わせる)。CI には入れない | `.venv/` |

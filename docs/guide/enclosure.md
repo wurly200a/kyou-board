@@ -58,6 +58,12 @@
 
 ## 5. 置く
 
+| スタンド | 磁石(冷蔵庫など) | 壁のネジ |
+|---|---|---|
+| <a href="../images/readme/place-stand.png"><img src="../images/readme/place-stand.png" width="240" alt="線画。スタンドに載せて机に置いた筐体。少し後ろへ傾いている"></a> | <a href="../images/readme/place-magnet.png"><img src="../images/readme/place-magnet.png" width="240" alt="線画。冷蔵庫の扉に付けた筐体。背面の四隅に磁石(青)があり、となりにメモと取っ手がある"></a> | <a href="../images/readme/place-wall.png"><img src="../images/readme/place-wall.png" width="240" alt="線画。壁のネジ(青)に掛けた筐体。となりに照明のスイッチがある"></a> |
+
+青は、筐体の裏に隠れている磁石とネジです。画像はクリックすると拡大します。
+
 | 置き方 | すること |
 |---|---|
 | スタンド | スタンドの突起に、背面のだるま穴(丸い穴)を合わせて差し、下へずらして載せる |

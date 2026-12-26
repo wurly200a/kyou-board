@@ -9,7 +9,7 @@ from pathlib import Path
 
 from build123d import export_step, export_stl
 
-from . import model, proxies, views
+from . import model, proxies, scenes, views
 from .spec import Spec
 
 
@@ -57,7 +57,9 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["views"] and len(argv) <= 2:
         spec = Spec.load()
         out = Path(argv[1]) if len(argv) == 2 else views.IMAGES
-        for path in views.write(model.build(spec, proxies.build(spec)), out):
+        contents = proxies.build(spec)
+        parts = model.build(spec, contents)
+        for path in [*views.write(parts, out), *scenes.write(spec, parts, contents, out)]:
             print(f"enclosure: {path}")
         return 0
     if len(argv) != 2 or argv[0] != "build":

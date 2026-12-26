@@ -3,6 +3,10 @@
 家族が毎日の小さな用事を忘れないための、キッチンなどに置く小さなデバイスです。スタンドで立てても、冷蔵庫に磁石で付けても、壁に掛けても使えます。
 最初の機能はゴミ出し日のリマインダー。前の晩と当日の朝に知らせ、ボタンで「済み」にします。
 
+| スタンドで立てる | 冷蔵庫に磁石で付ける | 壁に掛ける |
+|---|---|---|
+| <a href="docs/images/readme/place-stand.png"><img src="docs/images/readme/place-stand.png" width="240" alt="線画。スタンドに載せて机に置いた筐体。少し後ろへ傾いている"></a> | <a href="docs/images/readme/place-magnet.png"><img src="docs/images/readme/place-magnet.png" width="240" alt="線画。冷蔵庫の扉に付けた筐体。背面の四隅に磁石(青)があり、となりにメモと取っ手がある"></a> | <a href="docs/images/readme/place-wall.png"><img src="docs/images/readme/place-wall.png" width="240" alt="線画。壁のネジ(青)に掛けた筐体。となりに照明のスイッチがある"></a> |
+
 - **はんだ付けなしで作れます。** 市販の部品をブレッドボードに挿し、3D プリントの筐体に収めて、そのまま日常で使います(ピンヘッダが付いた部品を選びます。[ガイドの「部品」](docs/guide/README.md#部品))。
 - **AI と一緒に開発した事例です。** 筐体・回路・ソフトウェア・文書を、AI エージェントと同時に進めました。[進め方](#開発の進め方)と記録も含めて、[MIT-0](LICENSE) で公開しています。
 
