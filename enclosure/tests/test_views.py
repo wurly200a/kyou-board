@@ -5,7 +5,7 @@
 
 import pytest
 
-from enclosure import model, proxies, views
+from enclosure import model, proxies, scenes, views
 from enclosure.spec import Spec
 
 
@@ -13,7 +13,9 @@ from enclosure.spec import Spec
 def written(tmp_path_factory):
     spec = Spec.load()
     out = tmp_path_factory.mktemp("views")
-    return views.write(model.build(spec, proxies.build(spec)), out)
+    contents = proxies.build(spec)
+    parts = model.build(spec, contents)
+    return [*views.write(parts, out), *scenes.write(spec, parts, contents, out)]
 
 
 def test_req115_committed_views_match_the_model(written):
