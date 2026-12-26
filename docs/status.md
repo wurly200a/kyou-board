@@ -478,3 +478,10 @@
 - **task-20261226-m3-direction 開始**(wurly200a の依頼、会話、2026-12-26)。prompt は `docs/prompts/task-20261226-m3-direction.md`。
   - 目的: M3 で一区切りにし(機能を足す M4 はありうる。ハードウェアの大きな変更は予定しない)、ブレッドボード版をこのリポジトリのハードウェアの完成形とする方向と、置き場所(主にキッチン。スタンド・磁石・壁)を、brief・README・roadmap・設計書に反映する。README の先頭に 3 通りの置き方の図を載せる。
   - 次: prompt の PR が wurly200a にマージされたら、main から `t/m3-direction/docs` を切って文書を直し、そのあと `t/m3-direction/placement-image` で図を作る。close のあと、M3 の要件を `docs/procedures/intake-requirement.md` で登録する。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-26 時点(task-20261226-m3-direction 完了)
+
+- **task-20261226-m3-direction 完了**。詳細は `docs/results/task-20261226-m3-direction.md`。
+  - できたこと: M3 で一区切りにする方向、ブレッドボード版をハードウェアの完成形とすること、主な置き場所をキッチンとすることを、brief・README・roadmap・設計書に反映した。やらないことと、過去の「M2」「M3 以降」の読み替えは、roadmap の M3 の節にある。README の概要とガイドに、3 通りの置き方の図を載せた。
+  - 持ち越し・新しい課題: なし。
+  - 次: **M3 の要件の登録。** `docs/procedures/intake-requirement.md` に従い、必須の範囲(go-han の情報の表示、アプリの切り替え、3 つのボタンでの操作)と、できればの範囲(本体からの Wi-Fi 設定、天気)を wurly200a と話して REQ にし、フェーズを 11 から切る。ボタンの割り当ては、今の「済み」と「取り消し」の動き([REQ-003](requirements/REQ-003.md))も変えるので、そのときに決める。公開リポジトリなので、go-han の接続先、家族の名前、実際の予定は書かない。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
