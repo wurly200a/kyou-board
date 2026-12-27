@@ -534,3 +534,13 @@
   - 決まったこと: Enter で「済み」と取り消し、二度押しを防ぐ 1 秒、知らせは朝晩とも下の帯で、残りの件数を右端に出す。知らせはためずに、各機能の状態から毎回作る。
   - 作業計画は `docs/results/phase11a.md`: 1 ボタン / 2 知らせ / 3 画面の並び / 4(承認)実機と文書。
   - 次: Step 1(`p11a/s1-buttons`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-27 時点(phase11a 完了)
+
+- **phase11a 完了**。詳細は `docs/results/phase11a.md`。
+  - できたこと: ボタンを − / + / Enter にし、Enter で「済み」と取り消し。知らせは朝晩とも下の帯に 1 件ずつ。機能を足すと使える、画面の並び・30 秒で戻る動き・知らせの順と残りの件数(ADR-0032)。
+  - 確かめたこと: 実機で、3 つのボタン、前の晩と朝の帯、済み、取り消し、二度押し(wurly200a、会話、2026-12-27)。ボードには製品版(#219 まで)が入っている。
+  - 要件: [REQ-003](requirements/REQ-003.md) は verified、[REQ-007](requirements/REQ-007.md) と [REQ-009](requirements/REQ-009.md) は implemented。
+  - 持ち越し(11b): 実機での画面の切り替えと知らせの重なり、無効の機能が知らせないこと([REQ-009](requirements/REQ-009.md))、Wi-Fi をつないだ実機のメモリの計測。11c: README の朝の写真。
+  - 新しい課題: U-28(ホストのビルドを同時に動かすと記録が壊れることがある)。
+  - 次: **phase11b の prompt を作る**(`docs/procedures/start-phase.md`。親は `docs/prompts/phase11.md`、決まったことは `docs/results/phase11.md` と親の Addendum)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
