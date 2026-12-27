@@ -511,3 +511,10 @@
   - できたこと: M3 の範囲・完了条件・phase11〜15 を roadmap に書き、要件 REQ-007〜021 を登録した。画面・操作・設定画面を試作し、決まったことを要件に反映した。
   - 持ち越し: phase11 の Step 0 で、大きさとメモリの計測、go-han のデータの形・画面の形・直前の変更の時間を決める。phase14 の Step 0 で、雨の通知の条件を決める。
   - 次: **phase11 を始める**(`docs/procedures/start-phase.md`。対象の REQ は roadmap の M3 の表)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-27 時点(phase11 開始)
+
+- **phase11 開始**(wurly200a の依頼、会話、2026-12-27)。prompt は `docs/prompts/phase11.md`。
+  - 目的: 3 つのボタンで画面を切り替え、ゴミ出しと go-han の知らせを同じ操作で扱う。go-han の 3 日分の予定と直前の変更を出し、家での利用を始める。対象は [REQ-003](requirements/REQ-003.md)(Enter への変更)、[REQ-007](requirements/REQ-007.md)〜[REQ-011](requirements/REQ-011.md)、[REQ-016](requirements/REQ-016.md)、[REQ-020](requirements/REQ-020.md)、[REQ-021](requirements/REQ-021.md)(planned)。
+  - 注意: go-han の #12 はまだマージしない(外からの http のポートが開いている)。本体は HTTPS だけを使う。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p11/s0-<slug>` を切って Step 0(go-han への接続、大きさとメモリの計測、データと画面の形、直前の変更、知らせ、設定の範囲、分割案)。それまでに、wurly200a が接続先を `.env.local` に書く。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
