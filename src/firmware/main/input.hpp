@@ -28,6 +28,7 @@ public:
 
 // 入力のタスクを始める(phase05a Step 0 の決めること 3)。10 ms ごとに:
 //   - UART0 の受信を待たずに読み、行にまとめて "btn enter press" などをボタンのイベントにする(ADR-0005)
+//     QEMU では "gohan fetch"(go-han の予定をすぐ取る)も受ける(phase11b)
 //   - on_board なら 3 個のボタン(− / + / Enter)を読み、それぞれチャタリングを除いてボタンのイベントにする。
 //     QEMU では GPIO を読まない・動かさない
 // イベントはログに 1 行出し、キューでアプリのループ(app_main)に渡す(phase08b Step 0 の決めること 4)。

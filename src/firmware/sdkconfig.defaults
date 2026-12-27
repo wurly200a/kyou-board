@@ -15,3 +15,7 @@ CONFIG_LWIP_SNTP_MAX_SERVERS=2
 # app_main のスタック(phase08b): アプリのループ(画面の描画と知らせ)はこのタスクで動く。既定の 3584 では、
 # QEMU で測った使用量が 3492 バイトで残り 92 バイトしかなく、少し増えるとあふれて再起動する。測った値の 2 倍以上にする
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# go-han の HTTPS(phase11b): 証明書の期限を確かめる(ESP-IDF の既定では確かめない)。時計が合うまではつながらないので、
+# 取得は時刻の同期のあとに始める(phase11b Step 0 で測った)
+CONFIG_MBEDTLS_HAVE_TIME_DATE=y

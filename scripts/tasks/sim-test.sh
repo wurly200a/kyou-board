@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままなら成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直せば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -9,6 +9,7 @@ out=captures/sim-test
 # スタックの残りの下限(バイト。U-25、phase09 Step 0 の決めること 6)
 stack_min_main="${SIM_TEST_STACK_MIN_MAIN:-2048}"
 stack_min_input="${SIM_TEST_STACK_MIN_INPUT:-1024}"
+stack_min_gohan="${SIM_TEST_STACK_MIN_GOHAN:-2048}"
 
 qemu_prepare || exit 1
 # 比べる相手: コミット済みのスナップショット(今のソースと同じかは snapshot-check が確かめる。ADR-0015)
@@ -23,6 +24,8 @@ echo "--- qemu output"
 BUILDER_DOCKER_OPTS="$QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "
 $SNTP_SERVER_RUN_FIXED
 sntp=\$!
+$GOHAN_MOCK_RUN
+gohan=\$!
 tmp=\$(mktemp -d); logs=''; mon=/tmp/kyou-qemu-mon-\$\$.sock
 # シリアルの入力: 標準入力を FIFO にして、ボタンのコマンドを書き込む(phase05 Step 0 の調査 1)
 fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
@@ -66,13 +69,14 @@ screen_is() {
 stack_ok() {
   stack=\$(grep -a 'kyou-board stack: free main ' \"\$log\" | tail -1 | tr -d '\r')
   set -- \$stack
-  [ \"\${5:-0}\" -ge $stack_min_main ] && [ \"\${7:-0}\" -ge $stack_min_input ] && return 0
-  echo \"sim-test: stack below the floor (main $stack_min_main, input $stack_min_input): \${stack:-no stack line}\" >&2
+  [ \"\${5:-0}\" -ge $stack_min_main ] && [ \"\${7:-0}\" -ge $stack_min_input ] && [ \"\${9:-0}\" -ge $stack_min_gohan ] && return 0
+  echo \"sim-test: stack below the floor (main $stack_min_main, input $stack_min_input, gohan $stack_min_gohan): \${stack:-no stack line}\" >&2
   return 1
 }
 send() { printf '%s\\n' \"\$1\" >&3; }
 # 知らせか「済み」が変わってから 1 秒は Enter を受けない(phase11a)ので、待ってから押す
 enter() { sleep 2; send 'btn enter press'; }
+gohan_fetch() { echo \"\$1\" >$GOHAN_MOCK_STATE; send 'gohan fetch'; wait_for \"\$2\" \"\${3:-1}\"; }
 rc=1; step=hello; boot first
 if wait_for '$KYOU_HELLO_EXPECT'; then
   step=display
@@ -87,14 +91,18 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
     # 再起動(REQ-006): SNTP サーバも起動し直して、時刻を固定の時刻に戻す(見出しの分が進まないように)。もう一度「済み」にして止め、同じフラッシュイメージで起動し直す。書いてからログに出すので、ログのあとなら止めてよい
     { step=restart; enter; wait_for 'kyou-board reminder: done 2026-12-17' 2 && halt && restart_sntp && boot second &&
       wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && screen_is 4-restored $done_png &&
-      ! grep -qF 'kyou-board led: blink' \"\$log\" && stack_ok; } && rc=0
+      ! grep -qF 'kyou-board led: blink' \"\$log\"; } &&
+    # go-han(REQ-010): 起動して取れている。答えを変えて、すぐ取るコマンドで取り直す
+    { step=gohan; wait_for 'kyou-board gohan: fetched in ' &&
+      gohan_fetch denied 'kyou-board gohan: failed (denied)' && gohan_fetch down 'kyou-board gohan: failed (http 503)' &&
+      gohan_fetch plan 'kyou-board gohan: fetched in ' 2 && stack_ok; } && rc=0
   fi
 fi
-halt; rm -f \$fifo
+halt; kill \$gohan; rm -f \$fifo
 for l in \$logs; do echo \"=== \$(basename \$l)\"; cat \$l; done
 echo '---'
 cat \$tmp/cmp.* 2>/dev/null
-cat /tmp/kyou-sntp-server.log
+cat /tmp/kyou-sntp-server.log /tmp/kyou-gohan-mock.log
 if [ \$rc -ne 0 ]; then echo \"sim-test: FAIL (\$step)\"; exit 1; fi
-echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led; done survived a restart; \$stack)\"
+echo \"sim-test: PASS (time synced over open_eth; screens matched (name:screendump try):\$tries; done and undo from uart switched the led; done survived a restart; plans fetched from the go-han mock; \$stack)\"
 "

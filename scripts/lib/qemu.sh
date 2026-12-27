@@ -10,6 +10,7 @@
 #   QEMU_DOCKER_OPTS        QEMU を動かすコンテナに付けるオプション(SNTP サーバが一般のユーザーで UDP 123 を開けるため)
 #   SNTP_SERVER_RUN         コンテナの中で SNTP サーバを裏で動かすコマンド文字列(QEMU の前に実行する。phase07)
 #   SIM_TEST_TIME / SNTP_SERVER_RUN_FIXED   sim-test の固定の時刻(JST。前の晩の知らせの時刻)と、その時刻を返す SNTP サーバ(phase08a・08b。画面の照合を日付に左右されなくする)
+#   GOHAN_MOCK_RUN          go-han の模擬サーバを裏で動かすコマンド文字列(ポート 8080。答えは $GOHAN_MOCK_STATE の中身で変える。phase11b)
 #   KYOU_NET_EXPECT / KYOU_TIME_EXPECT   ネットワークと時刻の同期の行
 #
 # ネットワーク: QEMU の open_eth(-nic user,model=open_eth。ADR-0005)。ファームウェアは DHCP で 10.0.2.15 を得て、
@@ -25,6 +26,8 @@ KYOU_NET_EXPECT="kyou-board net: got ip 10.0.2.15"
 KYOU_TIME_EXPECT="kyou-board time: synced "
 QEMU_DOCKER_OPTS="--sysctl net.ipv4.ip_unprivileged_port_start=0"
 SNTP_SERVER_RUN="python3 -I scripts/lib/sntp_server.py >/tmp/kyou-sntp-server.log 2>&1 &"
+GOHAN_MOCK_STATE="/tmp/kyou-gohan-state"
+GOHAN_MOCK_RUN="python3 -I scripts/lib/gohan_mock.py 8080 $GOHAN_MOCK_STATE >/tmp/kyou-gohan-mock.log 2>&1 &"
 SIM_TEST_TIME="2026-12-16 20:00:00 +0900"
 SNTP_SERVER_RUN_FIXED="python3 -I scripts/lib/sntp_server.py 123 $(date -d "$SIM_TEST_TIME" +%s) >/tmp/kyou-sntp-server.log 2>&1 &"
 

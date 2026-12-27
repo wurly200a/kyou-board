@@ -1,0 +1,12 @@
+The firmware contains the subject names and public keys of the root certificates
+trusted by Mozilla, taken from the certificate bundle in ESP-IDF
+(components/mbedtls/esp_crt_bundle/cacrt_all.pem), which was extracted from
+Mozilla's certdata.txt by the curl project.
+
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+If a copy of the MPL was not distributed with this file, You can obtain one at
+https://mozilla.org/MPL/2.0/.
+
+Source form:
+  https://github.com/espressif/esp-idf/tree/v5.5/components/mbedtls/esp_crt_bundle
+  https://curl.se/docs/caextract.html

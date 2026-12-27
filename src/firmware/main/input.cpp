@@ -6,6 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
+#include "gohan.hpp"
 #include "kyou/input.hpp"
 
 namespace kyou::fw {
@@ -64,6 +65,8 @@ void input_task(void* arg) {
                 if (!line) continue;
                 if (const auto event = parse_uart_command(*line))
                     dispatch(*event);
+                else if (!s.on_board && *line == "gohan fetch")  // sim-test 用。実機では受けない
+                    fetch_gohan_now();
                 else
                     std::puts(unknown_command_message(*line).c_str());
             }
