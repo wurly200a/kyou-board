@@ -18,6 +18,7 @@ archives = [
   "libefuse.a",
   "libesp_app_format.a",
   "libesp_bootloader_format.a",
+  "libesp-tls.a",
   "libesp_coex.a",
   "libesp_common.a",
   "libesp_driver_gpio.a",
@@ -26,6 +27,7 @@ archives = [
   "libesp_driver_uart.a",
   "libesp_eth.a",
   "libesp_event.a",
+  "libesp_http_client.a",
   "libesp_hw_support.a",
   "libesp_lcd.a",
   "libesp_mm.a",
@@ -55,6 +57,7 @@ archives = [
   "librtc.a",
   "libsoc.a",
   "libspi_flash.a",
+  "libtcp_transport.a",
   "libvfs.a",
 ]
 
@@ -111,6 +114,24 @@ name = "GCC runtime libraries (libgcc, libstdc++)"
 license = "GPL-3.0-or-later WITH GCC-exception-3.1"
 files = ["toolchain:gcc/COPYING.RUNTIME", "toolchain:gcc/COPYING3"]
 archives = ["libgcc.a", "libstdc++.a"]
+
+[[component]]
+name = "cJSON"
+license = "MIT"
+files = ["idf:components/json/cJSON/LICENSE"]
+archives = ["libjson.a"]
+
+[[component]]
+name = "http_parser"
+license = "MIT"
+files = ["idf:components/http_parser/LICENSE.txt"]
+archives = ["libhttp_parser.a"]
+
+[[component]]
+name = "Mozilla root certificates (in the ESP-IDF certificate bundle)"
+license = "MPL-2.0"
+files = ["src/firmware/licenses/mozilla-ca.txt"]
+always = true
 
 [[component]]
 name = "TLSF allocator (in the ESP-IDF heap component)"

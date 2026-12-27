@@ -5,6 +5,7 @@
 #include "display_qemu.hpp"
 #include "esp_app_desc.h"
 #include "esp_log.h"
+#include "gohan.hpp"
 #include "input.hpp"
 #include "kyou/app.hpp"
 #include "net.hpp"
@@ -19,13 +20,15 @@
 
 // スタックの残りの最小(バイト)を、減ったときだけログに出す。sim-test が下限と比べる(U-25。phase09 Step 0 の決めること 6)
 static void log_stack_free() {
-    static unsigned shown_main = UINT_MAX, shown_input = UINT_MAX;
+    static unsigned shown_main = UINT_MAX, shown_input = UINT_MAX, shown_gohan = UINT_MAX;
     const unsigned app = uxTaskGetStackHighWaterMark(nullptr);
     const unsigned input = kyou::fw::input_stack_free();
-    if (app == shown_main && input == shown_input) return;
+    const unsigned gohan = kyou::fw::gohan_stack_free();  // go-han が無効なら 0
+    if (app == shown_main && input == shown_input && gohan == shown_gohan) return;
     shown_main = app;
     shown_input = input;
-    std::printf("kyou-board stack: free main %u input %u\n", app, input);
+    shown_gohan = gohan;
+    std::printf("kyou-board stack: free main %u input %u gohan %u\n", app, input, gohan);
 }
 
 extern "C" void app_main(void) {
@@ -52,6 +55,8 @@ extern "C" void app_main(void) {
     kyou::Led& led = kyou::fw::start_input(!on_qemu);
     // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi と外の NTP
     kyou::fw::start_network_and_time(on_qemu);
+    // go-han の予定の取得(REQ-010)。接続先がなければ何もしない。結果を画面と知らせにつなぐのは phase11b Step 5
+    kyou::fw::start_gohan(on_qemu);
     if (on_qemu) {
         sink = &qemu;
         std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,

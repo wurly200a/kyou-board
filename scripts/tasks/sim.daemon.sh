@@ -20,6 +20,6 @@ if [[ -n "${DISPLAY:-}" && -d /tmp/.X11-unix ]]; then
     opts="$opts -e XAUTHORITY=/tmp/.Xauthority -v $XAUTHORITY:/tmp/.Xauthority:ro"
   fi
 fi
-# 時刻は、コンテナの中の SNTP サーバで合わせる(phase07)
-BUILDER_DOCKER_OPTS="$opts $QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "$SNTP_SERVER_RUN $QEMU_RUN" &
+# 時刻は、コンテナの中の SNTP サーバで合わせる(phase07)。go-han の予定は模擬サーバから取る(phase11b)
+BUILDER_DOCKER_OPTS="$opts $QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "$SNTP_SERVER_RUN $GOHAN_MOCK_RUN $QEMU_RUN" &
 wait $!

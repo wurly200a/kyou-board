@@ -96,8 +96,10 @@ state: draft
 | ホスト | `kyou-host` の SDL のループ(16 ms ごと) | 250 ms ごとに `update`。キーの入力も同じループ |
 | ファームウェア | `app_main`(戻らない。250 ms ごと) | 同じ。次の刻みまでキューでボタンのイベントを待ち、来たらすぐ処理する。LVGL と LED はこのタスクだけから触る |
 | ファームウェア | 入力のタスク(`src/firmware/main/input.cpp`、10 ms ごと) | UART・ボタンを読み、ログに出して、FreeRTOS のキュー(8 個)で `app_main` に渡す |
+| ファームウェア | go-han の取得のタスク(`src/firmware/main/gohan.cpp`。接続先があるときだけ) | HTTPS で取って JSON を読み、いちばん新しい結果を 1 つ置く。`app_main` を待たせないように、もう 1 つの CPU で動かす(phase11b) |
 | ファームウェア | ESP-IDF のタスク(Wi-Fi、SNTP など) | 時刻は `kyou::fw::clock()` から読む |
 
 - `app_main` のスタックは 8192 バイト(`CONFIG_ESP_MAIN_TASK_STACK_SIZE`)。画面の描画と知らせがここで動き、QEMU で測った使用量は 3492 バイト(2026-12-16。既定の 3584 では残り 92 バイトだった)。入力のタスクは 3072 バイト。
-- 両方のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main 4716 input 1896` と出し、`sim-test` が下限(2048 と 1024)と比べる。保存を足したあとの実機の残りは 4636 と 1892(2026-12-16)。
+- go-han の取得のタスクは 8192 バイト(実サーバとの HTTPS で測った使用量は最大 3880。QEMU、2026-12-27)。優先度はアイドルと同じ(1 にすると、暗号の計算が約 12 秒続く QEMU で、CPU 1 のウォッチドッグの警告が出た)。
+- タスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main 4716 input 1896 gohan 6020` と出し(go-han が無効なら 0)、`sim-test` が下限(2048、1024、2048)と比べる。保存を足したあとの実機の残りは 4636 と 1892(2026-12-16)。
 - 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
