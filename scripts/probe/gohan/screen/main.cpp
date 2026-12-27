@@ -87,6 +87,51 @@ void count() {
         text(s, std::string(kDay[d]) + " 昼" + std::to_string(c[0]) + " 弁" + std::to_string(b) + " 夕" + std::to_string(c[1]), 0, 16 + d * 16);
     }
 }
+// 案 A の記号をアイコンにした案(11×11。# = 点灯)。組ごとに {なし, 家, 弁当}
+using Art = std::vector<const char*>;
+const Art kDot = {"", "", "", "", "", "....##", "....##"};
+const Art kCross = {"", "", "..#.....#", "...#...#", "....#.#", ".....#", "....#.#", "...#...#", "..#.....#"};
+const Art kDash = {"", "", "", "", "", "..#######"};
+const Art kHouse = {".....#", "....#.#", "...#...#", "..#.....#", ".#.......#", "###########", ".#.......#", ".#..###..#", ".#..#.#..#", ".#..#.#..#", ".#########"};
+const Art kHouseFill = {".....#", "....###", "...#####", "..#######", ".#########", "###########", "..#######", "..###.###", "..##...##", "..##...##", "..##...##"};
+const Art kBowl = {"", "...#...#", "....#...#", "...#...#", "", "###########", "#.........#", ".#.......#", "..#.....#", "...#####", "...#####"};
+const Art kBento = {"", "###########", "#....#....#", "#.##.#.##.#", "#.##.#.##.#", "#....######", "#.##.#....#", "#.##.#.##.#", "#....#....#", "###########"};
+const Art kBentoFill = {"", "###########", "#.........#", "#....#....#", "#.........#", "###########", "##.##.##.##", "###########", "#.##.##.#.#", "###########"};
+const Art kWrap = {"...#...#", "....#.#", "..##.#.##", "....###", "###########", "#...#.#...#", "#..#...#..#", "#.#.....#.#", "##.......##", "###########"};
+// 弁当を包みの形にした案(wurly200a の希望。家と × は案 2 のまま)
+const Art kWrapA = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".###.#.###", "####.#.####", "###.###.###", "###########", ".#########"};
+const Art kWrapB = {"##.......##", "###.....###", "..###.###", "....###", "..##...##", ".#.......#", "#.........#", "#.........#", ".#.......#", "..#######"};
+const Art kWrapC = {"..##...##", ".####.####", "....###", "###########", "####...####", "###.###.###", "##.#####.##", "#.#######.#", "###########", "###########"};
+const Art kWrapD = {"...#####", "...#...#", ".#########", "###########", "###########", "#####.#####", "#.........#", "#####.#####", "###########", ".#########"};
+// A の丸い包みに、繰り返しの模様を付けた案(水玉、市松、斜めの縞、横の縞)
+const Art kWrapDots = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".##.#.#.##", "###########", "##.#.#.#.##", "###########", ".##.#.#.##"};
+const Art kWrapCheck = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".##..##..#", "###..##..##", "#..##..##.#", "#..##..##.#", ".#########"};
+const Art kWrapDiag = {".##.....##", "..##...##", "...##.##", "....###", "..#######", "..##.##.##", "###.##.##.#", "##.##.##.##", "#.##.##.###", ".#########"};
+const Art kWrapStripe = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".#.......#", "###########", "##.......##", "###########", ".#########"};
+const Art kSets[11][3] = {{kDot, kHouse, kBento}, {kCross, kHouseFill, kBentoFill}, {kDash, kBowl, kWrap},
+                         {kCross, kHouseFill, kWrapA}, {kCross, kHouseFill, kWrapB}, {kCross, kHouseFill, kWrapC}, {kCross, kHouseFill, kWrapD},
+                         {kCross, kHouseFill, kWrapDots}, {kCross, kHouseFill, kWrapCheck}, {kCross, kHouseFill, kWrapDiag}, {kCross, kHouseFill, kWrapStripe}};
+void art(lv_obj_t* s, const Art& a, int x, int y) {
+    for (std::size_t r = 0; r < a.size(); r++) {
+        const std::string row = a[r];
+        for (std::size_t c = 0; c < row.size();) {
+            std::size_t e = c;
+            while (e < row.size() && row[e] == '#') e++;
+            if (e > c) box(s, x + int(c), y + int(r), int(e - c), 1);
+            c = e + 1;
+        }
+    }
+}
+void icon_table(int set) {
+    lv_obj_t* s = screen();
+    for (int n = 0; n < 4; n++) text(s, kName[n], kX + n * kCol + (kName[n].size() > 3 ? 0 : 6), 0);
+    box(s, 0, 14, 128, 1);
+    for (int d = 0; d < 3; d++) {
+        text(s, kDay[d], 0, 16 + d * 16);
+        for (int n = 0; n < 4; n++)
+            for (int m = 0; m < 2; m++) art(s, kSets[set][kPlan[n][d][m] - 1], kX + n * kCol + m * 12, 17 + d * 16);
+    }
+}
 }  // namespace
 
 int main(int, char** argv) {
@@ -98,6 +143,17 @@ int main(int, char** argv) {
     };
     table(false); save("a-table");
     table(true); save("a-notice");
+    icon_table(0); save("i1");
+    icon_table(1); save("i2");
+    icon_table(2); save("i3");
+    icon_table(3); save("wa");
+    icon_table(4); save("wb");
+    icon_table(5); save("wc");
+    icon_table(6); save("wd");
+    icon_table(7); save("p1");
+    icon_table(8); save("p2");
+    icon_table(9); save("p3");
+    icon_table(10); save("p4");
     day(); save("b-day");
     count(); save("c-count");
 }

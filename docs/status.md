@@ -518,3 +518,12 @@
   - 目的: 3 つのボタンで画面を切り替え、ゴミ出しと go-han の知らせを同じ操作で扱う。go-han の 3 日分の予定と直前の変更を出し、家での利用を始める。対象は [REQ-003](requirements/REQ-003.md)(Enter への変更)、[REQ-007](requirements/REQ-007.md)〜[REQ-011](requirements/REQ-011.md)、[REQ-016](requirements/REQ-016.md)、[REQ-020](requirements/REQ-020.md)、[REQ-021](requirements/REQ-021.md)(planned)。
   - 注意: go-han の #12 はまだマージしない(外からの http のポートが開いている)。本体は HTTPS だけを使う。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p11/s0-<slug>` を切って Step 0(go-han への接続、大きさとメモリの計測、データと画面の形、直前の変更、知らせ、設定の範囲、分割案)。それまでに、wurly200a が接続先を `.env.local` に書く。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-27 時点(phase11 Step 0 承認、11a〜11c に分割)
+
+- **phase11 Step 0 承認**(wurly200a の回答、会話。wurly200a が #214 をマージ、2026-12-27)。`docs/prompts/phase11.md` の Addendum。
+  - 決まったこと: go-han は今の `/api/meals` を 5 分ごとに HTTPS で取り、3 日 × 4 人の表で出す。今日と明日の食事が変わったら知らせる。Enter は知らせの確認と「済み」。夜の消灯は 23:00〜6:00。漢字は第 2 水準まで。利用者が設定を変えて保存する基準は phase12。
+  - go-han の表の記号はアイコンにする(塗った家、斜めの縞の包み、×)。絵は `scripts/probe/gohan/screen/main.cpp` の `kHouseFill`・`kWrapDiag`・`kCross`。
+- **phase11a 開始**。prompt は `docs/prompts/phase11a.md`(親は `docs/prompts/phase11.md`)。
+  - 目的: 3 つのボタンを − / + / Enter にし、画面の並びと知らせの仕組みを作る([REQ-003](requirements/REQ-003.md)、[REQ-007](requirements/REQ-007.md)、[REQ-009](requirements/REQ-009.md))。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p11a/s0-<slug>` を切って Step 0(画面の文と形、Enter を続けて押したときの動き、アプリの層の形)。11b の prompt は 11a を閉じてから。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
