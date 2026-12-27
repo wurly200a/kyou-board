@@ -7,11 +7,11 @@
 
 namespace kyou::fw {
 
-// 外付けの部品のピン(ADR-0020、docs/hw/breadboard.toml)
-constexpr gpio_num_t kBootGpio = GPIO_NUM_0;      // ボード上の BOOT ボタン(押すと Low)
-constexpr gpio_num_t kButtonGpio = GPIO_NUM_21;   // 外付けのタクトスイッチ SW1(GND へ。内蔵プルアップ、押すと Low)
-constexpr gpio_num_t kButton2Gpio = GPIO_NUM_19;  // 外付けのタクトスイッチ SW2(同上。REQ-114)
-constexpr gpio_num_t kLedGpio = GPIO_NUM_32;      // 外付けの LED(470 Ω を通して GND へ。High で点灯)
+// ボタンと LED のピン(ADR-0020、docs/hw/breadboard.toml)。ボタンは内蔵プルアップで、押すと Low
+constexpr gpio_num_t kMinusGpio = GPIO_NUM_19;  // 左。外付けのタクトスイッチ SW2(GND へ。REQ-114)
+constexpr gpio_num_t kPlusGpio = GPIO_NUM_21;   // 右。外付けのタクトスイッチ SW1(同上)
+constexpr gpio_num_t kEnterGpio = GPIO_NUM_0;   // 右上。ボード上の BOOT ボタン
+constexpr gpio_num_t kLedGpio = GPIO_NUM_32;    // 外付けの LED(470 Ω を通して GND へ。High で点灯)
 
 // LED の代わり(QEMU): 何もしない。モードの変化のログはアプリが出す(実機と同じ行。phase08b)
 class NoLed : public Led {
@@ -27,8 +27,8 @@ public:
 };
 
 // 入力のタスクを始める(phase05a Step 0 の決めること 3)。10 ms ごとに:
-//   - UART0 の受信を待たずに読み、行にまとめて "btn press" / "btn2 press" などをボタンのイベントにする(ADR-0005)
-//   - on_board なら BOOT ボタンと外付けのボタン 2 個を読み、それぞれチャタリングを除いてボタンのイベントにする。
+//   - UART0 の受信を待たずに読み、行にまとめて "btn enter press" などをボタンのイベントにする(ADR-0005)
+//   - on_board なら 3 個のボタン(− / + / Enter)を読み、それぞれチャタリングを除いてボタンのイベントにする。
 //     QEMU では GPIO を読まない・動かさない
 // イベントはログに 1 行出し、キューでアプリのループ(app_main)に渡す(phase08b Step 0 の決めること 4)。
 // 返すのは LED(実機は GPIO、QEMU は NoLed)。LED に触るのはアプリのループだけ

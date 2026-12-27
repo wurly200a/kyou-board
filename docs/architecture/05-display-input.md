@@ -68,10 +68,10 @@ state: draft
 
 - 境目は始まりを含み、終わりを含まない。時刻は core の定数(`src/core/src/reminder.cpp`)。
 - 「済み」は収集日に付ける。前の晩に「済み」にすると、翌朝も知らせない。状態(`DoneState`)は日付 1 つで、保存するので再起動しても残る(08 章)。
-- 「済み」の日は、行の右端に「済」を出す(9:00 を過ぎても、その日の行にある間は残る)。取り消せる時間帯は 4 行目に「済み 取り消しは左」を出す。
+- 「済み」の日は、行の右端に「済」を出す(9:00 を過ぎても、その日の行にある間は残る)。取り消せる時間帯は 4 行目に「右上で取り消し」を出す。
 - 品目のない日、時刻が合う前、ルールに誤りがあるときは、知らせず、「済み」にもしない。
-- ボタンの意味は `kyou::reminder::button_meaning` の 1 か所で決める: 1 つ目(SW1・BOOT・Space・`btn`)= 済み、2 つ目(SW2・Backspace・`btn2`)= 取り消し。押下だけを使い、2 回押しても 1 回と同じ。
-- ログ: `kyou-board reminder: done 2026-12-17`、`undo 2026-12-17`、`already done ...`、何もしないときは理由(`done ignored (outside the hours)` など)。
+- ボタンは Enter(BOOT)だけを使い、「済み」と取り消しを切り替える(`kyou::reminder::on_enter`。押下だけ)。知らせか「済み」が変わってから約 1 秒は受けない(二度押しですぐ取り消さない。phase11a Step 0)。−(SW2)と +(SW1)は、今はログに出るだけ。ADR-0027 のボタンの割り当て(2 個)は、phase11a で置き換えた。
+- ログ: `kyou-board reminder: done 2026-12-17`、`undo 2026-12-17`、何もしないときは理由(`enter ignored (outside the hours)` など)。
 - 実機(2026-12-15、wurly200a): 当日の朝の帯と点滅、SW1 で済み、SW2 で取り消しを確かめた。2026-12-16 に、時計だけを差し替えたファームウェア(`scripts/probe/fake-clock/`)で、前の晩の知らせ・済み・取り消しと、前の晩に「済み」にした翌朝は知らせないことを確かめた。
 
 ![前の晩の知らせ(notify-evening)](../images/screens/notify-evening.png){width=40%} ![「済み」のあと(done-evening)](../images/screens/done-evening.png){width=40%}
@@ -80,19 +80,19 @@ state: draft
 
 ## 入力(ADR-0005)
 
-- 入力は「ボタンのイベント」(`kyou::ButtonEvent`: 押下 / 解放、出どころ、どちらのボタンか(`ButtonId`))として上げる。型と、ハードウェアに依存しない処理は core の `kyou/input.hpp` にある(phase05a)。
+- 入力は「ボタンのイベント」(`kyou::ButtonEvent`: 押下 / 解放、出どころ、どのボタンか(`ButtonId`: `Minus`・`Plus`・`Enter`))として上げる。型と、ハードウェアに依存しない処理は core の `kyou/input.hpp` にある(phase05a)。
 - 入力の出どころ:
 
 | ターゲット | 入力 | 読み方 | 場所 |
 |---|---|---|---|
-| ホスト | Space キー(1 つ目)、Backspace キー(2 つ目)。Esc は終了 | SDL のイベントループ(`SdlDisplay::pump()`)。キーの自動の繰り返しは無視 | `src/host/display_sdl.*` |
-| QEMU | UART0 のコマンド `btn press` / `btn release`(1 つ目)、`btn2 press` / `btn2 release`(2 つ目) | 入力のタスクが 10 ms ごとに UART0 を待たずに読み、行にまとめる(`LineBuffer`、`parse_uart_command`)。知らない行には `kyou-board uart: unknown command '...'` | `src/firmware/main/input.*` |
-| 実機 | BOOT ボタン(GPIO0)と外付けのタクトスイッチ 2 個(SW1 = GPIO21 は `button`、SW2 = GPIO19 は `button2`。ADR-0020)。どちらも内蔵プルアップで、押すと Low。UART0 のコマンドも | 同じタスクで GPIO も読む(ボタンごとにチャタリングの除去)。QEMU では GPIO を読まない | `src/firmware/main/input.*` |
+| ホスト | ← キー(−)、→ キー(+)、Enter キー。Esc は終了 | SDL のイベントループ(`SdlDisplay::pump()`)。キーの自動の繰り返しは無視 | `src/host/display_sdl.*` |
+| QEMU | UART0 のコマンド `btn <minus\|plus\|enter> <press\|release>` | 入力のタスクが 10 ms ごとに UART0 を待たずに読み、行にまとめる(`LineBuffer`、`parse_uart_command`)。知らない行には `kyou-board uart: unknown command '...'` | `src/firmware/main/input.*` |
+| 実機 | BOOT ボタン(GPIO0 = Enter)と外付けのタクトスイッチ 2 個(SW2 = GPIO19 が −、SW1 = GPIO21 が +。ADR-0020)。どれも内蔵プルアップで、押すと Low。UART0 のコマンドも | 同じタスクで GPIO も読む(ボタンごとにチャタリングの除去)。QEMU では GPIO を読まない | `src/firmware/main/input.*` |
 
 - チャタリングの除去(`Debouncer`)は GPIO だけにかける: 10 ms ごとに読み、今と違う値が 3 回続いたら変化とみなす(30 ms)。キーと UART のコマンドは揺れがないので、そのままイベントにする。
 - UART0 はログと同じポート。ESP-IDF の UART のドライバを入れても `printf` の出力はそのまま出る(phase05 Step 0 の調査 1)。
-- イベントごとにログの行を出す(3 ターゲットで同じ形): `kyou-board input: button press (key|uart|boot)`、`kyou-board input: button release (...)`。2 つ目のボタンは `button2 press (...)`。
-  ファームウェアは入力を始めるときに `kyou-board input: ready (uart)`(実機では `(uart, boot, button gpio21, button2 gpio19; led gpio32)`)を出す。
+- イベントごとにログの行を出す(3 ターゲットで同じ形): `kyou-board input: enter press (key|uart|gpio)`、`kyou-board input: enter release (...)`。ほかのボタンは `minus`・`plus`。
+  ファームウェアは入力を始めるときに `kyou-board input: ready (uart)`(実機では `(uart, minus gpio19, plus gpio21, enter gpio0; led gpio32)`)を出す。
 
 ## LED
 

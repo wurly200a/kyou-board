@@ -87,7 +87,7 @@ scripts/run.sh stop monitor     # 見るのをやめる
 
 ```
 kyou-board hello target=esp32 version=0.1.0
-kyou-board input: ready (uart, boot, button gpio21, button2 gpio19; led gpio32)
+kyou-board input: ready (uart, minus gpio19, plus gpio21, enter gpio0; led gpio32)
 kyou-board net: wifi connecting
 kyou-board i2c scan: 0x3c
 kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
@@ -120,15 +120,17 @@ Wi-Fi の名前とパスワードは、ログに出ません。
 ### ボタンを押してみる
 
 ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。いつ押しても、1 回ごとに押した行と離した行が出ます。
-右のスイッチ(SW1)は「済み」、左のスイッチ(SW2)は「取り消し」です。
+左のスイッチ(SW2)は −(minus)、右のスイッチ(SW1)は +(plus)、ボードの「BOOT」と書かれたボタンは Enter です。
+「済み」と取り消しは Enter で行います。− と + は、今はログに出るだけです。
 
 ```
-kyou-board input: button press (button)
-kyou-board reminder: done ignored (outside the hours)
-kyou-board input: button release (button)
-kyou-board input: button2 press (button2)
-kyou-board reminder: undo ignored (outside the hours)
-kyou-board input: button2 release (button2)
+kyou-board input: minus press (gpio)
+kyou-board input: minus release (gpio)
+kyou-board input: plus press (gpio)
+kyou-board input: plus release (gpio)
+kyou-board input: enter press (gpio)
+kyou-board reminder: enter ignored (outside the hours)
+kyou-board input: enter release (gpio)
 ```
 
 `reminder:` の行は、押した時刻と、その日がゴミの日かで変わります。
@@ -136,12 +138,11 @@ kyou-board input: button2 release (button2)
 | ログ | 意味 |
 |---|---|
 | `done 2026-12-17`、`undo 2026-12-17` | その日の分を「済み」にした、取り消した。画面も変わる |
-| `already done ...`、`nothing to undo on ...` | もう「済み」になっている、取り消すものがない |
+| `enter ignored (too soon)` | 知らせか「済み」が変わってから約 1 秒の間なので、何もしない |
 | `... ignored (outside the hours)` | 9:00〜20:00 なので、何もしない |
 | `... ignored (no collection on ...)` | ゴミの日ではないので、何もしない |
 | `... ignored (time not synced)` | 時刻がまだ合っていない |
 
-ボードの「BOOT」と書かれたボタンは、右のスイッチと同じです(ログは `(boot)`)。
 LED は、知らせの時間に点滅します。点滅を始めると `kyou-board led: blink`、止まると `kyou-board led: off` が出ます。
 
 BOOT ボタンを**押したまま**電源を入れたりリセットしたりすると、書き込みを待つ状態になって画面が出ません。そのときは、ボタンを離して USB を抜き差ししてください。

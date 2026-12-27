@@ -59,8 +59,9 @@ bool SdlDisplay::pump() {
         if ((e.type == SDL_KEYDOWN || e.type == SDL_KEYUP) && !e.key.repeat && on_button) {
             const auto key = e.key.keysym.sym;
             const ButtonAction action = e.type == SDL_KEYDOWN ? ButtonAction::Press : ButtonAction::Release;
-            if (key == SDLK_SPACE) on_button({action, InputSource::Key, ButtonId::First});
-            if (key == SDLK_BACKSPACE) on_button({action, InputSource::Key, ButtonId::Second});
+            if (key == SDLK_LEFT) on_button({action, InputSource::Key, ButtonId::Minus});
+            if (key == SDLK_RIGHT) on_button({action, InputSource::Key, ButtonId::Plus});
+            if (key == SDLK_RETURN || key == SDLK_KP_ENTER) on_button({action, InputSource::Key, ButtonId::Enter});
         }
         // 隠れたあとなどの再描画
         if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_EXPOSED && impl_->renderer) {

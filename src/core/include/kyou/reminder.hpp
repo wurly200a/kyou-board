@@ -65,16 +65,12 @@ View make_view(const collection::ParseResult& rules, std::optional<std::chrono::
 // "2026-12-17"(ログと保存の形)
 std::string iso_date(std::chrono::year_month_day d);
 
-// ボタンの意味(どの物理ボタンをどれにするかは各ターゲットのループで決める)
-enum class Button { Done, Undo };
-
-struct ButtonResult {
+struct EnterResult {
     bool changed = false;  // 「済み」の状態を変えたか
     std::string log;       // ログの 1 行: "kyou-board reminder: done 2026-12-17" など
 };
 
-// ボタンの押下で「済み」の状態を変える。対象の日がない時刻、品目のない日、未同期では何もしない(ログだけ)
-ButtonResult on_button(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now, Button button,
-                       DoneState& done);
+// Enter の押下で「済み」と取り消しを切り替える(REQ-003)。対象の日がない時刻、品目のない日、未同期では何もしない(ログだけ)
+EnterResult on_enter(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now, DoneState& done);
 
 }  // namespace kyou::reminder

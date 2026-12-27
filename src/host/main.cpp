@@ -1,5 +1,5 @@
 // ホストの実行ファイル: 起動ログの 1 行と時刻(JST)を出し、SDL のウィンドウにリマインダーの画面(今日・明日の品目。REQ-001)を出す(REQ-101)。
-// Space = 済み、Backspace = 取り消し。前の晩・当日の朝の知らせの間は、LED の代わりにタイトルが点滅する(REQ-002、REQ-003。phase08b)
+// ← / → / Enter = 本体の − / + / Enter。Enter で「済み」と取り消し。前の晩・当日の朝の知らせの間は、LED の代わりにタイトルが点滅する(REQ-002、REQ-003。phase08b)
 //   kyou-host [--seconds N] [--state-dir DIR]
 //     --seconds N       N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
 //     --state-dir DIR   「済み」を DIR に保存し、次に起動したときに復元する(REQ-006。既定は保存しない)
@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
         update(false);  // 押したらすぐ描き直す
     };
     std::printf(
-        "kyou-host: window open (SDL video driver: %s; Space = done, Backspace = undo; close it or press Esc to quit)\n",
+        "kyou-host: window open (SDL video driver: %s; Enter = done / undo, Left = minus, Right = plus; close it or press Esc to quit)\n",
         driver);
     std::fflush(stdout);
 

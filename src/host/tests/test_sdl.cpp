@@ -28,7 +28,7 @@ TEST(Req101_SdlWindow, ShowsTheFrameScaled) {
     EXPECT_EQ(sdl.pixel(118 * 4, 54 * 4), SdlDisplay::kDark);
 }
 
-static void push_key(Uint32 type, bool repeat = false, SDL_Keycode key = SDLK_SPACE) {
+static void push_key(Uint32 type, bool repeat = false, SDL_Keycode key = SDLK_RETURN) {
     SDL_Event e{};
     e.type = type;
     e.key.keysym.sym = key;
@@ -36,8 +36,8 @@ static void push_key(Uint32 type, bool repeat = false, SDL_Keycode key = SDLK_SP
     ASSERT_EQ(SDL_PushEvent(&e), 1) << SDL_GetError();
 }
 
-// REQ-003: ホストではキー入力で同じ操作ができる(Space = 1 つ目、Backspace = 2 つ目のボタン。押下・解放がイベントになる)
-TEST(Req003_HostKey, SpaceAndBackspaceBecomeButtonEvents) {
+// REQ-007: ホストではキー入力で同じ操作ができる(← / → / Enter = − / + / Enter。押下・解放がイベントになる)
+TEST(Req007_HostKey, ArrowsAndEnterBecomeButtonEvents) {
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     SdlDisplay sdl;
     ASSERT_EQ(sdl.error(), "");
@@ -46,12 +46,14 @@ TEST(Req003_HostKey, SpaceAndBackspaceBecomeButtonEvents) {
     push_key(SDL_KEYDOWN);
     push_key(SDL_KEYDOWN, true);  // キーの自動の繰り返しは無視する
     push_key(SDL_KEYUP);
-    push_key(SDL_KEYDOWN, false, SDLK_BACKSPACE);
-    push_key(SDL_KEYDOWN, false, SDLK_a);  // ほかのキーは無視する
+    push_key(SDL_KEYDOWN, false, SDLK_LEFT);
+    push_key(SDL_KEYDOWN, false, SDLK_RIGHT);
+    push_key(SDL_KEYDOWN, false, SDLK_SPACE);  // ほかのキーは無視する
     EXPECT_TRUE(sdl.pump());
-    EXPECT_EQ(got, (std::vector<std::string>{"kyou-board input: button press (key)",
-                                             "kyou-board input: button release (key)",
-                                             "kyou-board input: button2 press (key)"}));
+    EXPECT_EQ(got, (std::vector<std::string>{"kyou-board input: enter press (key)",
+                                             "kyou-board input: enter release (key)",
+                                             "kyou-board input: minus press (key)",
+                                             "kyou-board input: plus press (key)"}));
 }
 
 TEST(Req003_HostKey, TitleShowsTheLed) {

@@ -28,7 +28,7 @@ public:
     void present(const ui::Frame& frame) override;
 
     // ウィンドウのイベントを処理する。閉じられたら false。
-    // Space(1 つ目のボタン)と Backspace(2 つ目のボタン。phase08b)の押下・解放を、ボタンのイベント
+    // ← / → / Enter(本体の − / + / Enter。REQ-007)の押下・解放を、ボタンのイベント
     // (出どころ Key)として on_button に渡す(キーの自動の繰り返しは無視。phase05a)
     bool pump();
     std::function<void(const ButtonEvent&)> on_button;

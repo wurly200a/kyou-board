@@ -4,8 +4,6 @@
 
 namespace kyou::reminder {
 
-Button button_meaning(ButtonId id) { return id == ButtonId::Second ? Button::Undo : Button::Done; }
-
 std::string led_message(LedMode mode) {
     return mode == LedMode::Blink ? "kyou-board led: blink" : "kyou-board led: off";
 }
@@ -26,8 +24,10 @@ App::App(const collection::ParseResult& rules, Led& led, Storage* storage)
 }
 
 std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::sys_seconds> now) {
-    if (event.action != ButtonAction::Press) return "";
-    auto result = on_button(rules_, now, button_meaning(event.id), done_);
+    if (event.action != ButtonAction::Press || event.id != ButtonId::Enter) return "";
+    if (enter_hold_ > 0) return "kyou-board reminder: enter ignored (too soon)";
+    auto result = on_enter(rules_, now, done_);
+    if (result.changed) enter_hold_ = kEnterHoldTicks;
     if (result.changed && storage_ && !storage_->write(kStateKey, encode_state(done_)))
         result.log += "\nkyou-board storage: write failed";
     return result.log;
@@ -35,7 +35,10 @@ std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::s
 
 App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advance) {
     Update u;
+    if (advance && enter_hold_ > 0) enter_hold_--;
     const View view = make_view(rules_, now, done_);
+    if (view.notify != Notify::None && (view.notify != shown_.notify || view.note != shown_.note))
+        enter_hold_ = kEnterHoldTicks;  // 出たばかりの知らせを、読む前に確認しない
     if (first_ || !(view == shown_)) {
         u.redraw = view;
         shown_ = view;

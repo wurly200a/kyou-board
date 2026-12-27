@@ -1,5 +1,7 @@
 #include "kyou/input.hpp"
 
+#include <utility>
+
 namespace kyou {
 
 std::optional<ButtonAction> Debouncer::sample(bool pressed) {
@@ -32,32 +34,32 @@ static std::string_view trim(std::string_view s) {
     return s.substr(first, last - first + 1);
 }
 
-std::optional<ButtonEvent> parse_uart_command(std::string_view line) {
-    const std::string_view cmd = trim(line);
-    for (const auto& [text, id] : {std::pair{std::string_view("btn "), ButtonId::First},
-                                   std::pair{std::string_view("btn2 "), ButtonId::Second}}) {
-        if (!cmd.starts_with(text)) continue;
-        const std::string_view rest = cmd.substr(text.size());
-        if (rest == "press") return ButtonEvent{ButtonAction::Press, InputSource::Uart, id};
-        if (rest == "release") return ButtonEvent{ButtonAction::Release, InputSource::Uart, id};
-    }
-    return std::nullopt;
-}
+static constexpr std::pair<ButtonId, std::string_view> kButtonNames[] = {
+    {ButtonId::Minus, "minus"}, {ButtonId::Plus, "plus"}, {ButtonId::Enter, "enter"}};
+static constexpr std::pair<ButtonAction, std::string_view> kActionNames[] = {
+    {ButtonAction::Press, "press"}, {ButtonAction::Release, "release"}};
+static constexpr std::pair<InputSource, std::string_view> kSourceNames[] = {
+    {InputSource::Key, "key"}, {InputSource::Uart, "uart"}, {InputSource::Gpio, "gpio"}};
 
-static const char* source_name(InputSource s) {
-    switch (s) {
-        case InputSource::Key: return "key";
-        case InputSource::Uart: return "uart";
-        case InputSource::Boot: return "boot";
-        case InputSource::Button: return "button";
-        case InputSource::Button2: return "button2";
-    }
+template <class T, std::size_t N>
+static std::string name_of(const std::pair<T, std::string_view> (&names)[N], T value) {
+    for (const auto& [v, name] : names)
+        if (v == value) return std::string(name);
     return "?";
 }
 
+std::optional<ButtonEvent> parse_uart_command(std::string_view line) {
+    const std::string_view cmd = trim(line);
+    for (const auto& [id, button] : kButtonNames)
+        for (const auto& [action, verb] : kActionNames)
+            if (cmd == "btn " + std::string(button) + " " + std::string(verb))
+                return ButtonEvent{action, InputSource::Uart, id};
+    return std::nullopt;
+}
+
 std::string input_message(const ButtonEvent& event) {
-    return std::string("kyou-board input: ") + (event.id == ButtonId::Second ? "button2 " : "button ") + (event.action == ButtonAction::Press ? "press" : "release") +
-           " (" + source_name(event.source) + ")";
+    return "kyou-board input: " + name_of(kButtonNames, event.id) + " " + name_of(kActionNames, event.action) + " (" +
+           name_of(kSourceNames, event.source) + ")";
 }
 
 std::string unknown_command_message(std::string_view line) {
