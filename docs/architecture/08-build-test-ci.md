@@ -90,7 +90,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 |---|---|---|
 | 単体テスト | ホスト | 収集ルールの計算(GoogleTest。テスト名に REQ ID: `Req101_HelloMessage`) |
 | スモークテスト | QEMU | 起動してログに期待文字列が出て、画面がコミット済みのスナップショットと一致する(`sim-test`、既定のタイムアウト 30 秒) |
-| シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。`sim-test` が QEMU の標準入力(FIFO)に `btn press`(済み)、`btn2 press`(取り消し)を書き、`reminder: done` / `undo` と `led: off` / `blink` のログを待って、画面を `done-evening.png`・`notify-evening.png` と比べる(phase08b) |
+| シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。`sim-test` が QEMU の標準入力(FIFO)に `btn enter press`(済み。もう一度で取り消し)を書き、`reminder: done` / `undo` と `led: off` / `blink` のログを待って、画面を `done-evening.png`・`notify-evening.png` と比べる(phase08b) |
 | リマインダーの画面 | QEMU | `sim-test` の SNTP サーバが固定の時刻(`SIM_TEST_TIME` = 2026-12-16 20:00 JST。前の晩の知らせの時刻)を返し、同期のあとの画面を `notify-evening.png` と画素単位で比べる。見出しの時刻は分までなので、同期から 60 秒のうちに終える(phase08a、08b)。当日の朝は単体テストとスナップショットで確かめる |
 | 再起動からの復元 | QEMU | `sim-test` の最後に、「済み」にしてから QEMU を止め、同じフラッシュイメージで起動し直す。`storage: restored done` のログが出て、画面が `done-evening.png` と一致し、LED が点滅しないことを確かめる(phase09、REQ-006) |
 | スタックの残り | QEMU | ファームウェアが、`app_main` と入力のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main <バイト> input <バイト>` と出す。`sim-test` が最後の行を下限(`app_main` 2048、入力 1024。`SIM_TEST_STACK_MIN_MAIN`・`SIM_TEST_STACK_MIN_INPUT` で変えられる)と比べる(phase09、U-25) |
