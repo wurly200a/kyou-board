@@ -2,6 +2,9 @@
 idf_component_register(SRCS "main.c" REQUIRES esp_eth esp_netif esp_wifi nvs_flash esp_event lwip esp_timer
                        esp_http_client esp-tls mbedtls json esp_http_server)
 target_compile_definitions(${COMPONENT_LIB} PRIVATE PROBE_LEVEL=${PROBE_LEVEL})
+if(PROBE_EXPIRY)  # 証明書の期限の確認(phase11b Step 0)。値は今の時刻(UNIX 時間)
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE PROBE_EXPIRY=${PROBE_EXPIRY})
+endif()
 if(PROBE_SECRETS)
   target_include_directories(${COMPONENT_LIB} PRIVATE ${PROBE_SECRETS})  # build/ の中(git 管理外)
   target_compile_definitions(${COMPONENT_LIB} PRIVATE PROBE_HAS_TARGET=1)

@@ -92,7 +92,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 |---|---|---|---|
 | 11 [prompt](prompts/phase11.md) [results](results/phase11.md) | 3 ボタン、アプリの切り替え、知らせの仕組み、go-han(接続先はビルド時に指定)。家での利用を始める | [REQ-003](requirements/REQ-003.md), [REQ-007](requirements/REQ-007.md), [REQ-008](requirements/REQ-008.md), [REQ-009](requirements/REQ-009.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md), [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | in-progress |
 | 11a [prompt](prompts/phase11a.md) [results](results/phase11a.md) | 3 ボタン、画面の並び、知らせの仕組み。ゴミ出しをこの仕組みに移す | [REQ-003](requirements/REQ-003.md), [REQ-007](requirements/REQ-007.md), [REQ-009](requirements/REQ-009.md) | done |
-| 11b [prompt](prompts/phase11b.md) | go-han の表示と変更の知らせ、漢字の一式。家での利用を始める | [REQ-008](requirements/REQ-008.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md) | in-progress |
+| 11b [prompt](prompts/phase11b.md) [results](results/phase11b.md) | go-han の表示と変更の知らせ、漢字の一式。家での利用を始める | [REQ-008](requirements/REQ-008.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md) | in-progress |
 | 11c | 夜の消灯と焼き付き対策、固まったときの再起動、README とサイト | [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | planned |
 | 12 | Wi-Fi の初期設定、設定の保存、設定画面の土台([REQ-008](requirements/REQ-008.md) と [REQ-020](requirements/REQ-020.md) の、設定を変えて保存する基準を含む) | [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-014](requirements/REQ-014.md) | planned |
 | 13 | ゴミ出しの地域の設定と、設定の書き出し・読み込み | [REQ-015](requirements/REQ-015.md), [REQ-018](requirements/REQ-018.md) | planned |

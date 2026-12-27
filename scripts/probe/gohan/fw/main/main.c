@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
 #include <time.h>
 #include "cJSON.h"
 #include "esp_crt_bundle.h"
@@ -95,7 +96,18 @@ static void fetch(void) {
 static void task(void* a) {
 #if PROBE_LEVEL >= 1
     heap("before");
+#ifdef PROBE_EXPIRY
+    // 時計を、同期の前(1970 年)・今・10 年後にして、つながるかを見る
+    const struct { const char* name; time_t t; } at[] = {{"1970", 0}, {"now", PROBE_EXPIRY}, {"+10y", PROBE_EXPIRY + 315360000}};
+    for (int i = 0; i < 3; i++) {
+        struct timeval tv = {.tv_sec = at[i].t};
+        settimeofday(&tv, NULL);
+        printf("probe: clock %s\n", at[i].name);
+        fetch();
+    }
+#else
     for (int i = 0; i < 3; i++) fetch();
+#endif
     heap("after");
     printf("probe: fetch task stack used %u of 10240\n", 10240 - (unsigned)uxTaskGetStackHighWaterMark(NULL));
 #endif
