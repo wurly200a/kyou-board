@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、予定の変更を帯と LED で知らせて Enter で止まれば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、予定の変更を帯と LED で知らせて Enter で止まれば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -15,6 +15,7 @@ qemu_prepare || exit 1
 # 比べる相手: コミット済みのスナップショット(今のソースと同じかは snapshot-check が確かめる。ADR-0015)
 # SNTP サーバが返す固定の時刻(SIM_TEST_TIME = 2026-12-16 20:00 JST)で描いたもの(phase08a・08b)。
 # 見出しの時刻は分までなので、同期から 60 秒のうちに終える(phase08b Step 0 の決めること 5)
+home_png=docs/images/screens/meals-garbage.png
 notify_png=docs/images/screens/notify-evening.png
 done_png=docs/images/screens/done-evening.png
 meals_change_png=docs/images/screens/meals-change.png
@@ -84,7 +85,8 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
   step=display
   if wait_for '$KYOU_DISPLAY_EXPECT' && { step=time; wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT'; }; then
     # 同期のあと、画面は「時刻を合わせています」から前の晩の知らせに変わり、LED が点滅を始める
-    step=notify; screen_is 1-notify $notify_png && wait_for 'kyou-board led: blink' 1 &&
+    step=notify; screen_is 0-home $home_png && wait_for 'kyou-board led: blink' 1 &&
+    send 'btn plus press' && wait_for 'kyou-board page: 2/2' && screen_is 1-notify $notify_png &&
     { step=done; enter; wait_for 'kyou-board input: enter press (uart)' && wait_for 'kyou-board reminder: done 2026-12-17' &&
       wait_for 'kyou-board led: off' 1 && screen_is 2-done $done_png; } &&
     { step=undo; enter; wait_for 'kyou-board input: enter press (uart)' 2 && wait_for 'kyou-board reminder: undo 2026-12-17' &&
@@ -92,15 +94,15 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
     { step=stack; stack_ok; } &&
     # 再起動(REQ-006): SNTP サーバも起動し直して、時刻を固定の時刻に戻す(見出しの分が進まないように)。もう一度「済み」にして止め、同じフラッシュイメージで起動し直す。書いてからログに出すので、ログのあとなら止めてよい
     { step=restart; enter; wait_for 'kyou-board reminder: done 2026-12-17' 2 && halt && restart_sntp && boot second &&
-      wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && screen_is 4-restored $done_png &&
+      wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && send 'btn plus press' && wait_for 'kyou-board page: 2/2' && screen_is 4-restored $done_png &&
       ! grep -qF 'kyou-board led: blink' \"\$log\"; } &&
     # go-han(REQ-010): 起動して取れている。答えを変えて、すぐ取るコマンドで取り直す
-    { step=gohan; wait_for 'kyou-board gohan: fetched in ' &&
+    { step=gohan; send 'btn minus press' && wait_for 'kyou-board page: 1/2' && wait_for 'kyou-board gohan: fetched in ' &&
       gohan_fetch denied 'kyou-board gohan: failed (denied)' && gohan_fetch down 'kyou-board gohan: failed (http 503)' &&
       gohan_fetch plan 'kyou-board gohan: fetched in ' 2; } &&
-    # 変更の知らせ(REQ-011): 予定が変わると帯と LED で知らせ、+ で go-han の画面に替わり、Enter で止まる
-    { step=meals; gohan_fetch change 'kyou-board meals: 1 unconfirmed' && wait_for 'kyou-board led: blink' && send 'btn plus press' &&
-      wait_for 'kyou-board page: 2/2' && screen_is 5-meals $meals_change_png && enter && wait_for 'kyou-board meals: confirmed 1' &&
+    # 変更の知らせ(REQ-011): 予定が変わると、ふだんの画面(go-han)の帯と LED で知らせ、Enter で止まる
+    { step=meals; gohan_fetch change 'kyou-board meals: 1 unconfirmed' && wait_for 'kyou-board led: blink' &&
+      screen_is 5-meals $meals_change_png && enter && wait_for 'kyou-board meals: confirmed 1' &&
       wait_for 'kyou-board led: off' && screen_is 6-confirmed $meals_confirmed_png && stack_ok; } && rc=0
   fi
 fi

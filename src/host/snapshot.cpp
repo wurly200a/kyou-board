@@ -100,7 +100,8 @@ int main(int argc, char** argv) {
         // 当日の朝の知らせ(同じ 4 行目の帯)と、「済み」にしたあと
         {"notify-morning", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 17, 6, 30), {})); }},
         {"done-morning", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 17, 6, 45), done17)); }},
-        // go-han: ふだん、変更の知らせ(1 件ずつ、まとめて)、確認したあと、1 時間取得できていない(meals-change と meals-confirmed は sim-test と同じ)
+        // go-han: ゴミ出しの知らせが重なったところ(sim-test の起動のあと)、ふだん、変更の知らせ(1 件ずつ、まとめて)、確認したあと、1 時間取得できていない(meals-change と meals-confirmed は sim-test と同じ)
+        {"meals-garbage", [&](kyou::ui::Ui& u) { auto s = meals(plan, false, t); s.band = screen(area, t).band; u.show(s); }},
         {"meals", [&](kyou::ui::Ui& u) { u.show(meals(plan, false, t)); }},
         {"meals-change", [&](kyou::ui::Ui& u) { u.show(meals(one, false, t)); }},
         {"meals-confirmed", [&](kyou::ui::Ui& u) { u.show(meals(one, true, t)); }},

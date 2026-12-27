@@ -56,7 +56,7 @@ struct Fixture {
     kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
     kyou::reminder::Garbage garbage{rules};
     Board board{&storage};
-    App app{garbage, led, {&board}};
+    App app{garbage, led, {&board}, App::Home::Others};  // 製品と同じ: go-han がふだんの画面
     std::optional<kyou::Screen> last;
     std::string log;
 
@@ -82,9 +82,7 @@ TEST(Req010_Board, ViewShowsInitialsAndDates) {
     Fixture f;
     f.got(plan(), jst(28, 12));
     f.run(jst(28, 12));
-    EXPECT_FALSE(f.last->meals);  // ふだんの画面はゴミ出し
-    EXPECT_EQ(f.press(ButtonId::Plus, jst(28, 12)), "kyou-board page: 2/2");
-    ASSERT_TRUE(f.last->meals);
+    ASSERT_TRUE(f.last->meals);  // ふだんの画面
     const auto& v = *f.last->meals;
     EXPECT_EQ(v.lines[0], "");
     EXPECT_EQ(v.days, (std::array<std::string, 3>{"28月", "29火", "30水"}));
@@ -95,9 +93,36 @@ TEST(Req010_Board, ViewShowsInitialsAndDates) {
     EXPECT_FALSE(f.last->band);  // 初めての取得は知らせない
 }
 
+// REQ-008: ふだんの画面は go-han。ゴミ出しに切り替えても、30 秒で戻る
+TEST(Req008_App, MealsAreTheHomePage) {
+    Fixture f;
+    const auto t = jst(28, 12);
+    f.got(plan(), t);
+    f.run(t);
+    EXPECT_EQ(f.press(ButtonId::Plus, t), "kyou-board page: 2/2");
+    EXPECT_FALSE(f.last->meals);
+    f.run(t, App::kPageReturnTicks);
+    EXPECT_TRUE(f.last->meals);
+    EXPECT_NE(f.log.find("kyou-board page: 1/2"), std::string::npos);
+}
+
+// ゴミ出しの知らせは go-han の画面にも出て、Enter で「済み」になる。知らせがなければ、Enter は「済み」に触らない
+TEST(Req008_App, GarbageIsConfirmedFromTheMealsPage) {
+    Fixture f;
+    const auto t = jst(17, 20);  // 明日 12/18 は可燃
+    f.run(t);
+    ASSERT_TRUE(f.last->meals && f.last->band);
+    EXPECT_EQ(f.press(ButtonId::Enter, t), "kyou-board reminder: done 2026-12-18");
+    EXPECT_FALSE(f.last->band);
+    EXPECT_EQ(f.press(ButtonId::Enter, t), "kyou-board meals: nothing to confirm");
+    EXPECT_TRUE(f.garbage.done().date);
+    f.press(ButtonId::Plus, t);  // 取り消しは、ゴミ出しの画面で
+    EXPECT_EQ(f.press(ButtonId::Enter, t), "kyou-board reminder: undo 2026-12-18");
+}
+
 TEST(Req010_Board, SaysWhyThereIsNoTable) {
     Board b;
-    EXPECT_EQ(b.view(std::nullopt).lines[0], "時刻を合わせています");
+    EXPECT_EQ(b.view(std::nullopt).lines, (std::array<std::string, 2>{"時刻を合わせています", "Wi-Fi を確かめて"}));
     b.tick(jst(28, 12));
     EXPECT_EQ(b.view(jst(28, 12, 59)).lines[0], "取得しています");
     EXPECT_EQ(b.view(jst(28, 13)).lines, (std::array<std::string, 2>{"取得できません", ""}));
@@ -127,7 +152,7 @@ TEST(Req010_Board, MoreThanFourPeopleTakeTurns) {
 // REQ-010: 接続先がなければ機能を足さないので、画面は 1 つのまま
 TEST(Req010_Board, OffMeansOnePage) {
     Fixture f;
-    App app(f.garbage, f.led);
+    App app(f.garbage, f.led, {}, App::Home::Others);
     app.update(jst(28, 12));
     EXPECT_EQ(app.on_event({ButtonAction::Press, InputSource::Uart, ButtonId::Plus}, jst(28, 12)), "");
 }
@@ -144,7 +169,6 @@ TEST(Req011_Board, ChangeIsNotifiedOnceAndSaved) {
     EXPECT_EQ(f.band(), "明日夕 た " + meal_mark(H) + "→" + meal_mark(X) + "|");
     EXPECT_TRUE(f.log.find("kyou-board meals: 1 unconfirmed") != std::string::npos);
     EXPECT_TRUE(f.log.find("led: blink") != std::string::npos);
-    f.press(ButtonId::Plus, t);
     EXPECT_TRUE(f.last->meals->columns[1].changed[1][1]);
     EXPECT_FALSE(f.last->meals->columns[0].changed[1][1]);
     EXPECT_EQ(f.press(ButtonId::Enter, t), "kyou-board meals: confirmed 1");

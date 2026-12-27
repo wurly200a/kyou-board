@@ -137,7 +137,7 @@ EnterResult Board::enter(std::optional<sys_seconds>) { return {false, "kyou-boar
 View Board::view(std::optional<sys_seconds> now) const {
     View v;
     if (!now) {
-        v.lines[0] = "時刻を合わせています";
+        v.lines = {"時刻を合わせています", "Wi-Fi を確かめて"};
         return v;
     }
     const auto today = to_jst(*now).date;

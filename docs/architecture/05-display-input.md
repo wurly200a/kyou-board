@@ -90,9 +90,9 @@ state: draft
 ### 画面の並び(phase11a Step 3。[REQ-007](../requirements/REQ-007.md)、ADR-0032)
 
 - 画面は機能ごとに 1 つで、環に並ぶ(`kyou::PageRing`)。− で前、+ で次へ。端まで行くと反対の端に回る。
-- 最後の操作(Enter も数える)から 30 秒で、ふだんの画面(ゴミ出し)に戻る。
+- 最後の操作(Enter も数える)から 30 秒で、ふだんの画面(1 番目)に戻る。go-han の接続先があれば go-han、なければゴミ出し(`App::Home`。phase11b の Addendum、[REQ-008](../requirements/REQ-008.md))。
 - 知らせの帯は、どの画面でも同じ場所に重なる。
-- 画面はゴミ出しと、go-han の接続先があるときの予定の 2 つ。接続先がなければ 1 つで、− / + を押しても何も起きない。画面が変わると `kyou-board page: 2/3` のようにログに出る。
+- go-han の接続先があるときは、go-han の予定 → ゴミ出しの 2 つ。接続先がなければ 1 つで、− / + を押しても何も起きない。画面が変わると `kyou-board page: 2/3` のようにログに出る。
 
 ## go-han の画面と変更の知らせ(phase11b。[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md))
 
@@ -101,14 +101,16 @@ state: draft
 - 知らせの帯が出ている間は、行を詰めて 3 日とも見せる。確認していない変更のます目は反転する。
 - 表を出せないとき: 最初の取得まで「取得しています」。1 時間取れなければ「取得できません」と「最後の取得 15:00」(前の日なら「26日15:00」)。トークンが違えば 2 行目は「トークンを確かめて」で、一度も取れていなければ 1 時間を待たずに出す。
 - 変更の知らせ: 2 件までは 1 件ずつ、近い食事から「明日夕 た 家→×」(絵は表と同じ)。3 件以上は「食事の変更 4件」の 1 件にまとめ、Enter 1 回で全部を確認する。何を変更とみなすかは 07 章。
+- 時刻が合うまでは「時刻を合わせています」と「Wi-Fi を確かめて」。
+- ゴミ出しの知らせもこの画面の帯に出て、Enter で「済み」になる。「済み」の取り消しは、ゴミ出しの画面で Enter。
 - 帯の文の中の絵は、私用領域の字(`kyou::meals::meal_mark`)で表し、描くときに置き換える。
 - ログは件数だけ: `kyou-board meals: 1 unconfirmed`、`confirmed 1`。名前と中身は出さない。
 
 ![go-han の予定(meals。名前と予定は架空)](../images/screens/meals.png){width=40%} ![変更の知らせ(meals-change)](../images/screens/meals-change.png){width=40%}
 
-![まとめた知らせ(meals-many)](../images/screens/meals-many.png){width=40%} ![取得できない(meals-failed)](../images/screens/meals-failed.png){width=40%}
+![ゴミ出しの知らせが出たとき(meals-garbage)](../images/screens/meals-garbage.png){width=40%} ![まとめた知らせ(meals-many)](../images/screens/meals-many.png){width=40%} ![取得できない(meals-failed)](../images/screens/meals-failed.png){width=40%}
 
-`meals-change.png` と、確認したあとの `meals-confirmed.png` は、`sim-test` でも照合する。
+`meals-garbage.png`、`meals-change.png` と、確認したあとの `meals-confirmed.png` は、`sim-test` でも照合する。
 
 ## 入力(ADR-0005)
 

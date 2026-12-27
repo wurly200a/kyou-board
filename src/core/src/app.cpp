@@ -7,9 +7,9 @@ namespace kyou {
 
 std::string led_message(bool blink) { return blink ? "kyou-board led: blink" : "kyou-board led: off"; }
 
-App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others)
+App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others, Home home)
     : garbage_(garbage), features_(std::move(others)), pages_(features_.size() + 1, kPageReturnTicks), led_(led) {
-    features_.insert(features_.begin(), &garbage_);
+    features_.insert(home == Home::Others ? features_.end() : features_.begin(), &garbage_);
 }
 
 std::vector<App::Pending> App::pending(std::optional<std::chrono::sys_seconds> now) const {
