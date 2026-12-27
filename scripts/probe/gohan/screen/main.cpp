@@ -31,7 +31,7 @@ void text(lv_obj_t* p, const std::string& s, int x, int y, bool inv = false) {
 }
 const char* kDay[3] = {"今日", "明日", "明後"};
 // 人 × 日 × (昼、夕)。1 = なし、2 = 家、3 = 弁当
-const std::vector<std::string> kName = {"父", "母", "太郎", "花子"};
+std::vector<std::string> kName = {"父", "母", "太郎", "花子"};
 const int kPlan[4][3][2] = {{{3, 2}, {3, 1}, {2, 2}}, {{2, 2}, {2, 2}, {2, 2}}, {{3, 2}, {3, 2}, {1, 1}}, {{3, 1}, {3, 2}, {2, 2}}};
 const char* mark(int v) { return v == 1 ? "×" : v == 2 ? "家" : "弁"; }
 
@@ -191,6 +191,10 @@ void details(auto save) {
     final_table({.changed = 2}); band_icons("明日夕 太郎", 70, 2, 1, "+1"); save("d4-band-icons");
     final_table({.tight = true, .changed = 2}); band_icons("明日夕 太郎", 70, 2, 1, "+1"); save("d5-tight-band");
     final_table({.tight = true, .changed = 4}); band("食事の変更 4件"); save("d6-tight-many");
+    // 名前を先頭の 1 文字にした形(wurly200a の希望。日は日にち + 曜日)
+    kName = {"ち", "は", "た", "ゆ"};
+    final_table({.day = {"27日", "28月", "29火"}}); save("e1-initial");
+    final_table({.day = {"27日", "28月", "29火"}, .tight = true, .changed = 2}); band_icons("明日夕 た", 58, 2, 1, "+1"); save("e2-initial-band");
     message("取得しています", ""); save("d7-fetching");
     message("取得できません", "最後の取得 15:00"); save("d8-failed");
 }
