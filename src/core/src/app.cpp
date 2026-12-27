@@ -8,7 +8,7 @@ namespace kyou {
 std::string led_message(bool blink) { return blink ? "kyou-board led: blink" : "kyou-board led: off"; }
 
 App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others)
-    : garbage_(garbage), features_(std::move(others)), led_(led) {
+    : garbage_(garbage), features_(std::move(others)), pages_(features_.size() + 1, kPageReturnTicks), led_(led) {
     features_.insert(features_.begin(), &garbage_);
 }
 
@@ -24,13 +24,20 @@ std::vector<App::Pending> App::pending(std::optional<std::chrono::sys_seconds> n
     return all;
 }
 
+std::string App::page_message() const {
+    return "kyou-board page: " + std::to_string(pages_.current() + 1) + "/" + std::to_string(pages_.count());
+}
+
 std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::sys_seconds> now) {
-    if (event.action != ButtonAction::Press || event.id != ButtonId::Enter) return "";
+    if (event.action != ButtonAction::Press) return "";
+    pages_.touch();
+    if (event.id == ButtonId::Minus) return pages_.previous() ? page_message() : "";
+    if (event.id == ButtonId::Plus) return pages_.next() ? page_message() : "";
     if (enter_hold_ > 0) return "kyou-board enter: ignored (too soon)";
     const auto all = pending(now);
     // 画面に出したものと違う知らせ(出たばかり)は、次の update で見せるまで確認しない
     if (!all.empty() && front_ != all.front().notice) return "kyou-board enter: ignored (too soon)";
-    const auto result = all.empty() ? garbage_.enter(now) : all.front().owner->confirm(all.front().notice, now);
+    const auto result = all.empty() ? features_[pages_.current()]->enter(now) : all.front().owner->confirm(all.front().notice, now);
     if (result.changed) enter_hold_ = kEnterHoldTicks;
     return result.log;
 }
@@ -38,6 +45,7 @@ std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::s
 App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advance) {
     Update u;
     if (advance && enter_hold_ > 0) enter_hold_--;
+    if (advance && pages_.tick()) u.log = page_message();
 
     std::vector<Notice> notices;
     for (auto& p : pending(now)) notices.push_back(std::move(p.notice));
@@ -47,7 +55,7 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
         enter_hold_ = kEnterHoldTicks;
     }
 
-    Screen screen{garbage_.view(now), make_band(notices)};
+    Screen screen{garbage_.view(now), make_band(notices), pages_.current()};
     if (shown_ != screen) {
         shown_ = screen;
         u.redraw = std::move(screen);
@@ -55,7 +63,7 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
 
     if (const bool blink = !notices.empty(); blink != blink_) {
         blink_ = blink;
-        u.log = led_message(blink_);
+        u.log += (u.log.empty() ? "" : "\n") + led_message(blink_);
         ticks_ = 0;
         lit_ = blink_;  // 点滅は点灯から始める
         led_.set(lit_);

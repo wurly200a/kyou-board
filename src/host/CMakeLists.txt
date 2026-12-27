@@ -59,6 +59,7 @@ add_executable(host_tests
   tests/test_hello.cpp
   tests/test_input.cpp
   tests/test_notice.cpp
+  tests/test_page.cpp
   tests/test_ui.cpp
   tests/test_png.cpp
   tests/test_sdl.cpp
