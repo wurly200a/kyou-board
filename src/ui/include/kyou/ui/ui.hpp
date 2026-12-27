@@ -20,7 +20,7 @@ public:
     void show_placeholder(std::string_view version);
 
     // リマインダーの画面(phase08a。12 px の 4 行: 日付・時刻 / 今日 / 明日 / 知らせ)。中身は core の make_view が作る
-    // 知らせがあれば、4 行目に反転の帯を重ねる(phase11a)
+    // go-han の画面が選ばれていれば、その表(phase11b)。知らせがあれば、4 行目に反転の帯を重ねる(phase11a)
     void show(const Screen& screen);
 
     // 変更があれば今すぐ描いて sink に渡す

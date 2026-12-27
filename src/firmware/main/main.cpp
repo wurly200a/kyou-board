@@ -1,5 +1,7 @@
 #include <climits>
 #include <cstdio>
+#include <utility>
+#include <vector>
 
 #include "display_oled.hpp"
 #include "display_qemu.hpp"
@@ -55,8 +57,8 @@ extern "C" void app_main(void) {
     kyou::Led& led = kyou::fw::start_input(!on_qemu);
     // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi と外の NTP
     kyou::fw::start_network_and_time(on_qemu);
-    // go-han の予定の取得(REQ-010)。接続先がなければ何もしない。結果を画面と知らせにつなぐのは phase11b Step 5
-    kyou::fw::start_gohan(on_qemu);
+    // go-han の予定の取得(REQ-010)。接続先がなければ何もせず、画面と知らせも足さない
+    const bool gohan = kyou::fw::start_gohan(on_qemu);
     if (on_qemu) {
         sink = &qemu;
         std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,
@@ -78,7 +80,9 @@ extern "C" void app_main(void) {
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
     static kyou::reminder::Garbage garbage(rules, can_save ? &storage : nullptr);
     if (can_save) std::printf("%s\n", garbage.storage_log().c_str());
-    static kyou::App app_loop(garbage, led);
+    static kyou::meals::Board meals(can_save && gohan ? &storage : nullptr);
+    if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
+    static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{});
     auto update = [](bool advance) {
         const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
@@ -99,6 +103,8 @@ extern "C" void app_main(void) {
             update(false);
             continue;
         }
+        if (auto fetched = kyou::fw::take_gohan_result())
+            if (const auto t = kyou::fw::clock().now()) meals.receive(std::move(*fetched), *t);
         update(true);
         log_stack_free();
         next += period;

@@ -3,6 +3,7 @@
 //   kyou-host [--seconds N] [--state-dir DIR]
 //     --seconds N       N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
 //     --state-dir DIR   「済み」を DIR に保存し、次に起動したときに復元する(REQ-006。既定は保存しない)
+//   環境変数 KYOU_GOHAN_MOCK_URL(http://127.0.0.1:8080 など)があれば、模擬サーバから go-han の予定を取り、画面と知らせを足す(phase11b)
 // 画面のない環境(DISPLAY なし、CI など)ではウィンドウを開かずに終わる
 #include <SDL.h>
 
@@ -10,9 +11,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <optional>
+#include <vector>
 
 #include "clock_system.hpp"
 #include "display_sdl.hpp"
+#include "gohan_http.hpp"
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
@@ -58,7 +61,21 @@ int main(int argc, char** argv) {
     led.set(false);
     kyou::reminder::Garbage garbage(rules, storage ? &*storage : nullptr);
     if (storage) std::puts(garbage.storage_log().c_str());
-    kyou::App app(garbage, led);
+    // go-han(REQ-010): 模擬サーバの場所が渡されたときだけ
+    const char* mock_url = std::getenv("KYOU_GOHAN_MOCK_URL");
+    kyou::meals::Board meals(mock_url && storage ? &*storage : nullptr);
+    kyou::App app(garbage, led, mock_url ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{});
+    Uint32 next_fetch = SDL_GetTicks();
+    auto fetch = [&] {
+        const auto now = clock.now();
+        if (!mock_url || !now || Sint32(SDL_GetTicks() - next_fetch) < 0) return;
+        auto result = kyou::host::fetch_meals(mock_url, *now);
+        const bool ok = result.status == kyou::meals::Fetched::Status::Ok;
+        std::puts(ok ? "kyou-host gohan: fetched" : "kyou-host gohan: failed");
+        meals.receive(std::move(result), *now);
+        next_fetch = SDL_GetTicks() + (ok ? 10 : 5) * 1000;  // 手元の確認用なので、本体(5 分・1 分)より短い
+    };
+    fetch();
     // 250 ms ごとに画面の中身を作り、変わったときだけ描く。LED のモードが変わったらログに 1 行(phase08a・08b)
     auto update = [&](bool advance) {
         const auto u = app.update(clock.now(), advance);
@@ -86,6 +103,7 @@ int main(int argc, char** argv) {
         const Uint32 t = SDL_GetTicks();
         if (seconds > 0 && t - start >= Uint32(seconds) * 1000) break;
         if (t - last_update >= kyou::App::kTickMs) {
+            fetch();
             update(true);
             last_update = t;
         }

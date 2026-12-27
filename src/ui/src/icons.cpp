@@ -23,6 +23,20 @@ constexpr Art kBulb = {"....####....", "...#....#...", "..#......#..", "..#..##.
 constexpr Art kBranch = {".........#..", "....#...#...", ".....#.#..#.", "..#...##.#..", "...#..#.#...", "....#.##....",
                          ".....##.....", ".....#......", ".....#......", "....##......", "....#.......", "...##......."};
 
+// 食事(phase11 Step 0・11b Step 0 で wurly200a が選んだ絵)
+// データなし
+constexpr Art kDash = {"............", "............", "............", "............", "............", "..#######...",
+                        "............", "............", "............", "............", "............", "............"};
+// なし
+constexpr Art kCross = {"............", "............", "..#.....#...", "...#...#....", "....#.#.....", ".....#......",
+                        "....#.#.....", "...#...#....", "..#.....#...", "............", "............", "............"};
+// 家
+constexpr Art kHouse = {".....#......", "....###.....", "...#####....", "..#######...", ".#########..", "###########.",
+                        "..#######...", "..###.###...", "..##...##...", "..##...##...", "..##...##...", "............"};
+// 弁当(包み)
+constexpr Art kBento = {".##.....##..", "..##...##...", "...##.##....", "....###.....", "..#######...", "..##.##.##..",
+                        "###.##.##.#.", "##.##.##.##.", "#.##.##.###.", ".#########..", "............", "............"};
+
 // LVGL の I1: 先頭 8 バイトがパレット(0 = 黒、1 = 白)、続いて行ごとに 2 バイト(MSB が左)
 constexpr int kStride = 2;
 constexpr int kBytes = 8 + kStride * kIconSize;
@@ -32,9 +46,9 @@ struct Icon {
     lv_image_dsc_t dsc;
 };
 
-void build(Icon& ic, const Art& art) {
+void build(Icon& ic, const Art& art, bool inverted = false) {
     std::memset(ic.data, 0, sizeof ic.data);
-    const uint32_t palette[2] = {0xff000000, 0xffffffff};
+    const uint32_t palette[2] = {inverted ? 0xffffffff : 0xff000000, inverted ? 0xff000000 : 0xffffffff};
     std::memcpy(ic.data, palette, sizeof palette);
     for (int y = 0; y < kIconSize; y++)
         for (int x = 0; x < kIconSize; x++)
@@ -62,6 +76,18 @@ const lv_image_dsc_t* icon_image(reminder::Icon icon) {
     const int i = static_cast<int>(icon);
     if (i <= 0 || i >= 5) return nullptr;
     return &cache[i].dsc;
+}
+
+const lv_image_dsc_t* meal_image(meals::Meal meal, bool inverted) {
+    static const Art* arts[] = {&kDash, &kCross, &kHouse, &kBento};  // meals::Meal の順
+    static Icon cache[4][2];
+    static bool built = false;
+    if (!built) {
+        for (int i = 0; i < 4; i++)
+            for (int inv = 0; inv < 2; inv++) build(cache[i][inv], *arts[i], inv);
+        built = true;
+    }
+    return &cache[static_cast<int>(meal) & 3][inverted].dsc;
 }
 
 }  // namespace kyou::ui

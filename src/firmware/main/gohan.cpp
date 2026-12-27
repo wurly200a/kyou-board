@@ -15,7 +15,6 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gohan_credentials.h"  // build/secrets/(生成物。git 管理外。ADR-0024)
-#include "kyou/reminder.hpp"
 #include "net.hpp"
 
 namespace kyou::fw {
@@ -63,7 +62,7 @@ int get(const std::string& url, std::string& body) {
 GohanResult fetch(std::chrono::year_month_day today) {
     const int64_t start = esp_timer_get_time();
     std::string body;
-    const int status = get(s_target.url + "/api/meals?date=" + reminder::iso_date(today) + "&days=" + std::to_string(meals::kDays), body);
+    const int status = get(s_target.url + meals::request_path(today), body);
     GohanResult r;
     if (status == 200) r.plan = meals::parse_plan(body, today);
     if (r.plan) {

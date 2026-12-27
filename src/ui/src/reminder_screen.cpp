@@ -1,8 +1,6 @@
 // リマインダーの画面(phase08a、「済」は 08b。案は docs/images/mockups/phase08/)と、知らせの帯(phase11a)。中身(文字列)は core の make_view・make_band が作り、ここは配置と絵だけ
+#include "draw.hpp"
 #include "icons.hpp"
-#include "kyou/ui/font.hpp"
-#include "kyou/ui/ui.hpp"
-#include "lvgl.h"
 
 namespace kyou::ui {
 
@@ -20,8 +18,9 @@ constexpr int kIconStride = 16; // 3 品目以上はアイコンだけ
 constexpr int kDoneX = kWidth - 12;  // 「済」(12 px の 1 文字)は行の右端
 constexpr int kBandTextX = 2;   // 4 行目の帯の中の文は少し右から
 
-// inverted = 反転の帯の中(点灯の地に消灯の字。phase08b)
-void label(lv_obj_t* parent, const char* text, int x, int y, bool inverted = false) {
+}  // namespace
+
+void label(lv_obj_t* parent, const char* text, int x, int y, bool inverted) {
     lv_obj_t* l = lv_label_create(parent);
     lv_obj_set_style_text_font(l, &kyou_font_12, 0);
     lv_obj_set_style_text_color(l, inverted ? lv_color_black() : lv_color_white(), 0);
@@ -31,25 +30,25 @@ void label(lv_obj_t* parent, const char* text, int x, int y, bool inverted = fal
     lv_obj_set_pos(l, x, y);
 }
 
-void icon(lv_obj_t* parent, reminder::Icon which, int x, int y) {
-    const lv_image_dsc_t* img = icon_image(which);
+void image(lv_obj_t* parent, const lv_image_dsc_t* img, int x, int y) {
     if (!img) return;
     lv_obj_t* im = lv_image_create(parent);
     lv_image_set_src(im, img);
     lv_obj_set_pos(im, x, y);
 }
 
-// 点灯の横長の四角(横線と、反転の帯)
-void bar(lv_obj_t* parent, int y, int h) {
+void bar(lv_obj_t* parent, int x, int y, int w, int h) {
     lv_obj_t* r = lv_obj_create(parent);
     lv_obj_remove_style_all(r);
     lv_obj_set_style_bg_color(r, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
-    lv_obj_set_pos(r, 0, y);
-    lv_obj_set_size(r, kWidth, h);
+    lv_obj_set_pos(r, x, y);
+    lv_obj_set_size(r, w, h);
 }
 
-void hline(lv_obj_t* parent, int y) { bar(parent, y, 1); }
+namespace {
+
+void hline(lv_obj_t* parent, int y) { bar(parent, 0, y, kWidth, 1); }
 
 void day_row(lv_obj_t* parent, const char* day, const reminder::DayView& d, int y) {
     label(parent, day, 0, y);
@@ -62,7 +61,7 @@ void day_row(lv_obj_t* parent, const char* day, const reminder::DayView& d, int 
     const bool names = d.items.size() <= 2;
     int x = kItemsX;
     for (const auto& item : d.items) {
-        icon(parent, item.icon, x, icon_y);
+        image(parent, icon_image(item.icon), x, icon_y);
         if (names) {
             // アイコンがなければ名前だけ(アイコンの場所は空ける)
             label(parent, item.name.c_str(), x + kIconSize + 2, y);
@@ -73,21 +72,40 @@ void day_row(lv_obj_t* parent, const char* day, const reminder::DayView& d, int 
     }
 }
 
+// s の i バイト目が食事の絵の字なら、その値
+std::optional<meals::Meal> meal_mark_at(const std::string& s, std::size_t i) {
+    for (const auto m : {meals::Meal::Unknown, meals::Meal::None, meals::Meal::Home, meals::Meal::Bento})
+        if (s.compare(i, 3, meals::meal_mark(m)) == 0) return m;
+    return std::nullopt;
+}
+
 // 知らせの帯(REQ-009): 4 行目を下端まで反転する。どの画面でも同じ場所
 void notice_band(lv_obj_t* parent, const Band& band) {
-    bar(parent, kRowNote - 1, kHeight - kRowNote + 1);
-    label(parent, band.text.c_str(), kBandTextX, kRowNote, true);
+    bar(parent, 0, kRowNote - 1, kWidth, kHeight - kRowNote + 1);
+    // 食事の絵の字(kyou::meals::meal_mark)のところで文を切り、絵を置く
+    int x = kBandTextX;
+    std::string text;
+    auto flush = [&] {
+        if (!text.empty()) label(parent, text.c_str(), x, kRowNote, true);
+        x += text_width(text);
+        text.clear();
+    };
+    for (std::size_t i = 0; i < band.text.size();) {
+        const auto meal = meal_mark_at(band.text, i);
+        if (!meal) {
+            text += band.text[i++];
+            continue;
+        }
+        flush();
+        image(parent, meal_image(*meal, true), x, kRowNote + 1);
+        x += kIconSize;
+        i += 3;
+    }
+    flush();
     if (!band.more.empty()) label(parent, band.more.c_str(), kWidth - text_width(band.more), kRowNote, true);
 }
 
-}  // namespace
-
-void Ui::show(const Screen& screen) {
-    const reminder::View& view = screen.garbage;
-    lv_obj_t* scr = lv_obj_create(nullptr);
-    lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
-
+void draw_reminder(lv_obj_t* scr, const reminder::View& view, bool band) {
     label(scr, view.header.c_str(), 0, kRowHeader);
     hline(scr, kLine);
     if (view.show_days) {
@@ -96,11 +114,19 @@ void Ui::show(const Screen& screen) {
     } else {
         label(scr, view.message.c_str(), 0, kRowToday + 4);
     }
-    if (screen.band) {
-        notice_band(scr, *screen.band);
-    } else if (!view.note.empty()) {
-        label(scr, view.note.c_str(), 0, kRowNote);
-    }
+    if (!band && !view.note.empty()) label(scr, view.note.c_str(), 0, kRowNote);
+}
+
+}  // namespace
+
+void Ui::show(const Screen& screen) {
+    lv_obj_t* scr = lv_obj_create(nullptr);
+    lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
+    lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
+
+    if (screen.meals) draw_meals(scr, *screen.meals, screen.band.has_value());
+    else draw_reminder(scr, screen.garbage, screen.band.has_value());
+    if (screen.band) notice_band(scr, *screen.band);
 
     lv_obj_t* old = lv_screen_active();
     lv_screen_load(scr);
