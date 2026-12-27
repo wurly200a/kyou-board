@@ -48,8 +48,7 @@ struct MemoryStorage : kyou::Storage {
     }
 };
 
-const ButtonEvent kDone{ButtonAction::Press, InputSource::Uart, ButtonId::First};
-const ButtonEvent kUndo{ButtonAction::Press, InputSource::Uart, ButtonId::Second};
+const ButtonEvent kEnter{ButtonAction::Press, InputSource::Uart, ButtonId::Enter};
 const DoneState kThu{year{2026} / 12 / 17};
 // 2026-12-16(水)20:00 JST。翌日の 12/17(木)に品目がある
 const sys_seconds kEvening = sys_days{year{2026} / 12 / 16} + hours{20} - kyou::kJstOffset;
@@ -76,7 +75,7 @@ TEST(Req006_App, DoneAndUndoSurviveRestart) {
     {
         App app(area(), led, &storage);
         EXPECT_EQ(app.storage_log(), "kyou-board storage: nothing saved");
-        EXPECT_EQ(app.on_event(kDone, kEvening), "kyou-board reminder: done 2026-12-17");
+        EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: done 2026-12-17");
     }
     {
         App app(area(), led, &storage);
@@ -85,7 +84,7 @@ TEST(Req006_App, DoneAndUndoSurviveRestart) {
         ASSERT_TRUE(u.redraw);
         EXPECT_TRUE(u.redraw->tomorrow.done);
         EXPECT_EQ(u.redraw->led, LedMode::Off);
-        EXPECT_EQ(app.on_event(kUndo, kEvening), "kyou-board reminder: undo 2026-12-17");
+        EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: undo 2026-12-17");
     }
     App app(area(), led, &storage);
     EXPECT_EQ(app.storage_log(), "kyou-board storage: restored done none");
@@ -105,13 +104,12 @@ TEST(Req006_App, WritesOnlyWhenChanged) {
     MemoryStorage storage;
     FakeLed led;
     App app(area(), led, &storage);
-    app.update(kEvening);
-    app.on_event(kUndo, kEvening);                // nothing to undo
-    app.on_event(kDone, kEvening - hours{5});     // 15:00 は時間帯の外
-    app.on_event({ButtonAction::Release, InputSource::Uart, ButtonId::First}, kEvening);
+    for (int i = 0; i <= App::kEnterHoldTicks; i++) app.update(kEvening);
+    app.on_event(kEnter, kEvening - hours{5});  // 15:00 は時間帯の外
+    app.on_event({ButtonAction::Release, InputSource::Uart, ButtonId::Enter}, kEvening);
     EXPECT_EQ(storage.writes, 0);
-    app.on_event(kDone, kEvening);
-    app.on_event(kDone, kEvening);  // already done
+    app.on_event(kEnter, kEvening);
+    app.on_event(kEnter, kEvening);  // 二度押し
     EXPECT_EQ(storage.writes, 1);
     EXPECT_EQ(storage.values["state"], "v1 done=2026-12-17");
 }
@@ -125,7 +123,7 @@ TEST(Req006_App, UnreadableIsIgnoredAndOverwritten) {
     EXPECT_EQ(app.storage_log(), "kyou-board storage: unreadable, ignored");
     EXPECT_EQ(app.done(), DoneState{});
     EXPECT_EQ(storage.writes, 0);
-    app.on_event(kDone, kEvening);
+    app.on_event(kEnter, kEvening);
     EXPECT_EQ(storage.values["state"], "v1 done=2026-12-17");
 }
 
@@ -134,7 +132,7 @@ TEST(Req006_App, WriteFailureKeepsDoneInMemory) {
     storage.fail = true;
     FakeLed led;
     App app(area(), led, &storage);
-    EXPECT_EQ(app.on_event(kDone, kEvening), "kyou-board reminder: done 2026-12-17\nkyou-board storage: write failed");
+    EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: done 2026-12-17\nkyou-board storage: write failed");
     EXPECT_EQ(app.done(), kThu);
 }
 
@@ -142,7 +140,7 @@ TEST(Req006_App, WorksWithoutStorage) {
     FakeLed led;
     App app(area(), led);
     EXPECT_EQ(app.storage_log(), "");
-    EXPECT_EQ(app.on_event(kDone, kEvening), "kyou-board reminder: done 2026-12-17");
+    EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: done 2026-12-17");
 }
 
 // ホストの保存先(ファイル)。作り直しても読め、書けない場所では失敗を返す

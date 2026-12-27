@@ -102,6 +102,6 @@ Docker が `permission denied` になるときは、`sudo usermod -aG docker $US
 | `USB シリアルが複数あります` | ほかの USB シリアル機器を抜く。または、表示されたものから選んで `ESPPORT=<パス> scripts/run.sh flash` |
 | `build/firmware がありません` | 先に `scripts/run.sh build` |
 | 書き込みの途中で失敗する(`Failed to connect` など) | ボードの Boot ボタンを押したまま、もう一度 `scripts/run.sh flash`。書き込みが始まったら離す |
-| ボタンを押してもログに `button press (button)` や `button2 press (button2)` が出ない | USB を抜き、[タクトスイッチの向き](assemble.md#4-タクトスイッチ抵抗led-を挿す)と、線 7〜11 を見直す |
+| ボタンを押してもログに `plus press (gpio)` や `minus press (gpio)` が出ない | USB を抜き、[タクトスイッチの向き](assemble.md#4-タクトスイッチ抵抗led-を挿す)と、線 7〜11 を見直す |
 | ログに `led: blink` が出るのに LED が点滅しない | USB を抜き、LED の向き(長い足が l9)と、抵抗・線 12・13 を見直す |
 | 書き込めたのに画面が真っ暗 | [ログを見る](flash-and-try.md#ログを見る)。`kyou-board display: none` なら OLED が見つかっていないので、SCL と SDA の線を見直す |

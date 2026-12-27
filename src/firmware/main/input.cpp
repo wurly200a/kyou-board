@@ -17,10 +17,9 @@ constexpr int kQueueLength = 8;
 QueueHandle_t g_queue = nullptr;
 TaskHandle_t g_task = nullptr;
 
-// 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去と、出どころ)
+// 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去)
 struct GpioButton {
     gpio_num_t gpio;
-    InputSource source;
     ButtonId id;
     Debouncer debouncer;
 
@@ -41,9 +40,9 @@ struct GpioButton {
 struct InputState {
     bool on_board = false;
     LineBuffer line;
-    GpioButton buttons[3] = {{kBootGpio, InputSource::Boot, ButtonId::First, Debouncer()},
-                             {kButtonGpio, InputSource::Button, ButtonId::First, Debouncer()},
-                             {kButton2Gpio, InputSource::Button2, ButtonId::Second, Debouncer()}};
+    GpioButton buttons[3] = {{kMinusGpio, ButtonId::Minus, Debouncer()},
+                             {kPlusGpio, ButtonId::Plus, Debouncer()},
+                             {kEnterGpio, ButtonId::Enter, Debouncer()}};
 };
 
 // ログに出してからキューに入れる。キューがいっぱいなら捨てる(ログに出す)
@@ -71,7 +70,7 @@ void input_task(void* arg) {
         }
         if (!s.on_board) continue;
         for (auto& b : s.buttons)
-            if (const auto action = b.debouncer.sample(b.pressed())) dispatch({*action, b.source, b.id});
+            if (const auto action = b.debouncer.sample(b.pressed())) dispatch({*action, InputSource::Gpio, b.id});
     }
 }
 
@@ -107,8 +106,8 @@ Led& start_input(bool on_board) {
     }
     xTaskCreate(input_task, "input", 3072, &state, 5, &g_task);
     if (on_board)
-        std::printf("kyou-board input: ready (uart, boot, button gpio%d, button2 gpio%d; led gpio%d)\n", kButtonGpio,
-                    kButton2Gpio, kLedGpio);
+        std::printf("kyou-board input: ready (uart, minus gpio%d, plus gpio%d, enter gpio%d; led gpio%d)\n", kMinusGpio,
+                    kPlusGpio, kEnterGpio, kLedGpio);
     else
         std::printf("kyou-board input: ready (uart)\n");
     return *led;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn press" で済み → "btn2 press" で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままなら成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままなら成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -18,7 +18,7 @@ notify_png=docs/images/screens/notify-evening.png
 done_png=docs/images/screens/done-evening.png
 mkdir -p "$out" && rm -f "$out"/screen*.p*m "$out"/screen*.png
 echo "expect: \"$KYOU_HELLO_EXPECT\", \"$KYOU_DISPLAY_EXPECT\", \"$KYOU_NET_EXPECT\", \"$KYOU_TIME_EXPECT...\" (fixed: $SIM_TEST_TIME),"
-echo "  then screen = $notify_png + led blink; \"btn press\" -> done, screen = $done_png + led off; \"btn2 press\" -> undo, screen = $notify_png + led blink; \"btn press\" -> restart -> still done (timeout ${timeout_s}s each)"
+echo "  then screen = $notify_png + led blink; \"btn enter press\" -> done, screen = $done_png + led off; again -> undo, screen = $notify_png + led blink; again -> restart -> still done (timeout ${timeout_s}s each)"
 echo "--- qemu output"
 BUILDER_DOCKER_OPTS="$QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "
 $SNTP_SERVER_RUN_FIXED
@@ -71,19 +71,21 @@ stack_ok() {
   return 1
 }
 send() { printf '%s\\n' \"\$1\" >&3; }
+# 知らせか「済み」が変わってから 1 秒は Enter を受けない(phase11a)ので、待ってから押す
+enter() { sleep 2; send 'btn enter press'; }
 rc=1; step=hello; boot first
 if wait_for '$KYOU_HELLO_EXPECT'; then
   step=display
   if wait_for '$KYOU_DISPLAY_EXPECT' && { step=time; wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT'; }; then
     # 同期のあと、画面は「時刻を合わせています」から前の晩の知らせに変わり、LED が点滅を始める
     step=notify; screen_is 1-notify $notify_png && wait_for 'kyou-board led: blink' 1 &&
-    { step=done; send 'btn press'; wait_for 'kyou-board input: button press (uart)' && wait_for 'kyou-board reminder: done 2026-12-17' &&
+    { step=done; enter; wait_for 'kyou-board input: enter press (uart)' && wait_for 'kyou-board reminder: done 2026-12-17' &&
       wait_for 'kyou-board led: off' 1 && screen_is 2-done $done_png; } &&
-    { step=undo; send 'btn2 press'; wait_for 'kyou-board input: button2 press (uart)' && wait_for 'kyou-board reminder: undo 2026-12-17' &&
+    { step=undo; enter; wait_for 'kyou-board input: enter press (uart)' 2 && wait_for 'kyou-board reminder: undo 2026-12-17' &&
       wait_for 'kyou-board led: blink' 2 && screen_is 3-undo $notify_png; } &&
     { step=stack; stack_ok; } &&
     # 再起動(REQ-006): SNTP サーバも起動し直して、時刻を固定の時刻に戻す(見出しの分が進まないように)。もう一度「済み」にして止め、同じフラッシュイメージで起動し直す。書いてからログに出すので、ログのあとなら止めてよい
-    { step=restart; send 'btn press'; wait_for 'kyou-board reminder: done 2026-12-17' 2 && halt && restart_sntp && boot second &&
+    { step=restart; enter; wait_for 'kyou-board reminder: done 2026-12-17' 2 && halt && restart_sntp && boot second &&
       wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && screen_is 4-restored $done_png &&
       ! grep -qF 'kyou-board led: blink' \"\$log\" && stack_ok; } && rc=0
   fi

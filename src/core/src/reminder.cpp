@@ -20,7 +20,7 @@ constexpr const char* kNextPrefix = "次の";
 constexpr const char* kEveningPrefix = "明日 ";
 constexpr const char* kNameSeparator = "・";
 constexpr const char* kMorningNote = "ボタンで「済み」";
-constexpr const char* kDoneNote = "済み 取り消しは左";
+constexpr const char* kDoneNote = "右上で取り消し";
 
 // 時間帯の境目(JST の時。phase08b Step 0 の決めること 2)
 constexpr int kEveningFrom = 20;
@@ -145,25 +145,21 @@ View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> 
     return v;
 }
 
-ButtonResult on_button(const collection::ParseResult& rules, std::optional<sys_seconds> now, Button button,
-                       DoneState& done) {
+EnterResult on_enter(const collection::ParseResult& rules, std::optional<sys_seconds> now, DoneState& done) {
     const std::string prefix = "kyou-board reminder: ";
-    const char* what = button == Button::Done ? "done" : "undo";
-    if (!now) return {false, prefix + what + " ignored (time not synced)"};
-    if (!rules.ok()) return {false, prefix + what + " ignored (rules have errors)"};
+    if (!now) return {false, prefix + "enter ignored (time not synced)"};
+    if (!rules.ok()) return {false, prefix + "enter ignored (rules have errors)"};
     const auto target = target_day(to_jst(*now));
-    if (!target) return {false, prefix + what + " ignored (outside the hours)"};
+    if (!target) return {false, prefix + "enter ignored (outside the hours)"};
     const std::string date = iso_date(*target);
     if (collection::items_on(rules.schedule, *target).empty())
-        return {false, prefix + what + " ignored (no collection on " + date + ")"};
-    if (button == Button::Done) {
-        if (done.date == *target) return {false, prefix + "already done " + date};
-        done.date = *target;
-        return {true, prefix + "done " + date};
+        return {false, prefix + "enter ignored (no collection on " + date + ")"};
+    if (done.date == *target) {
+        done.date.reset();
+        return {true, prefix + "undo " + date};
     }
-    if (done.date != *target) return {false, prefix + "nothing to undo on " + date};
-    done.date.reset();
-    return {true, prefix + "undo " + date};
+    done.date = *target;
+    return {true, prefix + "done " + date};
 }
 
 }  // namespace kyou::reminder

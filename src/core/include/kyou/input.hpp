@@ -7,19 +7,18 @@
 namespace kyou {
 
 // ボタンのイベント(ADR-0005)。3 ターゲットで同じ型にする:
-//   ホスト = キー、QEMU = UART のコマンド、実機 = GPIO のボタン(BOOT と外付けの 2 個)と UART のコマンド
+//   ホスト = キー、QEMU = UART のコマンド、実機 = GPIO のボタン(外付けの 2 個と BOOT)と UART のコマンド
 enum class ButtonAction { Press, Release };
-// Button = 外付けの 1 個目(SW1)、Button2 = 外付けの 2 個目(SW2。REQ-114)
-enum class InputSource { Key, Uart, Boot, Button, Button2 };
+enum class InputSource { Key, Uart, Gpio };
 
-// どのボタンか(phase08b Step 0 の決めること 3)。出どころとは別に持つ(UART とホストのキーでも 2 つを区別する)
-//   First = SW1・BOOT・ホストの Space・UART の "btn"、Second = SW2・ホストの Backspace・UART の "btn2"
-enum class ButtonId { First, Second };
+// どのボタンか(REQ-007)。どの画面でも同じ意味を持つ。出どころとは別に持つ
+//   Minus = 左(SW2)・ホストの ←、Plus = 右(SW1)・ホストの →、Enter = 右上(BOOT)・ホストの Enter
+enum class ButtonId { Minus, Plus, Enter };
 
 struct ButtonEvent {
     ButtonAction action;
     InputSource source;
-    ButtonId id = ButtonId::First;
+    ButtonId id;
 };
 
 // GPIO の読み値のチャタリングを除く。kSamplePeriodMs ごとに読み値を渡し、
@@ -51,12 +50,12 @@ private:
     std::string line_;
 };
 
-// UART のコマンドの 1 行を、出どころ Uart のイベントにする: "btn press" / "btn release" / "btn2 press" / "btn2 release"
-// (前後の空白は無視)。それ以外は nullopt(phase08b)
+// UART のコマンドの 1 行を、出どころ Uart のイベントにする: "btn <minus|plus|enter> <press|release>"
+// (前後の空白は無視)。それ以外は nullopt
 std::optional<ButtonEvent> parse_uart_command(std::string_view line);
 
 // ログの行(3 ターゲットで同じ形。sim-test はこの文字列で判定する。phase05a Step 0 の決めること 2)
-//   "kyou-board input: button press (uart)"。2 つ目のボタンは "kyou-board input: button2 press (uart)"
+//   "kyou-board input: enter press (uart)"
 std::string input_message(const ButtonEvent& event);
 //   "kyou-board uart: unknown command 'xyz'"
 std::string unknown_command_message(std::string_view line);

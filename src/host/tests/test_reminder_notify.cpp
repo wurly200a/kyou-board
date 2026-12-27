@@ -7,12 +7,11 @@
 #include "kyou/rules_data.hpp"
 
 using namespace std::chrono;
-using kyou::reminder::Button;
 using kyou::reminder::DoneState;
 using kyou::reminder::LedMode;
 using kyou::reminder::make_view;
 using kyou::reminder::Notify;
-using kyou::reminder::on_button;
+using kyou::reminder::on_enter;
 
 namespace {
 
@@ -84,7 +83,7 @@ TEST(Req002_Notify, NothingWhenUnsyncedOrRulesError) {
 // REQ-003: 前の晩に「済み」にすると、その晩の知らせが止まり、翌朝も知らせない(「済み」は収集日に付ける)
 TEST(Req003_Done, EveningDoneCoversNextMorning) {
     DoneState done;
-    const auto r = on_button(area(), jst(2026, 12, 16, 20, 30), Button::Done, done);
+    const auto r = on_enter(area(), jst(2026, 12, 16, 20, 30), done);
     EXPECT_TRUE(r.changed);
     EXPECT_EQ(r.log, "kyou-board reminder: done 2026-12-17");
     EXPECT_EQ(done.date, year_month_day{year{2026} / 12 / 17});
@@ -94,12 +93,12 @@ TEST(Req003_Done, EveningDoneCoversNextMorning) {
     EXPECT_EQ(evening.led, LedMode::Off);
     EXPECT_TRUE(evening.tomorrow.done);
     EXPECT_FALSE(evening.today.done);
-    EXPECT_EQ(evening.note, "済み 取り消しは左");
+    EXPECT_EQ(evening.note, "右上で取り消し");
 
     const auto morning = make_view(area(), jst(2026, 12, 17, 6, 30), done);
     EXPECT_EQ(morning.notify, Notify::None);
     EXPECT_TRUE(morning.today.done);
-    EXPECT_EQ(morning.note, "済み 取り消しは左");
+    EXPECT_EQ(morning.note, "右上で取り消し");
 
     // 取り消せない時刻になっても「済」は残り、4 行目は次の収集に戻る
     const auto noon = make_view(area(), jst(2026, 12, 17, 9, 0), done);
@@ -116,54 +115,39 @@ TEST(Req003_Done, EveningDoneCoversNextMorning) {
 // REQ-003: 朝(0:00〜9:00)は当日を「済み」にする
 TEST(Req003_Done, MorningDoneTargetsToday) {
     DoneState done;
-    EXPECT_TRUE(on_button(area(), jst(2026, 12, 17, 0, 0), Button::Done, done).changed);
+    EXPECT_TRUE(on_enter(area(), jst(2026, 12, 17, 0, 0), done).changed);
     EXPECT_EQ(done.date, year_month_day{year{2026} / 12 / 17});
     done = {};
-    EXPECT_TRUE(on_button(area(), jst(2026, 12, 17, 8, 59, 59), Button::Done, done).changed);
+    EXPECT_TRUE(on_enter(area(), jst(2026, 12, 17, 8, 59, 59), done).changed);
     EXPECT_EQ(make_view(area(), jst(2026, 12, 17, 8, 59, 59), done).notify, Notify::None);
 }
 
-// REQ-003: 取り消すと知らせが戻る。取り消すものがなければ何もしない
-TEST(Req003_Done, UndoBringsNotificationBack) {
+// REQ-003: もう一度の Enter で取り消すと、知らせが戻る
+TEST(Req003_Done, SecondEnterBringsNotificationBack) {
     DoneState done;
-    on_button(area(), jst(2026, 12, 16, 20, 30), Button::Done, done);
-    const auto r = on_button(area(), jst(2026, 12, 16, 20, 40), Button::Undo, done);
+    on_enter(area(), jst(2026, 12, 16, 20, 30), done);
+    const auto r = on_enter(area(), jst(2026, 12, 16, 20, 40), done);
     EXPECT_TRUE(r.changed);
     EXPECT_EQ(r.log, "kyou-board reminder: undo 2026-12-17");
     EXPECT_EQ(done, DoneState{});
     EXPECT_EQ(make_view(area(), jst(2026, 12, 16, 20, 40), done).notify, Notify::Evening);
-
-    const auto again = on_button(area(), jst(2026, 12, 16, 20, 41), Button::Undo, done);
-    EXPECT_FALSE(again.changed);
-    EXPECT_EQ(again.log, "kyou-board reminder: nothing to undo on 2026-12-17");
-}
-
-// REQ-003: 2 回押しても 1 回と同じ(チャタリングが残っても二重にならない)
-TEST(Req003_Done, PressingTwiceIsTheSame) {
-    DoneState done;
-    on_button(area(), jst(2026, 12, 16, 20, 30), Button::Done, done);
-    const DoneState once = done;
-    const auto r = on_button(area(), jst(2026, 12, 16, 20, 30), Button::Done, done);
-    EXPECT_FALSE(r.changed);
-    EXPECT_EQ(r.log, "kyou-board reminder: already done 2026-12-17");
-    EXPECT_EQ(done, once);
 }
 
 // 時間帯の外・品目のない日・未同期・ルールの誤りでは何もしない(ログだけ)
 TEST(Req003_Done, IgnoredWhenNoTarget) {
     DoneState done;
-    auto r = on_button(area(), jst(2026, 12, 17, 9, 0), Button::Done, done);
+    auto r = on_enter(area(), jst(2026, 12, 17, 9, 0), done);
     EXPECT_FALSE(r.changed);
-    EXPECT_EQ(r.log, "kyou-board reminder: done ignored (outside the hours)");
-    r = on_button(area(), jst(2026, 12, 16, 19, 59, 59), Button::Undo, done);
-    EXPECT_EQ(r.log, "kyou-board reminder: undo ignored (outside the hours)");
-    r = on_button(area(), jst(2026, 12, 15, 21, 0), Button::Done, done);
-    EXPECT_EQ(r.log, "kyou-board reminder: done ignored (no collection on 2026-12-16)");
-    r = on_button(area(), std::nullopt, Button::Done, done);
-    EXPECT_EQ(r.log, "kyou-board reminder: done ignored (time not synced)");
+    EXPECT_EQ(r.log, "kyou-board reminder: enter ignored (outside the hours)");
+    r = on_enter(area(), jst(2026, 12, 16, 19, 59, 59), done);
+    EXPECT_EQ(r.log, "kyou-board reminder: enter ignored (outside the hours)");
+    r = on_enter(area(), jst(2026, 12, 15, 21, 0), done);
+    EXPECT_EQ(r.log, "kyou-board reminder: enter ignored (no collection on 2026-12-16)");
+    r = on_enter(area(), std::nullopt, done);
+    EXPECT_EQ(r.log, "kyou-board reminder: enter ignored (time not synced)");
     const auto bad = kyou::collection::parse_schedule("item K 可燃ごみ\nK weekly tueday\n");
-    r = on_button(bad, jst(2026, 12, 16, 20, 30), Button::Done, done);
-    EXPECT_EQ(r.log, "kyou-board reminder: done ignored (rules have errors)");
+    r = on_enter(bad, jst(2026, 12, 16, 20, 30), done);
+    EXPECT_EQ(r.log, "kyou-board reminder: enter ignored (rules have errors)");
     EXPECT_EQ(done, DoneState{});
 }
 
