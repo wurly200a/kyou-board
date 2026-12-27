@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kyou-board の設定(試作)</title>
+<!-- M3 の設定画面の試作(task-20261227-m3-plan)。値は架空。保存も通信もしない。ブラウザで開くだけで触れる -->
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem 1rem 5rem; line-height: 1.6; }
+  h1 { font-size: 1.25rem; }
+  details { border: 1px solid #8886; border-radius: .5rem; margin: .6rem 0; padding: 0 .8rem; }
+  summary { font-weight: bold; padding: .7rem 0; cursor: pointer; }
+  details > :last-child { margin-bottom: .8rem; }
+  label { display: block; margin: .5rem 0; }
+  input, select, button { font: inherit; padding: .35rem .5rem; max-width: 100%; }
+  input[type=text], input[type=password], input[type=url] { width: 100%; box-sizing: border-box; }
+  .row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .4rem 0; }
+  .row input[type=text] { width: 7rem; }
+  .note { font-size: .85rem; opacity: .75; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; padding: .6rem; text-align: center; background: Canvas; border-top: 1px solid #8886; }
+</style>
+</head>
+<body>
+<h1>kyou-board の設定 <span class="note">(試作。保存されません)</span></h1>
+
+<details open><summary>使う機能と順番</summary>
+  <p class="note">上から順に表示します。何もしないと 30 秒で「ふだんの画面」に戻ります。</p>
+  <div id="apps">
+    <div class="row"><label><input type="checkbox" checked> ゴミ出し</label><button class="up">↑</button><button class="down">↓</button></div>
+    <div class="row"><label><input type="checkbox" checked> ごはん(go-han)</label><button class="up">↑</button><button class="down">↓</button></div>
+    <div class="row"><label><input type="checkbox" checked> 天気</label><button class="up">↑</button><button class="down">↓</button></div>
+    <div class="row"><label><input type="checkbox"> 一覧(まとめの画面)</label><button class="up">↑</button><button class="down">↓</button></div>
+  </div>
+  <label>ふだんの画面 <select><option>ゴミ出し</option><option>ごはん</option><option>天気</option><option>一覧</option></select></label>
+  <label>知らせが重なったときの順 <select><option>ゴミ出し → 雨 → 予定の変更</option><option>予定の変更 → ゴミ出し → 雨</option></select></label>
+</details>
+
+<details><summary>ゴミ出し</summary>
+  <p><b>ゴミの種類と収集日</b></p>
+  <div id="items"></div>
+  <button id="add-item">+ 種類を足す</button>
+  <p><b>休み・追加の日</b></p>
+  <div id="days"></div>
+  <button id="add-day">+ 日を足す</button>
+  <p><b>知らせる時刻</b></p>
+  <div class="row">前の晩 <input type="time" value="20:00"> から</div>
+  <div class="row">当日の朝 <input type="time" value="06:00"> から <input type="time" value="09:00"> まで</div>
+</details>
+
+<details><summary>天気</summary>
+  <label>地域 <select><option>東京</option><option>大阪</option><option>札幌</option></select></label>
+  <p class="note">地点の選び方(地域の一覧 / 郵便番号 / 緯度経度)は未定です。</p>
+  <label>雨の知らせ: 降水確率が <input type="number" value="50" min="0" max="100" step="10" style="width:5rem"> % 以上</label>
+  <label>知らせる時刻 <input type="time" value="07:00"> <span class="note">(当日の分)</span></label>
+  <label><input type="checkbox" checked> 前の晩にも知らせる</label>
+  <p class="note">天気のデータ: Open-Meteo(候補)。非商用の利用のみ。</p>
+</details>
+
+<details><summary>ごはん(go-han)</summary>
+  <label>接続先 <input type="url" placeholder="https://example.com/api/..."></label>
+  <label>読み取り用のトークン <input type="password" autocomplete="off"></label>
+  <label>直前の変更として知らせるのは <select><option>当日の変更</option><option>食事の 3 時間前から</option><option>食事の 6 時間前から</option></select></label>
+</details>
+
+<details><summary>画面</summary>
+  <label><input type="checkbox" checked> 夜は画面を消す</label>
+  <div class="row"><input type="time" value="23:00"> から <input type="time" value="05:30"> まで</div>
+  <p class="note">消えている間も、ボタンを押すと点きます。</p>
+</details>
+
+<details><summary>Wi-Fi</summary>
+  <label>ネットワーク名(SSID) <input type="text" list="ssids"><datalist id="ssids"><option value="home-2g"><option value="neighbor"></datalist></label>
+  <label>パスワード <input type="password" autocomplete="off"></label>
+  <p class="note">2.4 GHz のネットワークだけ使えます。ボタンの − と + を 5 秒押し続けると、初期設定に戻ります。</p>
+</details>
+
+<details><summary>控えと本体</summary>
+  <div class="row"><button>設定をファイルに書き出す</button></div>
+  <label>ファイルから読み込む <input type="file" accept="application/json"></label>
+  <p class="note">書き出したファイルに、パスワードとトークンは入りません。</p>
+  <p class="note">版: 0.3(仮)</p>
+</details>
+
+<footer><button id="save">保存</button> <span id="msg" class="note" role="status"></span></footer>
+
+<script>
+const days = ['日','月','火','水','木','金','土'];
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+function addItem(name, kind, day) {
+  const r = el(`<div class="row"><input type="text" maxlength="4" placeholder="名前">
+    <select class="kind"><option value="w">毎週</option><option value="n">第 n 週</option><option value="e">2 週ごと</option></select>
+    <span class="arg"></span><select class="dow">${days.map(d => `<option>${d}</option>`).join('')}</select><button title="削除">×</button></div>`);
+  const k = r.querySelector('.kind'), arg = r.querySelector('.arg');
+  const sync = () => arg.innerHTML = k.value === 'n' ? '第 <input type="text" value="1,3" style="width:3rem">'
+    : k.value === 'e' ? '基準日 <input type="date">' : '';
+  r.querySelector('input').value = name; k.value = kind; r.querySelector('.dow').value = day; sync();
+  k.onchange = sync; r.querySelector('button').onclick = () => r.remove();
+  document.getElementById('items').append(r);
+}
+function addDay() {
+  const r = el('<div class="row"><input type="date"><select><option>休み</option><option>追加</option></select><button title="削除">×</button></div>');
+  r.querySelector('button').onclick = () => r.remove();
+  document.getElementById('days').append(r);
+}
+addItem('可燃', 'w', '火'); addItem('可燃', 'w', '金'); addItem('資源', 'w', '木'); addItem('不燃', 'n', '水');
+addDay();
+document.getElementById('add-item').onclick = () => addItem('', 'w', '月');
+document.getElementById('add-day').onclick = addDay;
+document.getElementById('apps').onclick = e => {
+  const r = e.target.closest('.row');
+  if (e.target.className === 'up' && r.previousElementSibling) r.previousElementSibling.before(r);
+  if (e.target.className === 'down' && r.nextElementSibling) r.nextElementSibling.after(r);
+};
+document.getElementById('save').onclick = () => {
+  const empty = [...document.querySelectorAll('#items input[type=text][placeholder]')].some(i => !i.value.trim());
+  document.getElementById('msg').textContent = empty ? 'ゴミの種類の名前が空です' : '(試作のため保存しません)';
+  if (empty) document.querySelector('#items').closest('details').open = true;
+};
+</script>
+</body>
+</html>
