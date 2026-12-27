@@ -105,6 +105,7 @@ state: draft
 - ゴミ出しの知らせもこの画面の帯に出て、Enter で「済み」になる。「済み」の取り消しは、ゴミ出しの画面で Enter。
 - 帯の文の中の絵は、私用領域の字(`kyou::meals::meal_mark`)で表し、描くときに置き換える。
 - ログは件数だけ: `kyou-board meals: 1 unconfirmed`、`confirmed 1`。名前と中身は出さない。
+- 実機(2026-12-27、wurly200a): 自宅の go-han の予定の画面(名前の 1 文字と絵の読みやすさ)を OK。go-han につながない確認用のファームウェア(`scripts/probe/fake-meals/`)で、ゴミ出しとの重なり(「+1」と順)、変更の帯、反転、点滅、Enter で消えることを確かめた。ふだんの画面が go-han で、30 秒で戻ることも確かめた。まとめた知らせと夜間の点滅なしは、単体テストと QEMU まで。
 
 ![go-han の予定(meals。名前と予定は架空)](../images/screens/meals.png){width=40%} ![変更の知らせ(meals-change)](../images/screens/meals-change.png){width=40%}
 
