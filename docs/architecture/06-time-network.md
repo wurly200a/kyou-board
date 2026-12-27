@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-005, REQ-110]
+reqs: [REQ-010, REQ-011, REQ-005, REQ-110]
 state: draft
 ---
 
@@ -50,3 +50,27 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 
 - 未同期のときの画面の表示 — phase08
 - Wi-Fi の設定を画面やスマートフォンから変えること(プロビジョニング)、認証情報の保存 — M3 で作る(本体のアクセスポイントと、家のネットワークから開く設定画面。[REQ-012](../requirements/REQ-012.md)、[REQ-014](../requirements/REQ-014.md))。クラウド経由は予定しない
+
+## go-han の予定(phase11b。[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md))
+
+go-han は、家族の食事の予定を入れる別のシステム。同じ形で答えるサーバなら、go-han でなくてもよい。取得そのものはまだ入っていない(phase11b Step 4)。
+
+- 要求: `GET <接続先>/api/meals?date=2026-12-27&days=3`、ヘッダ `Authorization: Bearer <トークン>`
+- 応答: 日付をキーにした JSON のオブジェクト。値は、その日の人ごとの予定の配列(例は架空)
+
+  ```json
+  {"2026-12-27": [{"user_id": 1, "user_name": "父", "lunch": 0, "dinner": 1,
+                   "defaultLunch": 3, "defaultDinner": 2}],
+   "2026-12-28": [], "2026-12-29": []}
+  ```
+
+| 項目 | 意味 |
+|---|---|
+| `user_id` | 1 以上の整数。前の予定と比べるときは、名前ではなくこれを使う |
+| `user_name` | 画面に出す名前 |
+| `lunch`、`dinner` | 1 = なし、2 = 家、3 = 弁当、0 = 指定なし(下の既定を使う) |
+| `defaultLunch`、`defaultDinner` | その曜日の既定。値は同じ |
+
+- 解析・比較は core の `kyou::meals`(`kyou/meals.hpp`)。JSON は ESP-IDF に入っている cJSON で読む(ホストのテストも同じソース)。先頭の日がない応答は、失敗として扱う。17 人目からは読まない。
+- 変更を知らせるのは、今日(昼は 13:00、夕は 20:00 まで)と明日。前に確認した予定と比べ、初めて見る日・人、過ぎた食事は、知らせずに受け入れる。確認する前に元に戻った変更は消える。
+- テスト: `Req010_Meals.*`、`Req011_Review.*`、`Req011_Saved.*`(`src/host/tests/test_meals.cpp`)。
