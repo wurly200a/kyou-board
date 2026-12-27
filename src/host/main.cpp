@@ -64,7 +64,8 @@ int main(int argc, char** argv) {
     // go-han(REQ-010): 模擬サーバの場所が渡されたときだけ
     const char* mock_url = std::getenv("KYOU_GOHAN_MOCK_URL");
     kyou::meals::Board meals(mock_url && storage ? &*storage : nullptr);
-    kyou::App app(garbage, led, mock_url ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{});
+    kyou::App app(garbage, led, mock_url ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
+                  kyou::App::Home::Others);
     Uint32 next_fetch = SDL_GetTicks();
     auto fetch = [&] {
         const auto now = clock.now();

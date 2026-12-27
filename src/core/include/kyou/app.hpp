@@ -22,7 +22,7 @@ namespace kyou {
 struct Screen {
     reminder::View garbage;
     std::optional<Band> band;  // 知らせ。どの画面でも下に重ねる
-    std::size_t page = 0;      // 今の画面。0 はゴミ出し
+    std::size_t page = 0;      // 今の画面。0 はふだんの画面
     std::optional<meals::View> meals = std::nullopt;  // go-han の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
     bool operator==(const Screen&) const = default;
 };
@@ -39,8 +39,11 @@ public:
     static constexpr int kEnterHoldTicks = 5;
     static constexpr int kPageReturnTicks = 30 * 1000 / kTickMs;  // 30 秒操作がなければ、ふだんの画面に戻る
 
-    // others: ゴミ出しのほかの機能。この順に、ゴミ出しの後ろの画面になる
-    App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {});
+    // ふだんの画面(0 番。起動したときと、30 秒で戻る先)をどちらにするか
+    enum class Home { Garbage, Others };
+
+    // others: ゴミ出しのほかの機能。この順に画面になる。ゴミ出しは、Home::Others なら最後、そうでなければ最初
+    App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {}, Home home = Home::Garbage);
 
     // Enter の押下: 知らせが出ていれば先頭の知らせを確認し、なければ今の画面の機能に渡す。
     // − / + の押下: 前・次の画面へ。ログの行を返す(解放と、何も変わらないときは空)

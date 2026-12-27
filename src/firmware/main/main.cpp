@@ -82,7 +82,8 @@ extern "C" void app_main(void) {
     if (can_save) std::printf("%s\n", garbage.storage_log().c_str());
     static kyou::meals::Board meals(can_save && gohan ? &storage : nullptr);
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
-    static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{});
+    static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
+                              kyou::App::Home::Others);  // go-han があれば、ふだんの画面にする
     auto update = [](bool advance) {
         const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
