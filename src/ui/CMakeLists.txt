@@ -11,6 +11,7 @@ set(KYOU_UI_SRCS
   src/lvgl_display.cpp
   src/screens.cpp
   src/reminder_screen.cpp
+  src/meals_screen.cpp
   src/icons.cpp
   src/text.cpp
   fonts/kyou_font_12.c

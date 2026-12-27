@@ -52,6 +52,37 @@ int main(int argc, char** argv) {
     // 12/17(木)の資源・枝木を「済み」にした状態
     const kyou::reminder::DoneState done17{std::chrono::year_month_day{std::chrono::year{2026} / 12 / 17}};
 
+    // go-han の画面(phase11b)。予定は模擬サーバ(scripts/lib/gohan_mock.py)と同じ架空のもの。1 つ目を確認した状態から 2 つ目に変わる
+    using kyou::meals::Meal;
+    constexpr Meal X = Meal::None, H = Meal::Home, B = Meal::Bento;
+    const auto t = jst(2026, 12, 16, 20, 0);
+    const kyou::meals::Plan plan{{std::chrono::year{2026} / 12 / 16},
+                                 {{1, "ちち", {{{B, H}, {B, X}, {H, H}}}},
+                                  {2, "はは", {{{H, H}, {H, H}, {H, H}}}},
+                                  {3, "たろう", {{{B, H}, {B, H}, {X, X}}}},
+                                  {4, "ゆき", {{{B, X}, {B, H}, {H, H}}}}}};
+    auto one = plan, many = plan;
+    one.people[2].days[1].dinner = X;  // 模擬サーバの change
+    many.people[2].days[1] = {X, X};
+    many.people[0].days[1] = {H, H};
+    using Fetched = kyou::meals::Fetched;
+    auto meals = [&](const kyou::meals::Plan& after, bool confirm, std::chrono::sys_seconds now) {
+        kyou::meals::Board board;
+        for (const auto* p : {&plan, &after}) {
+            board.receive({Fetched::Status::Ok, *p}, t);
+            board.tick(t);
+        }
+        std::vector<kyou::Notice> notices;
+        board.collect(now, notices);
+        if (confirm) {
+            board.confirm(notices.front(), now);
+            notices.clear();
+        }
+        kyou::Screen s{{}, kyou::make_band(notices), 1};
+        board.fill(s, now);
+        return s;
+    };
+
     struct Screen {
         const char* name;
         std::function<void(kyou::ui::Ui&)> show;
@@ -69,6 +100,12 @@ int main(int argc, char** argv) {
         // 当日の朝の知らせ(同じ 4 行目の帯)と、「済み」にしたあと
         {"notify-morning", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 17, 6, 30), {})); }},
         {"done-morning", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 17, 6, 45), done17)); }},
+        // go-han: ふだん、変更の知らせ(1 件ずつ、まとめて)、確認したあと、1 時間取得できていない(meals-change と meals-confirmed は sim-test と同じ)
+        {"meals", [&](kyou::ui::Ui& u) { u.show(meals(plan, false, t)); }},
+        {"meals-change", [&](kyou::ui::Ui& u) { u.show(meals(one, false, t)); }},
+        {"meals-confirmed", [&](kyou::ui::Ui& u) { u.show(meals(one, true, t)); }},
+        {"meals-many", [&](kyou::ui::Ui& u) { u.show(meals(many, false, t)); }},
+        {"meals-failed", [&](kyou::ui::Ui& u) { u.show(meals(plan, false, t + std::chrono::hours{1})); }},
     };
     for (const auto& s : screens) {
         s.show(ui);

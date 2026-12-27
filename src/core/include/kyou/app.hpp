@@ -8,6 +8,7 @@
 #include "kyou/garbage.hpp"
 #include "kyou/input.hpp"
 #include "kyou/led.hpp"
+#include "kyou/meals_board.hpp"
 #include "kyou/notice.hpp"
 #include "kyou/page.hpp"
 #include "kyou/reminder.hpp"
@@ -21,7 +22,8 @@ namespace kyou {
 struct Screen {
     reminder::View garbage;
     std::optional<Band> band;  // 知らせ。どの画面でも下に重ねる
-    std::size_t page = 0;      // 今の画面。0 はゴミ出し。ほかの画面を足すまで、描く側は見ない
+    std::size_t page = 0;      // 今の画面。0 はゴミ出し
+    std::optional<meals::View> meals = std::nullopt;  // go-han の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
     bool operator==(const Screen&) const = default;
 };
 
@@ -46,7 +48,7 @@ public:
 
     struct Update {
         std::optional<Screen> redraw;  // 画面の中身が変わった(最初の 1 回を含む)ときだけ
-        std::string log;               // LED が変わったとき・画面が自動で戻ったときの行(両方なら 2 行)。なければ空
+        std::string log;               // LED が変わったとき・画面が自動で戻ったとき・機能からの行(改行で区切る)。なければ空
     };
     // advance = false のときは刻みを進めない(点滅、Enter を受けない間、画面が戻るまで。ボタンの直後の描き直し)
     Update update(std::optional<std::chrono::sys_seconds> now, bool advance = true);

@@ -17,6 +17,8 @@ struct Notice {
     NoticeKind kind;
     std::string text;        // 帯に出す文: "明日 資源・枝木"
     std::string short_text;  // text が帯に入らないときの文: "明日 資源ほか"
+    bool quiet = false;      // 帯だけで知らせ、LED を点滅させない(夜の食事の変更)
+    unsigned revision = 0;   // 文が同じでも中身が変わったら変える(見せる前に確認しないため)
     bool operator==(const Notice&) const = default;
 };
 
@@ -33,16 +35,22 @@ struct EnterResult {
     std::string log;       // ログの行
 };
 
+struct Screen;  // kyou/app.hpp
+
 // 画面と知らせを持つ機能(ゴミ出しなど)
 class Feature {
 public:
     virtual ~Feature() = default;
+    // 刻みごとに、collect より前に呼ばれる。ログの行を返す(なければ空)
+    virtual std::string tick(std::optional<std::chrono::sys_seconds>) { return ""; }
     // 今出すべき知らせを out に足す。確認したものは出さない
     virtual void collect(std::optional<std::chrono::sys_seconds> now, std::vector<Notice>& out) const = 0;
     // 自分の知らせが帯に出ているときの Enter。次の collect から、その知らせを出さない
     virtual EnterResult confirm(const Notice& notice, std::optional<std::chrono::sys_seconds> now) = 0;
     // 知らせが何も出ていないとき、自分の画面での Enter
     virtual EnterResult enter(std::optional<std::chrono::sys_seconds> now) = 0;
+    // 自分の画面が選ばれているとき、画面の中身を入れる(ゴミ出しの分は App がいつも入れる)
+    virtual void fill(Screen&, std::optional<std::chrono::sys_seconds>) const {}
 };
 
 // 画面のフォントでの幅(px)。12 px の等幅のフォントで、ASCII は 6、ほかは 12

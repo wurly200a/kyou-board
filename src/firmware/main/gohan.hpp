@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include "kyou/meals.hpp"
+#include "kyou/meals_board.hpp"
 
 namespace kyou::fw {
 
@@ -11,11 +11,7 @@ namespace kyou::fw {
 //   QEMU: コンテナの中の模擬サーバ(http://10.0.2.2:8080)に固定。.env.local の値は使わない
 // ログ: "kyou-board gohan: off"、"kyou-board gohan: fetched in 812 ms (heap min 180000)"、"kyou-board gohan: failed (...)"。
 // 接続先・トークン・名前・予定は出さない
-struct GohanResult {
-    enum class Status { Ok, Failed, Denied };  // Denied = トークンが違う(401・403)
-    Status status = Status::Failed;
-    std::optional<meals::Plan> plan;  // Ok のときだけ
-};
+using GohanResult = meals::Fetched;
 
 // 時刻が合ってから取り始める(証明書の期限を確かめるため)。有効なら true
 bool start_gohan(bool on_qemu);

@@ -45,7 +45,11 @@ std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::s
 App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advance) {
     Update u;
     if (advance && enter_hold_ > 0) enter_hold_--;
-    if (advance && pages_.tick()) u.log = page_message();
+    auto add_log = [&](const std::string& line) {
+        if (!line.empty()) u.log += (u.log.empty() ? "" : "\n") + line;
+    };
+    if (advance && pages_.tick()) add_log(page_message());
+    for (Feature* f : features_) add_log(f->tick(now));
 
     std::vector<Notice> notices;
     for (auto& p : pending(now)) notices.push_back(std::move(p.notice));
@@ -56,14 +60,15 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
     }
 
     Screen screen{garbage_.view(now), make_band(notices), pages_.current()};
+    features_[pages_.current()]->fill(screen, now);
     if (shown_ != screen) {
         shown_ = screen;
         u.redraw = std::move(screen);
     }
 
-    if (const bool blink = !notices.empty(); blink != blink_) {
+    if (const bool blink = std::any_of(notices.begin(), notices.end(), [](const Notice& n) { return !n.quiet; }); blink != blink_) {
         blink_ = blink;
-        u.log += (u.log.empty() ? "" : "\n") + led_message(blink_);
+        add_log(led_message(blink_));
         ticks_ = 0;
         lit_ = blink_;  // 点滅は点灯から始める
         led_.set(lit_);

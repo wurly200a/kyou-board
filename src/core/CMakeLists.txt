@@ -10,6 +10,7 @@ set(KYOU_CORE_SRCS
   src/hello.cpp
   src/input.cpp
   src/meals.cpp
+  src/meals_board.cpp
   src/notice.cpp
   src/page.cpp
   src/reminder.cpp
