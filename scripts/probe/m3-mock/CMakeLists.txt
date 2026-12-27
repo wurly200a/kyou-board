@@ -1,0 +1,16 @@
+# M3 の画面とボタン操作の試作(task-20261227-m3-plan)。製品のビルドにはつながない。
+#   -D FONT_C=<lv_font_conv が出した試作用フォントの .c>
+cmake_minimum_required(VERSION 3.16)
+project(probe_m3_mock C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(ROOT ${CMAKE_CURRENT_LIST_DIR}/../../..)
+add_subdirectory(${ROOT}/src/core core)
+add_subdirectory(${ROOT}/src/ui ui)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
+add_executable(m3-mock main.cpp ${ROOT}/src/host/display_sdl.cpp ${ROOT}/src/host/png.cpp ${FONT_C})
+target_include_directories(m3-mock PRIVATE ${ROOT}/src/host ${ROOT}/src/ui/src)
+target_compile_definitions(m3-mock PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+target_link_libraries(m3-mock PRIVATE kyou_core kyou_ui PkgConfig::SDL2)
+target_compile_options(m3-mock PRIVATE -Wall -Wextra)
