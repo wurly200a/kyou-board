@@ -4,8 +4,11 @@ task-20261227-m3-plan の試作。データは架空。製品のビルドには�
 
 ## 本体の画面とボタン
 
-    scripts/run.sh probe-m3-mock          # ウィンドウで操作する(画面のある開発機)
+    scripts/run.sh probe-m3-mock          # ウィンドウで操作する(デスクトップや RDP の端末から)
     scripts/run.sh probe-m3-mock png      # 全画面を captures/probe-m3-mock/ に PNG で書く
+
+herdr の中では、タスクが別のペインで動き、端末の `DISPLAY` が引き継がれないことがある。
+その場合は `RUN_BACKEND=direct scripts/run.sh probe-m3-mock` で実行する。
 
 | キー | 本体の操作 |
 |---|---|

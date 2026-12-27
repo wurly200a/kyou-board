@@ -25,6 +25,10 @@ if [[ "${1:-}" == png ]]; then
   in_host_builder "$w/cmake/m3-mock --png $out"
   exit 0
 fi
+if [[ -z "${DISPLAY:-}" ]]; then
+  echo "m3-mock: DISPLAY がないのでウィンドウを出せません。デスクトップ(RDP など)の端末から実行してください"
+  exit 1
+fi
 opts=""
 if [[ -n "${DISPLAY:-}" && -d /tmp/.X11-unix ]]; then
   opts="-e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -e LIBGL_ALWAYS_SOFTWARE=1"
