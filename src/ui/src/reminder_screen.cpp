@@ -1,4 +1,4 @@
-// リマインダーの画面(phase08a、知らせの帯と「済」は 08b。案は docs/images/mockups/phase08/)。中身(文字列)は core の make_view が作り、ここは配置と絵だけ
+// リマインダーの画面(phase08a、「済」は 08b。案は docs/images/mockups/phase08/)と、知らせの帯(phase11a)。中身(文字列)は core の make_view・make_band が作り、ここは配置と絵だけ
 #include "icons.hpp"
 #include "kyou/ui/font.hpp"
 #include "kyou/ui/ui.hpp"
@@ -31,8 +31,8 @@ void label(lv_obj_t* parent, const char* text, int x, int y, bool inverted = fal
     lv_obj_set_pos(l, x, y);
 }
 
-void icon(lv_obj_t* parent, reminder::Icon which, int x, int y, bool inverted) {
-    const lv_image_dsc_t* img = icon_image(which, inverted);
+void icon(lv_obj_t* parent, reminder::Icon which, int x, int y) {
+    const lv_image_dsc_t* img = icon_image(which);
     if (!img) return;
     lv_obj_t* im = lv_image_create(parent);
     lv_image_set_src(im, img);
@@ -51,23 +51,21 @@ void bar(lv_obj_t* parent, int y, int h) {
 
 void hline(lv_obj_t* parent, int y) { bar(parent, y, 1); }
 
-// inverted = 行を反転の帯にする(当日の朝の知らせ。帯は字の 1 px 上から)
-void day_row(lv_obj_t* parent, const char* day, const reminder::DayView& d, int y, bool inverted) {
-    if (inverted) bar(parent, y - 1, lv_font_get_line_height(&kyou_font_12) + 1);
-    label(parent, day, 0, y, inverted);
-    if (d.done) label(parent, "済", kDoneX, y, inverted);
+void day_row(lv_obj_t* parent, const char* day, const reminder::DayView& d, int y) {
+    label(parent, day, 0, y);
+    if (d.done) label(parent, "済", kDoneX, y);
     if (d.items.empty()) {
-        label(parent, "なし", kItemsX, y, inverted);
+        label(parent, "なし", kItemsX, y);
         return;
     }
     const int icon_y = y + (lv_font_get_line_height(&kyou_font_12) - kIconSize) / 2;
     const bool names = d.items.size() <= 2;
     int x = kItemsX;
     for (const auto& item : d.items) {
-        icon(parent, item.icon, x, icon_y, inverted);
+        icon(parent, item.icon, x, icon_y);
         if (names) {
             // アイコンがなければ名前だけ(アイコンの場所は空ける)
-            label(parent, item.name.c_str(), x + kIconSize + 2, y, inverted);
+            label(parent, item.name.c_str(), x + kIconSize + 2, y);
             x += kNameStride;
         } else {
             x += kIconStride;
@@ -75,9 +73,17 @@ void day_row(lv_obj_t* parent, const char* day, const reminder::DayView& d, int 
     }
 }
 
+// 知らせの帯(REQ-009): 4 行目を下端まで反転する。どの画面でも同じ場所
+void notice_band(lv_obj_t* parent, const Band& band) {
+    bar(parent, kRowNote - 1, kHeight - kRowNote + 1);
+    label(parent, band.text.c_str(), kBandTextX, kRowNote, true);
+    if (!band.more.empty()) label(parent, band.more.c_str(), kWidth - text_width(band.more), kRowNote, true);
+}
+
 }  // namespace
 
-void Ui::show(const reminder::View& view) {
+void Ui::show(const Screen& screen) {
+    const reminder::View& view = screen.garbage;
     lv_obj_t* scr = lv_obj_create(nullptr);
     lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
@@ -85,15 +91,13 @@ void Ui::show(const reminder::View& view) {
     label(scr, view.header.c_str(), 0, kRowHeader);
     hline(scr, kLine);
     if (view.show_days) {
-        day_row(scr, "今日", view.today, kRowToday, view.notify == reminder::Notify::Morning);
-        day_row(scr, "明日", view.tomorrow, kRowTomorrow, false);
+        day_row(scr, "今日", view.today, kRowToday);
+        day_row(scr, "明日", view.tomorrow, kRowTomorrow);
     } else {
         label(scr, view.message.c_str(), 0, kRowToday + 4);
     }
-    if (view.notify == reminder::Notify::Evening) {
-        // 前の晩の知らせ: 4 行目を下端までの反転の帯にする
-        bar(scr, kRowNote - 1, kHeight - kRowNote + 1);
-        label(scr, view.note.c_str(), kBandTextX, kRowNote, true);
+    if (screen.band) {
+        notice_band(scr, *screen.band);
     } else if (!view.note.empty()) {
         label(scr, view.note.c_str(), 0, kRowNote);
     }

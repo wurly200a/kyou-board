@@ -138,7 +138,7 @@ kyou-board input: enter release (gpio)
 | ログ | 意味 |
 |---|---|
 | `done 2026-12-17`、`undo 2026-12-17` | その日の分を「済み」にした、取り消した。画面も変わる |
-| `enter ignored (too soon)` | 知らせか「済み」が変わってから約 1 秒の間なので、何もしない |
+| `kyou-board enter: ignored (too soon)` | 知らせか「済み」が変わってから約 1 秒の間なので、何もしない |
 | `... ignored (outside the hours)` | 9:00〜20:00 なので、何もしない |
 | `... ignored (no collection on ...)` | ゴミの日ではないので、何もしない |
 | `... ignored (time not synced)` | 時刻がまだ合っていない |

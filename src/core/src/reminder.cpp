@@ -18,8 +18,9 @@ constexpr const char* kUnsyncedNote = "Wi-Fi を確かめて";
 constexpr const char* kRulesErrorMessage = "ルールに誤り";
 constexpr const char* kNextPrefix = "次の";
 constexpr const char* kEveningPrefix = "明日 ";
+constexpr const char* kMorningPrefix = "今日 ";
 constexpr const char* kNameSeparator = "・";
-constexpr const char* kMorningNote = "ボタンで「済み」";
+constexpr const char* kAndMore = "ほか";
 constexpr const char* kDoneNote = "右上で取り消し";
 
 // 時間帯の境目(JST の時。phase08b Step 0 の決めること 2)
@@ -122,27 +123,27 @@ View make_view(const collection::ParseResult& rules, std::optional<sys_seconds> 
     v.today.done = done.date == jst.date;
     v.tomorrow.done = done.date == year_month_day{sys_days{jst.date} + days{1}};
 
-    const auto target = target_day(jst);
-    if (!target) return v;
-    const int h = static_cast<int>(jst.time.hours().count());
-    const bool evening = h >= kEveningFrom;
-    const DayView& day = evening ? v.tomorrow : v.today;
-    if (day.items.empty()) return v;
-    if (day.done) {
-        v.note = kDoneNote;  // 取り消せる間だけ出す
-        return v;
-    }
-    if (evening) {
-        v.notify = Notify::Evening;
-        std::string names;
-        for (const auto& item : day.items) names += (names.empty() ? "" : kNameSeparator) + item.name;
-        v.note = kEveningPrefix + names;
-    } else if (h >= kMorningFrom) {
-        v.notify = Notify::Morning;
-        v.note = kMorningNote;
-    }
-    if (v.notify != Notify::None) v.led = LedMode::Blink;
+    // 取り消せる間だけ、4 行目に取り消し方を出す
+    if (const auto target = target_day(jst); target && done.date == *target &&
+                                             !collection::items_on(rules.schedule, *target).empty())
+        v.note = kDoneNote;
     return v;
+}
+
+std::optional<Notice> make_notice(const collection::ParseResult& rules, std::optional<sys_seconds> now,
+                                  const DoneState& done) {
+    if (!now || !rules.ok()) return std::nullopt;
+    const auto jst = to_jst(*now);
+    const int h = static_cast<int>(jst.time.hours().count());
+    const auto target = target_day(jst);
+    if (!target || h < kMorningFrom || done.date == *target) return std::nullopt;
+    const DayView day = day_view(rules.schedule, *target);
+    if (day.items.empty()) return std::nullopt;
+    const std::string prefix = h >= kEveningFrom ? kEveningPrefix : kMorningPrefix;
+    std::string names;
+    for (const auto& item : day.items) names += (names.empty() ? "" : kNameSeparator) + item.name;
+    const std::string shorter = day.items.size() > 1 ? day.items.front().name + kAndMore : names;
+    return Notice{NoticeKind::Garbage, prefix + names, prefix + shorter};
 }
 
 EnterResult on_enter(const collection::ParseResult& rules, std::optional<sys_seconds> now, DoneState& done) {

@@ -32,13 +32,13 @@ struct Icon {
     lv_image_dsc_t dsc;
 };
 
-void build(Icon& ic, const Art& art, bool inverted) {
+void build(Icon& ic, const Art& art) {
     std::memset(ic.data, 0, sizeof ic.data);
     const uint32_t palette[2] = {0xff000000, 0xffffffff};
     std::memcpy(ic.data, palette, sizeof palette);
     for (int y = 0; y < kIconSize; y++)
         for (int x = 0; x < kIconSize; x++)
-            if ((art[y][x] == '#') != inverted) ic.data[8 + y * kStride + x / 8] |= 0x80 >> (x % 8);
+            if (art[y][x] == '#') ic.data[8 + y * kStride + x / 8] |= 0x80 >> (x % 8);
     std::memset(&ic.dsc, 0, sizeof ic.dsc);
     ic.dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
     ic.dsc.header.cf = LV_COLOR_FORMAT_I1;
@@ -51,18 +51,17 @@ void build(Icon& ic, const Art& art, bool inverted) {
 
 }  // namespace
 
-const lv_image_dsc_t* icon_image(reminder::Icon icon, bool inverted) {
+const lv_image_dsc_t* icon_image(reminder::Icon icon) {
     static const Art* arts[] = {nullptr, &kFire, &kBottle, &kBulb, &kBranch};  // reminder::Icon の順
-    static Icon cache[2][5];
+    static Icon cache[5];
     static bool built = false;
     if (!built) {
-        for (int inv = 0; inv < 2; inv++)
-            for (int i = 1; i < 5; i++) build(cache[inv][i], *arts[i], inv == 1);
+        for (int i = 1; i < 5; i++) build(cache[i], *arts[i]);
         built = true;
     }
     const int i = static_cast<int>(icon);
     if (i <= 0 || i >= 5) return nullptr;
-    return &cache[inverted ? 1 : 0][i].dsc;
+    return &cache[i].dsc;
 }
 
 }  // namespace kyou::ui

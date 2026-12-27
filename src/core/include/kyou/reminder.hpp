@@ -6,9 +6,10 @@
 #include <vector>
 
 #include "kyou/collection.hpp"
+#include "kyou/notice.hpp"
 
 // リマインダーのアプリ層(phase08。ADR は phase08a の close で設計書に書く)。
-// 今の時刻・収集ルール・「済み」の状態から、画面に出す中身と LED を決める純粋なロジック。文字列はここで作り、
+// ゴミ出しの、今の時刻・収集ルール・「済み」の状態から、画面に出す中身と知らせを決める純粋なロジック。文字列はここで作り、
 // 画面(src/ui)は描くだけ(phase08a Step 0 の決めること 3)。通知と「済み」は phase08b(Step 0 の決めること 1・2):
 //   時刻(JST)      対象の日  知らせ(対象の日に品目があり、済みでないとき)  「済み」・取り消し
 //   20:00〜24:00    翌日      前の晩(Evening)                              翌日に対して
@@ -35,19 +36,12 @@ struct DayView {
     bool operator==(const DayView&) const = default;
 };
 
-// 今の知らせ。Evening = 4 行目を反転の帯、Morning = 「今日」の行を反転の帯
-enum class Notify { None, Evening, Morning };
-// LED。点滅の点灯・消灯の切り替えは各ターゲットのループが行う(0.5 秒点灯・0.5 秒消灯)
-enum class LedMode { Off, Blink };
-
 struct View {
     std::string header;   // 1 行目: "12/16(水) 15:00"。未同期は "--/--(-) --:--"
     bool show_days = false;  // true なら今日・明日の行を出す。false なら代わりに message(未同期、ルールの誤り)
     std::string message;  // 今日・明日の行の代わりに出す文("時刻を合わせています" / "ルールに誤り")。ふだんは空
     DayView today, tomorrow;
-    std::string note;  // 4 行目: "次の可燃 12/18(金)"、未同期は "Wi-Fi を確かめて"。知らせ・済みの文。なければ空
-    Notify notify = Notify::None;
-    LedMode led = LedMode::Off;
+    std::string note;  // 4 行目: "次の可燃 12/18(金)"、未同期は "Wi-Fi を確かめて"。済みの間は "右上で取り消し"。なければ空。知らせの帯はこの行に重なる
     bool operator==(const View&) const = default;
 };
 
@@ -58,19 +52,20 @@ struct DoneState {
     bool operator==(const DoneState&) const = default;
 };
 
-// rules: 埋め込んだルールを読んだ結果。誤りがあれば品目を出さない。未同期・ルールの誤りのときは知らせない
+// rules: 埋め込んだルールを読んだ結果。誤りがあれば品目を出さない
 View make_view(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
                const DoneState& done = {});
+
+// 今の知らせ(REQ-002): "明日 資源・枝木" / "今日 資源・枝木"。知らせのない時刻、品目のない日、「済み」の日、
+// 未同期・ルールの誤りのときは nullopt
+std::optional<Notice> make_notice(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
+                                  const DoneState& done = {});
 
 // "2026-12-17"(ログと保存の形)
 std::string iso_date(std::chrono::year_month_day d);
 
-struct EnterResult {
-    bool changed = false;  // 「済み」の状態を変えたか
-    std::string log;       // ログの 1 行: "kyou-board reminder: done 2026-12-17" など
-};
-
-// Enter の押下で「済み」と取り消しを切り替える(REQ-003)。対象の日がない時刻、品目のない日、未同期では何もしない(ログだけ)
+// Enter の押下で「済み」と取り消しを切り替える(REQ-003)。対象の日がない時刻、品目のない日、未同期では何もしない(ログだけ)。
+// ログの行は "kyou-board reminder: done 2026-12-17" など
 EnterResult on_enter(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now, DoneState& done);
 
 }  // namespace kyou::reminder

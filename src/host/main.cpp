@@ -56,8 +56,9 @@ int main(int argc, char** argv) {
     kyou::ui::Ui ui(sdl);
     kyou::host::TitleLed led(sdl);
     led.set(false);
-    kyou::reminder::App app(rules, led, storage ? &*storage : nullptr);
-    if (storage) std::puts(app.storage_log().c_str());
+    kyou::reminder::Garbage garbage(rules, storage ? &*storage : nullptr);
+    if (storage) std::puts(garbage.storage_log().c_str());
+    kyou::App app(garbage, led);
     // 250 ms ごとに画面の中身を作り、変わったときだけ描く。LED のモードが変わったらログに 1 行(phase08a・08b)
     auto update = [&](bool advance) {
         const auto u = app.update(clock.now(), advance);
@@ -84,7 +85,7 @@ int main(int argc, char** argv) {
     while (sdl.pump()) {
         const Uint32 t = SDL_GetTicks();
         if (seconds > 0 && t - start >= Uint32(seconds) * 1000) break;
-        if (t - last_update >= kyou::reminder::App::kTickMs) {
+        if (t - last_update >= kyou::App::kTickMs) {
             update(true);
             last_update = t;
         }

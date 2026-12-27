@@ -5,8 +5,8 @@
 
 namespace kyou::ui {
 
-// 品目のアイコン(12×12、I1)。None には nullptr を返す。inverted = 反転の帯の中で使う絵(08b)
-const lv_image_dsc_t* icon_image(reminder::Icon icon, bool inverted = false);
+// 品目のアイコン(12×12、I1)。None には nullptr を返す
+const lv_image_dsc_t* icon_image(reminder::Icon icon);
 
 inline constexpr int kIconSize = 12;
 

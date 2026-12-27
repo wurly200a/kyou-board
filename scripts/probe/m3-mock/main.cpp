@@ -68,7 +68,7 @@ void right(lv_obj_t* p, const std::string& s, int y, bool inv = false) {
 
 void icon(lv_obj_t* p, Icon which, int x, int y) {
     lv_obj_t* im = lv_image_create(p);
-    lv_image_set_src(im, kyou::ui::icon_image(which, false));
+    lv_image_set_src(im, kyou::ui::icon_image(which));
     lv_obj_set_pos(im, x, y + 1);
 }
 

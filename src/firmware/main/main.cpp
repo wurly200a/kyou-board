@@ -71,24 +71,25 @@ extern "C" void app_main(void) {
     }
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
-    static kyou::reminder::App reminder(rules, led, can_save ? &storage : nullptr);
-    if (can_save) std::printf("%s\n", reminder.storage_log().c_str());
+    static kyou::reminder::Garbage garbage(rules, can_save ? &storage : nullptr);
+    if (can_save) std::printf("%s\n", garbage.storage_log().c_str());
+    static kyou::App app_loop(garbage, led);
     auto update = [](bool advance) {
-        const auto u = reminder.update(kyou::fw::clock().now(), advance);
+        const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
             ui->show(*u.redraw);
             ui->refresh();
         }
         if (!u.log.empty()) std::printf("%s\n", u.log.c_str());
     };
-    const TickType_t period = pdMS_TO_TICKS(kyou::reminder::App::kTickMs);
+    const TickType_t period = pdMS_TO_TICKS(kyou::App::kTickMs);
     TickType_t next = xTaskGetTickCount();
     for (;;) {
         const TickType_t now = xTaskGetTickCount();
         const TickType_t wait = static_cast<int32_t>(next - now) > 0 ? next - now : 0;
         kyou::ButtonEvent event;
         if (kyou::fw::next_event(event, wait)) {
-            const auto log = reminder.on_event(event, kyou::fw::clock().now());
+            const auto log = app_loop.on_event(event, kyou::fw::clock().now());
             if (!log.empty()) std::printf("%s\n", log.c_str());
             update(false);
             continue;
