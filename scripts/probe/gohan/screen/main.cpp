@@ -98,7 +98,13 @@ const Art kBowl = {"", "...#...#", "....#...#", "...#...#", "", "###########", "
 const Art kBento = {"", "###########", "#....#....#", "#.##.#.##.#", "#.##.#.##.#", "#....######", "#.##.#....#", "#.##.#.##.#", "#....#....#", "###########"};
 const Art kBentoFill = {"", "###########", "#.........#", "#....#....#", "#.........#", "###########", "##.##.##.##", "###########", "#.##.##.#.#", "###########"};
 const Art kWrap = {"...#...#", "....#.#", "..##.#.##", "....###", "###########", "#...#.#...#", "#..#...#..#", "#.#.....#.#", "##.......##", "###########"};
-const Art kSets[3][3] = {{kDot, kHouse, kBento}, {kCross, kHouseFill, kBentoFill}, {kDash, kBowl, kWrap}};
+// 弁当を包みの形にした案(wurly200a の希望。家と × は案 2 のまま)
+const Art kWrapA = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".###.#.###", "####.#.####", "###.###.###", "###########", ".#########"};
+const Art kWrapB = {"##.......##", "###.....###", "..###.###", "....###", "..##...##", ".#.......#", "#.........#", "#.........#", ".#.......#", "..#######"};
+const Art kWrapC = {"..##...##", ".####.####", "....###", "###########", "####...####", "###.###.###", "##.#####.##", "#.#######.#", "###########", "###########"};
+const Art kWrapD = {"...#####", "...#...#", ".#########", "###########", "###########", "#####.#####", "#.........#", "#####.#####", "###########", ".#########"};
+const Art kSets[7][3] = {{kDot, kHouse, kBento}, {kCross, kHouseFill, kBentoFill}, {kDash, kBowl, kWrap},
+                         {kCross, kHouseFill, kWrapA}, {kCross, kHouseFill, kWrapB}, {kCross, kHouseFill, kWrapC}, {kCross, kHouseFill, kWrapD}};
 void art(lv_obj_t* s, const Art& a, int x, int y) {
     for (std::size_t r = 0; r < a.size(); r++) {
         const std::string row = a[r];
@@ -134,6 +140,10 @@ int main(int, char** argv) {
     icon_table(0); save("i1");
     icon_table(1); save("i2");
     icon_table(2); save("i3");
+    icon_table(3); save("wa");
+    icon_table(4); save("wb");
+    icon_table(5); save("wc");
+    icon_table(6); save("wd");
     day(); save("b-day");
     count(); save("c-count");
 }
