@@ -558,3 +558,13 @@
   - 決まったこと: 日は「27日・28月・29火」。変更の知らせは表と同じアイコンで 1 件ずつ、3 件以上はまとめて Enter 1 回。QEMU の接続先は模擬サーバに固定し、実機は `https://` だけ。
   - 作業計画は `docs/results/phase11b.md`: 1 秘密情報 / 2 漢字 / 3 解析と比較 / 4 取得と模擬サーバ / 5 画面と知らせ / 6(承認)実機と文書。1〜3 は並べて進められる。
   - 次: Step 1(`p11b/s1-secrets`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
+
+## 2026-12-27 時点(phase11b 完了)
+
+- **phase11b 完了**。詳細は `docs/results/phase11b.md`。
+  - できたこと: go-han の 3 日分の予定の画面(つないだときは、これがふだんの画面)と、今日・明日の変更の知らせ(帯、LED、Enter で確認)。漢字は第 2 水準まで。接続先がなければ今までと同じ(ADR-0033、ADR-0034)。
+  - 確かめたこと: 実機で、自宅の go-han からの取得と表示、画面の切り替え、架空の予定での変更の知らせとゴミ出しとの重なり(wurly200a、会話、2026-12-27)。メモリは足りていて、PSRAM は要らない。ボードには製品版(#231 まで)が入っている。
+  - 要件: [REQ-007](requirements/REQ-007.md)、[REQ-009](requirements/REQ-009.md)、[REQ-010](requirements/REQ-010.md)、[REQ-011](requirements/REQ-011.md)、[REQ-016](requirements/REQ-016.md) は verified。[REQ-008](requirements/REQ-008.md) の残り(設定の変更と保存)は phase12。
+  - 実機で確かめていないこと: 3 件以上をまとめた知らせと、夜間の点滅なし(単体テストと QEMU まで)。
+  - 注意: 実機のテストで、実際の go-han の予定を変えない(家族の Slack に通知が届く)。`scripts/probe/fake-meals/` を使う。
+  - 次: **phase11c の prompt を作る**(`docs/procedures/start-phase.md`。親は `docs/prompts/phase11.md`。夜の消灯と焼き付き対策、固まったときの再起動、README とサイト)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
