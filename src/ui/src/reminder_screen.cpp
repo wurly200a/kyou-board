@@ -27,7 +27,7 @@ void label(lv_obj_t* parent, const char* text, int x, int y, bool inverted = fal
     lv_obj_set_style_text_color(l, inverted ? lv_color_black() : lv_color_white(), 0);
     lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_CLIP);  // 1 行に収め、はみ出した分は切る(折り返さない)
     lv_obj_set_width(l, kWidth - x);
-    lv_label_set_text(l, text);
+    lv_label_set_text(l, displayable(text).c_str());
     lv_obj_set_pos(l, x, y);
 }
 

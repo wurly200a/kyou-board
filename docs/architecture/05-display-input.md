@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-111]
+reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-016, REQ-111]
 state: draft
 ---
 
@@ -36,7 +36,7 @@ state: draft
 ## リマインダーの画面(phase08a。[REQ-001](../requirements/REQ-001.md))
 
 - 中身は core の `kyou::reminder::make_view(ルール, 今の時刻, 「済み」の状態)`(`View`)が作る。文字列(日付・時刻、文、次の収集)もここで作り、画面(`Ui::show(screen)`、`src/ui/src/reminder_screen.cpp`)は配置と絵だけ。
-- フォント: PixelMplus 12 から使う字だけを 1bit にした `kyou_font_12`(行の高さ 14 px。ADR-0025)。字を足したら `scripts/run.sh font`。
+- フォント: PixelMplus 12 の ASCII と JIS X 0208(第 2 水準の漢字まで)を 1bit にした `kyou_font_12`(行の高さ 14 px。ADR-0025、ADR-0033)。フォントにない字と壊れた文字は「〓」で出す(`kyou::ui::displayable`。[REQ-016](../requirements/REQ-016.md))。
 - 4 行の配置(上端の y): 0 日付・曜日・時刻(`12/16(水) 15:00`)、14 横線、16「今日」、31「明日」、49 知らせ(通知と「済み」の文は下の「通知と「済み」」の節。それ以外は、今日・明日に出ていない品目のうち次の収集がいちばん近いもの。例「次の可燃 12/18(金)」)。
 - 品目は 12×12 のアイコン + 表示名(漢字 2 文字。ルールの `short=`・`icon=`。ADR-0026)。品目がない日は「なし」、3 品目以上はアイコンだけ。
   アイコンは炎(可燃)・びん(資源)・電球(不燃)・枝(剪定枝木)の点の絵(`src/ui/src/icons.cpp`)。
