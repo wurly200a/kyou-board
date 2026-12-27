@@ -103,8 +103,14 @@ const Art kWrapA = {".##.....##", "..##...##", "...##.##", "....###", "..#######
 const Art kWrapB = {"##.......##", "###.....###", "..###.###", "....###", "..##...##", ".#.......#", "#.........#", "#.........#", ".#.......#", "..#######"};
 const Art kWrapC = {"..##...##", ".####.####", "....###", "###########", "####...####", "###.###.###", "##.#####.##", "#.#######.#", "###########", "###########"};
 const Art kWrapD = {"...#####", "...#...#", ".#########", "###########", "###########", "#####.#####", "#.........#", "#####.#####", "###########", ".#########"};
-const Art kSets[7][3] = {{kDot, kHouse, kBento}, {kCross, kHouseFill, kBentoFill}, {kDash, kBowl, kWrap},
-                         {kCross, kHouseFill, kWrapA}, {kCross, kHouseFill, kWrapB}, {kCross, kHouseFill, kWrapC}, {kCross, kHouseFill, kWrapD}};
+// A の丸い包みに、繰り返しの模様を付けた案(水玉、市松、斜めの縞、横の縞)
+const Art kWrapDots = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".##.#.#.##", "###########", "##.#.#.#.##", "###########", ".##.#.#.##"};
+const Art kWrapCheck = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".##..##..#", "###..##..##", "#..##..##.#", "#..##..##.#", ".#########"};
+const Art kWrapDiag = {".##.....##", "..##...##", "...##.##", "....###", "..#######", "..##.##.##", "###.##.##.#", "##.##.##.##", "#.##.##.###", ".#########"};
+const Art kWrapStripe = {".##.....##", "..##...##", "...##.##", "....###", "..#######", ".#.......#", "###########", "##.......##", "###########", ".#########"};
+const Art kSets[11][3] = {{kDot, kHouse, kBento}, {kCross, kHouseFill, kBentoFill}, {kDash, kBowl, kWrap},
+                         {kCross, kHouseFill, kWrapA}, {kCross, kHouseFill, kWrapB}, {kCross, kHouseFill, kWrapC}, {kCross, kHouseFill, kWrapD},
+                         {kCross, kHouseFill, kWrapDots}, {kCross, kHouseFill, kWrapCheck}, {kCross, kHouseFill, kWrapDiag}, {kCross, kHouseFill, kWrapStripe}};
 void art(lv_obj_t* s, const Art& a, int x, int y) {
     for (std::size_t r = 0; r < a.size(); r++) {
         const std::string row = a[r];
@@ -144,6 +150,10 @@ int main(int, char** argv) {
     icon_table(4); save("wb");
     icon_table(5); save("wc");
     icon_table(6); save("wd");
+    icon_table(7); save("p1");
+    icon_table(8); save("p2");
+    icon_table(9); save("p3");
+    icon_table(10); save("p4");
     day(); save("b-day");
     count(); save("c-count");
 }
