@@ -42,8 +42,9 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 
 - Wi-Fi の SSID とパスワードは `.env.local`(git 管理外)の `KYOU_WIFI_SSID` / `KYOU_WIFI_PASSWORD`。`scripts/run.sh build` が `build/secrets/wifi_credentials.h` を作ってファームウェアに入れる。値はコンテナのコマンドライン・環境変数・ログに出さない。
 - ファームウェアは SSID もパスワードもログに出さない(ESP-IDF の Wi-Fi ライブラリの INFO のログも止める)。Wi-Fi の設定は RAM に置き、NVS に書かない。
-- CI は認証情報なしでビルドする(CI の `firmware` の成果物と Release の zip に入らない)。CI に `KYOU_WIFI_*` があれば `build` と `secret-scan` が失敗する。
-- `scripts/run.sh secret-scan`: `.env.local` が git に無視されていること、`.env.local` の値が追跡中のファイルと全ブランチの履歴にないことを確かめる(値は表示しない)。
+- CI は認証情報なしでビルドする(CI の `firmware` の成果物と Release の zip に入らない)。CI に `KYOU_WIFI_*`・`GOHAN_URL`・`DEVICE_TOKEN` があれば `build` と `secret-scan` が失敗する。
+- go-han の接続先とトークン([REQ-010](../requirements/REQ-010.md))も同じ渡し方: `.env.local` の `GOHAN_URL` / `DEVICE_TOKEN` から `build/secrets/gohan_credentials.h` を作る。両方なければ無効。片方だけのとき、`https://` で始まらないときは、ビルドを失敗させる(本体は http を使わない)。
+- `scripts/run.sh secret-scan`: `.env.local` が git に無視されていること、`.env.local` の値(Wi-Fi、go-han の接続先・そのホスト名・トークン)が、追跡中のファイル・これから足すファイル・全ブランチの履歴にないことを確かめる(値は表示しない)。
 
 ## 未確定
 

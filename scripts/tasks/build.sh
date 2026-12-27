@@ -17,4 +17,10 @@ if [[ -n "${GITHUB_ACTIONS:-}" && -n "${KYOU_WIFI_SSID:-}${KYOU_WIFI_PASSWORD:-}
   exit 1
 fi
 python3 -I "$REPO_ROOT/scripts/lib/wifi_credentials.py" "$REPO_ROOT/build/secrets/wifi_credentials.h"
+# go-han の接続先とトークン(REQ-010): GOHAN_URL / DEVICE_TOKEN から、同じ渡し方で。片方だけ・https でないときは、ここで止まる
+if [[ -n "${GITHUB_ACTIONS:-}" && -n "${GOHAN_URL:-}${DEVICE_TOKEN:-}" ]]; then
+  echo "build: CI では go-han の接続先とトークンを使わない(成果物に入れないため)。GOHAN_URL と DEVICE_TOKEN を消してください" >&2
+  exit 1
+fi
+python3 -I "$REPO_ROOT/scripts/lib/gohan_credentials.py" "$REPO_ROOT/build/secrets/gohan_credentials.h"
 in_builder 'idf.py -C src/firmware -B "$PWD/build/firmware" -D SDKCONFIG="$PWD/build/firmware/sdkconfig" -D KYOU_SECRETS_DIR="$PWD/build/secrets" build'

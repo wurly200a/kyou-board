@@ -47,7 +47,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `snapshot-check` | コミット済みの画面スナップショットが、今のソースで描いたものと同じか(違えば失敗) | 終了コード |
 | `build` | ファームウェアのビルド(`idf.py`、コンテナ内)。`.env.local` の Wi-Fi の認証情報を `build/secrets/` に渡す(ADR-0024)。`sdkconfig.defaults` が新しければ `sdkconfig` を作り直す | `build/firmware/` |
 | `notices` | ファームウェアに入る第三者のライセンス表示を作る。`.map` と表(`src/firmware/third_party.toml`)を突き合わせ、表にないアーカイブがあれば失敗する(ADR-0029) | `build/firmware/THIRD-PARTY-NOTICES.txt` |
-| `secret-scan` | `.env.local` が git に無視され、その値が追跡中のファイルと履歴にないこと、CI が認証情報を持たないことを確かめる(値は表示しない。ADR-0024) | 終了コード |
+| `secret-scan` | `.env.local` が git に無視され、その値(Wi-Fi、go-han)が追跡中のファイル・これから足すファイル・履歴にないこと、CI が認証情報を持たないことを確かめる(値は表示しない。ADR-0024) | 終了コード |
 | `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。時刻はコンテナの中の SNTP サーバで合わせる。停止は `run.sh stop sim` | `logs/sim.log` |
 | `sim-test` | QEMU のスモークテスト(hello の行が出て、open_eth で IP を得て時刻が同期し、仮想パネルの画面が、前の晩の知らせ → 「済み」 → 取り消しの順にコミット済みのスナップショットと画素単位で一致し、タスクのスタックの残りが下限以上なら成功) | 終了コード、`captures/sim-test/` の PNG |
 | `flash` | 実機に書き込む(`esptool.py write_flash @flash_args`、コンテナ内。再ビルドしない。モニタが動いていれば止める) | 終了コード |
