@@ -544,3 +544,10 @@
   - 持ち越し(11b): 実機での画面の切り替えと知らせの重なり、無効の機能が知らせないこと([REQ-009](requirements/REQ-009.md))、Wi-Fi をつないだ実機のメモリの計測。11c: README の朝の写真。
   - 新しい課題: U-28(ホストのビルドを同時に動かすと記録が壊れることがある)。
   - 次: **phase11b の prompt を作る**(`docs/procedures/start-phase.md`。親は `docs/prompts/phase11.md`、決まったことは `docs/results/phase11.md` と親の Addendum)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
+
+## 2026-12-27 時点(phase11b 開始)
+
+- **phase11b 開始**(wurly200a が #221 をマージ、2026-12-27)。prompt は `docs/prompts/phase11b.md`(親は `docs/prompts/phase11.md`)。
+  - 目的: go-han の 3 日分の予定を表で出し、今日と明日の食事の変更を知らせる。漢字の一式を入れる。対象は [REQ-008](requirements/REQ-008.md)、[REQ-010](requirements/REQ-010.md)、[REQ-011](requirements/REQ-011.md)、[REQ-016](requirements/REQ-016.md)。11a の持ち越し([REQ-007](requirements/REQ-007.md)、[REQ-009](requirements/REQ-009.md))も実機で確かめる。
+  - 注意: 公開のリポジトリなので、接続先・トークン・名前・実際の予定を入れない。go-han の #12 はまだマージしない。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p11b/s0-<slug>` を切って Step 0(知らせの文、画面の細部、保存の形、タスクの分け方、証明書の期限の確認)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
