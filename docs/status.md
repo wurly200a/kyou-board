@@ -551,3 +551,10 @@
   - 目的: go-han の 3 日分の予定を表で出し、今日と明日の食事の変更を知らせる。漢字の一式を入れる。対象は [REQ-008](requirements/REQ-008.md)、[REQ-010](requirements/REQ-010.md)、[REQ-011](requirements/REQ-011.md)、[REQ-016](requirements/REQ-016.md)。11a の持ち越し([REQ-007](requirements/REQ-007.md)、[REQ-009](requirements/REQ-009.md))も実機で確かめる。
   - 注意: 公開のリポジトリなので、接続先・トークン・名前・実際の予定を入れない。go-han の #12 はまだマージしない。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p11b/s0-<slug>` を切って Step 0(知らせの文、画面の細部、保存の形、タスクの分け方、証明書の期限の確認)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
+
+## 2026-12-27 時点(phase11b Step 0 承認)
+
+- **phase11b Step 0 承認**(wurly200a の回答、会話。wurly200a が #223 をマージ、2026-12-27)。`docs/prompts/phase11b.md` の Addendum。
+  - 決まったこと: 日は「27日・28月・29火」。変更の知らせは表と同じアイコンで 1 件ずつ、3 件以上はまとめて Enter 1 回。QEMU の接続先は模擬サーバに固定し、実機は `https://` だけ。
+  - 作業計画は `docs/results/phase11b.md`: 1 秘密情報 / 2 漢字 / 3 解析と比較 / 4 取得と模擬サーバ / 5 画面と知らせ / 6(承認)実機と文書。1〜3 は並べて進められる。
+  - 次: Step 1(`p11b/s1-secrets`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
