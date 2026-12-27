@@ -1,0 +1,12 @@
+# go-han の画面の案(phase11 Step 0)。製品のビルドにはつながない。-D FONT_C=<probe-gohan-font が作った l1.c>
+cmake_minimum_required(VERSION 3.16)
+project(probe_gohan_screen C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(ROOT ${CMAKE_CURRENT_LIST_DIR}/../../../..)
+add_subdirectory(${ROOT}/src/core core)
+add_subdirectory(${ROOT}/src/ui ui)
+add_executable(gohan-screen main.cpp ${ROOT}/src/host/png.cpp ${FONT_C})
+target_include_directories(gohan-screen PRIVATE ${ROOT}/src/host)
+target_compile_definitions(gohan-screen PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+target_link_libraries(gohan-screen PRIVATE kyou_core kyou_ui)
