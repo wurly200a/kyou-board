@@ -527,3 +527,10 @@
 - **phase11a 開始**。prompt は `docs/prompts/phase11a.md`(親は `docs/prompts/phase11.md`)。
   - 目的: 3 つのボタンを − / + / Enter にし、画面の並びと知らせの仕組みを作る([REQ-003](requirements/REQ-003.md)、[REQ-007](requirements/REQ-007.md)、[REQ-009](requirements/REQ-009.md))。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p11a/s0-<slug>` を切って Step 0(画面の文と形、Enter を続けて押したときの動き、アプリの層の形)。11b の prompt は 11a を閉じてから。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
+
+## 2026-12-27 時点(phase11a Step 0 承認)
+
+- **phase11a Step 0 承認**(wurly200a が #216 をマージし、進めるよう指示、会話、2026-12-27)。`docs/prompts/phase11a.md` の Addendum。
+  - 決まったこと: Enter で「済み」と取り消し、二度押しを防ぐ 1 秒、知らせは朝晩とも下の帯で、残りの件数を右端に出す。知らせはためずに、各機能の状態から毎回作る。
+  - 作業計画は `docs/results/phase11a.md`: 1 ボタン / 2 知らせ / 3 画面の並び / 4(承認)実機と文書。
+  - 次: Step 1(`p11a/s1-buttons`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26。
