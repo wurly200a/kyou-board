@@ -44,6 +44,27 @@ TEST(Req001_Font, HasEveryListedCharAndAscii) {
     for (uint32_t cp = 0x20; cp <= 0x7E; cp++) EXPECT_TRUE(has_glyph(cp)) << "ASCII " << cp;
 }
 
+// REQ-016: 第 1・第 2 水準の漢字がある(一覧そのものが小さくなっていないか)
+TEST(Req016_Font, HasBothKanjiLevels) {
+    for (const char* s : {"亜", "腕", "弌", "熙", "〓", "鷗", "→", "～"}) {
+        const uint32_t cp = code_points(s)[0];
+        EXPECT_EQ(has_glyph(cp), std::string(s) != "鷗") << s;  // 「鷗」は JIS X 0208 にない(「鴎」がある)
+    }
+}
+
+// REQ-016: ない字と壊れた UTF-8 は「〓」になり、ほかの字はそのまま
+TEST(Req016_Text, ReplacesWhatTheFontCannotShow) {
+    using kyou::ui::displayable;
+    EXPECT_EQ(displayable("太郎 A・熙"), "太郎 A・熙");
+    EXPECT_EQ(displayable("髙橋😀"), "〓橋〓");
+    EXPECT_EQ(displayable("10〜12"), "10～12");
+    EXPECT_EQ(displayable("葛\U000E0100西"), "葛西");      // 異体字の選択子
+    EXPECT_EQ(displayable("父\xE6\xAF"), "父〓");           // 途中で切れた字
+    EXPECT_EQ(displayable("\x80\x80" "a\xFF" "b"), "〓a〓b");
+    EXPECT_EQ(displayable("\xC0\xAF"), "〓");             // 長すぎる符号
+    EXPECT_EQ(displayable(""), "");
+}
+
 TEST(Req001_Font, TwelvePixelOneBit) {
     EXPECT_EQ(lv_font_get_line_height(&kyou_font_12), 14);  // 4 行の配置の前提(docs/results/phase08.md の調査 1)
     lv_font_glyph_dsc_t dsc{};

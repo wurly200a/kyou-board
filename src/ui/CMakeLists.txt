@@ -12,6 +12,7 @@ set(KYOU_UI_SRCS
   src/screens.cpp
   src/reminder_screen.cpp
   src/icons.cpp
+  src/text.cpp
   fonts/kyou_font_12.c
 )
 

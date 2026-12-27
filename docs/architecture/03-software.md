@@ -26,7 +26,7 @@ state: draft
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
 | `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール、リマインダーの中身 `reminder.hpp`、アプリのループの中身 `app.hpp`、保存の HAL `storage.hpp` と「済み」の形 `saved_state.hpp`) |
 | `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストとファームウェアにビルド時に埋め込む(ADR-0026) |
-| `src/ui/fonts/` | 画面のフォント(生成物 `kyou_font_12.c` と字の一覧。ADR-0025) |
+| `src/ui/fonts/` | 画面のフォント(生成物 `kyou_font_12.c` と字の一覧。ADR-0025、ADR-0033) |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
