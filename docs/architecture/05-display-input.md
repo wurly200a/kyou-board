@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-001, REQ-002, REQ-003, REQ-111]
+reqs: [REQ-001, REQ-002, REQ-003, REQ-009, REQ-111]
 state: draft
 ---
 
@@ -35,13 +35,13 @@ state: draft
 
 ## リマインダーの画面(phase08a。[REQ-001](../requirements/REQ-001.md))
 
-- 中身は core の `kyou::reminder::make_view(ルール, 今の時刻, 「済み」の状態)`(`View`)が作る。文字列(日付・時刻、文、次の収集)もここで作り、画面(`Ui::show(view)`、`src/ui/src/reminder_screen.cpp`)は配置と絵だけ。
+- 中身は core の `kyou::reminder::make_view(ルール, 今の時刻, 「済み」の状態)`(`View`)が作る。文字列(日付・時刻、文、次の収集)もここで作り、画面(`Ui::show(screen)`、`src/ui/src/reminder_screen.cpp`)は配置と絵だけ。
 - フォント: PixelMplus 12 から使う字だけを 1bit にした `kyou_font_12`(行の高さ 14 px。ADR-0025)。字を足したら `scripts/run.sh font`。
 - 4 行の配置(上端の y): 0 日付・曜日・時刻(`12/16(水) 15:00`)、14 横線、16「今日」、31「明日」、49 知らせ(通知と「済み」の文は下の「通知と「済み」」の節。それ以外は、今日・明日に出ていない品目のうち次の収集がいちばん近いもの。例「次の可燃 12/18(金)」)。
 - 品目は 12×12 のアイコン + 表示名(漢字 2 文字。ルールの `short=`・`icon=`。ADR-0026)。品目がない日は「なし」、3 品目以上はアイコンだけ。
-  アイコンは炎(可燃)・びん(資源)・電球(不燃)・枝(剪定枝木)の点の絵(`src/ui/src/icons.cpp`)。反転の帯の中では、点灯と消灯を入れ替えた絵を使う。
+  アイコンは炎(可燃)・びん(資源)・電球(不燃)・枝(剪定枝木)の点の絵(`src/ui/src/icons.cpp`)。
 - 時刻が合うまでは「時刻を合わせています」と「Wi-Fi を確かめて」、ルールに誤りがあれば「ルールに誤り」を、今日・明日の行の代わりに出す。
-- 描き直し: 250 ms ごとに `make_view` を呼び、前と変わったときだけ描く(ふつう 1 分に 1 回。日付の変わり目もこれで描き直る)。ホストは SDL のループ、ファームウェアは `app_main` のループ(03 章)。
+- 描き直し: 250 ms ごとに画面の中身(`kyou::Screen` = ゴミ出しの `View` と知らせの帯)を作り、前と変わったときだけ描く(ふつう 1 分に 1 回。日付の変わり目もこれで描き直る)。ホストは SDL のループ、ファームウェアは `app_main` のループ(03 章)。
 - 2026-12-13 に実機の OLED で確かめた(wurly200a。画面・字の読みやすさ・アイコンの絵(スナップショットで)を OK。写真 `docs/hw/photos/2026-12-13-01-reminder-screen.jpg`)。
 
 | スナップショット | 場面 |
@@ -63,7 +63,7 @@ state: draft
 |---|---|---|---|
 | 20:00〜24:00 | 翌日 | 前の晩: 4 行目を反転の帯にして「明日 資源・枝木」、LED 点滅 | 翌日に対して |
 | 0:00〜6:00 | 当日 | なし | 当日に対して |
-| 6:00〜9:00 | 当日 | 当日の朝: 「今日」の行を反転の帯、4 行目「ボタンで「済み」」、LED 点滅 | 当日に対して |
+| 6:00〜9:00 | 当日 | 当日の朝: 4 行目を反転の帯にして「今日 資源・枝木」、LED 点滅 | 当日に対して |
 | 9:00〜20:00 | — | なし | 何もしない(ログだけ) |
 
 - 境目は始まりを含み、終わりを含まない。時刻は core の定数(`src/core/src/reminder.cpp`)。
@@ -77,6 +77,14 @@ state: draft
 ![前の晩の知らせ(notify-evening)](../images/screens/notify-evening.png){width=40%} ![「済み」のあと(done-evening)](../images/screens/done-evening.png){width=40%}
 
 ![当日の朝の知らせ(notify-morning)](../images/screens/notify-morning.png){width=40%} ![「済み」のあと(done-morning)](../images/screens/done-morning.png){width=40%}
+
+### 知らせの帯と、重なったとき(phase11a Step 2。[REQ-009](../requirements/REQ-009.md))
+
+- 知らせは、どの機能のものも 4 行目の反転の帯に、優先順に 1 件ずつ出す: ゴミ出し → 雨 → 予定の変更(`kyou::NoticeKind` の並び)。同じ種類は機能が出した順。
+- 残りの件数は帯の右端に「+1」と出す。文が入りきらなければ短い文(「明日 可燃ほか」)にする(`kyou::make_band`。文に使える幅は 126 px)。
+- Enter は先頭の知らせだけを確認する。先頭が変わってから約 1 秒と、まだ画面に出していない知らせに対しては受けない(`kyou-board enter: ignored (too soon)`)。知らせがなければ、Enter は今の画面の機能に渡る。
+- 全部を確認するか、時間帯が終わるまで、LED が点滅する。
+- 今、知らせを出すのはゴミ出しだけ。重なったときの動きは、試験用の機能を足した単体テスト(`src/host/tests/test_notice.cpp`)で確かめている。
 
 ## 入力(ADR-0005)
 
@@ -97,7 +105,7 @@ state: draft
 ## LED
 
 - LED の HAL は `kyou::Led`(core の `kyou/led.hpp`。点ける・消すだけ)。実機は外付けの LED(GPIO32 → LED → 470 Ω → GND、High で点灯。ADR-0020)を `GpioLed` で動かす。QEMU は `NoLed`(何もしない)、ホストは `TitleLed`(ウィンドウのタイトル `kyou-board (LED on|off)`)。
-- 点滅は `kyou::reminder::App` が行う: 通知の間、0.5 秒点灯・0.5 秒消灯。ログは点滅のたびには出さず、モードが変わったときだけ `kyou-board led: blink` / `kyou-board led: off` を出す(3 ターゲットで同じ)。
+- 点滅は `kyou::App` が行う: 出ている知らせがある間、0.5 秒点灯・0.5 秒消灯。ログは点滅のたびには出さず、モードが変わったときだけ `kyou-board led: blink` / `kyou-board led: off` を出す(3 ターゲットで同じ)。
 - 下の 2 件は、押すたびに LED を反転する前の動き(phase05。phase08b でやめた)での確認。
 - 2026-12-12 に、ホストの Space(wurly200a、#116)と実機の BOOT ボタン(wurly200a。6 回押して 6 回の押下・解放と交互の on/off、二重の反応なし)で確かめた。
 - 2026-12-12 に、実機の外付けのボタンと LED で確かめた(wurly200a。14 回押して 14 回の押下・解放、LED が交互に点いて消えた、二重の反応なし。`docs/hw/wiring.md`、phase05b)。

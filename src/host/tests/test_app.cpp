@@ -1,4 +1,4 @@
-// アプリのループの中身(kyou::reminder::App。REQ-002、REQ-003。phase08b Step 0 の決めること 3・4)
+// アプリのループの中身(kyou::App。REQ-002、REQ-003。知らせが重なったときは test_notice.cpp)
 #include <gtest/gtest.h>
 
 #include <vector>
@@ -8,12 +8,12 @@
 #include "kyou/rules_data.hpp"
 
 using namespace std::chrono;
+using kyou::App;
 using kyou::ButtonAction;
 using kyou::ButtonEvent;
 using kyou::ButtonId;
 using kyou::InputSource;
-using kyou::reminder::App;
-using kyou::reminder::Notify;
+using kyou::reminder::Garbage;
 
 namespace {
 
@@ -43,19 +43,21 @@ void wait_hold(App& app, sys_seconds t) {
 // REQ-007: − / + は「済み」に触らない
 TEST(Req007_App, MinusAndPlusDoNotTouchDone) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     const auto t = jst(2026, 12, 16, 20, 0, 5);
     app.update(t);
     wait_hold(app, t);
     for (const auto id : {ButtonId::Minus, ButtonId::Plus})
         EXPECT_EQ(app.on_event({ButtonAction::Press, InputSource::Uart, id}, t), "");
-    EXPECT_EQ(app.done(), kyou::reminder::DoneState{});
+    EXPECT_EQ(garbage.done(), kyou::reminder::DoneState{});
 }
 
 // 画面は最初と、中身が変わったときだけ描く
 TEST(Req001_App, RedrawsOnlyWhenChanged) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     EXPECT_TRUE(app.update(jst(2026, 12, 16, 15, 0, 0)).redraw);
     EXPECT_FALSE(app.update(jst(2026, 12, 16, 15, 0, 30)).redraw);
     EXPECT_TRUE(app.update(jst(2026, 12, 16, 15, 1, 0)).redraw);
@@ -65,13 +67,15 @@ TEST(Req001_App, RedrawsOnlyWhenChanged) {
 // REQ-002: 知らせの間は 0.5 秒(2 刻み)ごとに点灯・消灯。ログはモードが変わったときだけ
 TEST(Req002_App, BlinksWhileNotifying) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     const auto t = jst(2026, 12, 16, 19, 59, 59);
     EXPECT_EQ(app.update(t).log, "");
     const auto u = app.update(jst(2026, 12, 16, 20, 0, 0));
     EXPECT_EQ(u.log, "kyou-board led: blink");
     ASSERT_TRUE(u.redraw);
-    EXPECT_EQ(u.redraw->notify, Notify::Evening);
+    ASSERT_TRUE(u.redraw->band);
+    EXPECT_EQ(u.redraw->band->text, "明日 資源・枝木");
     for (int i = 0; i < 6; i++) EXPECT_EQ(app.update(jst(2026, 12, 16, 20, 0, 1)).log, "");
     EXPECT_EQ(led.calls, (std::vector<bool>{true, false, true, false}));  // 点灯から始め、2 刻みごとに入れ替え
     // advance = false では進めない
@@ -87,7 +91,8 @@ TEST(Req002_App, BlinksWhileNotifying) {
 // REQ-002・003: Enter で知らせが止まり(LED を消す)、もう一度の Enter で戻る。解放は何もしない
 TEST(Req003_App, DoneStopsAndUndoResumes) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     const auto t = jst(2026, 12, 16, 20, 0, 5);
     app.update(t);
     wait_hold(app, t);
@@ -96,8 +101,8 @@ TEST(Req003_App, DoneStopsAndUndoResumes) {
     auto u = app.update(t, false);
     EXPECT_EQ(u.log, "kyou-board led: off");
     ASSERT_TRUE(u.redraw);
-    EXPECT_TRUE(u.redraw->tomorrow.done);
-    EXPECT_EQ(u.redraw->notify, Notify::None);
+    EXPECT_TRUE(u.redraw->garbage.tomorrow.done);
+    EXPECT_FALSE(u.redraw->band);
     EXPECT_EQ(led.calls.back(), false);
 
     wait_hold(app, t);
@@ -105,22 +110,24 @@ TEST(Req003_App, DoneStopsAndUndoResumes) {
     u = app.update(t, false);
     EXPECT_EQ(u.log, "kyou-board led: blink");
     ASSERT_TRUE(u.redraw);
-    EXPECT_EQ(u.redraw->notify, Notify::Evening);
+    ASSERT_TRUE(u.redraw->band);
+    EXPECT_EQ(u.redraw->band->text, "明日 資源・枝木");
     EXPECT_EQ(led.calls.back(), true);
 }
 
 // REQ-003: 二度押しで、すぐに取り消さない(1 秒。描き直しだけでは進まない)
 TEST(Req003_App, DoublePressDoesNotUndo) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     const auto t = jst(2026, 12, 17, 3, 0);  // 知らせ(帯)のない時刻でも同じ
     app.update(t);
     EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: done 2026-12-17");
     for (int i = 0; i < 10; i++) app.update(t, false);
-    EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: enter ignored (too soon)");
+    EXPECT_EQ(app.on_event(kEnter, t), "kyou-board enter: ignored (too soon)");
     for (int i = 0; i < App::kEnterHoldTicks - 1; i++) app.update(t);
-    EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: enter ignored (too soon)");
-    EXPECT_TRUE(app.done().date);
+    EXPECT_EQ(app.on_event(kEnter, t), "kyou-board enter: ignored (too soon)");
+    EXPECT_TRUE(garbage.done().date);
     app.update(t);
     EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: undo 2026-12-17");
     // 刻み kEnterHoldTicks - 1 回分の間は必ず空く(1 回目の刻みはすぐ来ることがある)
@@ -130,11 +137,12 @@ TEST(Req003_App, DoublePressDoesNotUndo) {
 // REQ-003: 出たばかりの知らせは、読む前の Enter で確認しない。時刻だけが変わったときは受ける
 TEST(Req003_App, FreshNotificationIsNotConfirmed) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     app.update(jst(2026, 12, 16, 19, 59, 59));
     const auto t = jst(2026, 12, 16, 20, 0, 0);
     app.update(t);
-    EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: enter ignored (too soon)");
+    EXPECT_EQ(app.on_event(kEnter, t), "kyou-board enter: ignored (too soon)");
     wait_hold(app, t);
     const auto next_minute = jst(2026, 12, 16, 20, 1, 0);
     EXPECT_TRUE(app.update(next_minute).redraw);
@@ -143,10 +151,11 @@ TEST(Req003_App, FreshNotificationIsNotConfirmed) {
 
 TEST(Req003_App, IgnoredOutsideTheHours) {
     FakeLed led;
-    App app(area(), led);
+    Garbage garbage(area());
+    App app(garbage, led);
     const auto t = jst(2026, 12, 16, 15, 0);
     app.update(t);
     EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: enter ignored (outside the hours)");
     EXPECT_FALSE(app.update(t, false).redraw);
-    EXPECT_EQ(app.done(), kyou::reminder::DoneState{});
+    EXPECT_EQ(garbage.done(), kyou::reminder::DoneState{});
 }

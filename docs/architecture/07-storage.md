@@ -33,7 +33,7 @@ core の `kyou::Storage`(`kyou/storage.hpp`)。短い文字列をキーで読み
 | ホスト | `src/host/storage_file.hpp` | `--state-dir` のディレクトリのファイル。`run-host` は `build/host-state`。付けなければ保存しない |
 | 単体テスト | `src/host/tests/test_storage.cpp` の中 | メモリ |
 
-- `kyou::reminder::App` が、作られるときに復元し、「済み」が変わったときだけ書く(同じ値は書かない)。書けなければログに出し、「済み」は RAM で効く。
+- `kyou::reminder::Garbage` が、作られるときに復元し、「済み」が変わったときだけ書く(同じ値は書かない)。書けなければログに出し、「済み」は RAM で効く。
 - NVS は `app_main` が起動時に 1 回だけ初期化する(Wi-Fi も使うので、ネットワークより前)。空きページがない・版が新しいときは、消して初期化し直す。それでも使えなければ、保存なしで動く(実機の Wi-Fi は NVS が要るので、その開始で止まる)。
 - ログ: `kyou-board storage: restored done 2026-12-17`(「済み」がなければ `restored done none`)、`nothing saved`、`unreadable, ignored`、`write failed`、`nvs unusable (...), erasing`、`nvs not available (...)`。
 

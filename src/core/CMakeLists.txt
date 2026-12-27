@@ -6,8 +6,10 @@ set(KYOU_CORE_SRCS
   src/clock.cpp
   src/collection.cpp
   src/collection_parse.cpp
+  src/garbage.cpp
   src/hello.cpp
   src/input.cpp
+  src/notice.cpp
   src/reminder.cpp
   src/saved_state.cpp
 )

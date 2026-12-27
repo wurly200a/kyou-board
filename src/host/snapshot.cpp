@@ -6,12 +6,14 @@
 #include <chrono>
 #include <cstdio>
 #include <functional>
+#include <optional>
 #include <string>
+#include <vector>
 
 #include "display_memory.hpp"
+#include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
-#include "kyou/reminder.hpp"
 #include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
 #include "png.hpp"
@@ -40,7 +42,13 @@ int main(int argc, char** argv) {
     const auto three = kyou::collection::parse_schedule(
         "item K 可燃ごみ short=可燃 icon=fire\nitem S 資源ごみ short=資源 icon=bottle\nitem F 不燃ごみ short=不燃 icon=bulb\n"
         "K weekly mon\nS weekly mon\nF weekly mon tue\n");
-    using kyou::reminder::make_view;
+    // ゴミ出しの画面と、その時刻の知らせの帯
+    auto screen = [](const kyou::collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
+                     const kyou::reminder::DoneState& done = {}) {
+        std::vector<kyou::Notice> notices;
+        if (const auto n = kyou::reminder::make_notice(rules, now, done)) notices.push_back(*n);
+        return kyou::Screen{kyou::reminder::make_view(rules, now, done), kyou::make_band(notices)};
+    };
     // 12/17(木)の資源・枝木を「済み」にした状態
     const kyou::reminder::DoneState done17{std::chrono::year_month_day{std::chrono::year{2026} / 12 / 17}};
 
@@ -50,17 +58,17 @@ int main(int argc, char** argv) {
     };
     const Screen screens[] = {
         // ふだん: 今日なし、明日 資源・枝木、4 行目は次の可燃(sim-test と同じ時刻)
-        {"today-tomorrow", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 15, 0))); }},
+        {"today-tomorrow", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 16, 15, 0))); }},
         // 年末年始の休み: 今日・明日ともなし
-        {"no-items", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 31, 12, 0))); }},
-        {"three-items", [&](kyou::ui::Ui& u) { u.show(make_view(three, jst(2026, 12, 14, 12, 0))); }},  // 知らせのない時刻
-        {"unsynced", [&](kyou::ui::Ui& u) { u.show(make_view(area, std::nullopt)); }},
+        {"no-items", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 31, 12, 0))); }},
+        {"three-items", [&](kyou::ui::Ui& u) { u.show(screen(three, jst(2026, 12, 14, 12, 0))); }},  // 知らせのない時刻
+        {"unsynced", [&](kyou::ui::Ui& u) { u.show(screen(area, std::nullopt)); }},
         // 前の晩の知らせ(4 行目の帯)と、「済み」にしたあと(sim-test と同じ時刻)
-        {"notify-evening", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 20, 0), {})); }},
-        {"done-evening", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 16, 20, 0), done17)); }},
-        // 当日の朝の知らせ(「今日」の行の帯)と、「済み」にしたあと
-        {"notify-morning", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 17, 6, 30), {})); }},
-        {"done-morning", [&](kyou::ui::Ui& u) { u.show(make_view(area, jst(2026, 12, 17, 6, 45), done17)); }},
+        {"notify-evening", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 16, 20, 0), {})); }},
+        {"done-evening", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 16, 20, 0), done17)); }},
+        // 当日の朝の知らせ(同じ 4 行目の帯)と、「済み」にしたあと
+        {"notify-morning", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 17, 6, 30), {})); }},
+        {"done-morning", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 17, 6, 45), done17)); }},
     };
     for (const auto& s : screens) {
         s.show(ui);

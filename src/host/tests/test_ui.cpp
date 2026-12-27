@@ -77,12 +77,20 @@ std::chrono::sys_seconds jst_at(int y, unsigned m, unsigned d, int h, int min) {
     return sys_days{year{y} / m / d} + hours{h} + minutes{min} - kyou::kJstOffset;
 }
 
-kyou::ui::Frame render(const kyou::reminder::View& v) {
+kyou::ui::Frame render(const kyou::Screen& s) {
     MemoryDisplay mem;
     Ui ui(mem);
-    ui.show(v);
+    ui.show(s);
     ui.refresh();
     return mem.last;
+}
+
+kyou::ui::Frame render(const kyou::reminder::View& v) { return render(kyou::Screen{v, std::nullopt}); }
+
+// ゴミ出しの画面と、その時刻の知らせの帯
+kyou::Screen screen_at(const kyou::collection::ParseResult& rules, std::chrono::sys_seconds t) {
+    const auto n = kyou::reminder::make_notice(rules, t);
+    return {kyou::reminder::make_view(rules, t), n ? kyou::make_band({*n}) : std::nullopt};
 }
 
 // UTF-8 の文字列の字が、すべてフォントにあるか(ない字を返す)
@@ -116,21 +124,37 @@ TEST(Req001_Screen, DrawsTheView) {
     for (int x = 0; x < kWidth; x++) EXPECT_TRUE(a.lit(x, 14)) << x;
 }
 
-// REQ-002: 前の晩は 4 行目、当日の朝は「今日」の行を反転の帯にする(帯の上端の行は端から端まで点灯)
-TEST(Req002_Screen, NotificationBands) {
+// REQ-002・REQ-009: 前の晩も当日の朝も、知らせは 4 行目の反転の帯(上端と下端の行は端から端まで点灯)
+TEST(Req002_Screen, NotificationBand) {
     const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
-    const auto evening = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 20, 0), {}));
-    const auto morning = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 17, 6, 30), {}));
-    const auto plain = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 15, 0), {}));
+    const auto evening = render(screen_at(rules, jst_at(2026, 12, 16, 20, 0)));
+    const auto morning = render(screen_at(rules, jst_at(2026, 12, 17, 6, 30)));
+    const auto plain = render(screen_at(rules, jst_at(2026, 12, 16, 15, 0)));
     for (int x = 0; x < kWidth; x++) {
-        EXPECT_TRUE(evening.lit(x, 48)) << x;
-        EXPECT_TRUE(evening.lit(x, kHeight - 1)) << x;
-        EXPECT_TRUE(morning.lit(x, 15)) << x;
+        for (const auto* f : {&evening, &morning}) {
+            EXPECT_TRUE(f->lit(x, 48)) << x;
+            EXPECT_TRUE(f->lit(x, kHeight - 1)) << x;
+            EXPECT_FALSE(f->lit(x, 15)) << x;
+        }
     }
-    EXPECT_FALSE(morning.lit(0, 48));
-    EXPECT_FALSE(evening.lit(0, 15));
     EXPECT_FALSE(plain.lit(0, 48));
-    EXPECT_FALSE(plain.lit(0, 15));
+}
+
+// REQ-009: 残りの件数は帯の右端に出て、文を動かさない
+TEST(Req009_Screen, MoreAtTheRightEnd) {
+    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    auto s = screen_at(rules, jst_at(2026, 12, 16, 20, 0));
+    const auto one = render(s);
+    s.band->more = "+1";
+    const auto two = render(s);
+    int changed_left = 0, dark_right = 0;
+    for (int y = 48; y < kHeight; y++)
+        for (int x = 0; x < kWidth; x++) {
+            if (x < kWidth - 12) changed_left += one.lit(x, y) != two.lit(x, y);
+            else dark_right += !two.lit(x, y);
+        }
+    EXPECT_EQ(changed_left, 0);
+    EXPECT_GT(dark_right, 5);
 }
 
 // REQ-003: 「済み」にした日の行の右端に「済」
@@ -168,6 +192,10 @@ TEST(Req001_Screen, EveryShownCharIsInTheFont) {
         views.push_back(kyou::reminder::make_view(rules, jst_at(2026, 12, d, 7, 0), today));
     }
     std::string all = "今日明日なし済";
+    // 知らせの帯: 1 週間の前の晩と当日の朝
+    for (unsigned d = 14; d <= 20; d++)
+        for (const int h : {7, 20})
+            if (const auto n = kyou::reminder::make_notice(rules, jst_at(2026, 12, d, h, 0))) all += n->text + n->short_text;
     for (const auto& v : views) {
         all += v.header + v.message + v.note;
         for (const auto* day : {&v.today, &v.tomorrow})
