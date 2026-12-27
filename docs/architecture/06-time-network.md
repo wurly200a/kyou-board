@@ -74,6 +74,7 @@ go-han は、家族の食事の予定を入れる別のシステム。同じ形�
 - 取得は専用のタスク(`src/firmware/main/gohan.cpp`)。時刻が合ってから始め、5 分ごと、失敗したら 1 分後、日付が変わったらすぐに取る。転送(3xx)は追わない(トークンをほかの相手に送らない)。
 - 実機の接続先は `https://` だけ。証明書は ESP-IDF の一式で検証し、期限も確かめる(`CONFIG_MBEDTLS_HAVE_TIME_DATE`)。接続先がなければタスクを作らない。
 - QEMU の接続先は、コンテナの中の模擬サーバ(`scripts/lib/gohan_mock.py`、`http://10.0.2.2:8080`)に固定で、`.env.local` の値を使わない。`sim` と `sim-test` が模擬サーバを動かす。ホストは、`KYOU_GOHAN_MOCK=1 scripts/run.sh run-host` のときだけ模擬サーバから取る(http だけの小さいクライアント `src/host/gohan_http.hpp`)。
+- 実機(2026-12-27、wurly200a の自宅の go-han): 21:20〜22:43 の 17 回がすべて成功。1 回 6.9〜7.6 秒、内蔵メモリの空きの最小は 133,184 バイトで、PSRAM は使っていない。タスクのスタックの残りは 4,408 バイト。
 - ログ: `kyou-board gohan: on` / `off`、`fetched in 812 ms (heap min 180000)`、`failed (denied)`(401・403)、`failed (http 503)`、`failed (no connection)`。接続先・トークン・名前・予定は出さない。失敗したときに接続先の名前を出すライブラリ(`esp-tls` など)のログは止める。
 - 解析・比較は core の `kyou::meals`(`kyou/meals.hpp`)。JSON は ESP-IDF に入っている cJSON で読む(ホストのテストも同じソース)。先頭の日がない応答は、失敗として扱う。17 人目からは読まない。
 - 変更を知らせるのは、今日(昼は 13:00、夕は 20:00 まで)と明日。前に確認した予定と比べ、初めて見る日・人、過ぎた食事は、知らせずに受け入れる。確認する前に元に戻った変更は消える。

@@ -28,6 +28,23 @@ KYOU_WIFI_PASSWORD='パスワード'
 - 名前やパスワードに `'` が入っているときは、`'` を `'\''` と書きます。
 - 書かなくても動きます。そのときは Wi-Fi につながず、時刻も合いません。
 
+### 食事の予定をつなぐ(使う人だけ)
+
+go-han(家族の食事の予定を入れる自作のシステム)がなければ、ここは飛ばしてください。食事の画面と知らせは出ません。
+
+`.env.local` に、次の 2 行を足します。
+
+```bash
+GOHAN_URL='https://go-han のサーバ'
+DEVICE_TOKEN='go-han に設定したトークン'
+```
+
+- `https://` で始まる、最後に何も付けない URL にします。`http://` だとビルドが止まります。
+- 2 行とも書くか、2 行とも書かないかのどちらかです。
+- 自分のサーバをつなぐときは、[データの形](../architecture/06-time-network.md)に合わせます。
+
+### 確かめる
+
 書いたら、パスワードなどがリポジトリに入っていないことを確かめます。最後に `secret-scan: 0 error(s)` と出れば大丈夫です。
 
 ```bash
@@ -43,9 +60,9 @@ scripts/run.sh build
 ```
 
 最初の 1 回は、ビルド用のイメージを取ってくるので時間がかかります。最後に `Project build complete.` と出れば成功です。
-途中に `wifi credentials: from .env.local` と出れば、Wi-Fi の設定が入っています(`none` なら入っていません)。
+途中に `wifi credentials: from .env.local` と出れば、Wi-Fi の設定が入っています(`none` なら入っていません)。go-han をつないだときは `go-han: from .env.local` と出ます。
 
-ビルドしたファイル(`build/` のフォルダー)には Wi-Fi のパスワードが入るので、人に渡さないでください。
+ビルドしたファイル(`build/` のフォルダー)には Wi-Fi のパスワードと go-han のトークンが入るので、人に渡さないでください。
 
 ## 4. 書き込む
 
@@ -117,11 +134,23 @@ Wi-Fi の名前とパスワードは、ログに出ません。
 | `kyou-board storage: restored done 2026-12-17` | その日の「済み」を読み戻した |
 | `kyou-board storage: restored done none` | 取り消したあと。「済み」はない |
 
+### 食事の予定を確かめる
+
+go-han をつないだときは、時刻が合ってから 10 秒ほどで `fetched` の行が出ます。接続先・トークン・名前・予定は、ログに出ません。
+
+| ログ | 意味と、すること |
+|---|---|
+| `kyou-board gohan: off` | go-han を設定していない |
+| `kyou-board gohan: fetched in 6956 ms (heap min 137016)` | 予定を取れた。5 分ごとに出る |
+| `kyou-board gohan: failed (denied)` | トークンが違う。`DEVICE_TOKEN` を直して、ビルドと書き込みをやり直す |
+| `kyou-board gohan: failed (no connection)` | サーバにつながらない。URL とサーバを確かめる。1 分ごとに試し直す |
+| `kyou-board meals: 1 unconfirmed`、`confirmed 1` | 知らせる変更が 1 件ある、Enter で確認した |
+
 ### ボタンを押してみる
 
 ログを見ている間に、ブレッドボードのタクトスイッチを押して離します。いつ押しても、1 回ごとに押した行と離した行が出ます。
 左のスイッチ(SW2)は −(minus)、右のスイッチ(SW1)は +(plus)、ボードの「BOOT」と書かれたボタンは Enter です。
-「済み」と取り消しは Enter で行います。− と + は、今はログに出るだけです。
+「済み」と取り消しは Enter で行います。− と + は、go-han をつないだときに画面を切り替えます。つないでいなければ、ログに出るだけです。
 
 ```
 kyou-board input: minus press (gpio)

@@ -1,0 +1,105 @@
+diff --git a/src/firmware/main/gohan.cpp b/src/firmware/main/gohan.cpp
+index 2fe091f..82f1344 100644
+--- a/src/firmware/main/gohan.cpp
++++ b/src/firmware/main/gohan.cpp
+@@ -15,16 +15,15 @@
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+ #include "gohan_credentials.h"  // build/secrets/(生成物。git 管理外。ADR-0024)
++#include "kyou/reminder.hpp"
+ #include "net.hpp"
+ 
+ namespace kyou::fw {
+ 
+ namespace {
+ 
+-constexpr int kIntervalS = 5 * 60;
++constexpr int kIntervalS = 5;
+ constexpr int kRetryS = 60;
+-constexpr int kTimeoutMs = 15000;
+-constexpr std::size_t kMaxBody = 8192;  // 3 日・4 人で約 1.2 KB(phase11 Step 0)
+ // 実サーバとの HTTPS で測った使用量は最大 3,880 バイト(QEMU、2026-12-27)。その 2 倍以上にする
+ constexpr int kStack = 8192;
+ 
+@@ -37,26 +36,27 @@ TaskHandle_t s_task = nullptr;
+ std::mutex s_mutex;
+ std::optional<GohanResult> s_result;  // s_mutex で守る
+ 
+-// 応答の本文を読む。HTTP の状態を返す。つながらなければ 0
+-int get(const std::string& url, std::string& body) {
+-    esp_http_client_config_t config = {};
+-    config.url = url.c_str();
+-    config.timeout_ms = kTimeoutMs;
+-    config.crt_bundle_attach = esp_crt_bundle_attach;
+-    esp_http_client_handle_t client = esp_http_client_init(&config);
+-    if (!client) return 0;
+-    int status = 0;
+-    // open / read を使うと、転送(3xx)を自動では追わない。トークンをほかの相手に送らないため、このままにする
+-    if (esp_http_client_set_header(client, "Authorization", s_target.authorization.c_str()) == ESP_OK &&
+-        esp_http_client_open(client, 0) == ESP_OK && esp_http_client_fetch_headers(client) >= 0) {
+-        status = esp_http_client_get_status_code(client);
+-        body.resize(kMaxBody);
+-        const int n = esp_http_client_read_response(client, body.data(), static_cast<int>(body.size()));
+-        body.resize(n > 0 ? n : 0);
+-        if (!esp_http_client_is_complete_data_received(client)) status = 0;  // 途中で切れた・大きすぎる
++// 確認用(コミットしない): どこにもつながず、架空の予定を返す。最初の取得からの経過秒で中身を変える
++int get(const std::string&, std::string& body) {
++    using namespace std::chrono;
++    static const int64_t t0 = esp_timer_get_time();
++    const int64_t e = (esp_timer_get_time() - t0) / 1000000;
++    const bool one = e >= 60 && e < 240, many = e >= 390;
++    static const char* const kNames[] = {"ちち", "はは", "たろう", "ゆき"};
++    const sys_days today{to_jst(*clock().now()).date};
++    body = "{";
++    for (int d = 0; d < meals::kDays; d++) {
++        body += (d ? ",\"" : "\"") + reminder::iso_date(year_month_day{today + days{d}}) + "\":[";
++        for (int i = 0; i < 4; i++) {
++            const bool changed = d == 1 && ((one && i == 2) || (many && i >= 2));
++            body += std::string(i ? "," : "") + "{\"user_id\":" + std::to_string(i + 1) + ",\"user_name\":\"" + kNames[i] +
++                    "\",\"lunch\":" + (many && changed ? "1" : "0") + ",\"dinner\":" + (changed ? "1" : "0") +
++                    ",\"defaultLunch\":3,\"defaultDinner\":2}";
++        }
++        body += "]";
+     }
+-    esp_http_client_cleanup(client);
+-    return status;
++    body += "}";
++    return 200;
+ }
+ 
+ GohanResult fetch(std::chrono::year_month_day today) {
+@@ -105,13 +105,13 @@ void gohan_task(void*) {
+ }  // namespace
+ 
+ bool start_gohan(bool on_qemu) {
+-    const std::string_view url = on_qemu ? "http://10.0.2.2:8080" : KYOU_GOHAN_URL;
++    const std::string_view url = "https://fake.invalid";
+     // 実機は https だけ。ビルド(scripts/lib/gohan_credentials.py)でも断っている
+     if (url.empty() || (!on_qemu && !url.starts_with("https://"))) {
+         std::printf("kyou-board gohan: off\n");
+         return false;
+     }
+-    s_target = {std::string(url), std::string("Bearer ") + (on_qemu ? "mock-token" : KYOU_GOHAN_TOKEN)};
++    s_target = {std::string(url), std::string("Bearer ") + "fake"};
+     // これらのライブラリは、失敗したときに接続先の名前をログに出す("couldn't get hostname for :..." など)。理由は上の行で足りる
+     for (const char* tag : {"esp-tls", "esp-tls-mbedtls", "HTTP_CLIENT", "transport_base", "transport", "esp-x509-crt-bundle"})
+         esp_log_level_set(tag, ESP_LOG_NONE);
+diff --git a/src/firmware/main/net.cpp b/src/firmware/main/net.cpp
+index 0dbddb2..2ca1dc8 100644
+--- a/src/firmware/main/net.cpp
++++ b/src/firmware/main/net.cpp
+@@ -26,7 +26,13 @@ class SntpClock : public Clock {
+ public:
+     std::optional<std::chrono::sys_seconds> now() const override {
+         if (!s_synced.load()) return std::nullopt;
+-        return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
++        // 確認用(コミットしない): 最初の同期からの経過秒で、決めた時刻に飛ぶ
++        using namespace std::chrono;
++        static const int64_t t0 = esp_timer_get_time();
++        const int64_t e = (esp_timer_get_time() - t0) / 1000000;
++        const auto day = sys_days{year{2026} / 12 / 17} - hours{9};  // 12/17 0:00 JST
++        if (e < 360) return day + hours{19} + minutes{59} + seconds{45 + e};  // 12/17 19:59:45 から
++        return day + hours{48 + 22} + minutes{30} + seconds{e - 360};         // 12/19 22:30:00 から
+     }
+ };
+ 
