@@ -140,3 +140,18 @@ go-han の側(隣のリポジトリ `../go-han`。コードを読んだ結果、
 - 本体から go-han の予定を変えること(読み取りだけ)
 - 設定画面、アクセスポイント、初期設定に戻す操作(phase12)。地域の設定(phase13)、天気(phase14)、Web インストーラと Release(phase15)
 - 回路・筐体の変更
+
+## Addendum 2026-12-27: Step 0 の承認と分割
+
+wurly200a の回答(会話、2026-12-27)。wurly200a が #214 をマージ(2026-12-27)。
+
+- `docs/results/phase11.md` の「決めること」は、2 を除いてすべて推奨どおり
+- 2(go-han の画面): 表の形(案 A)で進める。記号は、文字(家・弁・×)ではなくアイコンも検討する。案を描いた(下の図。名前と予定は架空)。どれにするかは、11b の Step 0 までに wurly200a が決める
+  - 左上: 文字。右上(案 1): 線の家・仕切りの弁当・点。左下(案 2): 塗った家・弁当箱・×。右下(案 3): 茶碗・包んだ弁当・横線
+  - エージェントの推奨は案 2。塗りの家と枠の弁当で明暗が違い、離れても見分けやすい(画像での判断。実機では未確認)
+- 分割: 11a(ボタンと知らせ: [REQ-003](../requirements/REQ-003.md)、[REQ-007](../requirements/REQ-007.md)、[REQ-009](../requirements/REQ-009.md))、
+  11b(go-han: [REQ-008](../requirements/REQ-008.md)、[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md)、[REQ-016](../requirements/REQ-016.md))、
+  11c(置いたままの運用: [REQ-020](../requirements/REQ-020.md)、[REQ-021](../requirements/REQ-021.md))。Step は results の作業計画のとおり
+- [REQ-008](../requirements/REQ-008.md) と [REQ-020](../requirements/REQ-020.md) のうち、利用者が設定を変えて保存する基準は phase12 に回す
+
+![go-han の記号の案](../images/mockups/phase11/icons.png)
