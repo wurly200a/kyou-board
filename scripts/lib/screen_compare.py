@@ -3,6 +3,7 @@
     python3 -I scripts/lib/screen_compare.py <screendump.ppm> <snapshot.png> <out.png>
 
 out.png に screendump を PNG にしたものを書く(証拠用)。一致すれば 0、違えば 1 を返す。
+<snapshot.png> の代わりに black と書くと、真っ黒(画面が消えている)かを見る(phase11c)。
 PNG は kyou-snapshot が書く形(1bit グレースケール、フィルタなし)だけを読む。
 """
 import struct
@@ -53,7 +54,7 @@ def main():
     dump, snap, out = sys.argv[1:4]
     dw, dh, dlit, px = read_ppm(dump)
     write_png_rgb(out, dw, dh, px)
-    sw, sh, slit = read_png_1bit(snap)
+    sw, sh, slit = (dw, dh, [[False] * dw] * dh) if snap == "black" else read_png_1bit(snap)
     if (dw, dh) != (sw, sh):
         print(f"screen-compare: size differs: qemu {dw}x{dh}, host {sw}x{sh}")
         return 1

@@ -5,6 +5,8 @@
 
 namespace kyou {
 
+std::string screen_message(bool on) { return on ? "kyou-board screen: on" : "kyou-board screen: off"; }
+
 std::string led_message(bool blink) { return blink ? "kyou-board led: blink" : "kyou-board led: off"; }
 
 App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others, Home home)
@@ -31,6 +33,12 @@ std::string App::page_message() const {
 std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::sys_seconds> now) {
     if (event.action != ButtonAction::Press) return "";
     pages_.touch();
+    idle_ticks_ = 0;
+    if (!screen_on_) {
+        screen_on_ = true;
+        enter_hold_ = kEnterHoldTicks;  // 続けて 2 回押して、読む前に確認しない(ADR-0032 と同じ)
+        return screen_message(true);
+    }
     if (event.id == ButtonId::Minus) return pages_.previous() ? page_message() : "";
     if (event.id == ButtonId::Plus) return pages_.next() ? page_message() : "";
     if (enter_hold_ > 0) return "kyou-board enter: ignored (too soon)";
@@ -49,6 +57,14 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
         if (!line.empty()) u.log += (u.log.empty() ? "" : "\n") + line;
     };
     if (advance && pages_.tick()) add_log(page_message());
+    if (advance && screen_on_ && ++idle_ticks_ >= kScreenOffTicks) {
+        screen_on_ = false;
+        add_log(screen_message(false));
+    }
+    if (screen_on_ != screen_told_) {
+        screen_told_ = screen_on_;
+        u.screen_on = screen_on_;
+    }
     for (Feature* f : features_) add_log(f->tick(now));
 
     std::vector<Notice> notices;

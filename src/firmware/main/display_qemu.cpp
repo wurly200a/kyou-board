@@ -17,10 +17,20 @@ bool QemuDisplay::open() {
 }
 
 void QemuDisplay::present(const ui::Frame& frame) {
+    frame_ = frame;
+    draw();
+}
+
+void QemuDisplay::set_on(bool on) {
+    on_ = on;
+    draw();
+}
+
+void QemuDisplay::draw() {
     constexpr int w = ui::kWidth * kScale;
     for (int y = 0; y < ui::kHeight; y++)
         for (int x = 0; x < ui::kWidth; x++) {
-            const uint16_t c = frame.lit(x, y) ? 0xFFFF : 0x0000;
+            const uint16_t c = on_ && frame_.lit(x, y) ? 0xFFFF : 0x0000;
             for (int j = 0; j < kScale; j++)
                 for (int k = 0; k < kScale; k++) fb_[(y * kScale + j) * w + x * kScale + k] = c;
         }

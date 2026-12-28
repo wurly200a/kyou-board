@@ -11,7 +11,9 @@ public:
         last = frame;
         presents++;
     }
+    void set_on(bool v) override { on = v; }
     ui::Frame last;
+    bool on = true;
     int presents = 0;
 };
 

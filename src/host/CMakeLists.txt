@@ -62,6 +62,7 @@ add_executable(host_tests
   tests/test_meals_board.cpp
   tests/test_notice.cpp
   tests/test_page.cpp
+  tests/test_screen_off.cpp
   tests/test_ui.cpp
   tests/test_png.cpp
   tests/test_sdl.cpp

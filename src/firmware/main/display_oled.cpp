@@ -59,4 +59,6 @@ void OledDisplay::present(const ui::Frame& frame) {
     esp_lcd_panel_draw_bitmap(panel_, 0, 0, ui::kWidth, ui::kHeight, pages_);
 }
 
+void OledDisplay::set_on(bool on) { esp_lcd_panel_disp_on_off(panel_, on); }
+
 }  // namespace kyou::fw

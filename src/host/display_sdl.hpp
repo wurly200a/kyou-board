@@ -26,6 +26,7 @@ public:
 
     const std::string& error() const { return error_; }
     void present(const ui::Frame& frame) override;
+    void set_on(bool on) override;  // 消えている間は、ウィンドウを真っ黒にする
 
     // ウィンドウのイベントを処理する。閉じられたら false。
     // ← / → / Enter(本体の − / + / Enter。REQ-007)の押下・解放を、ボタンのイベント
@@ -43,6 +44,8 @@ public:
     static constexpr uint32_t kDark = 0x000000;
 
 private:
+    void draw();
+
     struct Impl;
     std::unique_ptr<Impl> impl_;
     std::string error_;

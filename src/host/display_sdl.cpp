@@ -12,6 +12,8 @@ struct SdlDisplay::Impl {
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* texture = nullptr;
+    ui::Frame frame;  // 最後に渡された画面
+    bool on = true;
     std::vector<uint32_t> pixels;  // 128x64、ARGB8888(拡大は SDL_RenderCopy で行う)
 };
 
@@ -41,9 +43,19 @@ SdlDisplay::~SdlDisplay() {
 }
 
 void SdlDisplay::present(const ui::Frame& frame) {
+    impl_->frame = frame;
+    draw();
+}
+
+void SdlDisplay::set_on(bool on) {
+    impl_->on = on;
+    draw();
+}
+
+void SdlDisplay::draw() {
     for (int y = 0; y < ui::kHeight; y++)
         for (int x = 0; x < ui::kWidth; x++)
-            impl_->pixels[y * ui::kWidth + x] = 0xFF000000u | (frame.lit(x, y) ? kLit : kDark);
+            impl_->pixels[y * ui::kWidth + x] = 0xFF000000u | (impl_->on && impl_->frame.lit(x, y) ? kLit : kDark);
     if (!error_.empty()) return;
     SDL_UpdateTexture(impl_->texture, nullptr, impl_->pixels.data(), ui::kWidth * sizeof(uint32_t));
     SDL_RenderClear(impl_->renderer);

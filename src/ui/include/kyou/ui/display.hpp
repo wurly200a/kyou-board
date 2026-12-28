@@ -30,6 +30,9 @@ public:
     virtual ~DisplaySink() = default;
     // 画面全体が描き終わるたびに呼ばれる
     virtual void present(const Frame& frame) = 0;
+    // 表示を消す(false)・点ける(true)。最初は点いている。消えている間も present は呼ばれ、
+    // 点けると最後に渡された画面が出る(REQ-020)
+    virtual void set_on(bool on) = 0;
 };
 
 }  // namespace kyou::ui
