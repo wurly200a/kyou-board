@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-102, REQ-004]
+reqs: [REQ-101, REQ-102, REQ-004, REQ-020, REQ-021]
 state: draft
 ---
 
@@ -102,4 +102,6 @@ state: draft
 - `app_main` のスタックは 8192 バイト(`CONFIG_ESP_MAIN_TASK_STACK_SIZE`)。画面の描画と知らせがここで動き、QEMU で測った使用量は 3492 バイト(2026-12-16。既定の 3584 では残り 92 バイトだった)。入力のタスクは 3072 バイト。
 - go-han の取得のタスクは 8192 バイト(実サーバとの HTTPS で測った使用量は最大 3880。QEMU、2026-12-27)。優先度はアイドルと同じ(1 にすると、暗号の計算が約 12 秒続く QEMU で、CPU 1 のウォッチドッグの警告が出た)。
 - タスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main 4716 input 1896 gohan 6020` と出し(go-han が無効なら 0)、`sim-test` が下限(2048、1024、2048)と比べる。保存を足したあとの実機の残りは 4636 と 1892(2026-12-16)。
+- 固まったときの再起動(phase11c。[REQ-021](../requirements/REQ-021.md)、ADR-0036): `app_main` のループ、入力、アイドルのタスクは、ESP-IDF のタスクの見張り(TWDT。`src/firmware/main/watchdog.*`)で 30 秒進まなければ再起動する。go-han の取得は、時刻が合っているのに結果(成功も失敗も)が 15 分届かなければ、`app_main` が再起動する(`kyou::Overdue`)。起動のログに `kyou-board reset: watchdog (6)` のように理由を出す。
+- 実機(2026-12-28、確認用のファームウェア `scripts/run.sh probe-device`): ループを固まらせると 30 秒で再起動し、13 秒後に時刻と go-han の予定が戻った。「済み」も残った。ループの遅れの最大は、`app_main` 407 ms、入力 12 ms。15 分の再起動は、数え方の単体テストまで。
 - 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
