@@ -7,15 +7,18 @@
 #include "display_qemu.hpp"
 #include "esp_app_desc.h"
 #include "esp_log.h"
+#include "esp_system.h"
 #include "gohan.hpp"
 #include "input.hpp"
 #include "kyou/app.hpp"
 #include "net.hpp"
+#include "watchdog.hpp"
 #include "storage_nvs.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "kyou/collection.hpp"
 #include "kyou/hello.hpp"
+#include "kyou/overdue.hpp"
 #include "kyou/reminder.hpp"
 #include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
@@ -37,6 +40,7 @@ extern "C" void app_main(void) {
     // QEMU と実機で同じファームウェア。ターゲット名はチップ名(esp32)で、QEMU かどうかは実行側が区別する。
     const esp_app_desc_t* app = esp_app_get_description();
     std::printf("%s\n", kyou::hello_message("esp32", app->version).c_str());
+    kyou::fw::log_reset_reason();
     // 収集ルール(ビルド時に埋め込んだもの。ADR-0026)
     static const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
     for (const auto& line : kyou::collection::rules_log_lines(rules)) std::printf("%s\n", line.c_str());
@@ -95,7 +99,14 @@ extern "C" void app_main(void) {
     };
     const TickType_t period = pdMS_TO_TICKS(kyou::App::kTickMs);
     TickType_t next = xTaskGetTickCount();
+    // go-han の取得のタスクは、計算が長いので見張り(TWDT)に入れない。結果(成功も失敗も。ふだんは 5 分か 1 分ごと)が
+    // 15 分届かなければ、固まったとみなして再起動する(phase11c Step 0 の決めること 2)
+    kyou::Overdue gohan_overdue(15 * 60 * 1000 / kyou::App::kTickMs);
+    kyou::fw::watch_this_task();
     for (;;) {
+        kyou::fw::feed_watchdog();
+        if (kyou::fw::hang_requested())
+            for (;;) vTaskDelay(portMAX_DELAY);
         const TickType_t now = xTaskGetTickCount();
         const TickType_t wait = static_cast<int32_t>(next - now) > 0 ? next - now : 0;
         kyou::ButtonEvent event;
@@ -105,8 +116,15 @@ extern "C" void app_main(void) {
             update(false);
             continue;
         }
-        if (auto fetched = kyou::fw::take_gohan_result())
+        if (auto fetched = kyou::fw::take_gohan_result()) {
+            gohan_overdue.arrived();
             if (const auto t = kyou::fw::clock().now()) meals.receive(std::move(*fetched), *t);
+        }
+        if (gohan_overdue.tick(gohan && kyou::fw::clock().now())) {
+            std::printf("kyou-board gohan: no result for 15 minutes, restarting\n");
+            std::fflush(stdout);
+            esp_restart();
+        }
         if (kyou::fw::take_screen_off_request()) app_loop.expire_screen();
         update(true);
         log_stack_free();

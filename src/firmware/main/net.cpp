@@ -49,17 +49,24 @@ void on_not_synced_timer(void*) {
     if (!s_synced.load()) std::printf("%s\n", time_not_synced_message().c_str());
 }
 
+// つなぐ要求を出す。要求そのものが失敗すると次のきっかけ(切断のイベント)が来ないので、ログに残す
+// (起きるかは不明。phase11c Step 0 の決めること 6)
+void connect_wifi() {
+    if (const esp_err_t e = esp_wifi_connect(); e != ESP_OK)
+        std::printf("kyou-board net: wifi connect request failed (%s)\n", esp_err_to_name(e));
+}
+
 // Wi-Fi(実機)。SSID とパスワードはログに出さない(REQ-110)
 void on_wifi_event(void*, esp_event_base_t, int32_t id, void* data) {
     if (id == WIFI_EVENT_STA_START) {
-        esp_wifi_connect();
+        connect_wifi();
     } else if (id == WIFI_EVENT_STA_CONNECTED) {
         std::printf("kyou-board net: wifi connected\n");
     } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
         const auto* e = static_cast<wifi_event_sta_disconnected_t*>(data);
         // つなぎ直しは待たずに試す(間隔を空ける必要があるかは、実機で測ってから決める)
         std::printf("kyou-board net: wifi disconnected (reason %d), retrying\n", e->reason);
-        esp_wifi_connect();
+        connect_wifi();
     }
 }
 

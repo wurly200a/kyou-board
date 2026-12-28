@@ -8,6 +8,7 @@ idf_component_register(
     "net.cpp"
     "rules_data.cpp"
     "storage_nvs.cpp"
+    "watchdog.cpp"
   # 収集ルールのデータ(ADR-0026)
   EMBED_TXTFILES
     "../../rules/default.rules"
@@ -24,6 +25,7 @@ idf_component_register(
     nvs_flash
     esp_netif
     esp_event
+    esp_system
     esp_timer
     esp_http_client
     esp-tls
