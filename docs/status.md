@@ -584,3 +584,13 @@
   - 作業計画は `docs/results/phase11c.md`: 1 画面の自動消灯 / 2 見張りと再起動 / 3(承認)実機と文書 / 4 README とサイト。1 と 2 は並べて進められる。
   - 注意: 見張りによる再起動のあと、QEMU では起動に失敗した。QEMU だけの問題とみているが(推定)、Step 3 で必ず実機で確かめる。
   - 次: Step 1(`p11c/s1-screen-off`)と Step 2。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
+
+## 2026-12-29 時点(phase11c 完了、phase11 完了)
+
+- **phase11c と、親の phase11 が完了**。詳細は `docs/results/phase11c.md`。
+  - できたこと: 画面は起動か最後のボタンから 1 分で消え、ボタンで点く。消えている間の知らせは LED だけ。固まったら自分で再起動する(ADR-0035、ADR-0036)。README・サイト・マニュアルも今の動きに合わせた。
+  - 確かめたこと: 実機で、消灯・点灯と LED の知らせ(wurly200a、会話、2026-12-29)、固まったあとの再起動、go-han につながらない状態からの復帰。ボードには製品版(#235 まで。以降は文書だけ)が入っている。
+  - 要件: [REQ-020](requirements/REQ-020.md) は verified、[REQ-021](requirements/REQ-021.md) は implemented(phase12 へ)。
+  - 持ち越し(phase12): Wi-Fi が長く切れて戻る動きの実機の確認。別の SSID を設定し、その SSID を消して戻す(家の Wi-Fi は止めない)。[REQ-008](requirements/REQ-008.md) の、設定を変えて保存する基準。
+  - 新しい課題: U-29(筐体に入れた朝の写真)、U-30(文書だけの PR のチェックを減らす)。
+  - 次: **phase12 の prompt を作る**(`docs/procedures/start-phase.md`。Wi-Fi の初期設定、設定の保存、設定画面の土台。申し送りは `docs/results/phase11c.md`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
