@@ -1,5 +1,6 @@
 # ファームウェアのソースの写しに、見張り(TWDT)、固まらせる UART のコマンド、ループの遅れの計測を足す(phase11c Step 0)
 #   python3 -I scripts/probe/hang/instrument.py <src の写し>
+# phase11c Step 1・2 の前のソース(6fcf222)に当てるもの。今のソースでは止まる(製品に見張りと "hang" が入ったため)。実機用は device.py
 import pathlib, sys
 main = pathlib.Path(sys.argv[1]) / "firmware/main"
 

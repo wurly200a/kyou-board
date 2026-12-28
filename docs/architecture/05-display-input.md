@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-010, REQ-011, REQ-016, REQ-111]
+reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-010, REQ-011, REQ-016, REQ-020, REQ-111]
 state: draft
 ---
 
@@ -93,6 +93,15 @@ state: draft
 - 最後の操作(Enter も数える)から 30 秒で、ふだんの画面(1 番目)に戻る。go-han の接続先があれば go-han、なければゴミ出し(`App::Home`。phase11b の Addendum、[REQ-008](../requirements/REQ-008.md))。
 - 知らせの帯は、どの画面でも同じ場所に重なる。
 - go-han の接続先があるときは、go-han の予定 → ゴミ出しの 2 つ。接続先がなければ 1 つで、− / + を押しても何も起きない。画面が変わると `kyou-board page: 2/3` のようにログに出る。
+
+### 画面の自動消灯(phase11c。[REQ-020](../requirements/REQ-020.md)、ADR-0035)
+
+- 起動か最後のボタンの押下から 1 分で、画面を消す(`App::kScreenOffTicks`)。時刻が合う前も同じ。
+- 消えているときの押下は、どのボタンでも点けるだけ。「済み」・確認・切り替えはしない。点いてから約 1 秒は Enter を受けない。点いたときは、30 秒で戻る動きがあるので、いつもふだんの画面。
+- 知らせがあっても画面は点けず、LED だけが点滅する。消えている間も画面の中身は描き続け、点けるとすぐ今の画面が出る。
+- `App::update` が `screen_on` で伝え、表示の HAL の `DisplaySink::set_on` に渡す。実機は OLED の表示を止める命令(OLED は ESP32 と別に動くので、送らないと最後の画面が残る)、QEMU とホストのウィンドウは真っ黒にする。
+- ログは `kyou-board screen: off` / `on`。QEMU では UART の `screen off` で、1 分を待たずに消せる(`sim-test` 用。実機では受けない)。
+- 実機(2026-12-29、wurly200a。架空の時計と予定のファームウェア): 1 分で消えること、消えたまま LED が点滅すること、最初の Enter で点いて帯が見えること、次の Enter で確認になることを確かめた。消えているときの − と + は、単体テストまで。
 
 ## go-han の画面と変更の知らせ(phase11b。[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md))
 

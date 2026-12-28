@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115, REQ-020, REQ-021]
 state: draft
 ---
 
@@ -93,6 +93,8 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | シナリオテスト | QEMU | UART でボタンを注入し、ログ・画面を確認。`sim-test` が QEMU の標準入力(FIFO)に `btn enter press`(済み。もう一度で取り消し)を書き、`reminder: done` / `undo` と `led: off` / `blink` のログを待って、画面を `done-evening.png`・`notify-evening.png` と比べる(phase08b) |
 | リマインダーの画面 | QEMU | `sim-test` の SNTP サーバが固定の時刻(`SIM_TEST_TIME` = 2026-12-16 20:00 JST。前の晩の知らせの時刻)を返し、同期のあとの画面を `notify-evening.png` と画素単位で比べる。見出しの時刻は分までなので、同期から 60 秒のうちに終える(phase08a、08b)。当日の朝は単体テストとスナップショットで確かめる |
 | 再起動からの復元 | QEMU | `sim-test` の最後に、「済み」にしてから QEMU を止め、同じフラッシュイメージで起動し直す。`storage: restored done` のログが出て、画面が `done-evening.png` と一致し、LED が点滅しないことを確かめる(phase09、REQ-006) |
+| 画面の自動消灯 | QEMU | `sim-test` が UART の `screen off` で画面を消し、真っ黒になること、消えている間の予定の変更で LED だけが点滅すること、最初の Enter で帯が見え、次の Enter で確認になることを確かめる(phase11c、[REQ-020](../requirements/REQ-020.md)) |
+| 固まったときの再起動 | QEMU | `sim-test` が、別の QEMU で UART の `hang` を送って画面のループを固まらせる。見張りが 30 秒で再起動させ、起動し直しても「済み」が残ることを確かめる(`scripts/lib/sim_hang.sh`。ほかの確認と並べて動かす。phase11c、[REQ-021](../requirements/REQ-021.md)) |
 | go-han の取得 | QEMU | `sim-test` が模擬サーバ(`scripts/lib/gohan_mock.py`)から予定を取り、トークンの違い(401)とサーバの停止(503)を見分け、戻ったら取り直せることと、予定の変更が帯と LED で出て Enter で止まることを確かめる。UART の `gohan fetch`(QEMU だけ)で、次の時刻を待たずに取る。HTTPS は QEMU の試し(`probe-gohan-expiry`)と実機で確かめる(phase11b、REQ-010) |
 | スタックの残り | QEMU | ファームウェアが、`app_main`・入力・go-han の取得のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main <バイト> input <バイト> gohan <バイト>` と出す。`sim-test` が最後の行を下限(`app_main` 2048、入力 1024、go-han 2048。`SIM_TEST_STACK_MIN_MAIN`・`SIM_TEST_STACK_MIN_INPUT`・`SIM_TEST_STACK_MIN_GOHAN` で変えられる)と比べる(phase09、U-25) |
 | ネットワークと時刻 | QEMU | `sim-test` が、QEMU と同じコンテナで SNTP サーバ(`scripts/lib/sntp_server.py`)を動かし、`kyou-board net: got ip 10.0.2.15` と `kyou-board time: synced ` を待つ。外のネットワークに頼らない。一般のユーザーで UDP 123 を開けるため、コンテナに `--sysctl net.ipv4.ip_unprivileged_port_start=0` を付ける(`scripts/lib/qemu.sh`。phase07) |
