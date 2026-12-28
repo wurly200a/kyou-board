@@ -568,3 +568,10 @@
   - 実機で確かめていないこと: 3 件以上をまとめた知らせと、夜間の点滅なし(単体テストと QEMU まで)。
   - 注意: 実機のテストで、実際の go-han の予定を変えない(家族の Slack に通知が届く)。`scripts/probe/fake-meals/` を使う。
   - 次: **phase11c の prompt を作る**(`docs/procedures/start-phase.md`。親は `docs/prompts/phase11.md`。夜の消灯と焼き付き対策、固まったときの再起動、README とサイト)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
+
+## 2026-12-28 時点(phase11c 開始)
+
+- **phase11c 開始**(prompt の PR のマージで確定)。prompt は `docs/prompts/phase11c.md`(親は `docs/prompts/phase11.md`)。
+  - 目的: 夜の消灯、焼き付き対策、固まったときの再起動、通信が止まって戻るときの確認。README とサイトを phase11 の終わりの姿に合わせる。対象は [REQ-020](requirements/REQ-020.md)、[REQ-021](requirements/REQ-021.md)。
+  - 分かったこと: BOOT でのディープスリープからの復帰は、実機でできた(2026-12-28)。ただし、夜の消灯には使わず、画面だけを消す案にしている。ボードには製品版を書き戻してある。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p11c/s0-<slug>` を切って Step 0(夜の知らせと消灯の両立、消灯中のボタン、ずらし方と明るさ、見張りの時間、復帰の確かめ方)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28。
