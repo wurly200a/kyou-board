@@ -1,7 +1,7 @@
 <section class="hero">
 <div>
 <h1>ゴミの日を、<br>前の晩と朝に知らせる</h1>
-<p>kyou-board(今日ボード)は、家族が毎日の小さな用事を忘れないための、キッチンなどに置く小さなデバイスです。画面の帯と LED で知らせ、ボタンで「済み」にすると止まります。</p>
+<p>kyou-board(今日ボード)は、家族が毎日の小さな用事を忘れないための、キッチンなどに置く小さなデバイスです。LED の点滅と画面の帯で知らせ、ボタンで「済み」にすると止まります。</p>
 <p class="actions"><a class="button" href="guide/README.md">作り方を見る</a><a href="manual/README.md">使い方を見る</a></p>
 </div>
 <img src="hw/photos/2026-12-26-01-enclosure-notify-evening.jpg" width="1280" height="960" alt="白い 3D プリントの筐体に収めた kyou-board。左下の窓の画面に「明日 可燃」の白い帯が出て、窓の右の LED が光っている">
@@ -15,6 +15,16 @@
 <li><img src="images/screens/notify-morning.png" width="512" height="256" alt="4 行目が白い帯になり、今日 資源・枝木 と出ている"><h3>当日の朝 6:00〜9:00</h3><p>まだ「済み」にしていなければ、もう一度知らせます。</p></li>
 <li><img src="images/screens/done-morning.png" width="512" height="256" alt="「今日」の行の右端に済と出ている"><h3>ボタンを押したあと</h3><p>「済」が出て、知らせが止まります。もう一度押すと取り消せます。</p></li>
 </ol>
+<p>画面は 1 分で消えます。どれかのボタンを押すと点きます。消えている間の知らせは、LED の点滅で気づけます。</p>
+</section>
+
+<section>
+<h2>食事の予定も出せます(使う人だけ)</h2>
+<ol class="screens">
+<li><img src="images/screens/meals.png" width="512" height="256" alt="3 日分の表。左に 16水、17木、18金、上に ち、は、た、ゆ。それぞれ昼と夕の絵が並ぶ"><h3>3 日分の予定</h3><p>家族の昼と夕を、家・弁当・なしの絵で出します。</p></li>
+<li><img src="images/screens/meals-change.png" width="512" height="256" alt="17木 の た の夕が反転し、下の帯に 明日夕 た 家→× と出ている"><h3>変わったとき</h3><p>今日か明日の予定が変わると、LED と帯で知らせます。</p></li>
+</ol>
+<p>食事の予定を入れる自作のシステム go-han につなぐと使えます。<a href="guide/flash-and-try.md#食事の予定をつなぐ使う人だけ">つなぎ方</a></p>
 </section>
 
 <section>
@@ -23,7 +33,7 @@
 <div><dt>費用</dt><dd><strong>{{cost}}</strong>。全部を新しく買って、送料を入れたときの目安です({{cost_date}} の参考価格。筐体の材料は別)。<a href="guide/README.md#部品">部品と買う店</a></dd></div>
 <div><dt>はんだ付け</dt><dd>いりません。ピンヘッダが付いた部品を選び、ブレッドボードに挿します。</dd></div>
 <div><dt>パソコン</dt><dd>Ubuntu と Docker。ほかの OS や仮想環境では確かめていません。<a href="guide/README.md#パソコン">確かめた版</a></dd></div>
-<div><dt>Wi-Fi</dt><dd>2.4 GHz。時刻を合わせるのに使います。</dd></div>
+<div><dt>Wi-Fi</dt><dd>2.4 GHz。時刻を合わせるのと、食事の予定を取るのに使います。</dd></div>
 <div><dt>3D プリンター</dt><dd>あれば筐体に収められます。なくても使えます。</dd></div>
 </dl>
 </section>
