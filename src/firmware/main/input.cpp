@@ -1,5 +1,6 @@
 #include "input.hpp"
 
+#include <atomic>
 #include <cstdio>
 
 #include "driver/uart.h"
@@ -17,6 +18,7 @@ constexpr uart_port_t kUart = UART_NUM_0;
 constexpr int kQueueLength = 8;
 QueueHandle_t g_queue = nullptr;
 TaskHandle_t g_task = nullptr;
+std::atomic<bool> g_screen_off{false};
 
 // 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去)
 struct GpioButton {
@@ -67,6 +69,8 @@ void input_task(void* arg) {
                     dispatch(*event);
                 else if (!s.on_board && *line == "gohan fetch")  // sim-test 用。実機では受けない
                     fetch_gohan_now();
+                else if (!s.on_board && *line == "screen off")  // 同じく sim-test 用
+                    g_screen_off = true;
                 else
                     std::puts(unknown_command_message(*line).c_str());
             }
@@ -117,6 +121,8 @@ Led& start_input(bool on_board) {
 }
 
 unsigned input_stack_free() { return uxTaskGetStackHighWaterMark(g_task); }
+
+bool take_screen_off_request() { return g_screen_off.exchange(false); }
 
 bool next_event(ButtonEvent& event, TickType_t wait) { return xQueueReceive(g_queue, &event, wait) == pdTRUE; }
 

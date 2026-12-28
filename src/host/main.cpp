@@ -84,6 +84,7 @@ int main(int argc, char** argv) {
             ui.show(*u.redraw);
             ui.refresh();
         }
+        if (u.screen_on) sdl.set_on(*u.screen_on);
         if (!u.log.empty()) std::puts(u.log.c_str());
         std::fflush(stdout);
     };
@@ -94,7 +95,7 @@ int main(int argc, char** argv) {
         update(false);  // 押したらすぐ描き直す
     };
     std::printf(
-        "kyou-host: window open (SDL video driver: %s; Enter = done / undo, Left = minus, Right = plus; close it or press Esc to quit)\n",
+        "kyou-host: window open (SDL video driver: %s; the screen turns off after 1 minute, any button turns it on; Enter = done / undo, Left = minus, Right = plus; close it or press Esc to quit)\n",
         driver);
     std::fflush(stdout);
 

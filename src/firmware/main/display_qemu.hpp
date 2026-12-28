@@ -12,8 +12,12 @@ public:
     static constexpr int kScale = 4;
     bool open();
     void present(const ui::Frame& frame) override;
+    void set_on(bool on) override;  // 消えている間は真っ黒にする
 
 private:
+    void draw();
+    ui::Frame frame_;  // 最後に渡された画面
+    bool on_ = true;
     esp_lcd_panel_handle_t panel_ = nullptr;
     uint16_t* fb_ = nullptr;
 };

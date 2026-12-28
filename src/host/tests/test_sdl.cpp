@@ -28,6 +28,20 @@ TEST(Req101_SdlWindow, ShowsTheFrameScaled) {
     EXPECT_EQ(sdl.pixel(118 * 4, 54 * 4), SdlDisplay::kDark);
 }
 
+// REQ-020: 消すと真っ黒になり、消えている間に描いたものが、点けると出る
+TEST(Req020_SdlWindow, TurnsBlackAndBack) {
+    setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SdlDisplay sdl(4);
+    ASSERT_EQ(sdl.error(), "");
+    sdl.set_on(false);
+    kyou::ui::Frame frame;
+    frame.bits[0] = 0x80;
+    sdl.present(frame);
+    EXPECT_EQ(sdl.pixel(0, 0), SdlDisplay::kDark);
+    sdl.set_on(true);
+    EXPECT_EQ(sdl.pixel(0, 0), SdlDisplay::kLit);
+}
+
 static void push_key(Uint32 type, bool repeat = false, SDL_Keycode key = SDLK_RETURN) {
     SDL_Event e{};
     e.type = type;

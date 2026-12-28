@@ -16,6 +16,7 @@ public:
     // I2C をスキャンして応答したアドレスをログに出し、0x3C か 0x3D があれば初期化する。見つからなければ false
     bool open();
     void present(const ui::Frame& frame) override;
+    void set_on(bool on) override;  // 表示を消す・点ける命令を送る。消えている間も中身は書ける
     int address() const { return addr_; }
 
 private:

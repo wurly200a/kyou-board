@@ -84,12 +84,13 @@ extern "C" void app_main(void) {
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
     static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
                               kyou::App::Home::Others);  // go-han があれば、ふだんの画面にする
-    auto update = [](bool advance) {
+    auto update = [sink](bool advance) {
         const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
             ui->show(*u.redraw);
             ui->refresh();
         }
+        if (u.screen_on && sink) sink->set_on(*u.screen_on);
         if (!u.log.empty()) std::printf("%s\n", u.log.c_str());
     };
     const TickType_t period = pdMS_TO_TICKS(kyou::App::kTickMs);
@@ -106,6 +107,7 @@ extern "C" void app_main(void) {
         }
         if (auto fetched = kyou::fw::take_gohan_result())
             if (const auto t = kyou::fw::clock().now()) meals.receive(std::move(*fetched), *t);
+        if (kyou::fw::take_screen_off_request()) app_loop.expire_screen();
         update(true);
         log_stack_free();
         next += period;

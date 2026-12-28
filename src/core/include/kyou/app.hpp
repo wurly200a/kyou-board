@@ -27,6 +27,9 @@ struct Screen {
     bool operator==(const Screen&) const = default;
 };
 
+// 画面を消した・点けたときのログの行: "kyou-board screen: off" / "kyou-board screen: on"
+std::string screen_message(bool on);
+
 // LED が変わったときのログの行: "kyou-board led: blink" / "kyou-board led: off"
 std::string led_message(bool blink);
 
@@ -39,22 +42,29 @@ public:
     static constexpr int kEnterHoldTicks = 5;
     static constexpr int kPageReturnTicks = 30 * 1000 / kTickMs;  // 30 秒操作がなければ、ふだんの画面に戻る
 
+    static constexpr int kScreenOffTicks = 60 * 1000 / kTickMs;   // 起動か最後のボタンから 1 分で、画面を消す(REQ-020)
+
     // ふだんの画面(0 番。起動したときと、30 秒で戻る先)をどちらにするか
     enum class Home { Garbage, Others };
 
     // others: ゴミ出しのほかの機能。この順に画面になる。ゴミ出しは、Home::Others なら最後、そうでなければ最初
     App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {}, Home home = Home::Garbage);
 
+    // 画面が消えているときの押下は、どのボタンでも画面を点けるだけ(「済み」・確認・切り替えをしない。REQ-020)。
     // Enter の押下: 知らせが出ていれば先頭の知らせを確認し、なければ今の画面の機能に渡す。
     // − / + の押下: 前・次の画面へ。ログの行を返す(解放と、何も変わらないときは空)
     std::string on_event(const ButtonEvent& event, std::optional<std::chrono::sys_seconds> now);
 
     struct Update {
         std::optional<Screen> redraw;  // 画面の中身が変わった(最初の 1 回を含む)ときだけ
-        std::string log;               // LED が変わったとき・画面が自動で戻ったとき・機能からの行(改行で区切る)。なければ空
+        std::optional<bool> screen_on;  // 画面を点ける(true)・消す(false)とき。redraw を描いてから従う
+        std::string log;               // 画面を消したとき・LED が変わったとき・画面が自動で戻ったとき・機能からの行(改行で区切る)。なければ空
     };
     // advance = false のときは刻みを進めない(点滅、Enter を受けない間、画面が戻るまで。ボタンの直後の描き直し)
     Update update(std::optional<std::chrono::sys_seconds> now, bool advance = true);
+
+    // 1 分たったのと同じにする(次に刻みを進めたときに消える)。QEMU の UART のコマンド "screen off" 用
+    void expire_screen() { idle_ticks_ = kScreenOffTicks; }
 
 private:
     struct Pending {
@@ -75,6 +85,9 @@ private:
     int ticks_ = 0;
     bool lit_ = false;
     int enter_hold_ = 0;  // Enter を受けない残りの刻み
+    int idle_ticks_ = 0;       // 起動か最後のボタンからの刻み
+    bool screen_on_ = true;
+    bool screen_told_ = true;  // 最後に update で伝えた状態
 };
 
 }  // namespace kyou
