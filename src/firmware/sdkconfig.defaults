@@ -19,3 +19,8 @@ CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 # go-han の HTTPS(phase11b): 証明書の期限を確かめる(ESP-IDF の既定では確かめない)。時計が合うまではつながらないので、
 # 取得は時刻の同期のあとに始める(phase11b Step 0 で測った)
 CONFIG_MBEDTLS_HAVE_TIME_DATE=y
+
+# 固まったときの再起動(phase11c): 画面のループ・入力・アイドルのタスクが 30 秒進まなければ再起動する。
+# ふだんのループの遅れは最大約 0.5 秒(QEMU で測った)。既定は 5 秒で警告だけ
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_TASK_WDT_PANIC=y

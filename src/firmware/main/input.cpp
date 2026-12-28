@@ -9,6 +9,7 @@
 #include "freertos/task.h"
 #include "gohan.hpp"
 #include "kyou/input.hpp"
+#include "watchdog.hpp"
 
 namespace kyou::fw {
 
@@ -19,6 +20,7 @@ constexpr int kQueueLength = 8;
 QueueHandle_t g_queue = nullptr;
 TaskHandle_t g_task = nullptr;
 std::atomic<bool> g_screen_off{false};
+std::atomic<bool> g_hang{false};
 
 // 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去)
 struct GpioButton {
@@ -57,7 +59,9 @@ void dispatch(const ButtonEvent& event) {
 void input_task(void* arg) {
     auto& s = *static_cast<InputState*>(arg);
     TickType_t last = xTaskGetTickCount();
+    watch_this_task();
     for (;;) {
+        feed_watchdog();
         vTaskDelayUntil(&last, pdMS_TO_TICKS(Debouncer::kSamplePeriodMs));
         uint8_t buf[32];
         int n;
@@ -71,6 +75,10 @@ void input_task(void* arg) {
                     fetch_gohan_now();
                 else if (!s.on_board && *line == "screen off")  // 同じく sim-test 用
                     g_screen_off = true;
+                else if (!s.on_board && *line == "hang") {  // 同じく sim-test 用
+                    std::puts("kyou-board uart: hang");
+                    g_hang = true;
+                }
                 else
                     std::puts(unknown_command_message(*line).c_str());
             }
@@ -123,6 +131,8 @@ Led& start_input(bool on_board) {
 unsigned input_stack_free() { return uxTaskGetStackHighWaterMark(g_task); }
 
 bool take_screen_off_request() { return g_screen_off.exchange(false); }
+
+bool hang_requested() { return g_hang; }
 
 bool next_event(ButtonEvent& event, TickType_t wait) { return xQueueReceive(g_queue, &event, wait) == pdTRUE; }
 
