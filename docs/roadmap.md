@@ -90,10 +90,10 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 | Phase | 目的 | 対象 REQ | 状態 |
 |---|---|---|---|
-| 11 [prompt](prompts/phase11.md) [results](results/phase11.md) | 3 ボタン、アプリの切り替え、知らせの仕組み、go-han(接続先はビルド時に指定)。家での利用を始める | [REQ-003](requirements/REQ-003.md), [REQ-007](requirements/REQ-007.md), [REQ-008](requirements/REQ-008.md), [REQ-009](requirements/REQ-009.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md), [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | in-progress |
+| 11 [prompt](prompts/phase11.md) [results](results/phase11.md) | 3 ボタン、アプリの切り替え、知らせの仕組み、go-han(接続先はビルド時に指定)。家での利用を始める | [REQ-003](requirements/REQ-003.md), [REQ-007](requirements/REQ-007.md), [REQ-008](requirements/REQ-008.md), [REQ-009](requirements/REQ-009.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md), [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | done |
 | 11a [prompt](prompts/phase11a.md) [results](results/phase11a.md) | 3 ボタン、画面の並び、知らせの仕組み。ゴミ出しをこの仕組みに移す | [REQ-003](requirements/REQ-003.md), [REQ-007](requirements/REQ-007.md), [REQ-009](requirements/REQ-009.md) | done |
 | 11b [prompt](prompts/phase11b.md) [results](results/phase11b.md) | go-han の表示と変更の知らせ、漢字の一式。家での利用を始める | [REQ-008](requirements/REQ-008.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md) | done |
-| 11c [prompt](prompts/phase11c.md) [results](results/phase11c.md) | 画面の自動消灯(1 分)、固まったときの再起動、README とサイト | [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | in-progress |
+| 11c [prompt](prompts/phase11c.md) [results](results/phase11c.md) | 画面の自動消灯(1 分)、固まったときの再起動、README とサイト | [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | done |
 | 12 | Wi-Fi の初期設定、設定の保存、設定画面の土台([REQ-008](requirements/REQ-008.md) の、設定を変えて保存する基準と、[REQ-021](requirements/REQ-021.md) の、Wi-Fi が長く切れて戻る実機の確認を含む) | [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-014](requirements/REQ-014.md) | planned |
 | 13 | ゴミ出しの地域の設定と、設定の書き出し・読み込み | [REQ-015](requirements/REQ-015.md), [REQ-018](requirements/REQ-018.md) | planned |
 | 14 | 天気予報と雨の知らせ | [REQ-017](requirements/REQ-017.md) | planned |
@@ -170,3 +170,5 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-26 | ハーネスの改善候補: herdr のペインで動かすと、呼び出し側で一時的に設定した環境変数が、`RUN_PASS_ENV` にあるもの以外は何も言わずに捨てられる(例: `SIM_TEST_STACK_MIN_MAIN`)。案: タスクが使う変数を `RUN_PASS_ENV` に足せるようにする、または渡らなかったことを知らせる。今は `RUN_BACKEND=direct` を付ければ渡る | `docs/results/phase09.md` | 人の判断 |
 | U-27 | ガイドに、ゴミの日を自分の地域に合わせる手順がない。`src/rules/default.rules` は wurly200a の地域のデータ(2027 年 3 月までの表から)で、書き換えることはマニュアルの「困ったとき」にだけ書いてある。ガイドのとおりに作ると、ほかの地域では違う日に知らせる | [task-20261226-github-pages](prompts/task-20261226-github-pages.md) の調査 | M3 で扱う(wurly200a の回答、会話、2026-12-26)。[REQ-015](requirements/REQ-015.md) にした(2026-12-27) |
 | U-28 | ハーネスの改善候補: `test` と `snapshot`(`snapshot-check`)は同じ `build/host` に書くので、同時に動かすとビルドの記録が壊れることがある。phase11a で、依存の記録が空のオブジェクトが残り、ヘッダーを変えても作り直されず、正しいコードのテストが落ちた(同時に動かしたことが原因、は推定)。案: `scripts/tasks/build-host.sh` を `flock` で 1 つずつにする | `docs/results/phase11a.md` | 人の判断 |
+| U-29 | README の「筐体に収めたところ」と並べる、当日の朝の知らせの写真を、筐体に入れた姿で撮り直す(今の朝の写真はブレッドボードのとき)。家族の名前と予定が写らないようにし、位置情報を消す | `docs/results/phase11c.md` | 写真が撮れたら(wurly200a)。急がない |
+| U-30 | ハーネスの改善候補: `docs/procedures/open-pr.md` は、文書だけの PR でも `scripts/run.sh ci` の全ステップを求めるので、時間がかかる。案: GitHub の CI と同じ領域の分け方で、関係するステップだけを手元で動かす。全ステップを並列に動かす形も合わせて決める | `docs/results/phase11c.md`(wurly200a の指摘、会話、2026-12-29) | 人の判断 |
