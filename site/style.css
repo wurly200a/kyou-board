@@ -39,7 +39,7 @@ h3 { font-size: 1.12rem; margin: 2rem 0 .5rem; }
 .button:hover { background: var(--link); }
 .top section > p { max-width: 44rem; }
 .screens, .places { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.75rem 1.5rem; }
-.screens { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.screens { grid-template-columns: repeat(auto-fill, minmax(min(12rem, 45%), 1fr)); }
 .screens img { display: block; width: 100%; background: var(--oled); border: 8px solid var(--oled); border-radius: 6px; }
 .screens h3 { margin: .75rem 0 .15rem; }
 .screens p { margin: 0; color: var(--quiet); }
