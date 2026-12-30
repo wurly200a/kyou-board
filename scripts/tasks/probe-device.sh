@@ -9,7 +9,7 @@ cmd="${1:-}" kind="${2:-}"
 [[ "$cmd" =~ ^(build|flash)$ && "$kind" =~ ^(hang|meals)$ ]] || { echo "引数: build|flash hang|meals" >&2; exit 1; }
 b="build/probe/device-$kind"
 if [[ "$cmd" == build ]]; then
-  [[ -f "$REPO_ROOT/build/secrets/wifi_credentials.h" ]] || { echo "先に scripts/run.sh build を実行してください" >&2; exit 1; }
+  [[ -f "$REPO_ROOT/build/secrets/gohan_credentials.h" ]] || { echo "先に scripts/run.sh build を実行してください" >&2; exit 1; }
   mkdir -p "$REPO_ROOT/$b"
   rsync -a --delete "$REPO_ROOT/src/" "$REPO_ROOT/$b/src/"
   cp "$REPO_ROOT/VERSION" "$REPO_ROOT/$b/VERSION"

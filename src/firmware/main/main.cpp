@@ -60,10 +60,8 @@ extern "C" void app_main(void) {
     esp_log_level_set("lcd_qemu.rgb", ESP_LOG_INFO);
     // 入力: UART のコマンドは両方、BOOT と外付けのボタン・LED は実機だけ(QEMU では GPIO に触らない。phase05a、05b)
     kyou::Led& led = kyou::fw::start_input(!on_qemu);
-    // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は Wi-Fi と外の NTP
+    // ネットワークと時刻: QEMU は open_eth と手元の SNTP サーバ、実機は外の NTP(Wi-Fi は下の run_setup でつなぐ)
     kyou::fw::start_network_and_time(on_qemu);
-    // go-han の予定の取得(REQ-010)。接続先がなければ何もせず、画面と知らせも足さない
-    const bool gohan = kyou::fw::start_gohan(on_qemu);
     if (on_qemu) {
         sink = &qemu;
         std::printf("kyou-board display: qemu-rgb %dx%d (x%d)\n", kyou::ui::kWidth * kyou::fw::QemuDisplay::kScale,
@@ -81,6 +79,11 @@ extern "C" void app_main(void) {
         static kyou::ui::Ui sink_ui(*sink);
         ui = &sink_ui;
     }
+    kyou::fw::watch_this_task();
+    // Wi-Fi の初期設定(REQ-012)。設定してつながるまで、ここから戻らない。QEMU では UART のコマンドで始める(下のループ)
+    if (!on_qemu) kyou::fw::run_setup(ui, sink, kyou::fw::SetupTarget::Board);
+    // go-han の予定の取得(REQ-010)。接続先がなければ何もせず、画面と知らせも足さない
+    const bool gohan = kyou::fw::start_gohan(on_qemu);
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
     static kyou::reminder::Garbage garbage(rules, can_save ? &storage : nullptr);
@@ -89,9 +92,8 @@ extern "C" void app_main(void) {
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
     static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
                               kyou::App::Home::Others);  // go-han があれば、ふだんの画面にする
-    // − と + の長押しで Wi-Fi の設定を消す(REQ-013)。実機の Wi-Fi は、まだビルド時の設定を使っていて消せないので、QEMU だけ。
-    // 本体で設定できるようになる phase12a Step 4 で、実機でも受ける
-    if (on_qemu) app_loop.enable_reset();
+    // − と + の長押しで、Wi-Fi の設定と本体のパスワードを消す(REQ-013)
+    app_loop.enable_reset();
     auto update = [sink](bool advance) {
         const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
@@ -111,7 +113,6 @@ extern "C" void app_main(void) {
     // go-han の取得のタスクは、計算が長いので見張り(TWDT)に入れない。結果(成功も失敗も。ふだんは 5 分か 1 分ごと)が
     // 15 分届かなければ、固まったとみなして再起動する(phase11c Step 0 の決めること 2)
     kyou::Overdue gohan_overdue(15 * 60 * 1000 / kyou::App::kTickMs);
-    kyou::fw::watch_this_task();
     for (;;) {
         kyou::fw::feed_watchdog();
         if (kyou::fw::hang_requested())
@@ -137,7 +138,8 @@ extern "C" void app_main(void) {
         if (kyou::fw::take_screen_off_request()) app_loop.expire_screen();
         if (const auto command = kyou::fw::take_setup_command();
             command == kyou::fw::SetupCommand::Start || command == kyou::fw::SetupCommand::Offline) {
-            kyou::fw::run_setup_on_qemu(ui, sink, command == kyou::fw::SetupCommand::Offline);
+            kyou::fw::run_setup(ui, sink, command == kyou::fw::SetupCommand::Offline ? kyou::fw::SetupTarget::QemuOffline
+                                                                                    : kyou::fw::SetupTarget::Qemu);
             app_loop.redraw();
             next = xTaskGetTickCount();
         }

@@ -5,7 +5,7 @@
 import http.client, json, os, re, socket, subprocess, sys, time
 
 run, original, img, out = sys.argv[1:5]
-PORT, SSID, PASSWORD = 8081, "例の Wi-Fi", "mock pass-1234"
+PORT, DNS_PORT, SSID, PASSWORD = 8081, 8053, "例の Wi-Fi", "mock pass-1234"
 DEVICE_PASSWORD = "k7m2x9pf3w"  # QEMU だけの、決まった値(setup_mode.cpp)
 monitor = f"{out}/setup-mon.sock"
 log_path = f"{out}/setup-qemu.log"
@@ -14,7 +14,7 @@ log = open(log_path, "wb")
 # QEMU は、ファームウェアが再起動すると割り込みの初期化で落ちることがある(phase11c と同じ場所。実機では起きなかった)。
 # -no-reboot で再起動のところで終わらせ、同じイメージで起動し直す
 def boot():
-    command = run.replace(original, img).replace("model=open_eth", f"model=open_eth,hostfwd=tcp:127.0.0.1:{PORT}-:80")
+    command = run.replace(original, img).replace("model=open_eth", f"model=open_eth,hostfwd=tcp:127.0.0.1:{PORT}-:80,hostfwd=udp:127.0.0.1:{DNS_PORT}-:53")
     return subprocess.Popen(["bash", "-c", f"exec env {command} -no-reboot -monitor unix:{monitor},server,nowait"], stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT)
 q = boot()
 
@@ -75,6 +75,15 @@ screen_is("setup-join")
 send("setup joined")
 wait_for("kyou-board setup: screen open")
 screen_is("setup-open")
+wait_for("kyou-board dns: ready")
+# どの名前にも本体のアドレスを返し、知らない場所への要求はページに送る(スマートフォンで自動で開くように)
+query = b"\x12\x34\x01\x00\x00\x01" + bytes(6) + b"\x07example\x04test\x00\x00\x01\x00\x01"
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u:
+    u.settimeout(5); u.sendto(query, ("127.0.0.1", DNS_PORT))
+    expect("dns", u.recv(512)[-4:], bytes([192, 168, 4, 1]))
+c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=15)
+c.request("GET", "/generate_204"); r = c.getresponse()
+expect("captive portal", (r.status, r.getheader("Location")), (302, "http://192.168.4.1/")); c.close()
 status, page = ask("GET", "/")
 if status != 200 or "家の Wi-Fi を選んでください" not in page: fail(f"page {status}")
 status, state = ask("GET", "/api/wifi")
@@ -125,6 +134,6 @@ wait_for("kyou-board wifi: state confirmed")
 q.kill(); q.wait()
 for value in (SSID, PASSWORD, DEVICE_PASSWORD, SSID.encode().hex(), PASSWORD.encode().hex()):
     if value in text(): fail("the log shows the settings")
-web, main = (min(int(n) for n in re.findall(rf"{name} stack free (\d+)", text())) for name in ("web", "main"))
-if min(web, main) < 2048: fail(f"stack below the floor (2048): web {web}, main {main}")
-print(f"sim-setup: PASS (bad input refused; join, open, connecting and failed screens matched; a failed network could be set again and was confirmed; nothing in the log; stack free web {web} main {main})")
+web, main, dns = (min(int(n) for n in re.findall(rf"{name} stack free (\d+)", text())) for name in ("web", "main", "dns"))
+if min(web, main) < 2048 or dns < 1024: fail(f"stack below the floor (web and main 2048, dns 1024): web {web}, main {main}, dns {dns}")
+print(f"sim-setup: PASS (bad input refused; join, open, connecting and failed screens matched; a failed network could be set again and was confirmed; nothing in the log; stack free web {web} main {main} dns {dns})")

@@ -10,7 +10,6 @@ if [[ "${1:-build}" == build ]]; then
   cp "$REPO_ROOT/VERSION" "$REPO_ROOT/$b/VERSION"  # src/ から見た ../VERSION
   # 認証情報は入れない(QEMU では使わない)
   mkdir -p "$REPO_ROOT/$b/secrets"
-  env -i PATH="$PATH" python3 -I "$REPO_ROOT/scripts/lib/wifi_credentials.py" "$REPO_ROOT/$b/secrets/wifi_credentials.h"
   env -i PATH="$PATH" python3 -I "$REPO_ROOT/scripts/lib/gohan_credentials.py" "$REPO_ROOT/$b/secrets/gohan_credentials.h"
   python3 -I "$REPO_ROOT/scripts/probe/hang/instrument.py" "$REPO_ROOT/$b/src"
   in_builder "idf.py -C $b/src/firmware -B \$PWD/$b/fw -D SDKCONFIG=\$PWD/$b/fw/sdkconfig -D KYOU_SECRETS_DIR=\$PWD/$b/secrets build && cd $b/fw && python -m esptool --chip esp32 merge_bin --fill-flash-size 4MB -o qemu_flash.bin @flash_args >/dev/null"
