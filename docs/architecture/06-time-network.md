@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-010, REQ-011, REQ-005, REQ-110, REQ-021]
+reqs: [REQ-010, REQ-011, REQ-005, REQ-110, REQ-021, REQ-012]
 state: draft
 ---
 
@@ -33,7 +33,7 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 |---|---|---|
 | QEMU | open_eth(QEMU の `-nic user,model=open_eth`)、DHCP で `10.0.2.15` | `kyou-board net: open_eth (qemu)`、`kyou-board net: got ip 10.0.2.15` |
 | 実機 | Wi-Fi の STA(WPA2 / WPA3 Personal)。切れたらすぐにつなぎ直す | `kyou-board net: wifi connecting` / `connected` / `disconnected (reason N), retrying`、`kyou-board net: got ip ...` |
-| 実機(認証情報なし) | つながない | `kyou-board net: no wifi credentials` |
+| 実機(設定なし) | アクセスポイントになる(下の「Wi-Fi の初期設定」) | `kyou-board net: scan done, 8 found`、`access point ready`、`phone joined (1)` / `phone left (0)` |
 
 - QEMU かどうかは起動時に分かる(phase05a)。ファームウェアは 1 つで、QEMU と実機で同じ。
 - アプリの大きさは Wi-Fi を入れて約 1.12 MB。パーティション表でアプリの領域を 2 MB にした(ADR-0023)。
@@ -44,20 +44,41 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 - 時刻のサーバに届かないときは、15 秒から始めて最大 150 秒おきに問い合わせ直す(lwIP の SNTP)。
 - go-han は失敗の 1 分後から取り直し、戻れば操作なしで表に戻る。実機で、存在しない接続先に変えて戻すと、約 1 分で取り直した(2026-12-28)。
 - 回線は QEMU で切って戻し、操作なしで戻ることを確かめた(2026-12-28)。
-- Wi-Fi は、切れるとすぐにつなぎ直す。つなぐ要求そのものが失敗したら `kyou-board net: wifi connect request failed (...)` を出す。**長く切れてから戻る動きは、実機でまだ確かめていない**(phase12 で、別の SSID を設定し、その SSID を消して戻す形で確かめる)。
+- Wi-Fi は、切れるとすぐにつなぎ直す。つなぐ要求そのものが失敗したら `kyou-board net: wifi connect request failed (...)` を出す(長押しのあとの再起動のときにも 1 行出る。害はない)。
+- 実機で、スマートフォンのテザリングを設定し、約 11 分(推定。ログの試行の数から)切ってから戻すと、操作なしでつなぎ直し、go-han の取得も戻った。つなぎ直しの間に、異常な再起動はなかった(2026-12-30)。間隔を空ける対策は足していない。
 
-## 秘密情報(ADR-0024、[REQ-110](../requirements/REQ-110.md))
+## Wi-Fi の初期設定(phase12a。[REQ-012](../requirements/REQ-012.md)、ADR-0037、ADR-0038)
 
-- Wi-Fi の SSID とパスワードは `.env.local`(git 管理外)の `KYOU_WIFI_SSID` / `KYOU_WIFI_PASSWORD`。`scripts/run.sh build` が `build/secrets/wifi_credentials.h` を作ってファームウェアに入れる。値はコンテナのコマンドライン・環境変数・ログに出さない。
-- ファームウェアは SSID もパスワードもログに出さない(ESP-IDF の Wi-Fi ライブラリの INFO のログも止める)。Wi-Fi の設定は RAM に置き、NVS に書かない。
+| 今の状態 | 起きたこと | 次 |
+|---|---|---|
+| 未設定・失敗(アクセスポイント) | ページで保存した | 確認中として保存し、再起動 |
+| 確認中(家の Wi-Fi につなぐ) | IP を得た | 確認済みとして保存し、ふだんの動き |
+| 確認中 | 60 秒つながらない | パスワードを消し、理由を残して再起動。失敗へ |
+| 確認中 | 電源が切れた | 確認中から始め直す |
+| 確認済み | 切れた、起動したときにつながらない | つなぎ直しを続ける |
+| 確認済み | − と + の長押し | 設定を消して再起動。未設定へ |
+
+- **アクセスポイント:** 名前は `kyou-` と MAC アドレスの最後の 2 バイト、WPA2、アドレスは `192.168.4.1`。周りの Wi-Fi は、アクセスポイントになる前に 1 回だけ探す(つないだ端末との通信を途切れさせないため)。
+- **自動で開くページ:** 名前の問い合わせにはすべて本体のアドレスを返し、知らない場所への要求は `http://192.168.4.1/` に転送する。DHCP でもページのアドレスを知らせる。
+- **やり取り:** `GET /api/wifi`(一覧と、前に失敗した名前・理由)、`POST /api/wifi`(名前とパスワード。JSON だけ、1,024 バイトまで。別のサイトからの書き込みは断る)。中身は `kyou/wifi_page.hpp`。
+- **受け付けるもの:** WPA2 / WPA3 Personal(2.4 GHz)。パスワードは規格の 8〜63 字の ASCII か、64 桁の 16 進。
+- **理由の見分け:** ドライバの切断の理由から選ぶ。認証とハンドシェイクの失敗はパスワード、AP が見つからない(201)は「見つからない」、ほかは前の理由のまま。
+- **ログ:** `kyou-board wifi: state unset|trying|confirmed|failed`、`saved from the page`、`confirmed`、`not connected, restarting`。名前とパスワードは出さない。
+- 実機(2026-12-30、iPhone、wurly200a): QR コードでつなぎ、ページで設定して、ふだんの画面になった。違うパスワードでは約 1 分で「つながりません」と出て、設定し直せた。電源を入れ直しても設定は残った。正しいパスワードでも、最初の 1 回が reason 202 で失敗し、すぐつながったことがある。iPhone がつながったあと、設定を終える前に一度切れて、つなぎ直しになったことがある(理由は不明)。
+- 空きメモリの最小(実機): アクセスポイントの間 162,884 バイト、確認中 197,592 バイト。
+
+## 秘密情報(ADR-0024、ADR-0037、[REQ-110](../requirements/REQ-110.md))
+
+- 家の Wi-Fi の SSID とパスワードは、ビルドに使わない。本体で設定し、`wifi_cfg` の領域だけに置く(ADR-0037、08 章)。`.env.local` に前の版の `KYOU_WIFI_*` が残っていても使わず、`build` が使わないことを知らせる。
+- ファームウェアは SSID もパスワードもログに出さない(ESP-IDF の Wi-Fi ライブラリの INFO のログも止める)。本体のパスワードも出さない。
 - CI は認証情報なしでビルドする(CI の `firmware` の成果物と Release の zip に入らない)。CI に `KYOU_WIFI_*`・`GOHAN_URL`・`DEVICE_TOKEN` があれば `build` と `secret-scan` が失敗する。
-- go-han の接続先とトークン([REQ-010](../requirements/REQ-010.md))も同じ渡し方: `.env.local` の `GOHAN_URL` / `DEVICE_TOKEN` から `build/secrets/gohan_credentials.h` を作る。両方なければ無効。片方だけのとき、`https://` で始まらないときは、ビルドを失敗させる(本体は http を使わない)。
+- go-han の接続先とトークン([REQ-010](../requirements/REQ-010.md))は、ビルド時に渡す: `.env.local` の `GOHAN_URL` / `DEVICE_TOKEN` から `build/secrets/gohan_credentials.h` を作ってファームウェアに入れる(値はコンテナのコマンドライン・環境変数・ログに出さない)。両方なければ無効。片方だけのとき、`https://` で始まらないときは、ビルドを失敗させる(本体は http を使わない)。
 - `scripts/run.sh secret-scan`: `.env.local` が git に無視されていること、`.env.local` の値(Wi-Fi、go-han の接続先・そのホスト名・トークン)が、追跡中のファイル・これから足すファイル・全ブランチの履歴にないことを確かめる(値は表示しない)。
 
 ## 未確定
 
 - 未同期のときの画面の表示 — phase08
-- Wi-Fi の設定を画面やスマートフォンから変えること(プロビジョニング)、認証情報の保存 — M3 で作る(本体のアクセスポイントと、家のネットワークから開く設定画面。[REQ-012](../requirements/REQ-012.md)、[REQ-014](../requirements/REQ-014.md))。クラウド経由は予定しない
+- 家のネットワークから開く設定画面と、名前で開くこと(mDNS)— phase12b([REQ-014](../requirements/REQ-014.md))。クラウド経由は予定しない
 
 ## go-han の予定(phase11b。[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md))
 

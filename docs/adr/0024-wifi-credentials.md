@@ -4,7 +4,7 @@ title: Wi-Fi の認証情報はビルド時に .env.local から渡し、値そ�
 status: accepted
 date: 2026-12-13
 reqs: [REQ-110, REQ-005]
-supersedes:
+supersedes:            # Wi-Fi の認証情報の渡し方は ADR-0037 で置き換えた(2026-12-30)。値そのものの検査と、go-han の値の渡し方(ADR-0034)は今も有効
 ---
 
 ## 背景

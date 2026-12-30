@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-102, REQ-103]
+reqs: [REQ-101, REQ-102, REQ-103, REQ-012]
 state: agreed
 ---
 
@@ -12,5 +12,8 @@ state: agreed
 | ホスト(Linux + SDL) | UI の反復開発、単体テスト | SDL ウィンドウ | キーボード | ホストのソケット | ファイル |
 | QEMU(ESP32) | 統合確認、CI | 仮想 RGB パネル(RGB565) | UART コマンド注入 | open_eth | エミュレートされたフラッシュ |
 | 実機(ESP32-DevKitC-VE) | 最終確認 | SSD1315 OLED(I2C) | タクトスイッチ / BOOT | Wi-Fi | フラッシュ |
+
+実機は、Wi-Fi の設定がない間だけ、自分がアクセスポイントになる([REQ-012](../requirements/REQ-012.md)、07 章)。スマートフォンを直接つなぎ、ブラウザで家の Wi-Fi を設定すると、ふだんのつなぎ方(家の Wi-Fi の端末)に変わる。
+QEMU にはアクセスポイントがないので、画面とページだけを open_eth で動かして確かめる。ホストは画面のスナップショットだけ。
 
 ![3 ターゲットの層](../images/architecture/system.svg){width=100%}
