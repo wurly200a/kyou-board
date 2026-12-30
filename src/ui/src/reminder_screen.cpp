@@ -119,19 +119,33 @@ void draw_reminder(lv_obj_t* scr, const reminder::View& view, bool band) {
 
 }  // namespace
 
-void Ui::show(const Screen& screen) {
+namespace {
+
+// 黒い画面を新しく作り、draw で描いてから入れ替える
+template <class Draw>
+void replace_screen(Draw draw) {
     lv_obj_t* scr = lv_obj_create(nullptr);
     lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
-
-    if (screen.reset_seconds) draw_reset(scr, *screen.reset_seconds);
-    else if (screen.meals) draw_meals(scr, *screen.meals, screen.band.has_value());
-    else draw_reminder(scr, screen.garbage, screen.band.has_value());
-    if (screen.band && !screen.reset_seconds) notice_band(scr, *screen.band);
-
+    draw(scr);
     lv_obj_t* old = lv_screen_active();
     lv_screen_load(scr);
     if (old) lv_obj_delete(old);
+}
+
+}  // namespace
+
+void Ui::show(const Screen& screen) {
+    replace_screen([&](lv_obj_t* scr) {
+        if (screen.reset_seconds) draw_reset(scr, *screen.reset_seconds);
+        else if (screen.meals) draw_meals(scr, *screen.meals, screen.band.has_value());
+        else draw_reminder(scr, screen.garbage, screen.band.has_value());
+        if (screen.band && !screen.reset_seconds) notice_band(scr, *screen.band);
+    });
+}
+
+void Ui::show_setup(const wifi::SetupView& view) {
+    replace_screen([&](lv_obj_t* scr) { draw_setup(scr, view); });
 }
 
 }  // namespace kyou::ui

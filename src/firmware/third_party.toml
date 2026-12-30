@@ -153,6 +153,12 @@ files = ["src/firmware/licenses/unit-bezier.txt"]
 always = true
 
 [[component]]
+name = "QR Code generator library (in LVGL)"
+license = "MIT"
+files = ["src/firmware/licenses/qrcodegen.txt"]
+always = true
+
+[[component]]
 name = "PixelMplus 12 (screen font, converted to a bitmap)"
 license = "M+ FONT LICENSE"
 files = ["src/ui/fonts/README.md"]

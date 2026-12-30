@@ -73,6 +73,9 @@ public:
     // 1 分たったのと同じにする(次に刻みを進めたときに消える)。QEMU の UART のコマンド "screen off" 用
     void expire_screen() { idle_ticks_ = kScreenOffTicks; }
 
+    // 別の画面を出したあとに呼ぶ。次の update で、中身が同じでも描き直す
+    void redraw() { shown_.reset(); }
+
 private:
     struct Pending {
         Feature* owner;

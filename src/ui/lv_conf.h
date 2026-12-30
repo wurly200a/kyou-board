@@ -21,6 +21,9 @@
 #define LV_USE_THEME_DEFAULT 0
 #define LV_USE_THEME_SIMPLE 0
 
+/* 初期設定の QR コード(REQ-012) */
+#define LV_USE_QRCODE 1
+
 #define LV_USE_LOG 1
 #define LV_LOG_LEVEL LV_LOG_LEVEL_WARN
 #define LV_LOG_PRINTF 1

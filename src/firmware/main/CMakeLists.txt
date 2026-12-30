@@ -7,6 +7,7 @@ idf_component_register(
     "input.cpp"
     "net.cpp"
     "rules_data.cpp"
+    "setup_mode.cpp"
     "setup_web.cpp"
     "storage_nvs.cpp"
     "watchdog.cpp"

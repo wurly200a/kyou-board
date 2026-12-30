@@ -47,7 +47,13 @@ bool next_event(ButtonEvent& event, TickType_t wait);
 bool take_screen_off_request();
 // QEMU の UART のコマンド "hang" が来ていれば true
 bool hang_requested();
-// 前に呼んだあとに、QEMU の UART のコマンド "setup web"(初期設定のページを出す。phase12a)が来ていれば true
-bool take_setup_web_request();
+// 初期設定(phase12a)を確かめる、QEMU の UART のコマンド。前に呼んだあとに来たもの
+enum class SetupCommand {
+    None,
+    Start,    // "setup start": 初期設定か、保存した Wi-Fi の確認を始める
+    Offline,  // "setup offline": 同じ。ただし、Wi-Fi につながらないことにする
+    Joined,   // "setup joined": スマートフォンが本体につながったことにする
+};
+SetupCommand take_setup_command();
 
 }  // namespace kyou::fw

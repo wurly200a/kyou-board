@@ -15,6 +15,7 @@ set(KYOU_CORE_SRCS
   src/page.cpp
   src/reminder.cpp
   src/reset_hold.cpp
+  src/setup_screens.cpp
   src/saved_state.cpp
   src/wifi_page.cpp
   src/wifi_setup.cpp

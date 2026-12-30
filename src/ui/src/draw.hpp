@@ -1,6 +1,7 @@
 #pragma once
 
 #include "kyou/meals_board.hpp"
+#include "kyou/setup_screens.hpp"
 #include "lvgl.h"
 
 #include "kyou/ui/font.hpp"
@@ -20,5 +21,8 @@ void draw_meals(lv_obj_t* parent, const meals::View& view, bool band);
 
 // 初期設定に戻す長押しの途中(REQ-013)。seconds = 残りの秒(0 = 消している)
 void draw_reset(lv_obj_t* parent, int seconds);
+
+// 初期設定の間の画面(REQ-012)
+void draw_setup(lv_obj_t* parent, const wifi::SetupView& view);
 
 }  // namespace kyou::ui
