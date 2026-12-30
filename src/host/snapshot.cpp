@@ -107,6 +107,9 @@ int main(int argc, char** argv) {
         {"meals-confirmed", [&](kyou::ui::Ui& u) { u.show(meals(one, true, t)); }},
         {"meals-many", [&](kyou::ui::Ui& u) { u.show(meals(many, false, t)); }},
         {"meals-failed", [&](kyou::ui::Ui& u) { u.show(meals(plan, false, t + std::chrono::hours{1})); }},
+        // 初期設定に戻す長押しの途中(REQ-013)
+        {"reset-hold", [&](kyou::ui::Ui& u) { auto s = screen(area, t); s.reset_seconds = 3; u.show(s); }},
+        {"reset-done", [&](kyou::ui::Ui& u) { auto s = screen(area, t); s.reset_seconds = 0; u.show(s); }},
     };
     for (const auto& s : screens) {
         s.show(ui);

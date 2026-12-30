@@ -18,4 +18,7 @@ void bar(lv_obj_t* parent, int x, int y, int w, int h);
 // go-han の画面。band = 下に知らせの帯が重なる
 void draw_meals(lv_obj_t* parent, const meals::View& view, bool band);
 
+// 初期設定に戻す長押しの途中(REQ-013)。seconds = 残りの秒(0 = 消している)
+void draw_reset(lv_obj_t* parent, int seconds);
+
 }  // namespace kyou::ui

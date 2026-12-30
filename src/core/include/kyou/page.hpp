@@ -16,6 +16,8 @@ public:
     // 次(+)・前(−)の画面へ。変わったら true(画面が 1 つなら変わらない)
     bool next() { return go(current_ + 1); }
     bool previous() { return go(current_ + count_ - 1); }
+    // ふだんの画面へ
+    bool home() { return go(0); }
     // ボタンの操作があった。戻るまでの時間を数え直す
     void touch() { idle_ = 0; }
     // 1 刻み進める。0 番に戻ったら true

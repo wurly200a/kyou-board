@@ -12,6 +12,7 @@
 #include "kyou/notice.hpp"
 #include "kyou/page.hpp"
 #include "kyou/reminder.hpp"
+#include "kyou/reset_hold.hpp"
 
 // アプリのループの中身(phase08b Step 0 の決めること 3・4、phase11a Step 0 の決めること 7)。ホストとファームウェアで同じにするため core に置く。
 // 各ターゲットは kTickMs ごとに update を呼び、ボタンのイベントが来たら on_event のあとに update(advance = false) を呼ぶ。
@@ -24,6 +25,8 @@ struct Screen {
     std::optional<Band> band;  // 知らせ。どの画面でも下に重ねる
     std::size_t page = 0;      // 今の画面。0 はふだんの画面
     std::optional<meals::View> meals = std::nullopt;  // go-han の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
+    // 初期設定に戻す長押しの途中(REQ-013)。残りの秒(0 = 消している)。あれば、ほかの中身の代わりに描く
+    std::optional<int> reset_seconds = std::nullopt;
     bool operator==(const Screen&) const = default;
 };
 
@@ -50,6 +53,9 @@ public:
     // others: ゴミ出しのほかの機能。この順に画面になる。ゴミ出しは、Home::Others なら最後、そうでなければ最初
     App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {}, Home home = Home::Garbage);
 
+    // − と + を一緒に 5 秒押して、Wi-Fi の設定を消す操作を受ける(REQ-013)。既定では受けない
+    void enable_reset() { reset_enabled_ = true; }
+
     // 画面が消えているときの押下は、どのボタンでも画面を点けるだけ(「済み」・確認・切り替えをしない。REQ-020)。
     // Enter の押下: 知らせが出ていれば先頭の知らせを確認し、なければ今の画面の機能に渡す。
     // − / + の押下: 前・次の画面へ。ログの行を返す(解放と、何も変わらないときは空)
@@ -58,6 +64,7 @@ public:
     struct Update {
         std::optional<Screen> redraw;  // 画面の中身が変わった(最初の 1 回を含む)ときだけ
         std::optional<bool> screen_on;  // 画面を点ける(true)・消す(false)とき。redraw を描いてから従う
+        bool reset = false;  // 長押しが済んだ(1 回だけ)。呼んだ側が Wi-Fi の設定を消して再起動する
         std::string log;               // 画面を消したとき・LED が変わったとき・画面が自動で戻ったとき・機能からの行(改行で区切る)。なければ空
     };
     // advance = false のときは刻みを進めない(点滅、Enter を受けない間、画面が戻るまで。ボタンの直後の描き直し)
@@ -78,6 +85,9 @@ private:
     reminder::Garbage& garbage_;
     std::vector<Feature*> features_;  // 画面の並びと同じ順
     PageRing pages_;
+    ResetHold hold_;
+    bool reset_enabled_ = false;
+    bool reset_told_ = false;
     Led& led_;
     std::optional<Screen> shown_;
     std::optional<Notice> front_;  // 前の update での先頭の知らせ

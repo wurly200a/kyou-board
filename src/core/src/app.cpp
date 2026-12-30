@@ -31,6 +31,10 @@ std::string App::page_message() const {
 }
 
 std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::sys_seconds> now) {
+    if (reset_enabled_ && hold_.on_event(event) == ResetHold::Change::Cancelled) {
+        pages_.home();
+        return "kyou-board wifi: erase cancelled";
+    }
     if (event.action != ButtonAction::Press) return "";
     pages_.touch();
     idle_ticks_ = 0;
@@ -39,6 +43,8 @@ std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::s
         enter_hold_ = kEnterHoldTicks;  // 続けて 2 回押して、読む前に確認しない(ADR-0032 と同じ)
         return screen_message(true);
     }
+    // 2 つ目を押しても画面を替えない。長押しの画面が出ている間は、Enter も受けない
+    if (reset_enabled_ && (hold_.both() || hold_.shown())) return "";
     if (event.id == ButtonId::Minus) return pages_.previous() ? page_message() : "";
     if (event.id == ButtonId::Plus) return pages_.next() ? page_message() : "";
     if (enter_hold_ > 0) return "kyou-board enter: ignored (too soon)";
@@ -56,6 +62,14 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
     auto add_log = [&](const std::string& line) {
         if (!line.empty()) u.log += (u.log.empty() ? "" : "\n") + line;
     };
+    if (advance && reset_enabled_) {
+        if (hold_.both()) {
+            pages_.touch();
+            idle_ticks_ = 0;
+        }
+        if (hold_.tick() == ResetHold::Change::Shown) add_log("kyou-board wifi: erasing after a longer hold");
+        if (hold_.done() && !reset_told_) u.reset = reset_told_ = true;
+    }
     if (advance && pages_.tick()) add_log(page_message());
     if (advance && screen_on_ && ++idle_ticks_ >= kScreenOffTicks) {
         screen_on_ = false;
@@ -77,6 +91,7 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
 
     Screen screen{garbage_.view(now), make_band(notices), pages_.current()};
     features_[pages_.current()]->fill(screen, now);
+    if (hold_.shown()) screen.reset_seconds = hold_.seconds_left();
     if (shown_ != screen) {
         shown_ = screen;
         u.redraw = std::move(screen);

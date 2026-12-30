@@ -63,6 +63,7 @@ add_executable(host_tests
   tests/test_notice.cpp
   tests/test_overdue.cpp
   tests/test_page.cpp
+  tests/test_reset_hold.cpp
   tests/test_screen_off.cpp
   tests/test_ui.cpp
   tests/test_png.cpp
