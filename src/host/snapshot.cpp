@@ -83,6 +83,7 @@ int main(int argc, char** argv) {
         return s;
     };
 
+    using SetupKind = kyou::wifi::SetupView::Kind;
     struct Screen {
         const char* name;
         std::function<void(kyou::ui::Ui&)> show;
@@ -110,6 +111,11 @@ int main(int argc, char** argv) {
         // 初期設定に戻す長押しの途中(REQ-013)
         {"reset-hold", [&](kyou::ui::Ui& u) { auto s = screen(area, t); s.reset_seconds = 3; u.show(s); }},
         {"reset-done", [&](kyou::ui::Ui& u) { auto s = screen(area, t); s.reset_seconds = 0; u.show(s); }},
+        // 初期設定(REQ-012。名前とパスワードは架空。sim-test の QEMU と同じ値)
+        {"setup-join", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Join, "kyou-7f3a", "k7m2x9pf3w"}); }},
+        {"setup-open", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Open, "", ""}); }},
+        {"setup-connecting", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Connecting, "例の Wi-Fi", ""}); }},
+        {"setup-failed", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Failed, "", ""}); }},
     };
     for (const auto& s : screens) {
         s.show(ui);

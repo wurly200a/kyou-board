@@ -21,6 +21,7 @@ namespace {
 constexpr int kNotSyncedAfterMs = 30000;  // phase07 Step 0 の決めること 2
 
 std::atomic<bool> s_synced{false};
+std::atomic<bool> s_has_ip{false};
 
 class SntpClock : public Clock {
 public:
@@ -32,6 +33,7 @@ public:
 
 void on_got_ip(void*, esp_event_base_t, int32_t, void* data) {
     const auto* e = static_cast<ip_event_got_ip_t*>(data);
+    s_has_ip = true;
     std::printf("kyou-board net: got ip " IPSTR "\n", IP2STR(&e->ip_info.ip));
     // SNTP は IP を得てから始める。先に始めると最初の要求が失敗し、再試行(既定 15 秒)まで待つ(phase07 Step 3 で測った)
     esp_netif_sntp_start();
@@ -108,6 +110,8 @@ void start_openeth() {
 }
 
 }  // namespace
+
+bool has_ip() { return s_has_ip; }
 
 const Clock& clock() {
     static SntpClock c;

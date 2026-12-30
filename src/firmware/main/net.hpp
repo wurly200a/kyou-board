@@ -10,6 +10,9 @@ namespace kyou::fw {
 // ログ: "kyou-board net: ..."、"kyou-board time: synced ... JST"、起動から 30 秒で同期していなければ "kyou-board time: not synced"
 void start_network_and_time(bool on_qemu);
 
+// 起動してから、IP を得たことがあるか
+bool has_ip();
+
 // 時刻の HAL の実装: SNTP で同期するまでは nullopt
 const Clock& clock();
 
