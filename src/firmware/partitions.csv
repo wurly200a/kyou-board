@@ -1,7 +1,9 @@
 # kyou-board のパーティション表(ADR-0023)。フラッシュは 4 MB(sdkconfig.defaults)
 # アプリの領域は 2 MB(Wi-Fi・Ethernet・SNTP を足すと 1 MB を超える見込み。docs/results/phase07.md の調査 2)。
-# 0x210000 から後ろ(約 1.9 MB)は空けてある(OTA のために残したが、今は OTA の予定はない。「済み」の保存は nvs を使う。ADR-0028)
+# wifi_cfg は Wi-Fi の設定と本体のパスワードだけを置く NVS。初期設定に戻すときに丸ごと消す(NVS の値の消去は印を付けるだけで、中身が残るため。phase12a)
+# 0x214000 から後ろ(約 1.9 MB)は空けてある(OTA のために残したが、今は OTA の予定はない。「済み」の保存は nvs を使う。ADR-0028)
 # Name,   Type, SubType, Offset,  Size
 nvs,      data, nvs,     0x9000,  0x6000
 phy_init, data, phy,     0xf000,  0x1000
 factory,  app,  factory, 0x10000, 0x200000
+wifi_cfg, data, nvs,     0x210000, 0x4000

@@ -16,7 +16,7 @@ constexpr const char* kNamespace = "kyou";
 std::optional<std::string> NvsStorage::read(std::string_view key) {
     nvs_handle_t h;
     // 一度も書いていなければ名前空間がなく、ここで失敗する
-    if (nvs_open(kNamespace, NVS_READONLY, &h) != ESP_OK) return std::nullopt;
+    if (nvs_open_from_partition(partition_, kNamespace, NVS_READONLY, &h) != ESP_OK) return std::nullopt;
     const std::string k(key);
     std::optional<std::string> value;
     size_t size = 0;  // 終わりの '\0' を含む
@@ -33,22 +33,32 @@ std::optional<std::string> NvsStorage::read(std::string_view key) {
 
 bool NvsStorage::write(std::string_view key, std::string_view value) {
     nvs_handle_t h;
-    if (nvs_open(kNamespace, NVS_READWRITE, &h) != ESP_OK) return false;
+    if (nvs_open_from_partition(partition_, kNamespace, NVS_READWRITE, &h) != ESP_OK) return false;
     const bool ok = nvs_set_str(h, std::string(key).c_str(), std::string(value).c_str()) == ESP_OK &&
                     nvs_commit(h) == ESP_OK;
     nvs_close(h);
     return ok;
 }
 
-bool init_nvs() {
-    esp_err_t err = nvs_flash_init();
+namespace {
+
+bool init_partition(const char* name) {
+    esp_err_t err = nvs_flash_init_partition(name);
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        std::printf("kyou-board storage: nvs unusable (%s), erasing\n", esp_err_to_name(err));
-        err = nvs_flash_erase();
-        if (err == ESP_OK) err = nvs_flash_init();
+        std::printf("kyou-board storage: %s unusable (%s), erasing\n", name, esp_err_to_name(err));
+        err = nvs_flash_erase_partition(name);
+        if (err == ESP_OK) err = nvs_flash_init_partition(name);
     }
-    if (err != ESP_OK) std::printf("kyou-board storage: nvs not available (%s)\n", esp_err_to_name(err));
+    if (err != ESP_OK) std::printf("kyou-board storage: %s not available (%s)\n", name, esp_err_to_name(err));
     return err == ESP_OK;
 }
+
+}  // namespace
+
+bool init_nvs() { return init_partition("nvs"); }
+
+bool init_wifi_nvs() { return init_partition(kWifiPartition); }
+
+bool erase_wifi_nvs() { return nvs_flash_erase_partition(kWifiPartition) == ESP_OK; }
 
 }  // namespace kyou::fw
