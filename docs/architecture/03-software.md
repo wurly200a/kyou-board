@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-102, REQ-004, REQ-020, REQ-021]
+reqs: [REQ-101, REQ-102, REQ-004, REQ-020, REQ-021, REQ-012, REQ-013]
 state: draft
 ---
 
@@ -24,15 +24,15 @@ state: draft
 | `VERSION` | 版(1 行)。ホストは CMake の project VERSION、ファームウェアは PROJECT_VER に読み込む |
 | `src/` | プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」) |
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
-| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール、リマインダーの中身 `reminder.hpp`、アプリのループの中身 `app.hpp`、保存の HAL `storage.hpp` と「済み」の形 `saved_state.hpp`) |
+| `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール、リマインダーの中身 `reminder.hpp`、アプリのループの中身 `app.hpp`、保存の HAL `storage.hpp` と「済み」の形 `saved_state.hpp`、Wi-Fi の設定 `wifi_setup.hpp` など。下の節) |
 | `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストとファームウェアにビルド時に埋め込む(ADR-0026) |
 | `src/ui/fonts/` | 画面のフォント(生成物 `kyou_font_12.c` と字の一覧。ADR-0025、ADR-0033) |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
 | `src/firmware/` | ESP-IDF のプロジェクト(ESP32)。`EXTRA_COMPONENT_DIRS` で `../core` と `../ui` を取り込む |
-| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章)、保存(`storage_nvs.*`。08 章) |
-| `src/firmware/partitions.csv` | パーティション表(アプリ 2 MB。ADR-0023) |
+| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章)、保存(`storage_nvs.*`。08 章)、初期設定(`setup_*`、`pages/wifi.html`。下の節) |
+| `src/firmware/partitions.csv` | パーティション表(アプリ 2 MB。ADR-0023。Wi-Fi の設定の領域 16 KB。ADR-0037) |
 | `src/firmware/sdkconfig.defaults` | 設定の正(`sdkconfig` は `build/firmware/` に生成し、コミットしない) |
 | `src/firmware/dependencies.lock` | component manager の版の固定(`managed_components/` はコミットしない) |
 | `src/host/` | ホスト(Linux)用の CMake のプロジェクト。`add_subdirectory` で `../core`、`../ui` を取り込む |
@@ -43,7 +43,7 @@ state: draft
 | `src/host/tests/` | 単体テスト `host_tests`(GoogleTest) |
 | `docker/builder-host/` | ホスト用のビルダー(ビルダー + `libsdl2-dev`。ADR-0014) |
 | `build/host/`、`build/firmware/` | 出力(git 管理外) |
-| `build/secrets/` | Wi-Fi の認証情報のヘッダ(`.env.local` から `build` が作る。git 管理外。ADR-0024) |
+| `build/secrets/` | go-han の接続先とトークンのヘッダ(`.env.local` から `build` が作る。git 管理外。ADR-0024、ADR-0034)。Wi-Fi の値は入らない(ADR-0037) |
 
 - QEMU と実機は**同じファームウェア**を使う。起動ログのターゲット名はチップ名(`target=esp32`)で、
   QEMU かどうかはファームウェアではなく実行側(タスク)が区別する。
@@ -97,6 +97,7 @@ state: draft
 | ファームウェア | `app_main`(戻らない。250 ms ごと) | 同じ。次の刻みまでキューでボタンのイベントを待ち、来たらすぐ処理する。LVGL と LED はこのタスクだけから触る |
 | ファームウェア | 入力のタスク(`src/firmware/main/input.cpp`、10 ms ごと) | UART・ボタンを読み、ログに出して、FreeRTOS のキュー(8 個)で `app_main` に渡す |
 | ファームウェア | go-han の取得のタスク(`src/firmware/main/gohan.cpp`。接続先があるときだけ) | HTTPS で取って JSON を読み、いちばん新しい結果を 1 つ置く。`app_main` を待たせないように、もう 1 つの CPU で動かす(phase11b) |
+| ファームウェア | 初期設定の Web サーバと名前の問い合わせ(DNS)のタスク(`setup_web.*`、`setup_dns.*`。初期設定の間だけ) | ページを出し、設定を受け取って保存する(phase12a) |
 | ファームウェア | ESP-IDF のタスク(Wi-Fi、SNTP など) | 時刻は `kyou::fw::clock()` から読む |
 
 - `app_main` のスタックは 8192 バイト(`CONFIG_ESP_MAIN_TASK_STACK_SIZE`)。画面の描画と知らせがここで動き、QEMU で測った使用量は 3492 バイト(2026-12-16。既定の 3584 では残り 92 バイトだった)。入力のタスクは 3072 バイト。
@@ -105,3 +106,19 @@ state: draft
 - 固まったときの再起動(phase11c。[REQ-021](../requirements/REQ-021.md)、ADR-0036): `app_main` のループ、入力、アイドルのタスクは、ESP-IDF のタスクの見張り(TWDT。`src/firmware/main/watchdog.*`)で 30 秒進まなければ再起動する。go-han の取得は、時刻が合っているのに結果(成功も失敗も)が 15 分届かなければ、`app_main` が再起動する(`kyou::Overdue`)。起動のログに `kyou-board reset: watchdog (6)` のように理由を出す。
 - 実機(2026-12-28、確認用のファームウェア `scripts/run.sh probe-device`): ループを固まらせると 30 秒で再起動し、13 秒後に時刻と go-han の予定が戻った。「済み」も残った。ループの遅れの最大は、`app_main` 407 ms、入力 12 ms。15 分の再起動は、数え方の単体テストまで。
 - 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
+
+## 初期設定(phase12a。[REQ-012](../requirements/REQ-012.md)、[REQ-013](../requirements/REQ-013.md))
+
+`app_main` は、アプリのループの前に `run_setup`(`src/firmware/main/setup_mode.cpp`)を呼ぶ。確認済みの Wi-Fi があれば、つなぐ要求を出してすぐ戻る。なければ、つながるまでアプリのループには進まない。
+
+| 部品(core) | 責務 |
+|---|---|
+| `wifi::SetupFlow`(`kyou/wifi_setup.hpp`) | 設定の型、読み書き、状態の移り方(07 章)、入力の検査、本体のパスワード |
+| `wifi_page.hpp` | ページとやり取りする JSON、周りの Wi-Fi の一覧の整理 |
+| `wifi::SetupScreens`(`kyou/setup_screens.hpp`) | 初期設定の間の画面と消灯(06 章) |
+| `dns_reply.hpp` | 名前の問い合わせへの答え |
+| `ResetHold`(`kyou/reset_hold.hpp`) | − と + の長押し。`App` が使い、5 秒で `update` の `reset` を立てる。消して再起動するのは `app_main` |
+
+- `SetupFlow` に触るタスクは、いつも 1 つだけ。アクセスポイントの間は Web サーバのタスク、確認中は `app_main`(Web サーバを出さない)。
+- 保存・失敗・消去のあとは、電波の使い方を切り替えずに再起動する。
+- スタックの残りの最小(実機、2026-12-30): 初期設定の `app_main` 約 4,100、Web サーバ 3,708(6,144 のうち)、DNS 3,016(4,096 のうち)バイト。

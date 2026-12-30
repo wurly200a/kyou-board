@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-010, REQ-011, REQ-016, REQ-020, REQ-111]
+reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-010, REQ-011, REQ-016, REQ-020, REQ-111, REQ-012, REQ-013]
 state: draft
 ---
 
@@ -102,6 +102,36 @@ state: draft
 - `App::update` が `screen_on` で伝え、表示の HAL の `DisplaySink::set_on` に渡す。実機は OLED の表示を止める命令(OLED は ESP32 と別に動くので、送らないと最後の画面が残る)、QEMU とホストのウィンドウは真っ黒にする。
 - ログは `kyou-board screen: off` / `on`。QEMU では UART の `screen off` で、1 分を待たずに消せる(`sim-test` 用。実機では受けない)。
 - 実機(2026-12-29、wurly200a。架空の時計と予定のファームウェア): 1 分で消えること、消えたまま LED が点滅すること、最初の Enter で点いて帯が見えること、次の Enter で確認になることを確かめた。消えているときの − と + は、単体テストまで。
+
+## 初期設定の画面(phase12a。[REQ-012](../requirements/REQ-012.md))
+
+中身は core の `kyou::wifi::SetupScreens`、描くのは `src/ui/src/setup_screen.cpp`。アプリの画面(`kyou::App`)の代わりに出す。
+
+| 画面 | 出るとき | 中身 |
+|---|---|---|
+| Join | 設定がなく、スマートフォンがつながっていない | QR コード(64×64)と、本体の名前・パスワード(5 文字ずつ 2 行) |
+| Open | スマートフォンがつながった | ブラウザで開くアドレス |
+| Connecting | 保存した Wi-Fi を確かめている | 家の Wi-Fi の名前 |
+| Failed | つながらなかった | 理由(パスワード / 見つからない / 分からない)。ボタンを押すかスマートフォンがつながるまで残す |
+
+![初期設定の案内(名前とパスワードは架空)](../images/screens/setup-join.png){width=50%}
+
+- QR コードは LVGL の `lv_qrcode`。1 マス 2 画素で、余白は 3 画素。実機の OLED から iPhone で読めた(wurly200a、2026-12-30)。
+- ボタンは画面を点けるだけ。Failed が点いているときだけ、Join に進む。
+- 画面は、最後のボタンかスマートフォンの接続から 10 分で消える。
+- ログは `kyou-board setup: screen join` のように、画面の種類だけを出す。
+- QR コードの部品を消すときに、LVGL が `lv_image_src_get_type: ... invalid magic` というエラーのログを出すことがある。LVGL 9.6.0 の `lv_canvas` が、画像ではなくポインタの置き場所を渡しているため。値を 1 バイト読むだけで、表示とメモリには影響しない。
+
+## 初期設定に戻す長押し(phase12a。[REQ-013](../requirements/REQ-013.md))
+
+- − と + を 2 秒以内に続けて押し、そのまま 5 秒たつと、Wi-Fi の設定と本体のパスワードを消して再起動する。1 秒たつと「Wi-Fi を消します」と残りの秒数を出し、途中で離すとやめる。
+- 「2 秒以内」は、片方の解放を取りこぼしたときに、あとの 1 回の押下で消えないようにするため。
+- 画面が消えているときも同じで、押すと点く。この間の Enter は受けない。
+- 「済み」と、確認した食事の予定は残る。
+- ログは `kyou-board wifi: erasing after a longer hold` → `erase cancelled` か `erased, restarting`。
+- 実機(2026-12-30、wurly200a): 途中で離すと消えないこと、5 秒で消えて QR コードの画面に戻ること、「済み」が残ることを確かめた。
+
+![長押しの途中](../images/screens/reset-hold.png){width=50%}
 
 ## go-han の画面と変更の知らせ(phase11b。[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md))
 

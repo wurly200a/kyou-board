@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115, REQ-020, REQ-021]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115, REQ-020, REQ-021, REQ-012, REQ-013]
 state: draft
 ---
 
@@ -45,7 +45,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | `test` | ホストの単体テスト(GoogleTest、ctest) | テスト結果 |
 | `snapshot` | 画面スナップショットを描き直す(各画面を 4 倍の 1bit PNG に)。画面を変えたら実行してコミットする | `docs/images/screens/<名前>.png` |
 | `snapshot-check` | コミット済みの画面スナップショットが、今のソースで描いたものと同じか(違えば失敗) | 終了コード |
-| `build` | ファームウェアのビルド(`idf.py`、コンテナ内)。`.env.local` の Wi-Fi の認証情報を `build/secrets/` に渡す(ADR-0024)。`sdkconfig.defaults` が新しければ `sdkconfig` を作り直す | `build/firmware/` |
+| `build` | ファームウェアのビルド(`idf.py`、コンテナ内)。`.env.local` の go-han の接続先とトークンを `build/secrets/` に渡す(ADR-0024、ADR-0034)。Wi-Fi の値は使わない(ADR-0037)。`sdkconfig.defaults` が新しければ `sdkconfig` を作り直す | `build/firmware/` |
 | `notices` | ファームウェアに入る第三者のライセンス表示を作る。`.map` と表(`src/firmware/third_party.toml`)を突き合わせ、表にないアーカイブがあれば失敗する(ADR-0029) | `build/firmware/THIRD-PARTY-NOTICES.txt` |
 | `secret-scan` | `.env.local` が git に無視され、その値(Wi-Fi、go-han)が追跡中のファイル・これから足すファイル・履歴にないこと、CI が認証情報を持たないことを確かめる(値は表示しない。ADR-0024) | 終了コード |
 | `sim`(常駐) | QEMU でファームウェアを動かし続ける。開発機では仮想パネルのウィンドウも出す。時刻はコンテナの中の SNTP サーバで合わせる。停止は `run.sh stop sim` | `logs/sim.log` |
@@ -95,6 +95,8 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | 再起動からの復元 | QEMU | `sim-test` の最後に、「済み」にしてから QEMU を止め、同じフラッシュイメージで起動し直す。`storage: restored done` のログが出て、画面が `done-evening.png` と一致し、LED が点滅しないことを確かめる(phase09、REQ-006) |
 | 画面の自動消灯 | QEMU | `sim-test` が UART の `screen off` で画面を消し、真っ黒になること、消えている間の予定の変更で LED だけが点滅すること、最初の Enter で帯が見え、次の Enter で確認になることを確かめる(phase11c、[REQ-020](../requirements/REQ-020.md)) |
 | 固まったときの再起動 | QEMU | `sim-test` が、別の QEMU で UART の `hang` を送って画面のループを固まらせる。見張りが 30 秒で再起動させ、起動し直しても「済み」が残ることを確かめる(`scripts/lib/sim_hang.sh`。ほかの確認と並べて動かす。phase11c、[REQ-021](../requirements/REQ-021.md)) |
+| Wi-Fi の初期設定 | QEMU | `sim-test` が、別の QEMU で初期設定の画面とページを出す(UART のコマンド。QEMU だけ)。入力の誤りを断る → 保存 → つながらない → 失敗を画面とページに出す → 保存し直す → 確認済み、までを通し、画面をスナップショットと比べ、名前とパスワードがログに出ないことを見る(`scripts/lib/sim_setup.py`。phase12a、[REQ-012](../requirements/REQ-012.md))。QEMU はファームウェアからの再起動のあとに落ちるので、`-no-reboot` で終わらせて起動し直す。アクセスポイント、検索、実際の接続は、実機でしか確かめられない |
+| 初期設定に戻す | QEMU | `sim-test` が、別の QEMU で − と + の長押しを送る。途中で離すと消えないこと、5 秒で `wifi_cfg` が丸ごと消え、「済み」は残ることを確かめる(`scripts/lib/sim_reset.py`。phase12a、[REQ-013](../requirements/REQ-013.md)) |
 | go-han の取得 | QEMU | `sim-test` が模擬サーバ(`scripts/lib/gohan_mock.py`)から予定を取り、トークンの違い(401)とサーバの停止(503)を見分け、戻ったら取り直せることと、予定の変更が帯と LED で出て Enter で止まることを確かめる。UART の `gohan fetch`(QEMU だけ)で、次の時刻を待たずに取る。HTTPS は QEMU の試し(`probe-gohan-expiry`)と実機で確かめる(phase11b、REQ-010) |
 | スタックの残り | QEMU | ファームウェアが、`app_main`・入力・go-han の取得のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main <バイト> input <バイト> gohan <バイト>` と出す。`sim-test` が最後の行を下限(`app_main` 2048、入力 1024、go-han 2048。`SIM_TEST_STACK_MIN_MAIN`・`SIM_TEST_STACK_MIN_INPUT`・`SIM_TEST_STACK_MIN_GOHAN` で変えられる)と比べる(phase09、U-25) |
 | ネットワークと時刻 | QEMU | `sim-test` が、QEMU と同じコンテナで SNTP サーバ(`scripts/lib/sntp_server.py`)を動かし、`kyou-board net: got ip 10.0.2.15` と `kyou-board time: synced ` を待つ。外のネットワークに頼らない。一般のユーザーで UDP 123 を開けるため、コンテナに `--sysctl net.ipv4.ip_unprivileged_port_start=0` を付ける(`scripts/lib/qemu.sh`。phase07) |
