@@ -124,9 +124,10 @@ void Ui::show(const Screen& screen) {
     lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
 
-    if (screen.meals) draw_meals(scr, *screen.meals, screen.band.has_value());
+    if (screen.reset_seconds) draw_reset(scr, *screen.reset_seconds);
+    else if (screen.meals) draw_meals(scr, *screen.meals, screen.band.has_value());
     else draw_reminder(scr, screen.garbage, screen.band.has_value());
-    if (screen.band) notice_band(scr, *screen.band);
+    if (screen.band && !screen.reset_seconds) notice_band(scr, *screen.band);
 
     lv_obj_t* old = lv_screen_active();
     lv_screen_load(scr);

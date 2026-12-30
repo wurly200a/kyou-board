@@ -100,6 +100,9 @@ extern "C" void app_main(void) {
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
     static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
                               kyou::App::Home::Others);  // go-han があれば、ふだんの画面にする
+    // − と + の長押しで Wi-Fi の設定を消す(REQ-013)。実機の Wi-Fi は、まだビルド時の設定を使っていて消せないので、QEMU だけ。
+    // 本体で設定できるようになる phase12a Step 4 で、実機でも受ける
+    if (on_qemu) app_loop.enable_reset();
     auto update = [sink](bool advance) {
         const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
@@ -108,6 +111,11 @@ extern "C" void app_main(void) {
         }
         if (u.screen_on && sink) sink->set_on(*u.screen_on);
         if (!u.log.empty()) std::printf("%s\n", u.log.c_str());
+        if (u.reset) {
+            std::printf("kyou-board wifi: %s, restarting\n", kyou::fw::erase_wifi_nvs() ? "erased" : "not erased");
+            std::fflush(stdout);
+            esp_restart();
+        }
     };
     const TickType_t period = pdMS_TO_TICKS(kyou::App::kTickMs);
     TickType_t next = xTaskGetTickCount();
