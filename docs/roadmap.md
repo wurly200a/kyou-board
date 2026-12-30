@@ -72,6 +72,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 **範囲**
 - ゴミ出し(地域に合わせて設定できる)、天気予報(雨の知らせ)、go-han(今日・明日・明後日の予定と、直前の変更の知らせ)
+- 食事の予定のローカル版: go-han のサーバがなくても、本体に家の中から予定を入れて表示できる(2026-12-30 に追加)
 - 機能ごとの有効化、表示の切り替え、優先表示
 - − / + / Enter のボタン操作(3 個目はボードの BOOT)
 - 書き込んだ後の Wi-Fi の設定(本体のアクセスポイント)と、家のネットワークから開く設定画面。ボタンの操作で初期設定に戻せる
@@ -95,8 +96,11 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 11b [prompt](prompts/phase11b.md) [results](results/phase11b.md) | go-han の表示と変更の知らせ、漢字の一式。家での利用を始める | [REQ-008](requirements/REQ-008.md), [REQ-010](requirements/REQ-010.md), [REQ-011](requirements/REQ-011.md), [REQ-016](requirements/REQ-016.md) | done |
 | 11c [prompt](prompts/phase11c.md) [results](results/phase11c.md) | 画面の自動消灯(1 分)、固まったときの再起動、README とサイト | [REQ-020](requirements/REQ-020.md), [REQ-021](requirements/REQ-021.md) | done |
 | 12 [prompt](prompts/phase12.md) [results](results/phase12.md) | Wi-Fi の初期設定、設定の保存、設定画面の土台([REQ-008](requirements/REQ-008.md) の、設定を変えて保存する基準と、[REQ-021](requirements/REQ-021.md) の、Wi-Fi が長く切れて戻る実機の確認を含む) | [REQ-008](requirements/REQ-008.md), [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-014](requirements/REQ-014.md), [REQ-021](requirements/REQ-021.md) | in-progress |
+| 12a [prompt](prompts/phase12a.md) | Wi-Fi の初期設定(本体のアクセスポイント)、設定の保存、初期設定に戻す。Wi-Fi が長く切れて戻る実機の確認 | [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-021](requirements/REQ-021.md) | in-progress |
+| 12b | 家のネットワークから開く設定画面、情報の画面、機能の有効・無効と順。README とサイト | [REQ-008](requirements/REQ-008.md), [REQ-014](requirements/REQ-014.md) | planned |
 | 13 | ゴミ出しの地域の設定と、設定の書き出し・読み込み | [REQ-015](requirements/REQ-015.md), [REQ-018](requirements/REQ-018.md) | planned |
 | 14 | 天気予報と雨の知らせ | [REQ-017](requirements/REQ-017.md) | planned |
+| 16 | 食事の予定のローカル版(本体がサーバになり、家の中からだけ予定を入れる)。phase15 より先に行う | [REQ-022](requirements/REQ-022.md) | planned |
 | 15 | Web インストーラ、ガイド、仕上げ、`m3` の Release | [REQ-019](requirements/REQ-019.md) | planned |
 
 **一区切りの意味**: M3 の Release で、このリポジトリの開発を一区切りにする。そのあとは、不具合の修正と微修正を想定する。機能を足すマイルストーン(M4 など)が入ることはありうる(今は予定を決めていない)。
@@ -104,6 +108,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 
 **このリポジトリではやらないこと**: 専用の基板、電池と電源管理、基板・電池を収める筐体、クラウド対応(保存先の追加・同期、クラウド経由の閲覧・設定)、OTA、WASM。
 
+- 2026-12-30: 食事の予定のローカル版([REQ-022](requirements/REQ-022.md))を M3 に足し、phase16 とした。順は 14 → 16 → 15(wurly200a の依頼、#239 のコメント。wurly200a の回答、会話。[phase12](prompts/phase12.md) の Addendum)。
 - 2026-12-27: M3 の範囲・完了条件・フェーズを上のようにした(wurly200a の依頼と回答、会話。[task-20261227-m3-plan](prompts/task-20261227-m3-plan.md))。
   「できれば」だった Wi-Fi の設定と天気を必須にし、下の 2026-12-26 の「スマートフォンからの閲覧・設定」をやらないという判断は、「クラウド経由はやらない。家のネットワーク内の設定画面は作る」に改めた。収集ルールと知らせの時刻も、設定画面から変えられるようにする。
 - 2026-12-26: 「M3 以降: 製品化とクラウド対応」をやめ、上の M3 にした(wurly200a の依頼と回答、会話。[task-20261226-m3-direction](prompts/task-20261226-m3-direction.md))。

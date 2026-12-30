@@ -153,3 +153,13 @@ wurly200a の回答(#239 のコメント、2026-12-30)。wurly200a が #239 を�
 - **ローカル版を作りたい:** kyou-board がサーバになり、家の中からだけ予定を入れられる形で、全ユーザーが使えるようにする。新しい要求なので [REQ-022](../requirements/REQ-022.md) に `proposed` で登録した。このフェーズでは作らず、いつ作るかを Step 0 の決めることに入れる。Web サーバと保存は、ローカル版を後から足せる形にする
 - 完了条件の「書き込みから go-han の表示まで設定できる」は、「書き込みから、Wi-Fi の設定とゴミ出しの表示まで、ビルドし直さずにできる」に改める
 - 収集ルールと知らせの時刻は phase13、HTTPS 化とフラッシュの暗号化は範囲外、Wi-Fi が長く切れる確認は別の SSID で行う: 提案どおり
+
+## Addendum 2026-12-30: Step 0 の承認と分割
+
+wurly200a の回答(会話、2026-12-30)。wurly200a が #240 をマージ(2026-12-30)。番号は `docs/results/phase12.md` の「決めること」。
+
+- 1〜16: すべて推奨どおり
+- 依存を 1 つ増やす: `espressif/mdns`(9。12b で足す)
+- 分割: 12a(Wi-Fi の初期設定、設定の保存、初期設定に戻す: [REQ-012](../requirements/REQ-012.md)、[REQ-013](../requirements/REQ-013.md)、[REQ-021](../requirements/REQ-021.md))、
+  12b(家のネットワークからの設定画面: [REQ-014](../requirements/REQ-014.md)、[REQ-008](../requirements/REQ-008.md))。Step は results の作業計画のとおり。12b の prompt は、12a を閉じてから作る
+- ローカル版の食事の予定([REQ-022](../requirements/REQ-022.md))は M3 に入れ、phase16 として、天気(phase14)のあと、Release(phase15)の前に作る
