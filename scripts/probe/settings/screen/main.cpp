@@ -71,6 +71,14 @@ int main(int argc, char** argv) {
     text(s, "ブラウザで開く", 0, 17); text(s, "http://192.168.4.1", 0, 32);
     save("setup-open");
     s = screen();
+    title(s, "Wi-Fi の確認");
+    text(s, "つないでいます", 0, 17); text(s, "example-home", 0, 32); text(s, "1分ほどかかります", 0, 47);
+    save("setup-connecting");
+    s = screen();
+    title(s, "つながりません");
+    text(s, "パスワードを確かめて", 0, 17); text(s, "もう一度", 0, 32); text(s, "設定してください", 0, 47);
+    save("setup-failed");
+    s = screen();
     title(s, "設定・情報");
     text(s, "kyou-7f3a.local", 0, 17); text(s, "192.168.1.23", 0, 32); text(s, "鍵 k7m2x 9pf3w", 0, 47);
     save("info");
