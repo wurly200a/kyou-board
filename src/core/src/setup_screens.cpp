@@ -23,7 +23,8 @@ SetupScreens::SetupScreens(const Settings& settings, std::string ap_name, std::s
       device_password_(std::move(device_password)),
       ssid_(settings.ssid),
       trying_(settings.state == Settings::State::Trying),
-      failed_ticks_(settings.state == Settings::State::Failed ? kFailedSeconds * kTicksPerSecond : 0) {}
+      failed_(settings.state == Settings::State::Failed),
+      failure_(settings.failure) {}
 
 void SetupScreens::light() {
     idle_ticks_ = 0;
@@ -31,12 +32,17 @@ void SetupScreens::light() {
 }
 
 void SetupScreens::set_joined(bool joined) {
-    if (joined && !joined_) light();  // 次に開くアドレスが見えるように
+    if (joined && !joined_) {
+        light();  // 次に開くアドレスが見えるように
+        failed_ = false;
+    }
     joined_ = joined;
 }
 
 void SetupScreens::on_event(const ButtonEvent& event) {
-    if (event.action == ButtonAction::Press) light();
+    if (event.action != ButtonAction::Press) return;
+    if (on_) failed_ = false;
+    light();
 }
 
 SetupScreens::Update SetupScreens::update(bool advance) {
@@ -46,9 +52,8 @@ SetupScreens::Update SetupScreens::update(bool advance) {
     SetupView view;
     if (trying_) view = {SetupView::Kind::Connecting, ssid_, ""};
     else if (joined_) view = {SetupView::Kind::Open, "", ""};
-    else if (failed_ticks_ > 0) view = {SetupView::Kind::Failed, "", ""};
+    else if (failed_) view = {SetupView::Kind::Failed, "", "", failure_};
     else view = {SetupView::Kind::Join, ap_name_, device_password_};
-    if (advance && failed_ticks_ > 0) failed_ticks_--;
 
     if (shown_ != view) {
         add_log(std::string("kyou-board setup: screen ") + kind_name(view.kind));

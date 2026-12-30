@@ -118,6 +118,7 @@ wait_for("kyou-board web: setup page ready", 2)
 state = ask("GET", "/api/wifi")[1]
 expect("failure on the page", json.loads(state)["failed"], {"ssid": SSID, "why": "password"})
 if PASSWORD in state: fail("the page returns the password")
+send("btn enter press"); send("btn enter release")
 wait_for("kyou-board setup: screen join", 2)
 screen_is("setup-join")  # 本体のパスワードは、再起動しても同じ
 expect("save again", post(SSID, PASSWORD), (200, '{"ok":true}'))
