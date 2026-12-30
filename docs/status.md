@@ -601,3 +601,13 @@
   - 目的: ビルドし直さずに、本体のアクセスポイントから Wi-Fi を設定し、その後は家のネットワークのブラウザから設定を変える。対象は [REQ-012](requirements/REQ-012.md)、[REQ-013](requirements/REQ-013.md)、[REQ-014](requirements/REQ-014.md)(planned)と、[REQ-008](requirements/REQ-008.md)・[REQ-021](requirements/REQ-021.md) の残り。
   - 注意: 実機は家で使っているので、テストは wurly200a の許可を得てから行い、終わったら製品版と設定を戻す。ボードには製品版(#235 まで)が入っている。
   - 次: prompt の PR が wurly200a にマージされたら、main から `p12/s0-<slug>` を切って Step 0(QEMU での設定画面の確認、大きさと保存の計測、初期設定の流れ、認証、設定の形、分割案)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
+
+## 2026-12-30 時点(phase12 Step 0 承認、12a・12b に分割)
+
+- **phase12 Step 0 承認**(wurly200a の回答、会話。wurly200a が #240 をマージ、2026-12-30)。`docs/prompts/phase12.md` の Addendum。
+  - 決まったこと: 初期設定は QR コードと文字で案内し、保存したら再起動して確かめる。一度つながった Wi-Fi が切れても、アクセスポイントには戻らない。初期設定に戻すと、Wi-Fi と本体のパスワードだけを消す。ビルド時の Wi-Fi(`.env.local`)はなくす。go-han の接続先とトークンは `.env.local` のまま。
+  - 食事の予定のローカル版([REQ-022](requirements/REQ-022.md))を M3 に足し、phase16 とした(順は 14 → 16 → 15)。
+- **phase12a 開始**。prompt は `docs/prompts/phase12a.md`(親は `docs/prompts/phase12.md`)。
+  - 目的: スマートフォンから本体の Wi-Fi を設定し、− と + の長押しでやり直せるようにする([REQ-012](requirements/REQ-012.md)、[REQ-013](requirements/REQ-013.md)、[REQ-021](requirements/REQ-021.md))。
+  - 注意: 12a の途中の版は、家の本体に入れない。実機のテストは wurly200a の許可を得てから。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p12a/s0-<slug>` を切って Step 0(状態の移り方、受け付ける Wi-Fi、画面の文、確かめ方、移行)。12b の prompt は 12a を閉じてから。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
