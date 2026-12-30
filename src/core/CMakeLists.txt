@@ -15,6 +15,7 @@ set(KYOU_CORE_SRCS
   src/page.cpp
   src/reminder.cpp
   src/saved_state.cpp
+  src/wifi_setup.cpp
 )
 
 if(ESP_PLATFORM)

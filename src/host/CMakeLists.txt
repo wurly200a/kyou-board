@@ -68,6 +68,7 @@ add_executable(host_tests
   tests/test_png.cpp
   tests/test_sdl.cpp
   tests/test_storage.cpp
+  tests/test_wifi_setup.cpp
   png.cpp
 )
 target_include_directories(host_tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
