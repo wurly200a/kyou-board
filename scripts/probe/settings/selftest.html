@@ -1,0 +1,12 @@
+<script>
+if (location.hash === '#selftest') (async () => {
+  const say = t => { document.title = t; document.getElementById('msg').textContent = 'selftest: ' + t; };
+  try {
+    const bad = (await fetch('/api/settings')).status;
+    const login = (await fetch('/login', {method: 'POST', body: 'probe-pass'})).status;
+    const put = (await fetch('/api/settings', {method: 'PUT', body: '{"v":1,"from":"browser"}'})).status;
+    const got = await (await fetch('/api/settings')).text();
+    say(`before login ${bad}, login ${login}, put ${put}, get ${got}, cookie visible to script "${document.cookie}"`);
+  } catch (e) { say('error ' + e); }
+})();
+</script>

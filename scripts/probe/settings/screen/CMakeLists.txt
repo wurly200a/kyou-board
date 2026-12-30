@@ -1,0 +1,13 @@
+# 初期設定・情報・リセットの画面の案(phase12 Step 0)。製品のビルドにはつながない
+cmake_minimum_required(VERSION 3.16)
+project(probe_settings_screen C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(ROOT ${CMAKE_CURRENT_LIST_DIR}/../../../..)
+add_compile_definitions(LV_USE_QRCODE=1)
+add_subdirectory(${ROOT}/src/core core)
+add_subdirectory(${ROOT}/src/ui ui)
+add_executable(settings-screen main.cpp ${ROOT}/src/host/png.cpp)
+target_include_directories(settings-screen PRIVATE ${ROOT}/src/host ${ROOT}/src/firmware/managed_components/lvgl__lvgl/src/libs/qrcode)
+target_compile_definitions(settings-screen PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+target_link_libraries(settings-screen PRIVATE kyou_core kyou_ui)
