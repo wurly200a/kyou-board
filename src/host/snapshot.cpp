@@ -115,7 +115,9 @@ int main(int argc, char** argv) {
         {"setup-join", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Join, "kyou-7f3a", "k7m2x9pf3w"}); }},
         {"setup-open", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Open, "", ""}); }},
         {"setup-connecting", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Connecting, "例の Wi-Fi", ""}); }},
-        {"setup-failed", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Failed, "", ""}); }},
+        {"setup-failed", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Failed, "", "", kyou::wifi::Failure::Password}); }},
+        {"setup-failed-notfound", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Failed, "", "", kyou::wifi::Failure::NotFound}); }},
+        {"setup-failed-unknown", [](kyou::ui::Ui& u) { u.show_setup({SetupKind::Failed, "", "", kyou::wifi::Failure::Unknown}); }},
     };
     for (const auto& s : screens) {
         s.show(ui);

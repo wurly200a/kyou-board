@@ -48,9 +48,13 @@ void draw_setup(lv_obj_t* parent, const wifi::SetupView& view) {
             break;
         case Kind::Failed:
             title(parent, "つながりません");
-            label(parent, "パスワードを確かめて", 0, 17);
-            label(parent, "もう一度", 0, 32);
-            label(parent, "設定してください", 0, 47);
+            label(parent,
+                  view.failure == wifi::Failure::Password   ? "パスワードを確かめて"
+                  : view.failure == wifi::Failure::NotFound ? "Wi-Fiが見つかりません"
+                                                            : "もう一度設定します",
+                  0, 17);
+            label(parent, "ボタンを押すと", 0, 32);
+            label(parent, "QRコードが出ます", 0, 47);
             break;
     }
 }

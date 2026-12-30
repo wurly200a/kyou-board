@@ -18,6 +18,7 @@ Settings in(State state) {
     Settings s;
     s.state = state;
     if (state != State::Unset) s.ssid = "example-home";
+    if (state == State::Failed) s.failure = Failure::NotFound;
     return s;
 }
 
@@ -56,17 +57,25 @@ TEST(Req012_Screens, GuidesFromJoiningToOpeningThePage) {
     EXPECT_EQ(f.log.find(kPassword), std::string::npos);
 }
 
-TEST(Req012_Screens, FailureIsShownForTenSecondsThenTheGuide) {
+// 見ていない間に QR コードへ戻ると、なぜ戻ったか分からない(実機で見つけた。2026-12-30)
+TEST(Req012_Screens, FailureStaysUntilItIsSeen) {
     Fixture f(State::Failed);
+    EXPECT_EQ(f.view, (SetupView{Kind::Failed, "", "", Failure::NotFound}));
+    f.run(600 * kSecond);
+    EXPECT_FALSE(f.on);
     EXPECT_EQ(f.view.kind, Kind::Failed);
-    f.run(10 * kSecond - 1);
+    f.push(kyou::ButtonId::Plus);  // 1 回目は点けるだけ
+    EXPECT_TRUE(f.on);
     EXPECT_EQ(f.view.kind, Kind::Failed);
-    f.run(1);
+    f.push(kyou::ButtonId::Enter);
     EXPECT_EQ(f.view.kind, Kind::Join);
-    Fixture quick(State::Failed);
-    quick.screens.set_joined(true);
-    quick.run(1);
-    EXPECT_EQ(quick.view.kind, Kind::Open);
+    Fixture joined(State::Failed);  // スマートフォンがつながったら、すぐに次の案内へ
+    joined.screens.set_joined(true);
+    joined.run(1);
+    EXPECT_EQ(joined.view.kind, Kind::Open);
+    joined.screens.set_joined(false);
+    joined.run(1);
+    EXPECT_EQ(joined.view.kind, Kind::Join);
 }
 
 TEST(Req012_Screens, ConnectingShowsTheNameButDoesNotLogIt) {
