@@ -12,6 +12,7 @@
 #include "input.hpp"
 #include "kyou/app.hpp"
 #include "net.hpp"
+#include "setup_web.hpp"
 #include "watchdog.hpp"
 #include "storage_nvs.hpp"
 #include "freertos/FreeRTOS.h"
@@ -34,6 +35,17 @@ static void log_stack_free() {
     shown_input = input;
     shown_gohan = gohan;
     std::printf("kyou-board stack: free main %u input %u gohan %u\n", app, input, gohan);
+}
+
+// 初期設定のページ(REQ-012)。まだ QEMU の UART のコマンドでだけ動く。実機のアクセスポイントは phase12a Step 4 でつなぐ。一覧は架空
+static void start_setup_web_on_qemu() {
+    static bool started = false;
+    if (started) return;
+    started = true;
+    static kyou::fw::NvsStorage storage(kyou::fw::kWifiPartition);
+    static kyou::wifi::SetupFlow flow(kyou::fw::init_wifi_nvs() ? &storage : nullptr);
+    std::printf("kyou-board wifi: state %s\n", kyou::wifi::state_name(flow.settings().state));
+    kyou::fw::start_setup_web(flow, {{"guest", -80, false}, {"example-home", -50, true}, {"例のWi-Fi", -70, true}});
 }
 
 extern "C" void app_main(void) {
@@ -126,6 +138,13 @@ extern "C" void app_main(void) {
             esp_restart();
         }
         if (kyou::fw::take_screen_off_request()) app_loop.expire_screen();
+        if (kyou::fw::take_setup_web_request()) start_setup_web_on_qemu();
+        if (kyou::fw::setup_saved()) {
+            std::printf("kyou-board wifi: saved, restarting\n");
+            std::fflush(stdout);
+            vTaskDelay(pdMS_TO_TICKS(1000));  // 応答がページに届くのを待つ
+            esp_restart();
+        }
         update(true);
         log_stack_free();
         next += period;

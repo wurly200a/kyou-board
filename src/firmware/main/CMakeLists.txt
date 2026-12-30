@@ -7,11 +7,15 @@ idf_component_register(
     "input.cpp"
     "net.cpp"
     "rules_data.cpp"
+    "setup_web.cpp"
     "storage_nvs.cpp"
     "watchdog.cpp"
   # 収集ルールのデータ(ADR-0026)
   EMBED_TXTFILES
     "../../rules/default.rules"
+  # 初期設定のページ(REQ-012)
+  EMBED_FILES
+    "pages/wifi.html"
   REQUIRES
     core
     ui
@@ -28,6 +32,7 @@ idf_component_register(
     esp_system
     esp_timer
     esp_http_client
+    esp_http_server
     esp-tls
     mbedtls
     lwip

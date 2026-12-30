@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kyou-board の Wi-Fi</title>
+<!-- 初期設定のページ(REQ-012。phase12a)。本体の Web サーバが出す。JSON の形は src/core/include/kyou/wifi_page.hpp -->
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+  h1 { font-size: 1.3rem; }
+  fieldset { border: 1px solid #8886; border-radius: .5rem; padding: .3rem .8rem; margin: 0; }
+  fieldset label { display: flex; gap: .6rem; padding: .55rem 0; align-items: center; overflow-wrap: anywhere; }
+  .weak { margin-left: auto; font-size: .85rem; opacity: .75; white-space: nowrap; }
+  input[type=text], input[type=password] { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; }
+  button { font: inherit; font-weight: bold; width: 100%; padding: .8rem; margin-top: 1rem; }
+  .note { font-size: .9rem; opacity: .8; }
+  .error { border-left: .3rem solid #c33; padding: .2rem .8rem; }
+</style>
+</head>
+<body>
+<form id="form">
+  <h1>家の Wi-Fi を選んでください</h1>
+  <p id="error" class="error" role="alert" hidden></p>
+  <fieldset id="list"></fieldset>
+  <p class="note">出てこないときは、2.4 GHz の Wi-Fi か確かめてください。</p>
+  <p id="direct" hidden><label>Wi-Fi の名前 <input type="text" id="ssid" autocomplete="off" autocapitalize="off" spellcheck="false"></label></p>
+  <label>Wi-Fi のパスワード <input type="password" id="password" autocomplete="off"></label>
+  <label class="note"><input type="checkbox" id="reveal"> パスワードを表示する</label>
+  <button id="save">保存してつなぐ</button>
+</form>
+<div id="saved" hidden>
+  <h1>保存しました</h1>
+  <p>本体が「<span id="name"></span>」につなぎます。1 分ほどで、本体の画面に今日と明日の予定が出れば終わりです。</p>
+  <p>つながらないときは、本体の画面に、この設定をやり直す案内が出ます。</p>
+  <p class="note">スマートフォンの Wi-Fi は、ふだんのものに戻してください。</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const messages = {
+  'ssid-empty': 'Wi-Fi の名前を選ぶか、入れてください。',
+  'ssid-too-long': 'Wi-Fi の名前が長すぎます。',
+  'ssid-bad': 'この名前は使えません。',
+  'password-length': 'パスワードは 8 文字以上 63 文字までです。',
+  'password-bad': 'パスワードに使えない文字があります(日本語や全角の文字など)。',
+  'storage': '本体に保存できませんでした。もう一度押してください。',
+};
+const say = text => { $('error').textContent = text; $('error').hidden = !text; };
+// 名前は、ほかの人が自由に付けられる文字列なので、HTML としては扱わない(textContent)
+function row(text, value, note, enabled) {
+  const label = document.createElement('label'), input = document.createElement('input'), name = document.createElement('span');
+  input.type = 'radio'; input.name = 'network'; input.value = value; input.disabled = !enabled;
+  name.textContent = text;
+  label.append(input, name);
+  if (note) { const s = document.createElement('span'); s.className = 'weak'; s.textContent = note; label.append(s); }
+  $('list').append(label);
+  return input;
+}
+const chosen = () => document.querySelector('input[name=network]:checked');
+const sync = () => { $('direct').hidden = !(chosen() && chosen().value === ''); };
+async function load() {
+  let state = {networks: []};
+  try { state = await (await fetch('/api/wifi')).json(); } catch { say('本体と通信できません。ページを開き直してください。'); }
+  for (const n of state.networks) {
+    const input = row(n.ssid, n.ssid, n.ok ? ['', '弱い', 'ふつう', '強い'][n.level] : '対応していない方式', n.ok);
+    if (n.ok && !chosen()) input.checked = true;
+  }
+  const other = row('名前を直接入れる', '', '', true);
+  if (!chosen()) other.checked = true;
+  if (state.failed) {
+    const why = {password: 'パスワードが違うかもしれません。', notfound: 'その名前の Wi-Fi が見つかりません。'}[state.failed.why] || '';
+    say(`「${state.failed.ssid}」につながりませんでした。${why}`);
+    const again = [...document.querySelectorAll('input[name=network]')].find(i => i.value === state.failed.ssid && !i.disabled);
+    if (again) again.checked = true; else { other.checked = true; $('ssid').value = state.failed.ssid; }
+  }
+  sync();
+}
+$('list').onchange = sync;
+$('reveal').onchange = e => { $('password').type = e.target.checked ? 'text' : 'password'; };
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const ssid = chosen().value || $('ssid').value;
+  $('save').disabled = true;
+  say('');
+  try {
+    const r = await (await fetch('/api/wifi', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ssid, password: $('password').value})})).json();
+    if (r.ok) { $('name').textContent = ssid; $('form').hidden = true; $('saved').hidden = false; }
+    else say(messages[r.error] || '保存できませんでした。');
+  } catch { say('本体と通信できません。つながっているか確かめてください。'); }
+  $('save').disabled = false;
+};
+load();
+</script>
+</body>
+</html>

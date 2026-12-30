@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、画面を消すと真っ黒になり、消えている間の予定の変更を LED だけで知らせ、最初の Enter で画面が点いて帯が見え、次の Enter で止まり、別の QEMU で画面のループを固まらせると 30 秒で再起動して「済み」が残っていれば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010、REQ-020、REQ-021)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、画面を消すと真っ黒になり、消えている間の予定の変更を LED だけで知らせ、最初の Enter で画面が点いて帯が見え、次の Enter で止まり、別の QEMU で画面のループを固まらせると 30 秒で再起動して「済み」が残り、さらに別の QEMU で初期設定のページが誤りを断り、保存した設定が再起動のあとも残っていれば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010、REQ-012、REQ-020、REQ-021)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -34,6 +34,10 @@ tmp=\$(mktemp -d)
 cp $QEMU_FLASH_IMG \$tmp/hang.bin
 REPO_ROOT=\$PWD bash scripts/lib/sim_hang.sh \$tmp/hang.bin \$tmp >\$tmp/hang.result 2>&1 &
 hang=\$!
+# 初期設定のページ(REQ-012)。これも別の QEMU で並べて動かす
+cp $QEMU_FLASH_IMG \$tmp/setup.bin
+python3 -I scripts/lib/sim_setup.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/setup.bin \$tmp >\$tmp/setup.result 2>&1 &
+setup=\$!
 logs=''; mon=/tmp/kyou-qemu-mon-\$\$.sock
 # シリアルの入力: 標準入力を FIFO にして、ボタンのコマンドを書き込む(phase05 Step 0 の調査 1)
 fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
@@ -116,7 +120,8 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
   fi
 fi
 wait \$hang || { [ \$rc -eq 0 ] && step=hang; rc=1; }
-for l in \$tmp/hang-*.log; do echo \"=== \$(basename \$l)\"; cat \$l; done; cat \$tmp/hang.result
+wait \$setup || { [ \$rc -eq 0 ] && step=setup; rc=1; }
+for l in \$tmp/hang-*.log \$tmp/setup-*.log; do echo \"=== \$(basename \$l)\"; cat \$l; done; cat \$tmp/hang.result \$tmp/setup.result
 halt; kill \$gohan; rm -f \$fifo
 for l in \$logs; do echo \"=== \$(basename \$l)\"; cat \$l; done
 echo '---'

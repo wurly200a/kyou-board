@@ -28,6 +28,7 @@ archives = [
   "libesp_eth.a",
   "libesp_event.a",
   "libesp_http_client.a",
+  "libesp_http_server.a",
   "libesp_hw_support.a",
   "libesp_lcd.a",
   "libesp_mm.a",

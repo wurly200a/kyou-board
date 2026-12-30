@@ -21,6 +21,7 @@ QueueHandle_t g_queue = nullptr;
 TaskHandle_t g_task = nullptr;
 std::atomic<bool> g_screen_off{false};
 std::atomic<bool> g_hang{false};
+std::atomic<bool> g_setup_web{false};
 
 // 押すと Low になるボタン 1 つ(GPIO と、チャタリングの除去)
 struct GpioButton {
@@ -75,6 +76,8 @@ void input_task(void* arg) {
                     fetch_gohan_now();
                 else if (!s.on_board && *line == "screen off")  // 同じく sim-test 用
                     g_screen_off = true;
+                else if (!s.on_board && *line == "setup web")  // 同じく sim-test 用
+                    g_setup_web = true;
                 else if (!s.on_board && *line == "hang") {  // 同じく sim-test 用
                     std::puts("kyou-board uart: hang");
                     g_hang = true;
@@ -133,6 +136,8 @@ unsigned input_stack_free() { return uxTaskGetStackHighWaterMark(g_task); }
 bool take_screen_off_request() { return g_screen_off.exchange(false); }
 
 bool hang_requested() { return g_hang; }
+
+bool take_setup_web_request() { return g_setup_web.exchange(false); }
 
 bool next_event(ButtonEvent& event, TickType_t wait) { return xQueueReceive(g_queue, &event, wait) == pdTRUE; }
 

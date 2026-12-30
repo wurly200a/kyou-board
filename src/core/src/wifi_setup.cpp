@@ -61,14 +61,19 @@ InputError check_input(std::string_view ssid, std::string_view password) {
     return ascii ? InputError::None : InputError::PasswordBad;
 }
 
-std::string encode_settings(const Settings& s) {
-    std::string out(kVersion);
-    switch (s.state) {
-        case Settings::State::Unset: return out + " state=unset";
-        case Settings::State::Trying: out += " state=trying"; break;
-        case Settings::State::Confirmed: out += " state=confirmed"; break;
-        case Settings::State::Failed: out += " state=failed"; break;
+const char* state_name(Settings::State state) {
+    switch (state) {
+        case Settings::State::Unset: return "unset";
+        case Settings::State::Trying: return "trying";
+        case Settings::State::Confirmed: return "confirmed";
+        case Settings::State::Failed: return "failed";
     }
+    return "unset";
+}
+
+std::string encode_settings(const Settings& s) {
+    std::string out = std::string(kVersion) + " state=" + state_name(s.state);
+    if (s.state == Settings::State::Unset) return out;
     out += " ssid=" + to_hex(s.ssid);
     if (s.state != Settings::State::Failed) return out + " pass=" + to_hex(s.password);
     return out + " why=" + (s.failure == Failure::Password ? "password" : s.failure == Failure::NotFound ? "notfound" : "unknown");

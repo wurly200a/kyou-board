@@ -29,6 +29,9 @@ struct Settings {
     bool operator==(const Settings&) const = default;
 };
 
+// ログと保存に使う名前: "unset"、"trying"、"confirmed"、"failed"
+const char* state_name(Settings::State state);
+
 // 保存する文字列。値は、空白や日本語があってもよいように 16 進で書く
 //   "v1 state=confirmed ssid=6578 pass=70617373"、"v1 state=failed ssid=6578 why=password"、"v1 state=unset"
 // 知らない項目は無視する。知らない版・壊れた値は nullopt(初期設定から始める)
