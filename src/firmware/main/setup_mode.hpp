@@ -4,12 +4,18 @@
 
 namespace kyou::fw {
 
-// 初期設定と、保存した Wi-Fi の確認(REQ-012。phase12a Step 3)。アプリのループの代わりに回る。
-//   設定がない・つながらなかった: 案内の画面とページを出す。ページで保存されたら再起動する
+// Wi-Fi の初期設定(REQ-012。phase12a)。アプリのループの前に呼ぶ。戻ったときは、設定した Wi-Fi につないでいる(つなぎ直しを続ける)。
+//   設定がない・つながらなかった: 周りの Wi-Fi を 1 回探してからアクセスポイントになり、案内の画面とページを出す。保存されたら再起動する
 //   保存したばかり: 確認中の画面を出し、つながったら確認済みとして保存して戻る。60 秒つながらなければ、失敗を残して再起動する
-//   確認済み: 何もせずに戻る
-// まだ QEMU の UART のコマンド("setup start"、"setup offline")でだけ動く。実機のアクセスポイントは phase12a Step 4 でつなぐ。
-// offline = つながらない Wi-Fi のまね。待つ時間は 4 倍の速さで進める。ui・sink は nullptr でもよい
-void run_setup_on_qemu(ui::Ui* ui, ui::DisplaySink* sink, bool offline);
+//   確認済み: つなぎ始めて、すぐに戻る
+// 呼ぶタスクは見張り(watch_this_task)に入れておく。ui・sink は nullptr でもよい
+enum class SetupTarget {
+    Board,
+    // QEMU には Wi-Fi がないので、UART のコマンド("setup start"、"setup offline")で始め、open_eth で画面とページだけを確かめる。
+    // 一覧と本体のパスワードは架空の決まった値
+    Qemu,
+    QemuOffline,  // つながらない Wi-Fi のまね。待つ時間は 4 倍の速さで進める
+};
+void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target);
 
 }  // namespace kyou::fw

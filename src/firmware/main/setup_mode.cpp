@@ -3,12 +3,14 @@
 #include <array>
 #include <cstdio>
 
+#include "esp_random.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "input.hpp"
 #include "kyou/setup_screens.hpp"
 #include "net.hpp"
+#include "setup_dns.hpp"
 #include "setup_web.hpp"
 #include "storage_nvs.hpp"
 #include "watchdog.hpp"
@@ -20,7 +22,8 @@ namespace {
 constexpr int kTickMs = 1000 / wifi::SetupScreens::kTicksPerSecond;
 
 [[noreturn]] void restart(const char* why, int wait_ms = 0) {
-    std::printf("kyou-board wifi: %s, restarting (main stack free %u)\n", why, uxTaskGetStackHighWaterMark(nullptr));
+    std::printf("kyou-board wifi: %s, restarting (main stack free %u, heap min %u)\n", why,
+                uxTaskGetStackHighWaterMark(nullptr), static_cast<unsigned>(esp_get_minimum_free_heap_size()));
     std::fflush(stdout);
     vTaskDelay(pdMS_TO_TICKS(wait_ms));
     esp_restart();
@@ -35,19 +38,32 @@ std::uint32_t fixed_random() {
 
 }  // namespace
 
-void run_setup_on_qemu(ui::Ui* ui, ui::DisplaySink* sink, bool offline) {
+void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target) {
     static NvsStorage storage(kWifiPartition);
     static wifi::SetupFlow flow(init_wifi_nvs() ? &storage : nullptr);
     using State = wifi::Settings::State;
+    const bool on_board = target == SetupTarget::Board, offline = target == SetupTarget::QemuOffline;
     const State state = flow.settings().state;
     std::printf("kyou-board wifi: state %s\n", wifi::state_name(state));
-    if (state == State::Confirmed) return;
+    const bool setup = flow.needs_setup(), trying = state == State::Trying;
 
-    wifi::SetupScreens screens(flow.settings(), wifi::ap_name(0x7f, 0x3a), flow.device_password(fixed_random));
-    const bool trying = state == State::Trying;
-    if (offline) flow.note_failure(wifi::Failure::Password);
-    // 始めたあと、flow に触るのは Web サーバのタスクだけ。確認中は Web サーバを出さないので、このタスクが触る。一覧は架空
-    if (!trying) start_setup_web(flow, {{"guest", -80, false}, {"example-home", -50, true}, {"例のWi-Fi", -70, true}});
+    std::string name, password;
+    if (!setup) {
+        if (on_board) connect_wifi(flow.settings().ssid, flow.settings().password);
+        if (!trying) return;
+    } else {
+        // アクセスポイントになってから探すと、つないだ端末との通信が途切れるおそれがあるので、先に 1 回だけ探す(phase12a Step 0 の決めること 4)
+        auto seen = on_board ? scan_wifi()
+                             : std::vector<wifi::Seen>{{"guest", -80, false}, {"example-home", -50, true}, {"例のWi-Fi", -70, true}};
+        name = on_board ? access_point_name() : wifi::ap_name(0x7f, 0x3a);
+        // ハードウェアの乱数は、Wi-Fi が動いている間だけ十分なので、探したあとで作る
+        password = on_board ? flow.device_password(esp_random) : flow.device_password(fixed_random);
+        if (on_board) start_access_point(name, password);
+        // 始めたあと、flow に触るのは Web サーバのタスクだけ。確認中は Web サーバを出さないので、このタスクが触る
+        start_setup_web(flow, std::move(seen));
+        start_setup_dns({192, 168, 4, 1});
+    }
+    wifi::SetupScreens screens(flow.settings(), name, password);
 
     const TickType_t period = pdMS_TO_TICKS(kTickMs);
     TickType_t next = xTaskGetTickCount();
@@ -61,7 +77,8 @@ void run_setup_on_qemu(ui::Ui* ui, ui::DisplaySink* sink, bool offline) {
         } else {
             next += period;
             ticks++;
-            if (take_setup_command() == SetupCommand::Joined) screens.set_joined(true);
+            if (on_board) screens.set_joined(phone_joined());
+            else if (take_setup_command() == SetupCommand::Joined) screens.set_joined(true);
         }
         const auto u = screens.update(!pressed);
         if (u.redraw && ui) {
@@ -81,6 +98,7 @@ void run_setup_on_qemu(ui::Ui* ui, ui::DisplaySink* sink, bool offline) {
             std::printf("kyou-board wifi: confirmed\n");
             break;
         }
+        flow.note_failure(offline ? wifi::Failure::Password : wifi_failure());
         const bool second = offline || ticks % wifi::SetupScreens::kTicksPerSecond == 0;
         if (second && flow.tick_second()) restart("not connected");
     }

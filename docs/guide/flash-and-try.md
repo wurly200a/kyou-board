@@ -13,26 +13,11 @@ cd kyou-board
 
 このあとのコマンドは、すべてこの `kyou-board` のフォルダーで実行します。
 
-## 2. Wi-Fi を設定する
+## 2. 食事の予定をつなぐ(使う人だけ)
 
-時刻をインターネット(NTP)で合わせるために、家の Wi-Fi につなぎます。ESP32 がつなげるのは **2.4 GHz** の Wi-Fi(WPA2 / WPA3 Personal)です。
+go-han(家族の食事の予定を入れる自作のシステム)がなければ、ここは飛ばして「3. ビルドする」に進んでください。食事の画面と知らせは出ません。つなぐと、食事の予定がふだんの画面になり、ゴミの日の画面は − か + で見られます。
 
-`kyou-board` のフォルダーに `.env.local` というファイルを作り、次の 2 行を書きます。`'` と `'` の間を、自分の Wi-Fi の名前(SSID)とパスワードにします。
-
-```bash
-KYOU_WIFI_SSID='Wi-Fi の名前'
-KYOU_WIFI_PASSWORD='パスワード'
-```
-
-- `.env.local` は git に入らない設定になっています。**このファイルを人に渡したり、どこかに貼り付けたりしないでください。**
-- 名前やパスワードに `'` が入っているときは、`'` を `'\''` と書きます。
-- 書かなくても動きます。そのときは Wi-Fi につながず、時刻も合いません。
-
-### 食事の予定をつなぐ(使う人だけ)
-
-go-han(家族の食事の予定を入れる自作のシステム)がなければ、ここは飛ばしてください。食事の画面と知らせは出ません。つなぐと、食事の予定がふだんの画面になり、ゴミの日の画面は − か + で見られます。
-
-`.env.local` に、次の 2 行を足します。
+`kyou-board` のフォルダーに `.env.local` というファイルを作り、次の 2 行を書きます。
 
 ```bash
 GOHAN_URL='https://go-han のサーバ'
@@ -41,17 +26,14 @@ DEVICE_TOKEN='go-han に設定したトークン'
 
 - `https://` で始まる、最後に何も付けない URL にします。`http://` だとビルドが止まります。
 - 2 行とも書くか、2 行とも書かないかのどちらかです。
+- `.env.local` は git に入らない設定になっています。**このファイルを人に渡したり、どこかに貼り付けたりしないでください。**
 - 自分のサーバをつなぐときは、[データの形](../architecture/06-time-network.md)に合わせます。
 
-### 確かめる
-
-書いたら、パスワードなどがリポジトリに入っていないことを確かめます。最後に `secret-scan: 0 error(s)` と出れば大丈夫です。
+書いたら、トークンなどがリポジトリに入っていないことを確かめます。最後に `secret-scan: 0 error(s)` と出れば大丈夫です。
 
 ```bash
 scripts/run.sh secret-scan
 ```
-
-Wi-Fi の名前やパスワードを変えたときは、もう一度ビルドして書き込みます(次の 3・4)。
 
 ## 3. ビルドする
 
@@ -60,9 +42,9 @@ scripts/run.sh build
 ```
 
 最初の 1 回は、ビルド用のイメージを取ってくるので時間がかかります。最後に `Project build complete.` と出れば成功です。
-途中に `wifi credentials: from .env.local` と出れば、Wi-Fi の設定が入っています(`none` なら入っていません)。go-han をつないだときは `go-han: from .env.local` と出ます。
+go-han をつないだときは、途中に `go-han: from .env.local` と出ます。そのときは、ビルドしたファイル(`build/` のフォルダー)に go-han のトークンが入るので、人に渡さないでください。
 
-ビルドしたファイル(`build/` のフォルダー)には Wi-Fi のパスワードと go-han のトークンが入るので、人に渡さないでください。
+Wi-Fi の名前とパスワードは、ビルドには使いません。書き込んだあとに、スマートフォンから本体に設定します。
 
 ## 4. 書き込む
 
@@ -74,9 +56,18 @@ scripts/run.sh flash
 
 **ボードに今入っているプログラムは、上書きされて消えます。** 最後に `flash: done` と出れば成功です。
 
-## 5. 試す
+## 5. Wi-Fi を設定する
 
-書き込みが終わると、自動で動き始めます。最初は「時刻を合わせています」と出て、Wi-Fi で時刻が合うと、今日と明日のゴミの品目が出れば成功です(下は 12 月 16 日の例)。
+書き込みが終わると、自動で動き始めます。最初は、画面に QR コードが出ます。
+
+<img src="../images/screens/setup-join.png" width="384" alt="左に QR コード、右に スマホで、本体の名前、パスワードが出ている(値は例)">
+
+スマートフォンでこの QR コードを読み、開いたページで家の Wi-Fi を選びます。手順は、マニュアルの[Wi-Fi を設定する](../manual/README.md#wi-fi-を設定する)を見てください。
+一度設定すれば、電源を切っても、新しい版を書き込んでも残ります。
+
+## 6. 試す
+
+Wi-Fi につながると「時刻を合わせています」と出ます。時刻が合って、今日と明日のゴミの品目が出れば成功です(下は 12 月 16 日の例)。
 
 <img src="../images/screens/today-tomorrow.png" width="384" alt="画面の例: 12/16(水) 15:00、今日 なし、明日 資源 枝木、次の可燃 12/18(金)">
 
@@ -86,7 +77,7 @@ scripts/run.sh flash
 | 今日・明日 | その日の品目(アイコンと名前)。ない日は「なし」 |
 | 4 行目 | 今日・明日に出ていない品目のうち、次の収集がいちばん近いもの |
 
-Wi-Fi を設定していないと、「時刻を合わせています」のままです(「2. Wi-Fi を設定する」)。次からは、USB をつなぐだけで同じように動きます。
+次からは、USB をつなぐだけで同じように動きます。
 
 前の晩(20:00〜24:00)と当日の朝(6:00〜9:00)の知らせ、「済み」のボタンの使い方は、[マニュアル](../manual/README.md)を見てください。
 
@@ -100,14 +91,15 @@ tail -f logs/monitor.log        # 表示する。終わるときは Ctrl+C
 scripts/run.sh stop monitor     # 見るのをやめる
 ```
 
-うまく動いていると、次の行が出ます。
+Wi-Fi を設定してあり、うまく動いていると、次の行が出ます。
 
 ```
 kyou-board hello target=esp32 version=0.1.0
 kyou-board input: ready (uart, minus gpio19, plus gpio21, enter gpio0; led gpio32)
-kyou-board net: wifi connecting
 kyou-board i2c scan: 0x3c
 kyou-board display: oled ssd1306 i2c 0x3c (scl=22 sda=23)
+kyou-board wifi: state confirmed
+kyou-board net: wifi connecting
 kyou-board net: wifi connected
 kyou-board net: got ip 192.168.x.x
 kyou-board time: synced 2026-12-13 21:57:33 JST
@@ -116,12 +108,14 @@ kyou-board time: synced 2026-12-13 21:57:33 JST
 ### 時刻を確かめる
 
 Wi-Fi につながると、数秒で `kyou-board time: synced` の行が出ます。日時が今の日本の時刻と合っていれば成功です(`got ip` のあとの数字は、家の Wi-Fi で変わります)。
-Wi-Fi の名前とパスワードは、ログに出ません。
+家の Wi-Fi の名前とパスワード、本体のパスワードは、ログに出ません。
 
 | ログ | 意味と、すること |
 |---|---|
-| `kyou-board net: no wifi credentials` | `.env.local` に Wi-Fi の設定がない。「2. Wi-Fi を設定する」をしてから、ビルドと書き込みをやり直す |
-| `kyou-board net: wifi disconnected (reason 数字), retrying` が続く | Wi-Fi につながらない。名前とパスワード、2.4 GHz の Wi-Fi か、ルーターとの距離を確かめる |
+| `kyou-board wifi: state unset` | Wi-Fi をまだ設定していない。画面に QR コードが出ている(「5. Wi-Fi を設定する」) |
+| `kyou-board wifi: state trying` | 設定した Wi-Fi につながるかを確かめている(1 分まで) |
+| `kyou-board wifi: state failed` | 設定した Wi-Fi につながらなかった。もう一度設定する |
+| `kyou-board net: wifi disconnected (reason 数字), retrying` が続く | Wi-Fi につながらない。ルーターの電源と距離を確かめる。ルーターやパスワードを変えたなら、[設定をやり直す](../manual/README.md#wi-fi-を設定し直す) |
 | `kyou-board time: not synced`(起動から 30 秒) | 時刻がまだ合っていない。Wi-Fi につながっていれば、そのあとで `synced` が出ることがある |
 
 電源を切ると時刻は消えます。電源を入れるたびに、Wi-Fi につないで合わせ直します。
@@ -185,3 +179,7 @@ git pull
 scripts/run.sh build
 scripts/run.sh flash
 ```
+
+Wi-Fi の設定と「済み」は、そのまま残ります。
+
+2026 年 12 月までの版では、`.env.local` に `KYOU_WIFI_SSID` と `KYOU_WIFI_PASSWORD` を書いていました。今の版では使わないので、消してかまいません。書き込んだあとに一度だけ、「5. Wi-Fi を設定する」をしてください。

@@ -53,6 +53,7 @@ add_executable(host_tests
   tests/test_app.cpp
   tests/test_clock.cpp
   tests/test_collection_parse.cpp
+  tests/test_dns_reply.cpp
   tests/test_font.cpp
   tests/test_reminder.cpp
   tests/test_reminder_notify.cpp

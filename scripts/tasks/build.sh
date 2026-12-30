@@ -10,13 +10,17 @@ if [[ -f "$cfg" && "$REPO_ROOT/src/firmware/sdkconfig.defaults" -nt "$cfg" ]]; t
   echo "build: src/firmware/sdkconfig.defaults が build/firmware/sdkconfig より新しいので、sdkconfig を作り直す"
   rm -f "$cfg"
 fi
-# Wi-Fi の認証情報(REQ-110、ADR-0024): .env.local の KYOU_WIFI_SSID / KYOU_WIFI_PASSWORD から、build/secrets/ のヘッダを作る(git 管理外)。
-# 値はコンテナに環境変数で渡さない(docker の引数に出さない)。CI では認証情報を持たないことを確かめる
-if [[ -n "${GITHUB_ACTIONS:-}" && -n "${KYOU_WIFI_SSID:-}${KYOU_WIFI_PASSWORD:-}" ]]; then
-  echo "build: CI では Wi-Fi の認証情報を使わない(成果物に入れないため)。KYOU_WIFI_* を消してください" >&2
-  exit 1
+# Wi-Fi の認証情報はファームウェアに入れない。本体で設定する(REQ-012、REQ-110)。
+# 前の版で使っていた KYOU_WIFI_* が .env.local に残っていても使わない。前の版が作ったヘッダ(値が入っている)も消す
+rm -f "$REPO_ROOT/build/secrets/wifi_credentials.h"
+if [[ -n "${KYOU_WIFI_SSID:-}${KYOU_WIFI_PASSWORD:-}" ]]; then
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "build: CI に Wi-Fi の認証情報を置かない。KYOU_WIFI_* を消してください" >&2
+    exit 1
+  fi
+  echo "build: .env.local の KYOU_WIFI_* は、もう使いません(Wi-Fi は本体で設定します)。消してかまいません"
 fi
-python3 -I "$REPO_ROOT/scripts/lib/wifi_credentials.py" "$REPO_ROOT/build/secrets/wifi_credentials.h"
+# 値はコンテナに環境変数で渡さない(docker の引数に出さない)
 # go-han の接続先とトークン(REQ-010): GOHAN_URL / DEVICE_TOKEN から、同じ渡し方で。片方だけ・https でないときは、ここで止まる
 if [[ -n "${GITHUB_ACTIONS:-}" && -n "${GOHAN_URL:-}${DEVICE_TOKEN:-}" ]]; then
   echo "build: CI では go-han の接続先とトークンを使わない(成果物に入れないため)。GOHAN_URL と DEVICE_TOKEN を消してください" >&2
