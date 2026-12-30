@@ -594,3 +594,10 @@
   - 持ち越し(phase12): Wi-Fi が長く切れて戻る動きの実機の確認。別の SSID を設定し、その SSID を消して戻す(家の Wi-Fi は止めない)。[REQ-008](requirements/REQ-008.md) の、設定を変えて保存する基準。
   - 新しい課題: U-29(筐体に入れた朝の写真)、U-30(文書だけの PR のチェックを減らす)。
   - 次: **phase12 の prompt を作る**(`docs/procedures/start-phase.md`。Wi-Fi の初期設定、設定の保存、設定画面の土台。申し送りは `docs/results/phase11c.md`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
+
+## 2026-12-30 時点(phase12 開始)
+
+- **phase12 開始**(wurly200a の依頼、会話、2026-12-30)。prompt は `docs/prompts/phase12.md`。
+  - 目的: ビルドし直さずに、本体のアクセスポイントから Wi-Fi を設定し、その後は家のネットワークのブラウザから設定を変える。対象は [REQ-012](requirements/REQ-012.md)、[REQ-013](requirements/REQ-013.md)、[REQ-014](requirements/REQ-014.md)(planned)と、[REQ-008](requirements/REQ-008.md)・[REQ-021](requirements/REQ-021.md) の残り。
+  - 注意: 実機は家で使っているので、テストは wurly200a の許可を得てから行い、終わったら製品版と設定を戻す。ボードには製品版(#235 まで)が入っている。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p12/s0-<slug>` を切って Step 0(QEMU での設定画面の確認、大きさと保存の計測、初期設定の流れ、認証、設定の形、分割案)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
