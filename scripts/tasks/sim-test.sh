@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、画面を消すと真っ黒になり、消えている間の予定の変更を LED だけで知らせ、最初の Enter で画面が点いて帯が見え、次の Enter で止まり、別の QEMU で画面のループを固まらせると 30 秒で再起動して「済み」が残り、さらに別の QEMU で初期設定の画面とページが出て、誤りを断り、つながらなければ失敗を伝え、設定し直してつながると確認済みになり、もう 1 つ別の QEMU で − と + の長押しが Wi-Fi の保存場所だけを丸ごと消し、もう 1 つ別の QEMU で、設定画面がログインなしの読み書きを断り、保存した並びが再起動のあとに効き、無効にした機能が画面にも出ず取得もせず、上限いっぱいのゴミの日の表を検査・保存して再起動のあとに使い、メモリやスタックを使い切る入力でも再起動せず、すべて消すと中身が残らず、家のネットワークの中の名前で見つかり、情報の画面が切断と復帰に追いつけば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-008、REQ-010、REQ-012、REQ-013、REQ-014、REQ-015、REQ-020、REQ-021)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、画面を消すと真っ黒になり、消えている間の予定の変更を LED だけで知らせ、最初の Enter で画面が点いて帯が見え、次の Enter で止まり、別の QEMU で画面のループを固まらせると 30 秒で再起動して「済み」が残り、さらに別の QEMU で初期設定の画面とページが出て、誤りを断り、つながらなければ失敗を伝え、設定し直してつながると確認済みになり、もう 1 つ別の QEMU で − と + の長押しが Wi-Fi の保存場所だけを丸ごと消し、もう 1 つ別の QEMU で、出荷時はゴミの日が未設定で、設定画面がログインなしの読み書きを断り、保存した並びが再起動のあとに効き、無効にした機能が画面にも出ず取得もせず、上限いっぱいのゴミの日の表を検査・保存して再起動のあとに使い、メモリやスタックを使い切る入力でも再起動せず、すべて消すと中身が残らず、家のネットワークの中の名前で見つかり、情報の画面が切断と復帰に追いつけば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-008、REQ-010、REQ-012、REQ-013、REQ-014、REQ-015、REQ-020、REQ-021)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -30,6 +30,12 @@ sntp=\$!
 $GOHAN_MOCK_RUN
 gohan=\$!
 tmp=\$(mktemp -d)
+# 出荷時の本体は、ゴミの日が未設定(sim_home がそこから始める)。ほかの確認には、見本の表(架空の地域)を保存した本体を使う
+cp $QEMU_FLASH_IMG \$tmp/home.bin
+{ echo v1; cat src/host/sample_area.rules; } >\$tmp/table.txt
+printf 'key,type,encoding,value\nkyou,namespace,,\ntable,file,string,%s\n' \$tmp/table.txt >\$tmp/nvs.csv
+python \$IDF_PATH/components/nvs_flash/nvs_partition_generator/nvs_partition_gen.py generate \$tmp/nvs.csv \$tmp/nvs.bin 0x6000 >/dev/null &&
+  dd if=\$tmp/nvs.bin of=$QEMU_FLASH_IMG bs=4096 seek=9 conv=notrunc status=none || { echo 'sim-test: FAIL (the sample table)'; exit 1; }
 # 固まったときの再起動(REQ-021)。30 秒待つので、写しのイメージと別の QEMU で、並べて動かす
 cp $QEMU_FLASH_IMG \$tmp/hang.bin
 REPO_ROOT=\$PWD bash scripts/lib/sim_hang.sh \$tmp/hang.bin \$tmp >\$tmp/hang.result 2>&1 &

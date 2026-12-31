@@ -7,7 +7,7 @@
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/meals_board.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 #include "kyou/ui/ui.hpp"
 
 using namespace std::chrono;
@@ -53,7 +53,7 @@ Plan plan() { return {k28, {{1, "ちち", {{{B, H}, {B, H}, {H, H}}}}, {2, "た�
 struct Fixture {
     MemoryStorage storage;
     NullLed led;
-    kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     kyou::reminder::Garbage garbage{rules};
     Board board{&storage};
     App app{{&board, &garbage}, led};  // 製品と同じ: go-han がふだんの画面

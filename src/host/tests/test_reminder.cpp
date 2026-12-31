@@ -3,7 +3,7 @@
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
 #include "kyou/reminder.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::reminder::DayView;
@@ -19,7 +19,7 @@ sys_seconds jst(int y, unsigned m, unsigned d, int h, int min, int s = 0) {
 }
 
 const kyou::collection::ParseResult& area() {
-    static const auto r = kyou::collection::parse_schedule(kyou::default_rules_text());
+    static const auto r = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     return r;
 }
 
@@ -74,12 +74,12 @@ TEST(Req001_View, RulesError) {
 TEST(Req001_View, NewYearHolidaysAndFormat) {
     const auto v = make_view(area(), jst(2026, 12, 31, 6, 5));
     EXPECT_EQ(v.header, "12/31(木) 06:05");
-    EXPECT_EQ(v.today, DayView{});     // 本来は S E
+    EXPECT_EQ(v.today, DayView{});     // 本来は S
     EXPECT_EQ(v.tomorrow, DayView{});  // 本来は K
-    EXPECT_EQ(v.note, "次の可燃 1/5(火)");
+    EXPECT_EQ(v.note, "次の可燃 1/4(月)");
     const auto w = make_view(area(), jst(2027, 1, 6, 9, 0));
     EXPECT_EQ(w.header, "1/6(水) 09:00");
-    EXPECT_EQ(w.tomorrow, (DayView{{kS, kF}}));  // 休みの日も数えて交互が続く
+    EXPECT_EQ(w.tomorrow, (DayView{{kS, kE}}));  // 第 1 木曜
 }
 
 // 3 品目以上も全部返す(画面がアイコンだけにする)。アイコンなし・表示名の省略

@@ -3,7 +3,7 @@
 
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::App;
@@ -22,7 +22,7 @@ struct LastLed : kyou::Led {
 
 struct Fixture {
     LastLed led;
-    kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     kyou::reminder::Garbage garbage{rules};
     kyou::info::Board info{"kyou-7f3a"};
     App app{{&garbage}, led, &info};

@@ -87,7 +87,7 @@ std::vector<std::string> items_on(const Schedule& schedule, Date date);
 // from(その日を含む)から max_days 日のうちで、item が収集される最初の日。なければ nullopt
 std::optional<Date> next_collection(const Schedule& schedule, std::string_view item, Date from, int max_days = 366);
 
-// ルールのテキスト(1 行 1 ルール。書式は src/rules/default.rules の先頭と ADR-0022、ADR-0026)を読む。
+// ルールのテキスト(1 行 1 ルール。書式は src/core/src/collection_parse.cpp の先頭と ADR-0022、ADR-0026)を読む。
 // 誤りがあれば、行番号(1 から)と理由を kMaxErrors 個まで返す(そこで読むのをやめる)。誤りが 1 つでもあれば schedule は使わない
 inline constexpr std::size_t kMaxErrors = 20;  // 誤りだらけの表で、本体のメモリを使い切らないように
 struct ParseError {

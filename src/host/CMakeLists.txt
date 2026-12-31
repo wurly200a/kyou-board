@@ -12,19 +12,19 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_subdirectory(../core core)
 add_subdirectory(../ui ui)
 
-# 収集ルールのデータ(src/rules/default.rules)をソースに埋め込む(ADR-0026。ファームウェアは EMBED_TXTFILES)。
+# 架空の地域の表(sample_area.rules)をソースに埋め込む。テスト、画面の画像、kyou-host で使う(ファームウェアには入れない)。
 # ファイルが変わったら CMake をやり直して作り直す
-set(KYOU_RULES_FILE "${CMAKE_CURRENT_LIST_DIR}/../rules/default.rules")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${KYOU_RULES_FILE}")
-file(READ "${KYOU_RULES_FILE}" KYOU_RULES_TEXT)
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rules_data.cpp"
-  "// 生成物(src/host/CMakeLists.txt)。src/rules/default.rules の中身\n"
-  "#include \"kyou/rules_data.hpp\"\n"
-  "namespace kyou {\n"
-  "std::string_view default_rules_text() { return R\"kyou(${KYOU_RULES_TEXT})kyou\"; }\n"
-  "}  // namespace kyou\n")
-add_library(kyou_host_rules STATIC "${CMAKE_CURRENT_BINARY_DIR}/rules_data.cpp")
-target_link_libraries(kyou_host_rules PUBLIC kyou_core)
+set(KYOU_SAMPLE_FILE "${CMAKE_CURRENT_LIST_DIR}/sample_area.rules")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${KYOU_SAMPLE_FILE}")
+file(READ "${KYOU_SAMPLE_FILE}" KYOU_SAMPLE_TEXT)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sample_area.cpp"
+  "// 生成物(src/host/CMakeLists.txt)。sample_area.rules の中身\n"
+  "#include \"sample_area.hpp\"\n"
+  "namespace kyou::host {\n"
+  "std::string_view sample_area_text() { return R\"kyou(${KYOU_SAMPLE_TEXT})kyou\"; }\n"
+  "}  // namespace kyou::host\n")
+add_library(kyou_host_sample STATIC "${CMAKE_CURRENT_BINARY_DIR}/sample_area.cpp")
+target_include_directories(kyou_host_sample PUBLIC ${CMAKE_CURRENT_LIST_DIR})
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
@@ -34,14 +34,14 @@ target_link_libraries(kyou_host_sdl PUBLIC kyou_core kyou_ui PkgConfig::SDL2)
 target_compile_options(kyou_host_sdl PRIVATE -Wall -Wextra)
 
 add_executable(kyou-host main.cpp)
-target_link_libraries(kyou-host PRIVATE kyou_core kyou_host_sdl kyou_host_rules)
+target_link_libraries(kyou-host PRIVATE kyou_core kyou_host_sdl kyou_host_sample)
 target_compile_definitions(kyou-host PRIVATE KYOU_VERSION="${KYOU_VERSION}")
 target_compile_options(kyou-host PRIVATE -Wall -Wextra)
 
 # 画面スナップショット(REQ-111。scripts/run.sh snapshot)
 add_executable(kyou-snapshot snapshot.cpp png.cpp)
 target_include_directories(kyou-snapshot PRIVATE ${CMAKE_CURRENT_LIST_DIR})
-target_link_libraries(kyou-snapshot PRIVATE kyou_ui kyou_host_rules)
+target_link_libraries(kyou-snapshot PRIVATE kyou_ui kyou_host_sample)
 target_compile_definitions(kyou-snapshot PRIVATE KYOU_VERSION="${KYOU_VERSION}")
 target_compile_options(kyou-snapshot PRIVATE -Wall -Wextra)
 
@@ -83,9 +83,7 @@ add_executable(host_tests
   png.cpp
 )
 target_include_directories(host_tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
-target_link_libraries(host_tests PRIVATE kyou_core kyou_ui kyou_host_sdl kyou_host_rules GTest::gtest_main)
-# 収集ルールのデータ(REQ-004。テストがリポジトリのファイルを読む)
-target_compile_definitions(host_tests PRIVATE KYOU_RULES_DIR="${CMAKE_CURRENT_LIST_DIR}/../rules")
+target_link_libraries(host_tests PRIVATE kyou_core kyou_ui kyou_host_sdl kyou_host_sample GTest::gtest_main)
 # 画面のフォントの字の一覧(テストが読む。ADR-0025)
 target_compile_definitions(host_tests PRIVATE KYOU_UI_FONTS_DIR="${CMAKE_CURRENT_LIST_DIR}/../ui/fonts")
 target_compile_options(host_tests PRIVATE -Wall -Wextra)

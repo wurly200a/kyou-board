@@ -6,7 +6,7 @@
 
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 #include "kyou/saved_state.hpp"
 #include "storage_file.hpp"
 
@@ -24,7 +24,7 @@ using kyou::reminder::encode_state;
 namespace {
 
 const kyou::collection::ParseResult& area() {
-    static const auto r = kyou::collection::parse_schedule(kyou::default_rules_text());
+    static const auto r = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     return r;
 }
 

@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "kyou/collection.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::collection::Date;
@@ -17,13 +17,6 @@ namespace {
 
 constexpr Date ymd(int y, unsigned m, unsigned d) { return Date{year{y}, month{m}, day{d}}; }
 
-std::string read_file(const std::string& path) {
-    std::ifstream f(path);
-    std::stringstream ss;
-    ss << f.rdbuf();
-    return ss.str();
-}
-
 // 誤りの (行, 理由の先頭) を並べる
 std::vector<std::pair<int, std::string>> errors_of(const std::string& text) {
     std::vector<std::pair<int, std::string>> out;
@@ -33,11 +26,9 @@ std::vector<std::pair<int, std::string>> errors_of(const std::string& text) {
 
 }  // namespace
 
-// REQ-004: ルールはコードではなくデータ。リポジトリの src/rules/default.rules を読み、年末年始の品目を求める
-TEST(Req004_RulesFile, DefaultRulesAroundNewYear) {
-    const std::string text = read_file(KYOU_RULES_DIR "/default.rules");
-    ASSERT_FALSE(text.empty());
-    const auto r = parse_schedule(text);
+// REQ-004: ルールはコードではなくデータ。見本の表(架空の地域)を読み、年末年始の品目を求める
+TEST(Req004_RulesFile, SampleAreaAroundNewYear) {
+    const auto r = parse_schedule(kyou::host::sample_area_text());
     for (const auto& e : r.errors) ADD_FAILURE() << "line " << e.line << ": " << e.message;
     ASSERT_TRUE(r.ok());
     const auto& s = r.schedule;
@@ -46,14 +37,14 @@ TEST(Req004_RulesFile, DefaultRulesAroundNewYear) {
     EXPECT_EQ(s.items[0].name, "可燃ごみ");
 
     const std::vector<std::pair<Date, Codes>> expected = {
-        {ymd(2026, 12, 15), {"K"}},      {ymd(2026, 12, 16), {}},         {ymd(2026, 12, 17), {"S", "E"}},
+        {ymd(2026, 12, 14), {"K"}},      {ymd(2026, 12, 16), {}},         {ymd(2026, 12, 17), {"S", "E"}},
         {ymd(2026, 12, 18), {"K"}},      {ymd(2026, 12, 24), {"S", "F"}}, {ymd(2026, 12, 25), {"K"}},
-        {ymd(2026, 12, 29), {"K"}},      {ymd(2026, 12, 31), {}},         {ymd(2027, 1, 1), {}},
-        {ymd(2027, 1, 5), {"K"}},        {ymd(2027, 1, 7), {"S", "F"}},   {ymd(2027, 1, 14), {"S", "E"}},
+        {ymd(2026, 12, 28), {"K"}},      {ymd(2026, 12, 31), {}},         {ymd(2027, 1, 1), {}},
+        {ymd(2027, 1, 4), {"K"}},        {ymd(2027, 1, 7), {"S", "E"}},   {ymd(2027, 1, 14), {"S", "F"}},
     };
     for (const auto& [date, codes] : expected)
         EXPECT_EQ(kyou::collection::items_on(s, date), codes) << sys_days{date}.time_since_epoch().count();
-    EXPECT_EQ(kyou::collection::next_collection(s, "E", ymd(2026, 12, 18)), ymd(2027, 1, 14));
+    EXPECT_EQ(kyou::collection::next_collection(s, "E", ymd(2026, 12, 18)), ymd(2027, 1, 7));
 }
 
 TEST(Req004_RulesText, AllKindsOfLines) {
@@ -142,23 +133,9 @@ TEST(Req001_RulesItemDisplay, ReportsBadOptions) {
     EXPECT_NE(errs[0].second.find("unknown icon 'flame'"), std::string::npos);
 }
 
-// ルールのデータはビルド時に埋め込まれ、リポジトリのファイルと同じ(ADR-0026)
-TEST(Req001_RulesEmbedded, SameAsTheFileAndValid) {
-    EXPECT_EQ(std::string(kyou::default_rules_text()), read_file(KYOU_RULES_DIR "/default.rules"));
-    const auto r = parse_schedule(kyou::default_rules_text());
-    ASSERT_TRUE(r.ok());
-    ASSERT_EQ(r.schedule.items.size(), 4u);
-    const std::vector<std::pair<std::string, std::string>> expected = {
-        {"可燃", "fire"}, {"資源", "bottle"}, {"不燃", "bulb"}, {"枝木", "branch"}};
-    for (std::size_t i = 0; i < expected.size(); i++) {
-        EXPECT_EQ(r.schedule.items[i].short_name, expected[i].first);
-        EXPECT_EQ(r.schedule.items[i].icon, expected[i].second);
-    }
-}
-
 // 起動ログの行(3 ターゲットで同じ形。phase08a Step 0 の決めること 5)
 TEST(Req001_RulesLog, CountsAndErrors) {
-    EXPECT_EQ(kyou::collection::rules_log_lines(parse_schedule(kyou::default_rules_text())),
+    EXPECT_EQ(kyou::collection::rules_log_lines(parse_schedule(kyou::host::sample_area_text())),
               (std::vector<std::string>{"kyou-board rules: 4 items, 4 rules, 2 exceptions"}));
     const auto lines = kyou::collection::rules_log_lines(parse_schedule("item K 可燃ごみ\nK weekly tueday\n"));
     ASSERT_EQ(lines.size(), 1u);

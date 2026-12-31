@@ -33,7 +33,7 @@ struct MapStorage : kyou::Storage {
 // 架空の地域。可燃は火・金、資源は水
 const std::string kYear = "period 2027-04-01 2028-03-31\nitem A 可燃\nitem B 資源\nA weekly tue fri\nB weekly wed\n";
 const std::string kNextYear = "period 2028-04-01 2029-03-31\nitem X 可燃\nitem Y 古紙\nX weekly mon thu\nY nth 1 sat\n";
-const auto kBuiltIn = parse_schedule("item K 元の\nK weekly sun mon tue wed thu fri sat\n");
+const auto kInitial = parse_schedule("item K 元の\nK weekly sun mon tue wed thu fri sat\n");
 
 std::string notice(const Settings& s, sys_seconds t) {
     const auto n = make_notice(s, t);
@@ -93,15 +93,23 @@ TEST(Req015_Hours, EachNoticeCanBeOff) {
     EXPECT_EQ(notice(s, jst(2027, 6, 2, 6, 0)), "");
 }
 
-TEST(Req015_Load, BuiltInTableWhenNothingIsSaved) {
+TEST(Req015_Load, InitialTableWhenNothingIsSaved) {
     MapStorage storage;
     for (kyou::Storage* p : {static_cast<kyou::Storage*>(nullptr), static_cast<kyou::Storage*>(&storage)}) {
-        const auto r = load_settings(p, kBuiltIn);
+        const auto r = load_settings(p, kInitial);
         EXPECT_EQ(r.settings.state, Settings::State::Ready);
         EXPECT_EQ(r.settings.hours, Hours{});
         EXPECT_EQ(notice(r.settings, jst(2027, 6, 1, 20, 0)), "明日 元の");
-        EXPECT_EQ(r.log.back(), "kyou-board rules: built-in table");
+        EXPECT_EQ(r.log.back(), "kyou-board rules: no table saved");
     }
+}
+
+// 出荷時の本体: 作った人の地域の表は入っていない(REQ-015)
+TEST(Req015_Load, FactoryDeviceIsUnset) {
+    MapStorage storage;
+    const auto r = load_settings(&storage);
+    EXPECT_EQ(r.settings.state, Settings::State::Unset);
+    EXPECT_EQ(notice(r.settings, jst(2027, 6, 1, 20, 0)), "");
 }
 
 TEST(Req015_Load, SavedTablesAndHours) {
@@ -109,7 +117,7 @@ TEST(Req015_Load, SavedTablesAndHours) {
     storage.write(kTableKey, encode_table(kYear));
     storage.write(kNextTableKey, encode_table(kNextYear));
     storage.write(kHoursKey, "v1 evening=19:00 morning=06:00-09:00");
-    const auto r = load_settings(&storage, kBuiltIn);
+    const auto r = load_settings(&storage, kInitial);
     EXPECT_EQ(r.log, (std::vector<std::string>{"kyou-board rules: 2 items, 2 rules, 0 exceptions", "kyou-board rules: saved table",
                                                "kyou-board rules: next table saved", "kyou-board reminder: hours evening=19:00 morning=06:00-09:00"}));
     EXPECT_EQ(notice(r.settings, jst(2027, 6, 1, 19, 0)), "明日 資源");
@@ -120,12 +128,12 @@ TEST(Req015_Load, SavedTablesAndHours) {
     EXPECT_EQ(v.note, "次の古紙 4/1(土)");  // 次の表がまだ始まっていない日から見ても、次の表の品目
 }
 
-// 読めない表のとき、埋め込んだ別の地域の表で知らせない
+// 読めない表のとき、はじめの表で知らせない
 TEST(Req015_Load, UnreadableTableIsAnError) {
     for (const std::string& bad : {"v2\n" + kYear, std::string("v1\nitem A 可燃\nA weekly tueday\n")}) {
         MapStorage storage;
         storage.write(kTableKey, bad);
-        const auto r = load_settings(&storage, kBuiltIn);
+        const auto r = load_settings(&storage, kInitial);
         EXPECT_EQ(r.settings.state, Settings::State::Error);
         EXPECT_EQ(notice(r.settings, jst(2027, 6, 1, 20, 0)), "");
         EXPECT_EQ(make_view(r.settings, jst(2027, 6, 1, 20, 0)).message, "ルールに誤り");
@@ -138,7 +146,7 @@ TEST(Req015_Load, BadNextTableOrHoursAreIgnored) {
     storage.write(kTableKey, encode_table(kYear));
     storage.write(kNextTableKey, encode_table("item A 可燃\nA weekly tue\n"));  // 期間がない
     storage.write(kHoursKey, "v1 evening=20:01 morning=06:00-09:00");
-    const auto r = load_settings(&storage, kBuiltIn);
+    const auto r = load_settings(&storage, kInitial);
     EXPECT_EQ(r.settings.hours, Hours{});
     EXPECT_EQ(notice(r.settings, jst(2027, 6, 1, 20, 0)), "明日 資源");
     EXPECT_EQ(r.log.size(), 4u);

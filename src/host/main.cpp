@@ -23,7 +23,7 @@
 #include "kyou/hello.hpp"
 #include "kyou/input.hpp"
 #include "kyou/reminder.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 #include "kyou/ui/ui.hpp"
 #include "storage_file.hpp"
 
@@ -39,9 +39,9 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--seconds") == 0 && i + 1 < argc) seconds = std::atoi(argv[++i]);
         else if (std::strcmp(argv[i], "--state-dir") == 0 && i + 1 < argc) storage.emplace(argv[++i]);
     }
-    // ゴミ出しの表と知らせる時刻(REQ-015)。DIR に table などのファイルがなければ、ビルド時に埋め込んだ表(ADR-0026)
+    // ゴミ出しの表と知らせる時刻(REQ-015)。DIR に table などのファイルがなければ、架空の地域の表(設定のページがないため)
     auto garbage_settings = kyou::reminder::load_settings(storage ? &*storage : nullptr,
-                                                          kyou::collection::parse_schedule(kyou::default_rules_text()));
+                                                          kyou::collection::parse_schedule(kyou::host::sample_area_text()));
     for (const auto& line : garbage_settings.log) std::puts(line.c_str());
     std::fflush(stdout);
 
