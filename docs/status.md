@@ -651,3 +651,10 @@
   - 要件: [REQ-008](requirements/REQ-008.md)、[REQ-014](requirements/REQ-014.md) は verified。
   - 持ち越し: なし。新しい課題: なし。
   - 次: **phase13 の prompt を作る**(`docs/procedures/start-phase.md`。ゴミ出しの地域の設定と、設定の書き出し・読み込み。対象は [REQ-015](requirements/REQ-015.md)、[REQ-018](requirements/REQ-018.md)。申し送りは `docs/results/phase12b.md`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
+
+## 2026-12-31 時点(phase13 開始)
+
+- **phase13 開始**(wurly200a の依頼、会話、2026-12-31。prompt の PR のマージで確定)。prompt は `docs/prompts/phase13.md`。
+  - 目的: ビルドせずに、設定画面で自分の地域のゴミの日と知らせる時刻を入れられるようにし、設定をファイルに書き出し・読み込みできるようにする。対象は [REQ-015](requirements/REQ-015.md)、[REQ-018](requirements/REQ-018.md)(planned)。課題 U-27 をこのフェーズに移した。
+  - 注意: 出荷時の状態から作った人の地域のルールを外すので、家の本体には、書き込んだその場で今のルールを入れ直す。実機のテストは wurly200a の許可を得てから。ボードには製品版(#259 まで)が入っている。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p13/s0-<slug>` を切って Step 0(出荷時の状態、入力の画面、誤りの伝え方、時刻、保存と書き出しの形、分割案)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
