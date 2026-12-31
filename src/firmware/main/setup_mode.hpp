@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "kyou/ui/ui.hpp"
 
 namespace kyou::fw {
@@ -17,5 +19,12 @@ enum class SetupTarget {
     QemuOffline,  // つながらない Wi-Fi のまね。待つ時間は 4 倍の速さで進める
 };
 void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target);
+
+// 設定画面に使う値(REQ-014)。run_setup のあとに呼ぶ(実機では、Wi-Fi が動いていないと乱数が十分でない)。ログに出さない
+struct HomeAccess {
+    std::string password;   // 本体のパスワード。なければ作って保存する
+    std::string wifi_name;  // つないでいる Wi-Fi の名前
+};
+HomeAccess home_access(bool on_board);
 
 }  // namespace kyou::fw

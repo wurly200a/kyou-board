@@ -1,0 +1,124 @@
+#include "home_web.hpp"
+
+#include <atomic>
+#include <cstdio>
+#include <optional>
+#include <utility>
+
+#include "esp_random.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "kyou/login.hpp"
+#include "kyou/settings_page.hpp"
+#include "web_util.hpp"
+
+extern const char kHomeStart[] asm("_binary_home_html_start");
+extern const char kHomeEnd[] asm("_binary_home_html_end");
+
+namespace kyou::fw {
+
+namespace {
+
+httpd_handle_t s_server = nullptr;
+HomeWeb s_config;
+std::optional<Login> s_login;
+std::atomic<WebRequest> s_request{WebRequest::None};
+
+std::int64_t seconds() { return esp_timer_get_time() / 1000000; }
+
+bool logged_in(httpd_req_t* r) {
+    char token[40];
+    std::size_t size = sizeof token;
+    return httpd_req_get_cookie_val(r, "sid", token, &size) == ESP_OK && s_login->valid(token, seconds());
+}
+
+esp_err_t login_first(httpd_req_t* r) { return refuse(r, "401 Unauthorized", "login"); }
+
+esp_err_t get_page(httpd_req_t* r) { return send_page(r, kHomeStart, kHomeEnd); }
+
+esp_err_t post_login(httpd_req_t* r) {
+    esp_err_t result = ESP_OK;
+    const auto body = json_body(r, result);
+    if (!body) return result;
+    const auto typed = settings_page::parse_login(*body);
+    if (!typed) return refuse(r, "400 Bad Request", "json");
+    const auto attempt = s_login->attempt(*typed, seconds());
+    if (attempt.result == Login::Result::Locked) {
+        std::printf("kyou-board web: login locked\n");
+        return refuse(r, "429 Too Many Requests", "locked");
+    }
+    if (attempt.result == Login::Result::Wrong) return refuse(r, "401 Unauthorized", "password");
+    std::printf("kyou-board web: logged in\n");
+    const std::string cookie = "sid=" + attempt.token + "; HttpOnly; SameSite=Strict; Path=/";
+    httpd_resp_set_hdr(r, "Set-Cookie", cookie.c_str());
+    return reply(r, "200 OK", "{\"ok\":true}");
+}
+
+esp_err_t get_settings(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    return reply(r, "200 OK", settings_page::state_json(features::arrange(features::load(s_config.storage), s_config.known), s_config.wifi_name));
+}
+
+esp_err_t done(httpd_req_t* r, WebRequest request, const char* what) {
+    const esp_err_t sent = reply(r, "200 OK", "{\"ok\":true}");
+    std::printf("kyou-board web: %s (stack free %u)\n", what, uxTaskGetStackHighWaterMark(nullptr));
+    s_request = request;
+    return sent;
+}
+
+esp_err_t post_settings(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    esp_err_t result = ESP_OK;
+    const auto body = json_body(r, result);
+    if (!body) return result;
+    const auto chosen = settings_page::parse_features(*body);
+    if (!chosen) return refuse(r, "400 Bad Request", "json");
+    if (const auto e = features::check(*chosen, s_config.known); e != features::Error::None)
+        return refuse(r, "400 Bad Request", settings_page::error_code(e));
+    const auto text = features::encode(features::merge(*chosen, features::load(s_config.storage)));
+    if (!s_config.storage || !s_config.storage->write(features::kKey, text)) return refuse(r, "500 Internal Server Error", "storage");
+    return done(r, WebRequest::Restart, "settings saved");
+}
+
+esp_err_t post_erase(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    esp_err_t result = ESP_OK;
+    if (!json_body(r, result)) return result;
+    return done(r, WebRequest::EraseAll, "erase requested");
+}
+
+}  // namespace
+
+bool start_home_web(HomeWeb config) {
+    s_config = std::move(config);
+    s_login.emplace(s_config.password, esp_random);
+    httpd_config_t c = HTTPD_DEFAULT_CONFIG();
+    c.lru_purge_enable = true;  // 使っていない接続が残っていても、新しい接続を受ける
+    c.stack_size = 6144;
+    c.max_open_sockets = 4;  // 全部で 10 個(CONFIG_LWIP_MAX_SOCKETS)。Web サーバの中で 3 個、go-han の取得で 1 個使う
+    if (const esp_err_t e = httpd_start(&s_server, &c); e != ESP_OK) {
+        std::printf("kyou-board web: not started (%s)\n", esp_err_to_name(e));
+        s_server = nullptr;
+        return false;
+    }
+    const httpd_uri_t uris[] = {
+        {.uri = "/", .method = HTTP_GET, .handler = get_page, .user_ctx = nullptr},
+        {.uri = "/api/login", .method = HTTP_POST, .handler = post_login, .user_ctx = nullptr},
+        {.uri = "/api/settings", .method = HTTP_GET, .handler = get_settings, .user_ctx = nullptr},
+        {.uri = "/api/settings", .method = HTTP_POST, .handler = post_settings, .user_ctx = nullptr},
+        {.uri = "/api/erase", .method = HTTP_POST, .handler = post_erase, .user_ctx = nullptr},
+    };
+    for (const auto& u : uris) ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &u));
+    std::printf("kyou-board web: settings page ready\n");
+    return true;
+}
+
+void stop_home_web() {
+    if (s_server) httpd_stop(s_server);
+    s_server = nullptr;
+}
+
+WebRequest take_web_request() { return s_request.exchange(WebRequest::None); }
+
+}  // namespace kyou::fw
