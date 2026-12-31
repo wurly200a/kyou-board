@@ -112,7 +112,9 @@ void draw_reminder(lv_obj_t* scr, const reminder::View& view, bool band) {
         day_row(scr, "今日", view.today, kRowToday);
         day_row(scr, "明日", view.tomorrow, kRowTomorrow);
     } else {
-        label(scr, view.message.c_str(), 0, kRowToday + 4);
+        // 1 行だけなら少し下げる。続きがあれば、今日・明日の行の位置に 2 行
+        label(scr, view.message.c_str(), 0, view.message_more.empty() ? kRowToday + 4 : kRowToday);
+        label(scr, view.message_more.c_str(), 0, kRowTomorrow);
     }
     if (!band && !view.note.empty()) label(scr, view.note.c_str(), 0, kRowNote);
 }

@@ -2,7 +2,7 @@
 // ← / → / Enter = 本体の − / + / Enter。Enter で「済み」と取り消し。前の晩・当日の朝の知らせの間は、LED の代わりにタイトルが点滅する(REQ-002、REQ-003。phase08b)
 //   kyou-host [--seconds N] [--state-dir DIR]
 //     --seconds N       N 秒で閉じる(既定は、ウィンドウを閉じるか Esc まで)
-//     --state-dir DIR   「済み」を DIR に保存し、次に起動したときに復元する(REQ-006。既定は保存しない)
+//     --state-dir DIR   「済み」を DIR に保存し、ゴミ出しの表も DIR から読み、次に起動したときに復元する(REQ-006。既定は保存しない)
 //   環境変数 KYOU_GOHAN_MOCK_URL(http://127.0.0.1:8080 など)があれば、模擬サーバから go-han の予定を取り、画面と知らせを足す(phase11b)
 // 画面のない環境(DISPLAY なし、CI など)ではウィンドウを開かずに終わる
 #include <SDL.h>
@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "clock_system.hpp"
@@ -31,10 +32,6 @@ int main(int argc, char** argv) {
     // 時刻(REQ-005): ホストは PC の時計なので、起動時に同期済み
     const kyou::host::SystemClock clock;
     if (const auto now = clock.now()) std::puts(kyou::time_synced_message(*now).c_str());
-    // 収集ルール(ビルド時に埋め込んだもの。ADR-0026)
-    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
-    for (const auto& line : kyou::collection::rules_log_lines(rules)) std::puts(line.c_str());
-    std::fflush(stdout);
 
     int seconds = 0;
     std::optional<kyou::host::FileStorage> storage;
@@ -42,6 +39,11 @@ int main(int argc, char** argv) {
         if (std::strcmp(argv[i], "--seconds") == 0 && i + 1 < argc) seconds = std::atoi(argv[++i]);
         else if (std::strcmp(argv[i], "--state-dir") == 0 && i + 1 < argc) storage.emplace(argv[++i]);
     }
+    // ゴミ出しの表と知らせる時刻(REQ-015)。DIR に table などのファイルがなければ、ビルド時に埋め込んだ表(ADR-0026)
+    auto garbage_settings = kyou::reminder::load_settings(storage ? &*storage : nullptr,
+                                                          kyou::collection::parse_schedule(kyou::default_rules_text()));
+    for (const auto& line : garbage_settings.log) std::puts(line.c_str());
+    std::fflush(stdout);
 
     kyou::host::SdlDisplay sdl;
     if (!sdl.error().empty()) {
@@ -59,7 +61,7 @@ int main(int argc, char** argv) {
     kyou::ui::Ui ui(sdl);
     kyou::host::TitleLed led(sdl);
     led.set(false);
-    kyou::reminder::Garbage garbage(rules, storage ? &*storage : nullptr);
+    kyou::reminder::Garbage garbage(std::move(garbage_settings.settings), storage ? &*storage : nullptr);
     if (storage) std::puts(garbage.storage_log().c_str());
     // go-han(REQ-010): 模擬サーバの場所が渡されたときだけ
     const char* mock_url = std::getenv("KYOU_GOHAN_MOCK_URL");

@@ -6,11 +6,13 @@
 #include <vector>
 
 #include "kyou/collection.hpp"
+#include "kyou/garbage_settings.hpp"
 #include "kyou/notice.hpp"
 
 // リマインダーのアプリ層(phase08。ADR は phase08a の close で設計書に書く)。
 // ゴミ出しの、今の時刻・収集ルール・「済み」の状態から、画面に出す中身と知らせを決める純粋なロジック。文字列はここで作り、
-// 画面(src/ui)は描くだけ(phase08a Step 0 の決めること 3)。通知と「済み」は phase08b(Step 0 の決めること 1・2):
+// 画面(src/ui)は描くだけ(phase08a Step 0 の決めること 3)。通知と「済み」は phase08b(Step 0 の決めること 1・2)。
+// 時刻は既定の値で、設定で変えられる(kyou::reminder::Hours。phase13):
 //   時刻(JST)      対象の日  知らせ(対象の日に品目があり、済みでないとき)  「済み」・取り消し
 //   20:00〜24:00    翌日      前の晩(Evening)                              翌日に対して
 //   0:00〜6:00      当日      なし                                          当日に対して
@@ -38,10 +40,11 @@ struct DayView {
 
 struct View {
     std::string header;   // 1 行目: "12/16(水) 15:00"。未同期は "--/--(-) --:--"
-    bool show_days = false;  // true なら今日・明日の行を出す。false なら代わりに message(未同期、ルールの誤り)
-    std::string message;  // 今日・明日の行の代わりに出す文("時刻を合わせています" / "ルールに誤り")。ふだんは空
+    bool show_days = false;  // true なら今日・明日の行を出す。false なら代わりに message(未同期、ルールの誤り、設定する前)
+    std::string message;  // 今日・明日の行の代わりに出す文("時刻を合わせています" / "ルールに誤り" / "ゴミの日が未設定")。ふだんは空
+    std::string message_more;  // message の続き(次の行)。なければ空
     DayView today, tomorrow;
-    std::string note;  // 4 行目: "次の可燃 12/18(金)"、未同期は "Wi-Fi を確かめて"。済みの間は "右上で取り消し"。なければ空。知らせの帯はこの行に重なる
+    std::string note;  // 4 行目: "次の可燃 12/18(金)"、未同期は "Wi-Fi を確かめて"。済みの間は "右上で取り消し"、次の年の表が要るときは "4月からの分を設定"。なければ空。知らせの帯はこの行に重なる
     bool operator==(const View&) const = default;
 };
 
@@ -52,13 +55,13 @@ struct DoneState {
     bool operator==(const DoneState&) const = default;
 };
 
-// rules: 埋め込んだルールを読んだ結果。誤りがあれば品目を出さない
-View make_view(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
+// 表に誤りがあるとき、まだ設定していないときは、品目の代わりに文を出す
+View make_view(const Settings& settings, std::optional<std::chrono::sys_seconds> now,
                const DoneState& done = {});
 
 // 今の知らせ(REQ-002): "明日 資源・枝木" / "今日 資源・枝木"。知らせのない時刻、品目のない日、「済み」の日、
-// 未同期・ルールの誤りのときは nullopt
-std::optional<Notice> make_notice(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
+// 切ってある知らせ、未同期・ルールの誤り・設定する前は nullopt
+std::optional<Notice> make_notice(const Settings& settings, std::optional<std::chrono::sys_seconds> now,
                                   const DoneState& done = {});
 
 // "2026-12-17"(ログと保存の形)
@@ -66,6 +69,6 @@ std::string iso_date(std::chrono::year_month_day d);
 
 // Enter の押下で「済み」と取り消しを切り替える(REQ-003)。対象の日がない時刻、品目のない日、未同期では何もしない(ログだけ)。
 // ログの行は "kyou-board reminder: done 2026-12-17" など
-EnterResult on_enter(const collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now, DoneState& done);
+EnterResult on_enter(const Settings& settings, std::optional<std::chrono::sys_seconds> now, DoneState& done);
 
 }  // namespace kyou::reminder

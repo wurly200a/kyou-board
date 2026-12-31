@@ -46,13 +46,13 @@ extern "C" void app_main(void) {
     const esp_app_desc_t* app = esp_app_get_description();
     std::printf("%s\n", kyou::hello_message("esp32", app->version).c_str());
     kyou::fw::log_reset_reason();
-    // 収集ルール(ビルド時に埋め込んだもの。ADR-0026)
-    static const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
-    for (const auto& line : kyou::collection::rules_log_lines(rules)) std::printf("%s\n", line.c_str());
-
     // 保存先(REQ-006): Wi-Fi も NVS を使うので、ネットワークより前に初期化する
     static kyou::fw::NvsStorage storage;
     const bool can_save = kyou::fw::init_nvs();
+    // ゴミ出しの表と知らせる時刻(REQ-015)。表を保存していなければ、ビルド時に埋め込んだもの(ADR-0026)
+    auto garbage_settings = kyou::reminder::load_settings(can_save ? &storage : nullptr,
+                                                          kyou::collection::parse_schedule(kyou::default_rules_text()));
+    for (const auto& line : garbage_settings.log) std::printf("%s\n", line.c_str());
 
     // 表示: QEMU の仮想パネルがあればそれ、なければ実機の OLED(phase03 Step 0 の決定 5)
     static kyou::fw::QemuDisplay qemu;
@@ -106,7 +106,7 @@ extern "C" void app_main(void) {
                        kyou::fw::start_gohan(on_qemu);
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
-    static kyou::reminder::Garbage garbage(rules, can_save ? &storage : nullptr);
+    static kyou::reminder::Garbage garbage(std::move(garbage_settings.settings), can_save ? &storage : nullptr);
     if (can_save) std::printf("%s\n", garbage.storage_log().c_str());
     static kyou::meals::Board meals(can_save && gohan ? &storage : nullptr);
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
