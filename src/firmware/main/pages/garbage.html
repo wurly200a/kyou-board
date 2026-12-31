@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ゴミの日の設定</title>
+<!-- ゴミの日の表と、知らせる時刻の設定(REQ-015、REQ-023。phase13 Step 4)。JSON の形は src/core/include/kyou/garbage_page.hpp、
+     表の書式は src/core/src/collection_parse.cpp。正しいかどうかと 1 年の一覧は、本体が決める(ここでは同じ計算をしない) -->
+<style>
+  :root { color-scheme: light dark; --on: #1c7c4a; }
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; padding: .4rem .6rem; box-sizing: border-box; max-width: 100%; }
+  textarea, #password { width: 100%; }
+  .main { font-weight: bold; width: 100%; padding: .8rem; margin-top: 1rem; }
+  .card { border: 1px solid #8886; border-radius: .5rem; padding: .6rem .8rem; margin: .6rem 0; }
+  button.card { display: block; width: 100%; text-align: left; background: none; color: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .35rem 0; }
+  .name { width: 5rem; } .grow { flex: 1; min-width: 8rem; }
+  .chip { min-width: 2.6rem; border: 1px solid #8886; border-radius: .4rem; background: none; color: inherit; }
+  .chip[aria-pressed=true] { background: var(--on); color: #fff; }
+  .note { font-size: .9rem; opacity: .8; } .need { color: #c33; font-size: .9rem; } .tag { font-size: .8rem; opacity: .8; }
+  #error, .warn { border-left: .3rem solid #c33; padding: .2rem .8rem; } .warn { border-color: #c80; }
+  .steps { display: flex; list-style: none; padding: 0; gap: .3rem; font-size: .8rem; } .steps li { flex: 1; border-bottom: .25rem solid #8886; }
+  .steps [aria-current] { border-color: var(--on); font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 1rem 0; } caption { font-weight: bold; }
+  td, th { border: 1px solid #8884; font-size: .75rem; vertical-align: top; padding: .1rem .15rem; line-height: 1.25; } td { height: 2.8rem; }
+  .changed { background: #d924; } .out { opacity: .35; }
+</style>
+</head>
+<body>
+<h1 id="title">ゴミの日の設定</h1>
+<p id="error" role="alert" hidden></p>
+<form id="login" hidden>
+  <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「パスワード」の 10 文字を入れてください。</p>
+  <label>本体のパスワード <input type="text" id="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <button class="main">続ける</button>
+</form>
+<div id="page"></div>
+<script>
+const $ = id => document.getElementById(id);
+const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], W = [...'日月火水木金土'], MAX = 12;
+const ICONS = {'': '絵なし', fire: '炎', bottle: 'びん', bulb: '電球', branch: '枝'};
+const HOW = {w2: '週 2 回', w1: '週 1 回', m2: '月 2 回', m1: '月 1 回', b2: '2 週に 1 回', w3: '週 3 回', b4: '4 週に 1 回', dates: '日付で入れる'};
+const COMMON = 5;  // HOW のはじめから何個を「よく使う」に置くか
+const slot = (name, how, icon = '') => ({name, detail: '', icon, how, w: [], n: [], start: '', months: [], dates: '', raw: []});
+const burn = ['可燃', 'w2', 'fire'], plastic = ['プラ', 'w1'], unburn = how => ['不燃', how, 'bulb'], paper = how => ['古紙', how];
+// 調べた自治体の形から選んだもの(docs/results/phase13.md の「プリセットはどこまで合うか」)
+const PRESETS = [
+  ['可燃 週 2 回と、ほか 3 つ', '週 1 回が 1 つ、月 2 回が 1 つ、月 1 回が 1 つ', [burn, plastic, ['資源', 'm2', 'bottle'], unburn('m1')]],
+  ['可燃 週 2 回と、ほか 3 つ(週 1 回が多い)', '週 1 回が 2 つ、月 2 回が 1 つ', [burn, plastic, ['資源', 'w1', 'bottle'], unburn('m2')]],
+  ['可燃 週 2 回と、ほか 4 つ(交互の週がある)', '週 1 回が 2 つ、2 週に 1 回が 2 つ', [burn, plastic, ['資源', 'w1', 'bottle'], paper('b2'), unburn('b2')]],
+  ['可燃 週 2 回と、ほか 5 つ', '週 1 回が 1 つ、月 2 回が 4 つ', [burn, plastic, ['びん', 'm2', 'bottle'], ['缶', 'm2'], paper('m2'), unburn('m2')]],
+  ['可燃 週 2 回と、ほか 5 つ(細かく分ける)', '週 1 回が 1 つ、月 2 回が 2 つ、月 1 回が 2 つ', [burn, plastic, ['びん', 'm2', 'bottle'], paper('m2'), unburn('m1'), ['有害', 'm1']]],
+  ['1 から作る', '枠を自分で足す', [burn]],
+];
+
+// ---- 日付("2027-04-01" の文字列で扱う)
+const utc = d => new Date(d + 'T00:00Z'), iso = t => t.toISOString().slice(0, 10);
+const plus = (d, n) => { const t = utc(d); t.setUTCDate(t.getUTCDate() + n); return iso(t); };
+const weekday = d => utc(d).getUTCDay(), md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, ymd = d => `${+d.slice(0, 4)}/${md(d)}`;
+const between = (a, b) => (utc(b) - utc(a)) / 864e5;
+const real = d => { const t = utc(d); return !isNaN(t) && iso(t) === d; };
+const yearFrom = d => plus(`${+d.slice(0, 4) + 1}${d.slice(4) === '-02-29' ? '-03-01' : d.slice(4)}`, -1);  // d から 1 年の、最後の日
+// "4/5、4月19日 2028-1-6" を読む。年がなければ、表の期間の中の日にする。読めない部分は bad
+function readDates(text, from, until) {
+  const days = [], bad = [];
+  const rest = text.normalize('NFKC').replace(/(?:(\d{4})[-/.年])?(\d{1,2})[-/.月](\d{1,2})(?!\d)日?/g, (all, y, m, d) => {
+    const tail = `-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    const years = y ? [+y] : Array.from({length: +until.slice(0, 4) - from.slice(0, 4) + 1}, (_, k) => +from.slice(0, 4) + k);
+    const hit = years.map(v => v + tail).find(v => real(v) && (y || (v >= from && v <= until)));
+    if (hit) days.push(hit); else bad.push(all);
+    return ' ';
+  });
+  bad.push(...rest.match(/\S*\d\S*/g) || []);
+  return {days: [...new Set(days)].sort(), bad};
+}
+
+// ---- 表のテキスト ⇔ 画面の中身。table = {from, until, slots, ex}、ex = {t: 'rest'|'move'|'add', a, b, s: 枠か null(全部)}
+const clean = s => s.replace(/#/g, '＃').replace(/=/g, '＝').replace(/\s+/g, ' ').trim();
+function write(t) {
+  const lines = [], origin = [];  // origin[行番号] = その行の元になった枠か ex。誤りを、入れた場所に出すため
+  const put = (text, from) => { origin[lines.push(text)] = from; };
+  const code = s => String.fromCharCode(65 + t.slots.indexOf(s));
+  put(`period ${t.from} ${t.until}`);
+  for (const s of t.slots) {
+    const name = clean(s.name).replace(/ /g, '');
+    put(`item ${code(s)} ${clean(s.detail) || name} short=${name}${s.icon ? ' icon=' + s.icon : ''}`, s);
+  }
+  for (const s of t.slots) {
+    const c = code(s), days = s.w.map(d => DAYS[d]).join(' '), months = s.months.length && s.months.length < 12 ? ' months=' + s.months.join() : '';
+    if (s.how === 'raw') for (const r of s.raw) put(`${c} ${r}`, s);
+    else if (s.how === 'dates') for (const d of readDates(s.dates, t.from, t.until).days) put(`add ${d} ${c}`, s);
+    else if (s.how[0] === 'w') put(`${c} weekly ${days}${months}`, s);
+    else if (s.how[0] === 'm') put(`${c} nth ${s.n.join(' ')} ${days}${months}`, s);
+    else put(`${c} every ${s.how[1]} weeks from ${s.start}${months}`, s);
+  }
+  // 振り替えは「skip のすぐ次が add」で見分けるので、最後に置く(read と対)
+  for (const e of t.ex) if (e.t === 'add') put(`add ${e.a} ${code(e.s)}`, e);
+  for (const e of t.ex) if (e.t === 'rest') for (let d = e.a; d <= e.b; d = plus(d, 1)) put(`skip ${d}${e.s ? ' ' + code(e.s) : ''}`, e);
+  for (const e of t.ex) if (e.t === 'move') { put(`skip ${e.a} ${code(e.s)}`, e); put(`add ${e.b} ${code(e.s)}`, e); }
+  return {text: lines.join('\n') + '\n', origin};
+}
+function read(text) {
+  const t = {from: '', until: '', slots: [], ex: [], lost: false}, by = new Map(), rules = new Map(), changes = [];
+  for (const line of text.split('\n')) {
+    const w = line.replace(/#.*/, '').trim().split(/\s+/), key = w[0];
+    if (!key) continue;
+    if (key === 'period') [, t.from, t.until] = w;
+    else if (key === 'item') {
+      const s = slot('', 'dates'), o = {};
+      while (w.length > 3 && w.at(-1).includes('=')) { const [k, v] = w.pop().split('='); o[k] = v; }
+      const full = w.slice(2).join(' ');
+      s.name = o.short || [...full].slice(0, 2).join(''); s.icon = o.icon || ''; s.detail = full === s.name ? '' : full;
+      t.slots.push(s); by.set(w[1], s); rules.set(s, []);
+    } else if (key === 'skip' || key === 'add') {
+      const of = w.slice(2).map(c => by.get(c));
+      if (of.includes(undefined)) t.lost = true;
+      else for (const s of of.length ? of : [null]) changes.push({add: key === 'add', d: w[1], s});
+    } else if (by.has(key)) rules.get(by.get(key)).push(w.slice(1));
+    else t.lost = true;
+  }
+  for (const [s, list] of rules) if (list.length) Object.assign(s, readRule(list) || {how: 'raw', raw: list.map(r => r.join(' '))});
+  for (let i = 0; i < changes.length; i++) {
+    const c = changes[i], next = changes[i + 1], last = t.ex.at(-1);
+    if (!c.add && c.s && next?.add && next.s === c.s) { t.ex.push({t: 'move', a: c.d, b: next.d, s: c.s}); i++; }
+    else if (c.add && !rules.get(c.s).length) c.s.dates += (c.s.dates && '、') + (t.from && readDates(md(c.d), t.from, t.until).days[0] === c.d ? md(c.d) : ymd(c.d));
+    else if (c.add) t.ex.push({t: 'add', a: c.d, b: '', s: c.s});
+    else if (last?.t === 'rest' && last.s === c.s && plus(last.b, 1) === c.d) last.b = c.d;
+    else t.ex.push({t: 'rest', a: c.d, b: c.d, s: c.s});
+  }
+  return t;
+}
+// 枠の出し方で表せる決まり。表せないもの(2 つ以上の決まり、期間つきなど)は null で、そのまま残す
+function readRule(list) {
+  const [kind, ...w] = list[0], months = /^months=/.test(w.at(-1)) ? w.pop().slice(7).split(',').map(Number) : [];
+  if (list.length > 1 || w.some(x => x.includes('='))) return null;
+  const days = w.map(x => DAYS.indexOf(x)).filter(x => x >= 0).sort(), n = w.filter(x => /^\d$/.test(x)).map(Number).sort();
+  if (kind === 'weekly' && days.length <= 3) return {how: 'w' + days.length, w: days, months};
+  if (kind === 'nth' && days.length === 1 && n.length <= 2) return {how: 'm' + n.length, w: days, n, months};
+  if (kind === 'every' && (w[0] === '2' || w[0] === '4')) return {how: 'b' + w[0], start: w[3], months};
+  return null;
+}
+
+// ---- 入れ忘れ。あれば次へ進めない
+function slotNeed(s) {
+  if (!clean(s.name)) return '名前を入れてください';
+  if (!s.how) return '前の年だけの決まりだったので、出し方を選び直してください';
+  const count = +s.how[1];
+  if (s.how[0] === 'w' && s.w.length !== count) return `曜日を ${count} つ選んでください`;
+  if (s.how[0] === 'm' && s.n.length !== count) return `何回目かを ${count} つ選んでください`;
+  if (s.how[0] === 'm' && !s.w.length) return '曜日を選んでください';
+  if (s.how[0] === 'b' && !s.start) return '最初の日を入れてください';
+  if (s.how !== 'dates') return '';
+  const {days, bad} = readDates(s.dates, table.from, table.until);
+  return bad.length ? `読めない日があります: ${bad.join(' ')}(表の期間の中の日を、4/5 のように入れます)` : days.length ? '' : '日付を入れてください';
+}
+const exNeed = e => !e.a || (e.t !== 'add' && !e.b) ? '日付を入れてください' : e.t !== 'rest' && !e.s ? 'どのゴミかを選んでください' :
+  e.t === 'rest' && e.b < e.a ? '終わりの日が、始まりの日より前です' : e.t === 'rest' && between(e.a, e.b) > 60 ? '休みは 60 日までにしてください' : '';
+const periodNeed = t => !t.from || !t.until ? '表の始まりと終わりの日を入れてください' : t.until < t.from ? '終わりの日が、始まりの日より前です' :
+  between(t.from, t.until) >= 500 ? '期間は 500 日までにしてください' : '';
+
+// ---- 画面
+let saved = null, table = null, which = 'table', step = 0, dirty = false, checked = null;
+const MESSAGES = {
+  password: 'パスワードが違います。', locked: '続けて間違えたので、30 秒待ってから入れてください。',
+  storage: '本体に保存できませんでした。もう一度押してください。',
+  offline: '本体と通信できません。同じ Wi-Fi につながっているか確かめて、もう一度押してください。',
+  order: '次の年度の表は、今の表より後の日に始まるようにしてください。', table: '今の表に誤りがあり、保存できません。今の表を直してください。',
+  next: '次の年度の表に誤りがあり、保存できません。次の年度の表を直してください。', hours: '朝の終わりは、始まりより後にしてください。',
+};
+const say = code => { $('error').textContent = code ? MESSAGES[code] || 'うまくいきませんでした。もう一度押してください。' : ''; $('error').hidden = !code; if (code) scrollTo(0, 0); };
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.includes('-') ? e.setAttribute(k, v) : e[k] = v;
+  e.append(...kids.flat());
+  return e;
+}
+const button = (text, onclick, className = '') => h('button', {type: 'button', onclick, className}, text);
+const note = text => h('p', {className: 'note'}, text), row = (...kids) => h('div', {className: 'row'}, ...kids);
+const select = (label, list, value, set) => { const e = h('select', {'aria-label': label}, list.map(([v, t]) => h('option', {value: v}, t))); e.value = value; e.onchange = () => set(e.value); return e; };
+// 入れる欄では、画面を作り直さずに、足りないものの表示とボタンだけを直す(refresh)。作り直すと、日付の入力が途中で切れ、
+// 欄を出てすぐ押したボタンが効かない。押すもの(change)は作り直す
+let lives = [];
+const live = (e, update) => { lives.push(() => update(e)); update(e); return e; };
+const refresh = () => lives.forEach(run => run());
+const touched = () => { dirty = true; for (const x of [...table.slots, ...table.ex]) delete x.wrong; };
+const edit = run => e => { run(e.target.value); touched(); refresh(); };
+const change = run => (...a) => { run(...a); touched(); draw(); };
+const date = (label, value, set) => h('input', {type: 'date', value, 'aria-label': label, oninput: edit(set)});
+const text = (label, value, set, props) => h('input', {value, 'aria-label': label, oninput: edit(set), ...props});
+const need = get => live(h('div', {className: 'need', role: 'status'}), e => { e.textContent = get(); e.hidden = !e.textContent; });
+const forward = (label, blocked, run) => live(button(label, run, 'main'), e => { e.id = 'next'; e.disabled = blocked(); });
+const flip = (list, v) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]).sort((a, b) => a - b);
+const chips = (list, on, set) => row(list.map(([v, t]) => h('button', {type: 'button', className: 'chip', 'aria-pressed': on(v), onclick: change(() => set(v))}, t)));
+
+async function call(path, body) {
+  const options = body && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  try { return await (await fetch(path, options)).json(); } catch { return {error: 'offline'}; }
+}
+// ログインが切れていれば、その場でパスワードを聞いてから続ける(入れた途中のものを失わないように)
+async function ask(path, body) {
+  for (;;) {
+    const r = await call(path, body);
+    if (r.error !== 'login') { say(r.error); return r; }
+    say(); $('login').hidden = false; $('page').hidden = true;
+    await new Promise(done => {
+      $('login').onsubmit = async e => {
+        e.preventDefault();
+        const l = await call('/api/login', {password: $('password').value});
+        say(l.error);
+        if (l.ok) { $('password').value = ''; done(); }
+      };
+    });
+    $('login').hidden = true; $('page').hidden = false;
+  }
+}
+const go = n => { step = n; say(); draw(); scrollTo(0, 0); };
+const today = () => saved.today || iso(new Date(Date.now() + 9 * 36e5));
+const fiscal = d => `${+d.slice(0, 4) - (d.slice(5) < '04-01')}-04-01`;
+function start(target, t) { which = target; table = t; checked = null; dirty = false; go(t.slots.length ? 2 : 1); }
+function begin(target) {
+  const old = saved.table ? read(saved.table) : null;
+  const from = target === 'next' && old?.until ? [plus(old.until, 1), fiscal(today())].sort().at(-1) : fiscal(today());
+  start(target, {from, until: yearFrom(from), slots: [], ex: []});
+}
+// 今の表の続き: 枠と曜日を写し、その年だけのもの(例外、日付、期間つきの決まり)は空にする
+function follow() {
+  const old = read(saved.table);
+  for (const s of old.slots) {
+    if (s.how === 'dates') s.dates = '';
+    if (s.how === 'raw' && s.raw.some(r => /(^| )(from|until)=/.test(r))) Object.assign(s, {how: '', raw: []});
+  }
+  table.slots = old.slots; table.ex = [];
+}
+async function save(body) {
+  const r = await ask('/api/garbage', body);
+  if (!r.ok) return;
+  dirty = false; step = 9; draw(); scrollTo(0, 0);
+}
+
+const views = {
+  0() {
+    const out = [], span = t => `${ymd(t.from)}〜${ymd(t.until)}`;
+    const card = (key, title) => {
+      const t = read(saved[key]);
+      return h('div', {className: 'card'}, h('b', {}, title), h('div', {}, t.from ? span(t) : '期間なし'), h('div', {className: 'note'}, t.slots.map(s => s.name).join('・')),
+        row(button('直す', () => start(key, t)), key === 'next' ? button('消す', () => confirm('次の年度の表を消しますか?') && save({table: saved.table, next: ''})) : []));
+    };
+    if (!saved.table) out.push(note('自治体のゴミの日の表を手元に用意してください。'), button('ゴミの日を設定する', () => begin('table'), 'main'));
+    else {
+      out.push(card('table', '今の表'));
+      if (saved.next) out.push(card('next', '次の年度の表'), note('始まりの日になると、自動で切り替わります。'));
+      else out.push(button('次の年度の表を作る', () => begin('next'), 'main'), note('新しい表が配られたら、前もって入れておけます。始まりの日に自動で切り替わります。'));
+    }
+    const H = saved.hours, half = (a, b) => { const l = []; for (let m = a; m <= b; m += 30) { const s = `${String(m / 60 | 0).padStart(2, '0')}:${m % 60 ? '30' : '00'}`; l.push([s, s]); } return l; };
+    const on = (part, text) => h('label', {className: 'grow'}, h('input', {type: 'checkbox', checked: part.on, onchange: e => { part.on = e.target.checked; }}), ' ' + text);
+    out.push(h('h2', {}, '知らせる時刻'),
+      row(on(H.evening, '前の晩に知らせる'), select('前の晩の始まり', half(1020, 1410), H.evening.from, v => { H.evening.from = v; }), '〜 24:00'),
+      row(on(H.morning, '当日の朝に知らせる'), select('朝の始まり', half(240, 690), H.morning.from, v => { H.morning.from = v; }), '〜', select('朝の終わり', half(270, 720), H.morning.until, v => { H.morning.until = v; })),
+      button('時刻を保存する', () => H.morning.from < H.morning.until ? save({hours: H}) : say('hours'), 'main'),
+      h('p', {}, h('a', {href: '/'}, 'kyou-board の設定に戻る')));
+    return out;
+  },
+  1() {
+    const choose = run => () => { if (table.slots.length && !confirm('入れたものを消して、この形から始めますか?')) return; run(); dirty = true; go(2); };
+    const card = (title, text, run) => h('button', {type: 'button', className: 'card', onclick: choose(run)}, h('b', {}, title), h('div', {className: 'note'}, text));
+    return [note('自治体の表に、いちばん近い形を選びます。あとで足したり減らしたりできます。'),
+      saved.table && which === 'next' ? card('今の表の続き', '形と曜日はそのままで、いつもと違う日だけ入れ直す', follow) : [],
+      PRESETS.map(([title, text, slots]) => card(title, text, () => { table.slots = slots.map(s => slot(...s)); table.ex = []; })),
+      button('やめる', leave, 'main')];
+  },
+  2() {
+    const out = [note('同じ日に出すものは、1 つの枠にまとめます。名前は、本体の画面に出る 2 文字です。')];
+    if (table.lost) out.push(h('p', {className: 'warn'}, '保存してある表に、このページで読めない行がありました。その行は、保存すると消えます。'));
+    out.push(h('div', {className: 'card'}, h('b', {}, '表の期間'),
+      row(date('始まりの日', table.from, v => { const year = table.from && table.until === yearFrom(table.from); table.from = v; if (year && v) table.until = yearFrom(v); }), '〜',
+        live(date('終わりの日', table.until, v => { table.until = v; }), e => { if (e.value !== table.until) e.value = table.until; })),
+      need(() => periodNeed(table))));
+    table.slots.forEach((s, i) => out.push(slotCard(s, i)));
+    if (table.slots.length < MAX) out.push(button('+ 枠を足す', change(() => table.slots.push(slot('', 'w1')))));
+    out.push(forward('次へ: いつもと違う日', () => !!periodNeed(table) || !table.slots.length || table.slots.some(slotNeed), () => go(3)), button('戻る: 形を選び直す', () => go(1), 'main'), button('やめる', leave, 'main'));
+    return out;
+  },
+  3() {
+    const out = [note('自治体の表を見て、いつもの曜日と違うところだけ入れます。なければ、そのまま次へ進みます。')];
+    const which = (e, all) => select('どのゴミ', [...(all ? [['', '全部']] : [['', '選ぶ']]), ...table.slots.map((s, i) => [String(i), s.name])], e.s ? String(table.slots.indexOf(e.s)) : '', change(v => { e.s = v === '' ? null : table.slots[v]; }));
+    const day = (e, k, label) => date(label, e[k], v => { e[k] = v; });
+    for (const e of table.ex) {
+      const body = e.t === 'rest' ? [day(e, 'a', '休みの始まり'), 'から', day(e, 'b', '休みの終わり'), 'まで', which(e, true), 'が休み'] :
+        e.t === 'move' ? [which(e), 'の', day(e, 'a', '元の日'), 'が', day(e, 'b', '変わる先の日'), 'に変わる'] : [day(e, 'a', '出せる日'), 'に', which(e), 'も出せる'];
+      out.push(h('div', {className: 'card'}, row(body, h('button', {type: 'button', 'aria-label': 'これを消す', onclick: change(() => { table.ex = table.ex.filter(x => x !== e); })}, '×')), need(() => exNeed(e) || e.wrong || '')));
+    }
+    out.push(row([['rest', '+ 休み(年末年始など)'], ['move', '+ 別の日に変わる'], ['add', '+ この日も出せる']].map(([t, text]) => button(text, change(() => table.ex.push({t, a: '', b: '', s: null}))))),
+      forward('次へ: 1 年の一覧で確かめる', () => table.ex.some(e => exNeed(e)), check), button('戻る', () => go(2), 'main'));
+    return out;
+  },
+  4() {
+    const out = [note('自治体の表と見比べてください。色の付いた日は、いつもと違う日です。違っていたら、戻って直します。')], name = c => table.slots[c.charCodeAt() - 65]?.name;
+    for (const w of checked.warnings) out.push(h('p', {className: 'warn'}, w.kind === 'no-collection' ? `「${name(w.item)}」の日が、1 日もありません。` :
+      w.kind === 'outside-period' ? `${ymd(w.date)} は、表の期間の外です。` : `「${name(w.item)}」に、本体の画面に出せない字があります(〓 と出ます)。`));
+    const days = new Map(checked.days.map(d => [d[0], d]));
+    for (let m = table.from.slice(0, 7); m <= table.until.slice(0, 7); m = plus(m + '-28', 4).slice(0, 7)) {
+      const cells = Array.from({length: weekday(m + '-01')}, () => h('td'));
+      for (let d = m + '-01'; d.slice(0, 7) === m; d = plus(d, 1)) {
+        const [, bits, changed] = days.get(d) || [d, 0, false];
+        cells.push(h('td', {className: d < table.from || d > table.until ? 'out' : changed ? 'changed' : ''}, String(+d.slice(8)),
+          table.slots.filter((_, i) => bits >> i & 1).map(s => h('div', {}, s.name)), changed && !bits ? h('div', {}, '休み') : []));
+      }
+      const weeks = [];
+      while (cells.length) weeks.push(h('tr', {}, cells.splice(0, 7)));
+      out.push(h('table', {}, h('caption', {}, `${+m.slice(0, 4)} 年 ${+m.slice(5)} 月`), h('tr', {}, W.map(w => h('th', {}, w))), weeks));
+    }
+    out.push(button('この内容で保存する', () => { const rules = write(table).text; save(which === 'next' ? {table: saved.table, next: rules} : {table: rules, next: saved.next}); }, 'main'),
+      note('保存すると、本体が再起動します。'), button('戻る', () => go(3), 'main'));
+    return out;
+  },
+  9: () => [h('p', {}, '保存しました。本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度パスワードを入れてください。'), button('開き直す', () => location.reload(), 'main')],
+};
+const leave = () => { if (!dirty || confirm('入れたものは保存されません。やめますか?')) { dirty = false; go(0); } };
+function slotCard(s, i) {
+  const options = Object.entries(HOW).map(([v, t]) => h('option', {value: v}, t));
+  const how = h('select', {'aria-label': '出し方', onchange: change(e => Object.assign(s, {how: e.target.value, w: [], n: [], raw: []}))},
+    s.how === 'raw' ? h('option', {value: 'raw'}, '今の決まりのまま') : s.how ? [] : h('option', {value: ''}, '選ぶ'),
+    h('optgroup', {label: 'よく使う'}, options.slice(0, COMMON)), h('optgroup', {label: 'ほかの出し方'}, options.slice(COMMON)));
+  how.value = s.how;
+  const card = h('div', {className: 'card'}, row(text('名前', s.name, v => { s.name = v; }, {className: 'name', maxLength: 2, placeholder: '2 文字'}), how,
+    h('button', {type: 'button', 'aria-label': `${s.name || '名前のない枠'}を消す`, onclick: change(() => { table.slots.splice(i, 1); table.ex = table.ex.filter(e => e.s !== s); })}, '×')));
+  const kind = s.how[0], count = +s.how[1];
+  if (s.how === 'w2') card.append(chips([['1,4', '月・木'], ['2,5', '火・金'], ['3,6', '水・土']], v => v === s.w.join(), v => { s.w = v.split(',').map(Number); }));
+  if (kind === 'm') {
+    if (count === 2) card.append(chips([['1,3', '第 1・3'], ['2,4', '第 2・4']], v => v === s.n.join(), v => { s.n = v.split(',').map(Number); }));
+    card.append(chips([1, 2, 3, 4, 5].map(n => [n, '第 ' + n]), v => s.n.includes(v), v => { s.n = count === 1 ? [v] : flip(s.n, v); }));
+  }
+  if (kind === 'w' || kind === 'm') card.append(chips(W.map((t, v) => [v, t]), v => s.w.includes(v), v => { s.w = kind === 'm' || count === 1 ? [v] : flip(s.w, v); }));
+  if (kind === 'b') card.append(row('最初の日', date('最初の日', s.start, v => { s.start = v; }), live(h('span'), e => { e.textContent = s.start ? `(${W[weekday(s.start)]})` : ''; })));
+  if (s.how === 'dates') {
+    card.append(h('textarea', {rows: 3, value: s.dates, placeholder: '4/5、5/17、6/21(表の日付を貼り付けられます)', 'aria-label': '日付', oninput: edit(v => { s.dates = v; })}),
+      live(note(''), e => { const {days} = readDates(s.dates, table.from, table.until); e.textContent = days.length ? `${days.length} 日: ${days.map(md).join('、')}` : ''; }));
+  }
+  if (s.how === 'raw') card.append(note(`このページでは直せない決まりが入っています(${s.raw.join(' / ')})。変えるときは、出し方を選び直します。`));
+  const more = h('details', {open: !!s.open, ontoggle: e => { s.open = e.target.open; }}, h('summary', {}, '内訳・絵・特定の月だけ'),
+    text('内訳', s.detail, v => { s.detail = v; }, {className: 'grow', maxLength: 40, placeholder: '内訳(例: びん・缶・ペット)'}), note('内訳は控えです。本体の画面にはまだ出ません。'),
+    row('絵', select('絵', Object.entries(ICONS), s.icon, change(v => { s.icon = v; }))));
+  if (kind && s.how !== 'dates' && s.how !== 'raw') more.append(note('決まった月だけ出すときに選びます。選ばなければ、1 年中です。'), chips(Array.from({length: 12}, (_, m) => [m + 1, `${m + 1} 月`]), v => s.months.includes(v), v => { s.months = flip(s.months, v); }));
+  card.append(more, need(() => slotNeed(s) || s.wrong || ''));
+  return card;
+}
+// 本体に検査と一覧を頼む。誤りは、その行の元になった枠か、いつもと違う日に出す
+async function check() {
+  const w = write(table), r = await ask('/api/garbage/check', {table: w.text});
+  if (r.error) return;
+  for (const x of [...table.slots, ...table.ex]) delete x.wrong;
+  if (!r.errors.length) { checked = r; return go(4); }
+  let to = 2, general = '';
+  for (const e of r.errors) {
+    const x = w.origin[e.line];
+    if (x) { x.wrong = `本体で読めませんでした: ${e.message}`; if (table.ex.includes(x)) to = 3; }
+    else general = e.message.startsWith('too large') ? '内容が多すぎます。いつもと違う日か、日付で入れる枠を減らしてください。' : `本体で読めませんでした: ${e.message}`;
+  }
+  go(to);
+  if (general) { $('error').textContent = general; $('error').hidden = false; }
+}
+function draw() {
+  lives = [];
+  const steps = step > 0 && step < 9 ? h('ol', {className: 'steps'}, ['形', '曜日', '違う日', '確認'].map((t, i) => h('li', i + 1 === step ? {'aria-current': 'step'} : {}, `${i + 1}. ${t}`))) : [];
+  $('title').textContent = step === 9 ? '保存しました' : step ? (which === 'next' ? '次の年度の表' : '今の表') : 'ゴミの日の設定';
+  $('page').replaceChildren(...[steps, views[step]()].flat(9));
+}
+onbeforeunload = e => { if (dirty) e.preventDefault(); };
+(async () => { const r = await ask('/api/garbage'); if (!r.error) { saved = r; draw(); } })();
+</script>
+</body>
+</html>

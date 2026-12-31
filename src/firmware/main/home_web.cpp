@@ -19,6 +19,8 @@
 
 extern const char kHomeStart[] asm("_binary_home_html_start");
 extern const char kHomeEnd[] asm("_binary_home_html_end");
+extern const char kGarbageStart[] asm("_binary_garbage_html_start");
+extern const char kGarbageEnd[] asm("_binary_garbage_html_end");
 
 namespace kyou::fw {
 
@@ -40,6 +42,8 @@ bool logged_in(httpd_req_t* r) {
 esp_err_t login_first(httpd_req_t* r) { return refuse(r, "401 Unauthorized", "login"); }
 
 esp_err_t get_page(httpd_req_t* r) { return send_page(r, kHomeStart, kHomeEnd); }
+
+esp_err_t get_garbage_page(httpd_req_t* r) { return send_page(r, kGarbageStart, kGarbageEnd); }
 
 esp_err_t post_login(httpd_req_t* r) {
     esp_err_t result = ESP_OK;
@@ -137,6 +141,7 @@ bool start_home_web(HomeWeb config) {
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.lru_purge_enable = true;  // 使っていない接続が残っていても、新しい接続を受ける
     c.stack_size = 6144;
+    c.max_uri_handlers = 9;  // 既定は 8
     c.max_open_sockets = 4;  // 全部で 10 個(CONFIG_LWIP_MAX_SOCKETS)。Web サーバの中で 3 個、go-han の取得で 1 個使う
     if (const esp_err_t e = httpd_start(&s_server, &c); e != ESP_OK) {
         std::printf("kyou-board web: not started (%s)\n", esp_err_to_name(e));
@@ -145,6 +150,7 @@ bool start_home_web(HomeWeb config) {
     }
     const httpd_uri_t uris[] = {
         {.uri = "/", .method = HTTP_GET, .handler = get_page, .user_ctx = nullptr},
+        {.uri = "/garbage", .method = HTTP_GET, .handler = get_garbage_page, .user_ctx = nullptr},
         {.uri = "/api/login", .method = HTTP_POST, .handler = post_login, .user_ctx = nullptr},
         {.uri = "/api/settings", .method = HTTP_GET, .handler = get_settings, .user_ctx = nullptr},
         {.uri = "/api/settings", .method = HTTP_POST, .handler = post_settings, .user_ctx = nullptr},

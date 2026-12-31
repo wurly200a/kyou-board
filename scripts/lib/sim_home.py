@@ -113,6 +113,7 @@ wait_for("kyou-board led: blink")  # 時刻が合うまで待つ(下で、再起
 chosen = features(("garbage", True), ("meals", False))
 status, page, _ = ask("GET", "/")
 if status != 200 or "本体の − か + を押して" not in page: fail(f"page {status}")
+if "ゴミの日の設定" not in ask("GET", "/garbage")[1]: fail("no garbage page")
 for method, path, body in (("GET", "/api/settings", None), ("POST", "/api/settings", chosen), ("POST", "/api/erase", {}),
                            ("GET", "/api/garbage", None), ("POST", "/api/garbage", {}), ("POST", "/api/garbage/check", {})):
     expect(f"{method} {path} without login", ask(method, path, body)[:2], (401, '{"error":"login"}'))
