@@ -628,3 +628,10 @@
   - 要件: [REQ-012](requirements/REQ-012.md)、[REQ-013](requirements/REQ-013.md) は verified。[REQ-021](requirements/REQ-021.md) は implemented(残りは天気の分。phase14 へ)。
   - 持ち越し: なし。新しい課題: なし。
   - 次: **phase12b の prompt を作る**(`docs/procedures/start-phase.md`。家のネットワークから開く設定画面、情報の画面、機能の有効・無効と順。README とサイト。親は `docs/prompts/phase12.md`、決まったことは `docs/results/phase12.md` の「決めること」、申し送りは `docs/results/phase12a.md`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
+
+## 2026-12-31 時点(phase12b 開始)
+
+- **phase12b 開始**(wurly200a の依頼、会話、2026-12-31。prompt の PR のマージで確定)。prompt は `docs/prompts/phase12b.md`(親は `docs/prompts/phase12.md`)。
+  - 目的: 家のネットワークのブラウザから、使う機能・表示の順・ふだんの画面を変えられるようにする。README とサイトを phase12 の終わりの姿に合わせる。対象は [REQ-008](requirements/REQ-008.md)、[REQ-014](requirements/REQ-014.md)。
+  - 注意: 家のネットワークに出すページは、必ずログインを通す。実機のテストは wurly200a の許可を得てから。ボードには製品版(#248 まで)が入っている。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p12b/s0-<slug>` を切って Step 0(設定画面で Wi-Fi を変えるか、機能の組み合わせと既定、ログイン、情報の画面、確かめ方)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30。
