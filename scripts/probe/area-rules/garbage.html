@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ゴミの日の設定(試作)</title>
+<!-- ゴミ出しの設定のページの案(phase13 Step 0)。値は架空。保存も通信もしない。ブラウザで開くだけで触れる。#days #year #error で途中の画面を出す -->
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+  input, select, button { font: inherit; padding: .35rem .5rem; max-width: 100%; box-sizing: border-box; }
+  button.main { font-weight: bold; width: 100%; padding: .8rem; margin-top: 1rem; }
+  .card { border: 1px solid #8886; border-radius: .5rem; padding: .6rem .8rem; margin: .6rem 0; }
+  .row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .35rem 0; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .2rem; }
+  .days label, .ns label { border: 1px solid #8886; border-radius: .3rem; text-align: center; padding: .3rem .1rem; }
+  .ns { display: flex; flex-wrap: wrap; gap: .2rem; } .ns label { padding: .3rem .5rem; }
+  .days input, .ns input { position: absolute; opacity: 0; }
+  label:has(input:checked) { background: #2a6; color: #fff; } label:has(input:focus-visible) { outline: 2px solid; }
+  .name { flex: 1; min-width: 7rem; } .note { font-size: .9rem; opacity: .8; }
+  .bad { border-color: #c33; } .bad::after { content: attr(data-bad); color: #c33; display: block; }
+  .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; } td, th { border: 1px solid #8884; font-size: .7rem; vertical-align: top; height: 2.6rem; padding: .1rem; line-height: 1.2; } th { height: auto; }
+  td.off { background: #8883; }
+</style>
+</head>
+<body>
+<h1>ゴミの日の設定</h1>
+<div id="edit">
+  <p class="note">自治体の 1 年の表を見ながら入れます。年に 1 回、新しい表が出たときに直してください。</p>
+  <h2>1. もとにする形</h2>
+  <div class="row"><select id="preset"></select><button id="file">ファイルから読み込む</button></div>
+  <div class="row">この表の期間 <input type="month" id="from" value="2027-04"> から <input type="month" id="to" value="2028-03"> まで</div>
+  <h2>2. 品目と、いつもの曜日</h2>
+  <div id="items"></div><button id="add">+ 品目を足す</button>
+  <h2>3. いつもと違う日</h2>
+  <p class="note">年末年始の休みや、振り替えの日です。</p>
+  <div id="days"></div><button id="addday">+ 日を足す</button>
+  <h2>4. 知らせる時刻</h2>
+  <div class="row"><label><input type="checkbox" checked> 前の晩</label><input type="time" value="20:00" step="1800"> から 24:00 まで</div>
+  <div class="row"><label><input type="checkbox" checked> 当日の朝</label><input type="time" value="06:00" step="1800"> から <input type="time" value="09:00" step="1800"> まで</div>
+  <button class="main" id="check">1 年の一覧で確かめる</button>
+</div>
+<div id="year" hidden>
+  <p>自治体の表と同じか確かめてください。日を押すと、その日だけ直せます。灰色は、休みか、いつもと違う日です。</p>
+  <div class="months" id="months"></div>
+  <button class="main" id="save">この内容で保存する</button><button class="main" id="back">直す</button>
+</div>
+<script>
+const $ = id => document.getElementById(id), W = '日月火水木金土', N = [1, 2, 3, 4, 5];
+const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+const I = (name, kind, w, n = [], more = {}) => ({name, kind, w, n, ...more});
+const presets = {
+  '可燃 週 2 回 + 資源・不燃 月 2 回': [I('可燃', 'week', [1, 4]), I('資源', 'nth', [3], [1, 3]), I('不燃', 'nth', [3], [2, 4])],
+  '可燃 週 2 回 + プラ 毎週 + 古紙・不燃': [I('可燃', 'week', [2, 5]), I('プラ', 'week', [3]), I('古紙', 'nth', [4], [1, 3]), I('不燃', 'nth', [4], [2, 4])],
+  '可燃 週 2 回 + 資源 毎週 + 不燃 隔週': [I('可燃', 'week', [2, 5]), I('資源', 'week', [4]), I('不燃', 'every', [1], [], {every: 2, start: '2027-04-05'})],
+  '可燃 週 2 回 + 月 1 回ずつ': [I('可燃', 'week', [1, 4]), I('びん', 'nth', [3], [1]), I('缶', 'nth', [3], [2]), I('古紙', 'nth', [3], [3]), I('不燃', 'nth', [3], [4])],
+  '1 から入れる': [I('', 'week', [])],
+};
+let items = [], days = [{date: '2027-12-31', what: 'skip', item: ''}, {date: '2028-01-03', what: 'skip', item: ''}];
+const pick = (list, on, set) => list.map(([v, t]) => { const l = el(`<label><input type="checkbox" ${on.includes(v) ? 'checked' : ''}>${t}</label>`); l.firstChild.onchange = e => set(v, e.target.checked); return l; });
+const toggle = (a, v, on) => { const i = a.indexOf(v); if (on && i < 0) a.push(v); if (!on && i >= 0) a.splice(i, 1); };
+function drawItems() {
+  $('items').replaceChildren(...items.map((it, i) => {
+    const c = el(`<div class="card"><div class="row"><input class="name" placeholder="画面に出す名前(2 文字)" aria-label="品目の名前" value="${it.name}">
+      <select aria-label="アイコン"><option>アイコンなし</option><option>火</option><option>びん</option><option>電球</option><option>枝</option></select><button aria-label="この品目を消す">×</button></div>
+      <div class="row"><select aria-label="周期"><option value="week">毎週</option><option value="nth">第 n 曜日</option><option value="every">n 週ごと</option><option value="dates">日付で入れる</option></select><span class="extra row"></span></div>
+      <div class="days"></div><details><summary>特定の月だけ・途中で変わる</summary><div class="ns"></div></details></div>`);
+    const [name, , del] = c.querySelectorAll('.row')[0].children; name.oninput = () => { it.name = name.value; };
+    del.onclick = () => { items.splice(i, 1); drawItems(); };
+    const kind = c.querySelectorAll('select')[1]; kind.value = it.kind; kind.onchange = () => { it.kind = kind.value; it.every ||= 2; drawItems(); };
+    const x = c.querySelector('.extra');
+    if (it.kind === 'nth') { const s = el('<span class="ns"></span>'); s.append(...pick(N.map(n => [n, '第' + n]), it.n, (v, o) => toggle(it.n, v, o))); x.append(s); }
+    if (it.kind === 'every') { const n = el(`<input type="number" min="2" max="8" style="width:4rem" aria-label="何週ごと" value="${it.every}">`), d = el(`<input type="date" aria-label="最初の日" value="${it.start || ''}">`); n.oninput = () => { it.every = +n.value; }; d.oninput = () => { it.start = d.value; }; x.append(n, '週ごと。最初の日', d); }
+    if (it.kind === 'dates') x.append(el('<textarea rows="3" style="width:100%" placeholder="4/12 5/10 6/14 …(表の日付を並べる)" aria-label="日付"></textarea>'));
+    if (it.kind === 'week' || it.kind === 'nth') c.querySelector('.days').append(...pick([...W].map((t, v) => [v, t]), it.w, (v, o) => toggle(it.w, v, o)));
+    it.m ||= [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+    c.querySelector('details .ns').append(...pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].map(m => [m, m + '月']), it.m, (v, o) => toggle(it.m, v, o)));
+    if (it.bad) { c.classList.add('bad'); c.dataset.bad = it.bad; }
+    return c;
+  }));
+}
+function drawDays() {
+  $('days').replaceChildren(...days.map((d, i) => {
+    const r = el(`<div class="row"><input type="date" aria-label="日" value="${d.date}"><select aria-label="品目"><option value="">全部</option>${items.map(t => `<option ${t.name === d.item ? 'selected' : ''}>${t.name}</option>`).join('')}</select>
+      <select aria-label="休みか追加か"><option value="skip">を休む</option><option value="add">を出せる</option></select><button aria-label="消す">×</button></div>`);
+    const [a, b, c, x] = r.children; c.value = d.what;
+    a.oninput = () => { d.date = a.value; }; b.onchange = () => { d.item = b.value; }; c.onchange = () => { d.what = c.value; }; x.onclick = () => { days.splice(i, 1); drawDays(); };
+    return r;
+  }));
+}
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 0)}-${String(d.getDate()).padStart(2, 0)}`;
+function hits(it, d) {
+  if (!it.m.includes(d.getMonth() + 1)) return false;
+  if (it.kind === 'every') { const s = new Date(it.start + 'T00:00'); return Math.round((d - s) / 864e5) % (7 * it.every) === 0; }
+  return it.w.includes(d.getDay()) && (it.kind === 'week' || (it.kind === 'nth' && it.n.includes(Math.ceil(d.getDate() / 7))));
+}
+function check() {
+  for (const it of items) it.bad = !it.name ? '名前を入れてください。' : (it.kind === 'week' || it.kind === 'nth') && !it.w.length ? '曜日を選んでください。' : it.kind === 'nth' && !it.n.length ? '第何週かを選んでください。' : it.kind === 'every' && !it.start ? '最初の日を入れてください。' : '';
+  drawItems();
+  const first = document.querySelector('.bad'); if (first) { first.scrollIntoView(); return; }
+  const [y0, m0] = $('from').value.split('-').map(Number), [y1, m1] = $('to').value.split('-').map(Number), out = [];
+  for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m === 12 ? (y++, m = 1) : m++) {
+    let h = `<table><caption>${y} 年 ${m} 月</caption><tr>${[...W].map(w => `<th>${w}</th>`).join('')}</tr><tr>${'<td></td>'.repeat(new Date(y, m - 1, 1).getDay())}`;
+    for (let d = new Date(y, m - 1, 1); d.getMonth() === m - 1; d.setDate(d.getDate() + 1)) {
+      const ex = days.filter(e => e.date === iso(d)); let names = items.filter(i => hits(i, d)).map(i => i.name);
+      for (const e of ex) names = e.what === 'skip' ? names.filter(n => e.item && n !== e.item) : [...names, e.item];
+      h += `<td class="${ex.length ? 'off' : ''}">${d.getDate()}<br>${names.join('<br>')}</td>` + (d.getDay() === 6 ? '</tr><tr>' : '');
+    }
+    out.push(el(h + '</tr></table>'));
+  }
+  $('months').replaceChildren(...out); $('edit').hidden = true; $('year').hidden = false; scrollTo(0, 0);
+}
+$('preset').append(new Option('前の年の表の続き'), ...Object.keys(presets).map(k => new Option(k)));
+$('preset').onchange = () => { items = structuredClone(presets[$('preset').value] || presets[Object.keys(presets)[0]]); drawItems(); drawDays(); };
+$('add').onclick = () => { items.push(I('', 'week', [])); drawItems(); };
+$('addday').onclick = () => { days.push({date: '', what: 'skip', item: ''}); drawDays(); };
+$('check').onclick = check; $('back').onclick = () => { $('edit').hidden = false; $('year').hidden = true; };
+$('save').onclick = () => alert('試作のため保存しません'); $('file').onclick = () => alert('試作のため読み込みません');
+$('preset').selectedIndex = 3; $('preset').onchange();
+if (location.hash === '#year') check();
+if (location.hash === '#error') { items.push(I('粗大', 'nth', [3])); check(); }
+if (location.hash === '#days') $('days').scrollIntoView();
+</script>
+</body>
+</html>
