@@ -82,6 +82,17 @@ int main(int argc, char** argv) {
     title(s, "設定・情報");
     text(s, "kyou-7f3a.local", 0, 17); text(s, "192.168.1.23", 0, 32); text(s, "鍵 k7m2x 9pf3w", 0, 47);
     save("info");
+    // 知らせの帯が重なると、鍵の行が隠れる(phase12b Step 0)
+    box(s, 0, 47, 128, 17); text(s, "あす もえるごみ", 1, 50, true);
+    save("info-band");
+    s = screen();
+    title(s, "ブラウザで設定");
+    text(s, "kyou-7f3a.local", 0, 17); text(s, "192.168.1.23", 0, 32); text(s, "鍵 k7m2x 9pf3w", 0, 47);
+    save("info-12b");
+    s = screen();
+    title(s, "ブラウザで設定");
+    text(s, "Wi-Fi が切れています", 0, 17); text(s, "つなぎ直しています", 0, 32); text(s, "鍵 k7m2x 9pf3w", 0, 47);
+    save("info-offline");
     s = screen();
     title(s, "Wi-Fi を消します");
     text(s, "あと 3 秒", 0, 20); box(s, 0, 36, 128, 8); box(s, 52, 37, 75, 6, true); text(s, "はなすとやめます", 0, 48);

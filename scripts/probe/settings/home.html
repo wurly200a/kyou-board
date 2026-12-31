@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kyou-board の設定</title>
+<!-- 家のネットワークから開く設定画面の案(phase12b Step 0)。値は架空。通信はしない。
+     #login(既定)、#wrong、#locked、#settings、#off(全部切った)、#saved、#erase で切り替わる -->
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
+  [hidden] { display: none !important; }
+  input[type=text] { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; }
+  button { font: inherit; padding: .4rem .8rem; } button.main { font-weight: bold; width: 100%; padding: .8rem; margin-top: 1rem; }
+  ol { list-style: none; padding: 0; margin: 0; border: 1px solid #8886; border-radius: .5rem; }
+  li { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; } li + li { border-top: 1px solid #8884; }
+  li label { flex: 1; display: flex; gap: .6rem; align-items: center; } .home { font-size: .85rem; opacity: .8; }
+  .note { font-size: .9rem; opacity: .8; } .error { border-left: .3rem solid #c33; padding: .2rem .8rem; }
+</style>
+</head>
+<body>
+<form data-on="login wrong locked">
+  <h1>kyou-board の設定</h1>
+  <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「鍵」の 10 文字を入れてください。</p>
+  <p class="error" data-on="wrong">鍵が違います。</p>
+  <p class="error" data-on="locked">続けて間違えたので、30 秒待ってから入れてください。</p>
+  <label>鍵 <input type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="k7m2x 9pf3w"></label>
+  <button class="main">開く</button>
+</form>
+<form data-on="settings off">
+  <h1>kyou-board の設定</h1>
+  <h2>画面と知らせ</h2>
+  <p class="note">使うものを選び、↑ ↓ で並べます。いちばん上が、ふだんの画面です。切ったものは、画面にも知らせにも出ません。</p>
+  <ol>
+    <li><label><input type="checkbox" checked> 食事の予定</label><span class="home">ふだんの画面</span><button type="button" disabled>↑</button><button type="button">↓</button></li>
+    <li><label><input type="checkbox" checked> ゴミ出し</label><button type="button">↑</button><button type="button" disabled>↓</button></li>
+  </ol>
+  <p class="error" data-on="off">1 つは選んでください。</p>
+  <button class="main">保存する</button>
+  <p class="note">保存すると、本体が再起動します。10 秒ほどで、新しい並びになります。</p>
+  <h2>Wi-Fi</h2>
+  <p>「example-home」につながっています。ほかの Wi-Fi に変えるときは、本体の − と + を 5 秒押し続けて、設定し直してください。</p>
+  <h2>すべて消す</h2>
+  <p class="note">人に譲るときや、最初からやり直すときに使います。</p>
+  <button type="button">すべて消す…</button>
+</form>
+<div data-on="saved">
+  <h1>保存しました</h1>
+  <p>本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直してください。</p>
+  <button class="main">開き直す</button>
+</div>
+<form data-on="erase">
+  <h1>すべて消しますか?</h1>
+  <p>次のものが消え、元に戻せません。</p>
+  <ul><li>Wi-Fi の設定と、本体の鍵</li><li>画面と知らせの設定</li><li>「済み」の記録と、取ってきた食事の予定</li></ul>
+  <p>本体は、最初の Wi-Fi の設定の画面に戻ります。</p>
+  <button class="main">すべて消す</button><button class="main" type="button">やめる</button>
+</form>
+<script>
+const show = () => { const now = location.hash.slice(1) || 'login';
+  document.querySelectorAll('[data-on]').forEach(e => e.hidden = !e.dataset.on.split(' ').includes(now));
+  document.querySelectorAll('ol input').forEach(e => e.checked = now !== 'off'); };
+addEventListener('hashchange', show); show();
+document.querySelectorAll('form').forEach(f => f.onsubmit = e => e.preventDefault());
+</script>
+</body>
+</html>
