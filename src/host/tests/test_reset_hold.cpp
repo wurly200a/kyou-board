@@ -34,7 +34,7 @@ struct Fixture {
     FakeLed led;
     FakePage second, third;
     kyou::reminder::Garbage garbage{area()};
-    App app{garbage, led, {&second, &third}};
+    App app{{&garbage, &second, &third}, led};
     sys_seconds now = kQuiet;
     std::optional<kyou::Screen> screen;
     std::string log;

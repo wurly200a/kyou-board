@@ -56,7 +56,7 @@ struct Fixture {
     kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
     kyou::reminder::Garbage garbage{rules};
     Board board{&storage};
-    App app{garbage, led, {&board}, App::Home::Others};  // 製品と同じ: go-han がふだんの画面
+    App app{{&board, &garbage}, led};  // 製品と同じ: go-han がふだんの画面
     std::optional<kyou::Screen> last;
     std::string log;
 
@@ -152,7 +152,7 @@ TEST(Req010_Board, MoreThanFourPeopleTakeTurns) {
 // REQ-010: 接続先がなければ機能を足さないので、画面は 1 つのまま
 TEST(Req010_Board, OffMeansOnePage) {
     Fixture f;
-    App app(f.garbage, f.led, {}, App::Home::Others);
+    App app({&f.garbage}, f.led);
     app.update(jst(28, 12));
     EXPECT_EQ(app.on_event({ButtonAction::Press, InputSource::Uart, ButtonId::Plus}, jst(28, 12)), "");
 }

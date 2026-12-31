@@ -43,7 +43,7 @@ struct Fixture {
     FakeLed led;
     FakePage second;
     kyou::reminder::Garbage garbage{area()};
-    App app{garbage, led, {&second}};
+    App app{{&garbage, &second}, led};
     kyou::host::MemoryDisplay display;
     std::string log;
 

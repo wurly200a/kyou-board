@@ -44,7 +44,7 @@ void wait_hold(App& app, sys_seconds t) {
 TEST(Req007_App, MinusAndPlusDoNotTouchDone) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     const auto t = jst(2026, 12, 16, 20, 0, 5);
     app.update(t);
     wait_hold(app, t);
@@ -57,7 +57,7 @@ TEST(Req007_App, MinusAndPlusDoNotTouchDone) {
 TEST(Req001_App, RedrawsOnlyWhenChanged) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     EXPECT_TRUE(app.update(jst(2026, 12, 16, 15, 0, 0)).redraw);
     EXPECT_FALSE(app.update(jst(2026, 12, 16, 15, 0, 30)).redraw);
     EXPECT_TRUE(app.update(jst(2026, 12, 16, 15, 1, 0)).redraw);
@@ -68,7 +68,7 @@ TEST(Req001_App, RedrawsOnlyWhenChanged) {
 TEST(Req002_App, BlinksWhileNotifying) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     const auto t = jst(2026, 12, 16, 19, 59, 59);
     EXPECT_EQ(app.update(t).log, "");
     const auto u = app.update(jst(2026, 12, 16, 20, 0, 0));
@@ -92,7 +92,7 @@ TEST(Req002_App, BlinksWhileNotifying) {
 TEST(Req003_App, DoneStopsAndUndoResumes) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     const auto t = jst(2026, 12, 16, 20, 0, 5);
     app.update(t);
     wait_hold(app, t);
@@ -119,7 +119,7 @@ TEST(Req003_App, DoneStopsAndUndoResumes) {
 TEST(Req003_App, DoublePressDoesNotUndo) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     const auto t = jst(2026, 12, 17, 3, 0);  // 知らせ(帯)のない時刻でも同じ
     app.update(t);
     EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: done 2026-12-17");
@@ -138,7 +138,7 @@ TEST(Req003_App, DoublePressDoesNotUndo) {
 TEST(Req003_App, FreshNotificationIsNotConfirmed) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     app.update(jst(2026, 12, 16, 19, 59, 59));
     const auto t = jst(2026, 12, 16, 20, 0, 0);
     app.update(t);
@@ -152,7 +152,7 @@ TEST(Req003_App, FreshNotificationIsNotConfirmed) {
 TEST(Req003_App, IgnoredOutsideTheHours) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     const auto t = jst(2026, 12, 16, 15, 0);
     app.update(t);
     EXPECT_EQ(app.on_event(kEnter, t), "kyou-board reminder: enter ignored (outside the hours)");

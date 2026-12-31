@@ -9,9 +9,8 @@ std::string screen_message(bool on) { return on ? "kyou-board screen: on" : "kyo
 
 std::string led_message(bool blink) { return blink ? "kyou-board led: blink" : "kyou-board led: off"; }
 
-App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others, Home home, Feature* info)
-    : garbage_(garbage), features_(std::move(others)), pages_(features_.size() + 1 + (info ? 1 : 0), kPageReturnTicks), led_(led) {
-    features_.insert(home == Home::Others ? features_.end() : features_.begin(), &garbage_);
+App::App(std::vector<Feature*> features, Led& led, Feature* info)
+    : features_(std::move(features)), pages_(features_.size() + (info ? 1 : 0), kPageReturnTicks), led_(led) {
     if (info) features_.push_back(info);
 }
 
@@ -96,7 +95,7 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
     if (band_shown && !band_shown_) enter_hold_ = kEnterHoldTicks;
     band_shown_ = band_shown;
 
-    Screen screen{garbage_.view(now), band_shown ? make_band(notices) : std::nullopt, pages_.current()};
+    Screen screen{{}, band_shown ? make_band(notices) : std::nullopt, pages_.current()};
     features_[pages_.current()]->fill(screen, now);
     if (hold_.shown()) screen.reset_seconds = hold_.seconds_left();
     if (shown_ != screen) {

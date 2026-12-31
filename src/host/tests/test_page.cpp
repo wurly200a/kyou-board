@@ -37,7 +37,7 @@ struct Fixture {
     FakePage second, third;
     kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
     kyou::reminder::Garbage garbage{rules};
-    App app{garbage, led, {&second, &third}};
+    App app{{&garbage, &second, &third}, led};
 };
 
 }  // namespace
@@ -101,7 +101,7 @@ TEST(Req007_App, NoticeStaysOnEveryPage) {
 // 今の製品と同じ、画面が 1 つのとき: − / + で何も起きない
 TEST(Req007_App, NothingHappensWithOnePage) {
     Fixture f;
-    App app(f.garbage, f.led);
+    App app({&f.garbage}, f.led);
     app.update(kQuiet);
     EXPECT_EQ(app.on_event(press(ButtonId::Plus), kQuiet), "");
     EXPECT_EQ(app.on_event(press(ButtonId::Minus), kQuiet), "");

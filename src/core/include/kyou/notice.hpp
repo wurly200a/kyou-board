@@ -49,7 +49,7 @@ public:
     virtual EnterResult confirm(const Notice& notice, std::optional<std::chrono::sys_seconds> now) = 0;
     // 知らせが何も出ていないとき、自分の画面での Enter
     virtual EnterResult enter(std::optional<std::chrono::sys_seconds> now) = 0;
-    // 自分の画面が選ばれているとき、画面の中身を入れる(ゴミ出しの分は App がいつも入れる)
+    // 自分の画面が選ばれているとき、画面の中身を入れる
     virtual void fill(Screen&, std::optional<std::chrono::sys_seconds>) const {}
     // 自分の画面に知らせの帯を重ねてよいか。false の画面では、見えない知らせを確認しないように、Enter も受けない
     virtual bool shows_band() const { return true; }

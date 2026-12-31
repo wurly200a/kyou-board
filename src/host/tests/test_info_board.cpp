@@ -25,7 +25,7 @@ struct Fixture {
     kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
     kyou::reminder::Garbage garbage{rules};
     kyou::info::Board info{"kyou-7f3a"};
-    App app{garbage, led, {}, App::Home::Garbage, &info};
+    App app{{&garbage}, led, &info};
 
     std::string push(ButtonId id, sys_seconds t) { return app.on_event({ButtonAction::Press, kyou::InputSource::Uart, id}, t); }
     void ticks(int n, sys_seconds t) {
@@ -79,4 +79,17 @@ TEST(Req014_Info, EnterKeepsThePageLonger) {
     f.push(ButtonId::Enter, kQuiet);
     f.ticks(App::kPageReturnTicks - 1, kQuiet);
     EXPECT_EQ(f.app.update(kQuiet).log, "kyou-board page: 1/2");
+}
+
+// REQ-008: 使える機能がすべて無効のときは、情報の画面だけになる。知らせも出さない
+TEST(Req008_App, WithoutFeaturesOnlyTheInformationPageIsLeft) {
+    Fixture f;
+    App app({}, f.led, &f.info);
+    const auto u = app.update(kEvening);
+    ASSERT_TRUE(u.redraw);
+    EXPECT_TRUE(u.redraw->info);
+    EXPECT_FALSE(u.redraw->band);
+    EXPECT_EQ(u.log, "");
+    EXPECT_EQ(app.on_event({ButtonAction::Press, kyou::InputSource::Uart, ButtonId::Plus}, kEvening), "");
+    EXPECT_EQ(f.led.calls, 0);
 }

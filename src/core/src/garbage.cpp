@@ -1,5 +1,6 @@
 #include "kyou/garbage.hpp"
 
+#include "kyou/app.hpp"
 #include "kyou/saved_state.hpp"
 
 namespace kyou::reminder {
@@ -21,6 +22,8 @@ Garbage::Garbage(const collection::ParseResult& rules, Storage* storage) : rules
 void Garbage::collect(std::optional<std::chrono::sys_seconds> now, std::vector<Notice>& out) const {
     if (auto n = make_notice(rules_, now, done_)) out.push_back(std::move(*n));
 }
+
+void Garbage::fill(Screen& screen, std::optional<std::chrono::sys_seconds> now) const { screen.garbage = view(now); }
 
 EnterResult Garbage::enter(std::optional<std::chrono::sys_seconds> now) {
     auto result = on_enter(rules_, now, done_);

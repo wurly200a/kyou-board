@@ -22,7 +22,7 @@ namespace kyou {
 
 // 画面に出すもの
 struct Screen {
-    reminder::View garbage;
+    reminder::View garbage;    // ゴミ出しの画面。下の meals・info・reset_seconds がないとき、これを描く
     std::optional<Band> band;  // 知らせ。どの画面でも下に重ねる
     std::size_t page = 0;      // 今の画面。0 はふだんの画面
     std::optional<meals::View> meals = std::nullopt;  // go-han の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
@@ -49,12 +49,9 @@ public:
 
     static constexpr int kScreenOffTicks = 60 * 1000 / kTickMs;   // 起動か最後のボタンから 1 分で、画面を消す(REQ-020)
 
-    // ふだんの画面(0 番。起動したときと、30 秒で戻る先)をどちらにするか
-    enum class Home { Garbage, Others };
-
-    // others: ゴミ出しのほかの機能。この順に画面になる。ゴミ出しは、Home::Others なら最後、そうでなければ最初。
-    // info: 情報の画面。あれば、いつもいちばん後ろに足す
-    App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {}, Home home = Home::Garbage, Feature* info = nullptr);
+    // features: 有効な機能。この順に画面になり、先頭がふだんの画面(起動したときと、30 秒で戻る先)。
+    // info: 情報の画面。あれば、いつもいちばん後ろに足す。features が空なら、これがふだんの画面になる。両方ないことはない
+    App(std::vector<Feature*> features, Led& led, Feature* info = nullptr);
 
     // − と + を一緒に 5 秒押して、Wi-Fi の設定を消す操作を受ける(REQ-013)。既定では受けない
     void enable_reset() { reset_enabled_ = true; }
@@ -88,7 +85,6 @@ private:
     std::vector<Pending> pending(std::optional<std::chrono::sys_seconds> now) const;
     std::string page_message() const;  // "kyou-board page: 2/3"
 
-    reminder::Garbage& garbage_;
     std::vector<Feature*> features_;  // 画面の並びと同じ順
     PageRing pages_;
     ResetHold hold_;

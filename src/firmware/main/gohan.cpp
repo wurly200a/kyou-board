@@ -137,4 +137,6 @@ void fetch_gohan_now() {
 
 unsigned gohan_stack_free() { return s_task ? uxTaskGetStackHighWaterMark(s_task) : 0; }
 
+bool gohan_available(bool on_qemu) { return on_qemu || std::string_view(KYOU_GOHAN_URL).size() > 0; }
+
 }  // namespace kyou::fw
