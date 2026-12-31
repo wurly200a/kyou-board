@@ -75,14 +75,14 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 | 要求 | ログイン | すること |
 |---|---|---|
 | `GET /` | 要らない | ページを出す。秘密の値は入っていない |
-| `POST /api/login` | — | 鍵を確かめ、Cookie `sid` を渡す |
+| `POST /api/login` | — | 本体のパスワードを確かめ、Cookie `sid` を渡す |
 | `GET /api/settings` | 要る | 機能の並びと、Wi-Fi の名前。Wi-Fi のパスワードは返さない |
 | `POST /api/settings` | 要る | 並びを保存し、再起動する |
 | `POST /api/erase` | 要る | すべて消し、再起動する(08 章) |
 
 - **断るもの:** ログインなし(401)、続けて 5 回の間違いのあと 30 秒(429)、別のサイトからの書き込み(403)、JSON でない書き込み(415)、全部を切る設定(400)。
 - **接続の数:** Web サーバは同時に 4 つまで。lwIP のソケットは全部で 10 個(`CONFIG_LWIP_MAX_SOCKETS`)で、go-han の取得の分を残す。
-- **ログ:** `kyou-board web: settings page ready`、`logged in`、`login locked`、`settings saved (stack free 3820)`、`erase requested`、`restarting`。鍵、ログインの印、Wi-Fi の名前は出さない。
+- **ログ:** `kyou-board web: settings page ready`、`logged in`、`login locked`、`settings saved (stack free 3820)`、`erase requested`、`restarting`。本体のパスワード、ログインの印、Wi-Fi の名前は出さない。
 - 実機(2026-12-31、iPhone と Windows 11 の Chrome、wurly200a): 名前とアドレスで開き、並べ替え、食事の予定を切る、戻す、すべて消す、を行った。保存から、またページが開けるまで 3.7〜8.7 秒(4 回)。
 - 空きメモリの最小(実機、go-han の取得を含む): 111,784 バイト。
 

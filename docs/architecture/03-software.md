@@ -129,7 +129,7 @@ state: draft
 | 部品(core) | 責務 |
 |---|---|
 | `features`(`kyou/feature_settings.hpp`) | 機能の有効・無効と並びの形(08 章)、この版で使える機能との突き合わせ |
-| `Login`(`kyou/login.hpp`) | 鍵の照合、間違いの回数、ログインの期限(ADR-0039) |
+| `Login`(`kyou/login.hpp`) | 本体のパスワードの照合、間違いの回数、ログインの期限(ADR-0039) |
 | `settings_page`(`kyou/settings_page.hpp`) | ページとやり取りする JSON |
 | `info::Board`(`kyou/info_board.hpp`) | 情報の画面(06 章) |
 

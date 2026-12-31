@@ -70,7 +70,7 @@ TEST(Req014_Info, HidesTheBandAndDoesNotConfirm) {
     EXPECT_TRUE(f.garbage.done().date);
 }
 
-// 鍵を読みながら入れられるように、30 秒では戻らず、1 分で消えるときに戻る。Enter を押すと数え直す
+// パスワードを読みながら入れられるように、30 秒では戻らず、1 分で消えるときに戻る。Enter を押すと数え直す
 TEST(Req014_Info, StaysUntilTheScreenTurnsOff) {
     Fixture f;
     f.app.update(kQuiet);
