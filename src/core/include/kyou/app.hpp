@@ -45,7 +45,7 @@ public:
     // 先頭の知らせか「済み」が変わってから、Enter を受けない刻みの数(1 秒以上。二度押しですぐ取り消さない・
     // 次の知らせを読む前に確認しない。phase11a Step 0 の決めること 4)
     static constexpr int kEnterHoldTicks = 5;
-    static constexpr int kPageReturnTicks = 30 * 1000 / kTickMs;  // 30 秒操作がなければ、ふだんの画面に戻る
+    static constexpr int kPageReturnTicks = 30 * 1000 / kTickMs;  // 30 秒操作がなければ、ふだんの画面に戻る(情報の画面は、消灯と同じ 1 分)
 
     static constexpr int kScreenOffTicks = 60 * 1000 / kTickMs;   // 起動か最後のボタンから 1 分で、画面を消す(REQ-020)
 
