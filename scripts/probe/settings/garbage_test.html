@@ -38,6 +38,20 @@ const page = code => f.contentWindow.eval(code);
   await until('wrong hours refused', () => $('#error').textContent.includes('朝の終わり'));
   type($('[aria-label="朝の始まり"]'), '06:00', 'change'); page('say()');
 
+  // 設定のファイル: 書き出した中身を受け取り、誤ったファイルを断り、中身を見せる(置き換えはしない)
+  const choose = text => { const d = new f.contentWindow.DataTransfer(); d.items.add(new f.contentWindow.File([text], 'x.json')); $('#open').files = d.files; $('#open').dispatchEvent(new f.contentWindow.Event('change')); };
+  let blob = null; f.contentWindow.URL.createObjectURL = b => { blob = b; return '#'; };
+  press('すべて書き出す'); await until('exported', () => blob);
+  const data = JSON.parse(await blob.text());
+  equal('exported keys', Object.keys(data), ['kind', 'version', 'hours', 'features']);
+  for (const [bad, message] of [['x', '読み込めません'], [JSON.stringify({...data, version: 2}), '新しい版'], [JSON.stringify({...data, table: 'x', next: ''}), '誤り']]) {
+    page('say()'); choose(bad); await until('refused: ' + message, () => $('#error').textContent.includes(message));
+  }
+  choose(JSON.stringify({...data, table: full, next: ''})); await until('preview', () => $$('table').length === 12);
+  if (!$('ul').textContent.includes('今の表(2026/4/1〜2027/3/31)') || !$('ul').textContent.includes('食事の予定、ゴミ出し')) throw $('ul').textContent;
+  if (look === 5) return;
+  press('やめる');
+
   // 形を選ぶ → 曜日
   press('ゴミの日を設定する'); await until('presets', () => $$('button.card').length === 6);
   if (look === 1) return;

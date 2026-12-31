@@ -49,7 +49,7 @@ def chrome(*args):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         return subprocess.run(["google-chrome", "--headless=new", f"--user-data-dir={d}", "--no-first-run", "--hide-scrollbars", "--lang=ja", "--virtual-time-budget=15000", *args],
                               capture_output=True, text=True, timeout=50, env=os.environ | {"LANGUAGE": "ja"}).stdout
-if garbage: shots = [(f"garbage-{n}", "500,1400", f"#look{n}") for n in (1, 2, 3, 4)]
+if garbage: shots = [(f"garbage-{n}", "500,1400", f"#look{n}") for n in (1, 2, 3, 4, 5)]
 else: shots = [("home-phone", "500,900", "#look"), ("home-wide", "1000,900", "#look")]
 for name, size, hash in shots: chrome(f"--window-size={size}", f"--screenshot={out}/{name}.png", url + hash)
 m = re.search(r"<title>([^<]*)", chrome("--dump-dom", url)); print("home-browser:", m[1] if m else "FAIL: no result")

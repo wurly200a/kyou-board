@@ -71,6 +71,7 @@ add_executable(host_tests
   tests/test_overdue.cpp
   tests/test_page.cpp
   tests/test_reset_hold.cpp
+  tests/test_settings_file.cpp
   tests/test_settings_page.cpp
   tests/test_setup_screens.cpp
   tests/test_screen_off.cpp

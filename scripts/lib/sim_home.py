@@ -115,7 +115,8 @@ status, page, _ = ask("GET", "/")
 if status != 200 or "本体の − か + を押して" not in page: fail(f"page {status}")
 if "ゴミの日の設定" not in ask("GET", "/garbage")[1]: fail("no garbage page")
 for method, path, body in (("GET", "/api/settings", None), ("POST", "/api/settings", chosen), ("POST", "/api/erase", {}),
-                           ("GET", "/api/garbage", None), ("POST", "/api/garbage", {}), ("POST", "/api/garbage/check", {})):
+                           ("GET", "/api/garbage", None), ("POST", "/api/garbage", {}), ("POST", "/api/garbage/check", {}),
+                           ("GET", "/api/export", None), ("POST", "/api/import", {})):
     expect(f"{method} {path} without login", ask(method, path, body)[:2], (401, '{"error":"login"}'))
     expect(f"{method} {path} with a made-up session", ask(method, path, body, cookie="0" * 32)[0], 401)
 expect("wrong password", ask("POST", "/api/login", {"password": "k7m2x9pf3x"}), (401, '{"error":"password"}', ""))
@@ -203,6 +204,11 @@ wait_for("kyou-board led: blink")
 screen_is("notify-evening")
 sid = login()
 expect("garbage settings", json.loads(ask("GET", "/api/garbage", cookie=sid)[1]), {"today": "2026-12-16", "table": this_year, "next": next_year, "hours": hours})
+# 書き出し(REQ-018)。人に渡せるように、設定だけが入る。下で、すべて消したあとに読み込む
+exported = ask("GET", "/api/export", cookie=sid)[1]
+expect("the exported file", json.loads(exported), {"kind": "kyou-board-settings", "version": 1, "table": this_year, "next": next_year, "hours": hours} | chosen)
+for value in (DEVICE_PASSWORD, "example-home", sid):
+    if value in exported: fail("the exported file has the password, the session or the Wi-Fi name")
 
 # すべて消す: どちらの保存場所も、中身が残らない(partitions.csv の nvs と wifi_cfg)
 def saved():
@@ -217,19 +223,34 @@ q = boot()
 wait_for("kyou-board features: v1 meals=on garbage=on", 2)
 wait_for("kyou-board rules: no table saved", 3)
 
+# 読み込みの誤りを断り、消す前のファイルを読み込むと、同じ設定に戻る
+wait_for("kyou-board web: settings page ready", 4)
+wait_for("kyou-board net: got ip 10.0.2.15", 4)
+sid = login()
+expect("import from another site", ask("POST", "/api/import", raw=exported.encode(), cookie=sid, Origin="http://other.example")[0], 403)
+expect("another file", ask("POST", "/api/import", {"features": []}, cookie=sid)[:2], (400, '{"error":"file"}'))
+expect("a newer file", ask("POST", "/api/import", json.loads(exported) | {"version": 2}, cookie=sid)[:2], (400, '{"error":"version"}'))
+expect("import", ask("POST", "/api/import", raw=exported.encode(), cookie=sid)[:2], (200, '{"ok":true}'))
+restarted()
+q = boot()
+wait_for("kyou-board features: v1 garbage=on meals=off", 3)
+wait_for("kyou-board net: got ip 10.0.2.15", 5)
+wait_for("kyou-board led: blink", 2)
+sid = login()
+expect("export after the import", ask("GET", "/api/export", cookie=sid)[1], exported)
+
 # QEMU の open_eth のドライバは、切れて戻ると受信の位置がずれ、しばらくすると受け取れなくなる(実機の Wi-Fi では使わない)。
 # そのため、切る確認はいちばん最後に行い、戻ったあとの通信は少しだけにする
-wait_for(f"kyou-board net: name {NAME} ready", 4)
-wait_for("kyou-board net: got ip 10.0.2.15", 4)
+wait_for(f"kyou-board net: name {NAME} ready", 5)
 send("btn minus press"); send("btn minus release")
-wait_for("kyou-board page: 3/3")
+wait_for("kyou-board page: 2/2", 2)
 screen_is("info")
 # 切れると、画面でそれが分かる。戻ると、また名前で見つかる
 ask_monitor("set_link open_eth.0 off")
 wait_for("kyou-board net: lost ip")
 screen_is("info-offline")
 ask_monitor("set_link open_eth.0 on")
-wait_for("kyou-board net: got ip 10.0.2.15", 5)
+wait_for("kyou-board net: got ip 10.0.2.15", 6)
 screen_is("info")
 for _ in range(5):
     found = look_up(NAME)
@@ -240,4 +261,4 @@ for value in (DEVICE_PASSWORD, "example-home", *tokens):
     if value in text(): fail("the log shows the password, a session or the Wi-Fi name")
 web = min(int(n) for n in re.findall(r"kyou-board web: .*\(stack free (\d+)\)", text()))
 if web < 2048: fail(f"web stack below the floor (2048): {web}")
-print(f"sim-home: PASS (nothing without login; the saved order was used after a restart, with no fetching for a feature that is off; two full-size garbage tables were checked, saved and used after a restart; found by name; the information screen followed the connection; five wrong passwords locked; erasing left nothing; nothing secret in the log; web stack free {web})")
+print(f"sim-home: PASS (nothing without login; the saved order was used after a restart, with no fetching for a feature that is off; two full-size garbage tables were checked, saved and used after a restart; found by name; the information screen followed the connection; five wrong passwords locked; erasing left nothing; importing the exported file brought the same settings back; nothing secret in the log; web stack free {web})")

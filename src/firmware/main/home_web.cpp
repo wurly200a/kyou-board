@@ -12,6 +12,7 @@
 #include "freertos/task.h"
 #include "kyou/garbage_page.hpp"
 #include "kyou/login.hpp"
+#include "kyou/settings_file.hpp"
 #include "kyou/settings_page.hpp"
 #include "kyou/ui/font.hpp"
 #include "net.hpp"
@@ -92,11 +93,15 @@ esp_err_t post_settings(httpd_req_t* r) {
 // 画面に出せない字は「〓」になる。フォントの表を読むだけなので、このタスクから呼んでよい
 bool shows(const std::string& text) { return text.find("〓") != text.npos || ui::displayable(text).find("〓") == std::string::npos; }
 
+std::optional<collection::Date> today() {
+    const auto now = clock().now();
+    return now ? std::optional(to_jst(*now).date) : std::nullopt;
+}
+
 esp_err_t get_garbage(httpd_req_t* r) {
     if (!logged_in(r)) return login_first(r);
-    const auto now = clock().now();
-    const auto today = now ? std::optional(to_jst(*now).date) : std::nullopt;
-    return reply(r, "200 OK", garbage_page::state_json(reminder::read_tables(s_config.storage, today), reminder::read_hours(s_config.storage), today));
+    const auto day = today();
+    return reply(r, "200 OK", garbage_page::state_json(reminder::read_tables(s_config.storage, day), reminder::read_hours(s_config.storage), day));
 }
 
 esp_err_t post_garbage_check(httpd_req_t* r) {
@@ -126,6 +131,22 @@ esp_err_t post_garbage(httpd_req_t* r) {
     return done(r, WebRequest::Restart, "garbage settings saved");
 }
 
+esp_err_t get_export(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    return reply(r, "200 OK", settings_file::export_json(reminder::read_tables(s_config.storage, today()), reminder::read_hours(s_config.storage),
+                                                         features::arrange(features::load(s_config.storage), s_config.known)));
+}
+
+esp_err_t post_import(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    esp_err_t result = ESP_OK;
+    const auto body = json_body(r, result, garbage_page::kMaxBody);
+    if (!body) return result;
+    const auto error = settings_file::save(s_config.storage, settings_file::parse(*body), s_config.known);
+    if (!error.empty()) return refuse(r, error == "storage" ? "500 Internal Server Error" : "400 Bad Request", error);
+    return done(r, WebRequest::Restart, "settings imported");
+}
+
 esp_err_t post_erase(httpd_req_t* r) {
     if (!logged_in(r)) return login_first(r);
     esp_err_t result = ESP_OK;
@@ -141,7 +162,7 @@ bool start_home_web(HomeWeb config) {
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.lru_purge_enable = true;  // 使っていない接続が残っていても、新しい接続を受ける
     c.stack_size = 6144;
-    c.max_uri_handlers = 9;  // 既定は 8
+    c.max_uri_handlers = 11;  // 既定は 8
     c.max_open_sockets = 4;  // 全部で 10 個(CONFIG_LWIP_MAX_SOCKETS)。Web サーバの中で 3 個、go-han の取得で 1 個使う
     if (const esp_err_t e = httpd_start(&s_server, &c); e != ESP_OK) {
         std::printf("kyou-board web: not started (%s)\n", esp_err_to_name(e));
@@ -157,6 +178,8 @@ bool start_home_web(HomeWeb config) {
         {.uri = "/api/garbage", .method = HTTP_GET, .handler = get_garbage, .user_ctx = nullptr},
         {.uri = "/api/garbage", .method = HTTP_POST, .handler = post_garbage, .user_ctx = nullptr},
         {.uri = "/api/garbage/check", .method = HTTP_POST, .handler = post_garbage_check, .user_ctx = nullptr},
+        {.uri = "/api/export", .method = HTTP_GET, .handler = get_export, .user_ctx = nullptr},
+        {.uri = "/api/import", .method = HTTP_POST, .handler = post_import, .user_ctx = nullptr},
         {.uri = "/api/erase", .method = HTTP_POST, .handler = post_erase, .user_ctx = nullptr},
     };
     for (const auto& u : uris) ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &u));
