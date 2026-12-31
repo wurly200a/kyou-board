@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-102, REQ-004, REQ-020, REQ-021, REQ-012, REQ-013, REQ-008, REQ-014]
+reqs: [REQ-101, REQ-102, REQ-004, REQ-020, REQ-021, REQ-012, REQ-013, REQ-008, REQ-014, REQ-015, REQ-018, REQ-023]
 state: draft
 ---
 
@@ -31,7 +31,7 @@ state: draft
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
 | `src/ui/idf_component.yml` | ファームウェアの依存(LVGL、`esp_lcd_qemu_rgb`)。ホストは `CMakeLists.txt` の FetchContent(同じ版) |
 | `src/firmware/` | ESP-IDF のプロジェクト(ESP32)。`EXTRA_COMPONENT_DIRS` で `../core` と `../ui` を取り込む |
-| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章)、保存(`storage_nvs.*`。08 章)、初期設定(`setup_*`、`pages/wifi.html`。下の節)、設定画面(`home_web.*`、`pages/home.html`。下の節)、2 つのページの共通の部分(`web_util.*`) |
+| `src/firmware/main/` | `app_main`、表示の実装(QEMU の仮想パネル、実機の OLED)、入力のタスク、ネットワークと時刻(`net.*`。07 章)、保存(`storage_nvs.*`。08 章)、初期設定(`setup_*`、`pages/wifi.html`。下の節)、設定画面(`home_web.*`、`pages/home.html`、ゴミの日の `pages/garbage.html`。下の節)、2 つのページの共通の部分(`web_util.*`) |
 | `src/firmware/partitions.csv` | パーティション表(アプリ 2 MB。ADR-0023。Wi-Fi の設定の領域 16 KB。ADR-0037) |
 | `src/firmware/sdkconfig.defaults` | 設定の正(`sdkconfig` は `build/firmware/` に生成し、コミットしない) |
 | `src/firmware/dependencies.lock` | component manager の版の固定(`managed_components/` はコミットしない) |
@@ -58,12 +58,13 @@ state: draft
 | 日付 | `std::chrono::year_month_day`(C++20 の暦。タイムゾーンは扱わない。ADR-0021) |
 | 品目 | 記号(例: `K`)と名前(UTF-8。例: `可燃ごみ`)。データに書いた順で返す |
 | ルール | 毎週(曜日の集合)/ 第 n 曜日(曜日の集合 × n = 1〜5 の集合)/ 基準日から n 週ごと(基準日より前にも続き、休みの日も数える) |
+| 条件と期間 | ルールごとに、特定の月だけ(`months=`)、始まりと終わり(`from=`、`until=`)。表の期間(`period`) |
 | 例外 | 日付ごとの取り消し(品目を書かなければ全品目)と追加。祝日の表は持たない(ADR-0022) |
 | `items_on(schedule, date)` | その日の品目の記号の一覧。ルールに当たる品目から取り消しを除き、追加を足す |
 | `next_collection(schedule, item, from, max_days)` | `from`(その日を含む)以降で、その品目が収集される最初の日(既定で 366 日先まで) |
 | `parse_schedule(text)` | ルールのテキストを読む。誤りは行番号と理由をすべて返し、誤りがあればデータを使わない |
 
-- ルールのデータは 1 行 1 ルールのテキスト(書式は `src/core/src/collection_parse.cpp` の先頭と ADR-0022)。使う人が設定のページで入れたものを、本体に保存する(07 章)。出荷時は空で、画面に「ゴミの日が未設定」と出る。
+- ルールのデータは 1 行 1 ルールのテキスト(書式は `src/core/src/collection_parse.cpp` の先頭と ADR-0022、ADR-0041)。使う人が設定のページで入れたものを、本体に保存する(07 章)。出荷時は空で、画面に「ゴミの日が未設定」と出る。
 - 例(`src/host/sample_area.rules` の抜粋。架空の地域):
 
   ```
@@ -136,3 +137,17 @@ state: draft
 - Web サーバのタスクは、NVS に書いて「再起動してほしい」「すべて消してほしい」という印を付けるだけ。`app_main` が印を見て、応答を送り終わる時間(1 秒)を置いてから行う。画面と機能のデータを、2 つのタスクが同時に触らない。
 - 長押しで初期設定の画面に移る前に、設定画面のサーバを止める。
 - スタックの残りの最小(実機、2026-12-31): Web サーバ 3,796(6,144 のうち)、`app_main` 約 3,800 バイト。
+
+## ゴミの日の設定(phase13。[REQ-015](../requirements/REQ-015.md)、[REQ-018](../requirements/REQ-018.md)、[REQ-023](../requirements/REQ-023.md)、ADR-0041、ADR-0042)
+
+| 部品(core) | 責務 |
+|---|---|
+| `area_table.hpp` | 今と次の年度の表の切り替え、保存の前の検査、1 年の一覧 |
+| `garbage_settings.hpp` | 表と時刻の保存の形(08 章)、起動時の読み込み、検査してからの保存 |
+| `garbage_page.hpp` | ページとやり取りする JSON |
+| `settings_file.hpp` | 書き出しのファイルの形、読み込み |
+| `json_depth.hpp` | 深く入れ子にした JSON を、読む前に断る |
+
+- ページ(`pages/garbage.html`)は、プリセットと入力の欄を持ち、欄の中身をルールのテキストにして送る。正しいかどうかと 1 年の一覧は、本体のルールのコードが決め、ページは結果を出すだけ。
+- 読み込むのは起動のときの 1 回だけ。保存すると再起動する(機能の並びと同じ)。
+- 誤りは 20 個で読むのをやめ、一覧は品目をビットにして送る。どちらも、本体のメモリに収めるため。
