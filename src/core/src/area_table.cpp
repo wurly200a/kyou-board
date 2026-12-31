@@ -1,7 +1,5 @@
 #include "kyou/area_table.hpp"
 
-#include <algorithm>
-
 namespace kyou::collection {
 
 using std::chrono::days;
@@ -26,13 +24,11 @@ TableCheck check_table(std::string_view text) {
         out.errors.push_back({0, "the period is too long (up to " + std::to_string(kMaxPeriodDays) + " days)"});
     if (!out.errors.empty()) return out;
 
-    const auto listed = list_days(s);
-    for (const auto& item : s.items) {
-        const bool any = std::any_of(listed.begin(), listed.end(), [&](const ListedDay& d) {
-            return std::find(d.items.begin(), d.items.end(), item.code) != d.items.end();
-        });
-        if (!any) out.warnings.push_back({Warning::Kind::NoCollection, item.code, std::nullopt});
-    }
+    out.days = list_days(s);
+    unsigned seen = 0;
+    for (const auto& d : out.days) seen |= d.items;
+    for (std::size_t i = 0; i < s.items.size(); i++)
+        if (!(seen >> i & 1)) out.warnings.push_back({Warning::Kind::NoCollection, s.items[i].code, std::nullopt});
     for (const auto& e : s.exceptions)
         if (e.date < s.period->from || e.date > s.period->until) out.warnings.push_back({Warning::Kind::OutsidePeriod, "", e.date});
     return out;
@@ -43,10 +39,17 @@ std::vector<ListedDay> list_days(const Schedule& schedule) {
     if (!schedule.period) return out;
     Schedule usual = schedule;
     usual.exceptions.clear();
+    const auto bits = [](Date date, const Schedule& s) {
+        std::uint16_t out = 0;
+        for (const auto& code : items_on(s, date))
+            for (std::size_t i = 0; i < s.items.size(); i++)
+                if (s.items[i].code == code) out |= std::uint16_t(1u << i);
+        return out;
+    };
     for (sys_days d{schedule.period->from}; d <= sys_days{schedule.period->until}; d += days{1}) {
-        auto items = items_on(schedule, d);
-        const bool changed = items != items_on(usual, d);
-        if (changed || !items.empty()) out.push_back({d, std::move(items), changed});
+        const auto items = bits(d, schedule);
+        const bool changed = items != bits(d, usual);
+        if (changed || items) out.push_back({d, items, changed});
     }
     return out;
 }

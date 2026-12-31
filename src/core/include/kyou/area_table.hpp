@@ -27,24 +27,25 @@ struct Warning {
     std::optional<Date> date;  // OutsidePeriod のとき
 };
 
+// 一覧の 1 日。収集があるか、いつもと違う日だけを並べる
+struct ListedDay {
+    Date date;
+    std::uint16_t items;  // ビット i が Schedule::items[i]。500 日分を本体のメモリに持つので、記号の文字列にはしない
+    bool changed;         // 例外で、いつもの曜日と変わった日
+};
+
 struct TableCheck {
     Schedule schedule;
     std::vector<ParseError> errors;  // 1 つでもあれば保存しない。行のない誤り(大きさ、品目の数、期間)は line = 0
     std::vector<Warning> warnings;   // errors がないときだけ調べる
+    std::vector<ListedDay> days;     // 1 年の一覧(list_days)。errors がないときだけ
     bool ok() const { return errors.empty(); }
 };
 
 // 保存してよい表か。ルールの誤りに加えて、大きさ、品目の数、期間があるかを見る
 TableCheck check_table(std::string_view text);
 
-// 一覧の 1 日。収集があるか、いつもと違う日だけを並べる
-struct ListedDay {
-    Date date;
-    std::vector<std::string> items;  // Item::code
-    bool changed;                    // 例外で、いつもの曜日と変わった日
-};
-
-// 表の期間の一覧(日付の順)。期間がなければ空
+// 表の期間の一覧(日付の順)。期間がなければ空。品目は 16 個まで(check_table は kMaxItems まで)
 std::vector<ListedDay> list_days(const Schedule& schedule);
 
 // 今の表と、次の表。日付ごとに、どちらを使うかを決める

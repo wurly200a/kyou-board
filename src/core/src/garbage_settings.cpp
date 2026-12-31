@@ -74,6 +74,46 @@ std::optional<std::string_view> decode_table(std::string_view text) {
 
 Settings::Settings(const collection::ParseResult& table) : state(state_of(table)), tables(table.schedule) {}
 
+SavedTables read_tables(Storage* storage, std::optional<collection::Date> today) {
+    const auto read = [&](std::string_view key) {
+        const auto text = storage ? storage->read(key) : std::nullopt;
+        return std::string(text ? decode_table(*text).value_or("") : "");
+    };
+    SavedTables out{read(kTableKey), read(kNextTableKey)};
+    if (today && !out.next.empty()) {
+        const auto next = collection::parse_schedule(out.next);
+        if (next.ok() && next.schedule.period && *today >= next.schedule.period->from) out = {std::move(out.next), ""};
+    }
+    return out;
+}
+
+Hours read_hours(Storage* storage) {
+    const auto text = storage ? storage->read(kHoursKey) : std::nullopt;
+    return (text ? decode_hours(*text) : std::nullopt).value_or(Hours{});
+}
+
+SaveError save(Storage* storage, const Change& change) {
+    if (change.tables) {
+        const auto period = [](const std::string& rules) {
+            const auto check = collection::check_table(rules);
+            return check.ok() ? check.schedule.period : std::nullopt;
+        };
+        const auto current = period(change.tables->current);
+        if (!current) return SaveError::Table;
+        if (!change.tables->next.empty()) {
+            const auto next = period(change.tables->next);
+            if (!next) return SaveError::Next;
+            if (next->from <= current->from) return SaveError::Order;
+        }
+    }
+    const auto write = [&](std::string_view key, const std::string& value) { return storage && storage->write(key, value); };
+    if (change.tables && (!write(kTableKey, encode_table(change.tables->current)) ||
+                          !write(kNextTableKey, change.tables->next.empty() ? "" : encode_table(change.tables->next))))
+        return SaveError::Storage;
+    if (change.hours && !write(kHoursKey, encode_hours(*change.hours))) return SaveError::Storage;
+    return SaveError::None;
+}
+
 LoadedSettings load_settings(Storage* storage, const collection::ParseResult& built_in) {
     const std::string prefix = "kyou-board rules: ";
     const auto read = [&](std::string_view key) { return storage ? storage->read(key) : std::nullopt; };
@@ -82,7 +122,7 @@ LoadedSettings load_settings(Storage* storage, const collection::ParseResult& bu
 
     LoadedSettings out{Settings(current), collection::rules_log_lines(current)};
     out.log.push_back(prefix + (saved ? "saved table" : "built-in table"));
-    if (const auto text = read(kNextTableKey); text && out.settings.state == Settings::State::Ready) {
+    if (const auto text = read(kNextTableKey); text && !text->empty() && out.settings.state == Settings::State::Ready) {
         auto next = parse_saved(*text);
         if (next.ok() && next.schedule.period && !next.schedule.items.empty()) {
             out.log.push_back(prefix + "next table saved");

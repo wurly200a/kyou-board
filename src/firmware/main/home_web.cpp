@@ -6,11 +6,15 @@
 #include <utility>
 
 #include "esp_random.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "kyou/garbage_page.hpp"
 #include "kyou/login.hpp"
 #include "kyou/settings_page.hpp"
+#include "kyou/ui/font.hpp"
+#include "net.hpp"
 #include "web_util.hpp"
 
 extern const char kHomeStart[] asm("_binary_home_html_start");
@@ -81,6 +85,43 @@ esp_err_t post_settings(httpd_req_t* r) {
     return done(r, WebRequest::Restart, "settings saved");
 }
 
+// 画面に出せない字は「〓」になる。フォントの表を読むだけなので、このタスクから呼んでよい
+bool shows(const std::string& text) { return text.find("〓") != text.npos || ui::displayable(text).find("〓") == std::string::npos; }
+
+esp_err_t get_garbage(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    const auto now = clock().now();
+    const auto today = now ? std::optional(to_jst(*now).date) : std::nullopt;
+    return reply(r, "200 OK", garbage_page::state_json(reminder::read_tables(s_config.storage, today), reminder::read_hours(s_config.storage), today));
+}
+
+esp_err_t post_garbage_check(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    esp_err_t result = ESP_OK;
+    const auto body = json_body(r, result, garbage_page::kMaxBody);
+    if (!body) return result;
+    const auto table = garbage_page::parse_check(*body);
+    if (!table) return refuse(r, "400 Bad Request", "json");
+    const auto start = esp_timer_get_time();
+    const auto json = garbage_page::check_json(collection::check_table(*table), shows);
+    std::printf("kyou-board web: table checked in %d ms, %u bytes, lowest heap %u (stack free %u)\n",
+                static_cast<int>((esp_timer_get_time() - start) / 1000), static_cast<unsigned>(json.size()),
+                static_cast<unsigned>(esp_get_minimum_free_heap_size()), uxTaskGetStackHighWaterMark(nullptr));
+    return reply(r, "200 OK", json);
+}
+
+esp_err_t post_garbage(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    esp_err_t result = ESP_OK;
+    const auto body = json_body(r, result, garbage_page::kMaxBody);
+    if (!body) return result;
+    const auto change = garbage_page::parse_change(*body);
+    if (!change) return refuse(r, "400 Bad Request", "json");
+    if (const auto e = reminder::save(s_config.storage, *change); e != reminder::SaveError::None)
+        return refuse(r, e == reminder::SaveError::Storage ? "500 Internal Server Error" : "400 Bad Request", garbage_page::error_code(e));
+    return done(r, WebRequest::Restart, "garbage settings saved");
+}
+
 esp_err_t post_erase(httpd_req_t* r) {
     if (!logged_in(r)) return login_first(r);
     esp_err_t result = ESP_OK;
@@ -107,6 +148,9 @@ bool start_home_web(HomeWeb config) {
         {.uri = "/api/login", .method = HTTP_POST, .handler = post_login, .user_ctx = nullptr},
         {.uri = "/api/settings", .method = HTTP_GET, .handler = get_settings, .user_ctx = nullptr},
         {.uri = "/api/settings", .method = HTTP_POST, .handler = post_settings, .user_ctx = nullptr},
+        {.uri = "/api/garbage", .method = HTTP_GET, .handler = get_garbage, .user_ctx = nullptr},
+        {.uri = "/api/garbage", .method = HTTP_POST, .handler = post_garbage, .user_ctx = nullptr},
+        {.uri = "/api/garbage/check", .method = HTTP_POST, .handler = post_garbage_check, .user_ctx = nullptr},
         {.uri = "/api/erase", .method = HTTP_POST, .handler = post_erase, .user_ctx = nullptr},
     };
     for (const auto& u : uris) ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &u));

@@ -10,6 +10,7 @@
 //   skip <日付> [<記号>...]                  その日の品目を取り消す(記号なしは全品目)
 //   add <日付> <記号>...                     その日に品目を足す
 //   曜日は sun mon tue wed thu fri sat、日付は YYYY-MM-DD。ルール・例外の記号は item で先に書く
+#include <algorithm>
 #include <array>
 #include <charconv>
 
@@ -82,6 +83,8 @@ bool known_icon(std::string_view name) {
 class Parser {
 public:
     ParseResult result;
+
+    bool full() const { return result.errors.size() >= kMaxErrors; }
 
     void line(int no, std::string_view raw) {
         no_ = no;
@@ -242,6 +245,8 @@ private:
         Exception e{skip ? Exception::Kind::Skip : Exception::Kind::Add, *d, {}};
         for (std::size_t i = 2; i < t.size(); i++) {
             if (!known(t[i])) return;
+            if (std::find(e.items.begin(), e.items.end(), t[i]) != e.items.end())
+                return error("item '" + std::string(t[i]) + "' is given twice");
             e.items.emplace_back(t[i]);
         }
         result.schedule.exceptions.push_back(std::move(e));
@@ -265,7 +270,7 @@ std::vector<std::string> rules_log_lines(const ParseResult& r) {
 ParseResult parse_schedule(std::string_view text) {
     Parser p;
     int no = 1;
-    while (!text.empty()) {
+    while (!text.empty() && !p.full()) {
         const auto nl = text.find('\n');
         p.line(no++, text.substr(0, nl));
         if (nl == std::string_view::npos) break;
