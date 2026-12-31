@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf-8><body style=margin:0><iframe id=f src=/garbage style="border:0;width:100%;height:1400px"></iframe><script>
+// ゴミの日のページを、使う人の順に操作する(phase13 Step 4)。home_browser.py が中継して出す。地域と日付は架空。#look1〜4 はその段階で止める
+const f = document.getElementById('f'), log = [], sleep = ms => new Promise(r => setTimeout(r, ms)), look = +location.hash.slice(5);
+const $ = s => f.contentDocument.querySelector(s), $$ = s => [...f.contentDocument.querySelectorAll(s)];
+const until = async (what, ok) => { for (let i = 0; i < 100; i++) { try { if (ok()) { log.push(what); return; } } catch {} await sleep(100); } throw 'stuck: ' + what + ' / ' + $('#error').textContent; };
+const press = (text, root) => { const b = [...(root || f.contentDocument).querySelectorAll('button')].find(b => b.textContent.startsWith(text)); if (!b || b.disabled) throw 'cannot press ' + text; b.click(); };
+const type = (e, v, kind = 'input') => { e.value = v; e.dispatchEvent(new f.contentWindow.Event(kind, {bubbles: true})); };
+const card = n => $$('div.card')[n], label = (n, name) => card(n).querySelector(`[aria-label="${name}"]`);
+const equal = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw `${what}: ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`; };
+const page = code => f.contentWindow.eval(code);
+(async () => { try {
+  await until('login', () => !$('#login').hidden);
+  type($('#password'), 'k7m2x 9pf3w'); $('#login button').click();
+  await until('no table yet', () => $('#page').textContent.includes('手元に用意'));
+
+  // 表のテキストと画面の中身の行き来
+  const full = `period 2026-04-01 2027-03-31\nitem A 燃えるもの short=可燃 icon=fire\nitem B びん・缶 short=資源\nitem C 不燃 short=不燃\nitem D 古紙 short=古紙\nitem E 粗大 short=粗大\nitem F 草木 short=草木\n`
+    + `A weekly tue fri\nB nth 1 3 wed months=4,5\nC every 2 weeks from 2026-04-09\nadd 2026-04-05 D\nadd 2027-01-06 D\nE nth 1 3 mon until=2026-12-31\nE nth 3 5 mon from=2027-01-01\nF weekly mon wed fri months=6,7\n`
+    + `add 2026-08-01 A\nskip 2026-12-31\nskip 2027-01-01\nskip 2026-05-04 B\nskip 2026-05-06 B\nadd 2026-05-07 B\n`;
+  equal('round trip', page(`write(read(${JSON.stringify(full)})).text`), full);
+  equal('kinds', page(`read(${JSON.stringify(full)}).slots.map(s => s.how)`), ['w2', 'm2', 'b2', 'dates', 'raw', 'w3']);
+  equal('hand-written', page(`write(read('item K 可燃ごみ short=可燃 icon=fire # x\\n\\nK weekly tue fri\\nskip 2026-12-31\\nskip 2027-01-01\\n')).text`),
+    'period  \nitem A 可燃ごみ short=可燃 icon=fire\nA weekly tue fri\nskip 2026-12-31\nskip 2027-01-01\n');
+  equal('unknown line', page(`read('item A x\\nZ weekly mon').lost`), true);
+  const dates = t => page(`readDates(${JSON.stringify(t)}, '2026-04-01', '2027-03-31')`);
+  equal('dates', dates('4/5、５月１７日\n2027-1-6 1/6'), {days: ['2026-04-05', '2026-05-17', '2027-01-06'], bad: []});
+  equal('wrong dates', dates('2/29 13/1 4月5日・19日'), {days: ['2026-04-05'], bad: ['2/29', '13/1', '・19日']});
+  equal('year ends', [page(`yearFrom('2027-04-01')`), page(`yearFrom('2028-02-29')`)], ['2028-03-31', '2029-02-28']);
+
+  // 次の年度の表: 今の表の続き。その年だけのものは空になり、入れ直すまで進めない
+  page(`saved.table = ${JSON.stringify(full)}; draw()`);
+  press('次の年度の表を作る'); press('今の表の続き');
+  equal('next year', page(`[table.from, table.until, table.ex.length, table.slots.map(s => s.how + (slotNeed(s) && '!'))]`), ['2027-04-01', '2028-03-31', 0, ['w2', 'm2', 'b2', 'dates!', '!', 'w3']]);
+  if (!$('#next').disabled) throw 'went on with last year only rules';
+  page(`dirty = false; saved.table = ''; go(0)`);
+  // 知らせる時刻
+  type($('[aria-label="朝の始まり"]'), '09:00', 'change'); press('時刻を保存する');
+  await until('wrong hours refused', () => $('#error').textContent.includes('朝の終わり'));
+  type($('[aria-label="朝の始まり"]'), '06:00', 'change'); page('say()');
+
+  // 形を選ぶ → 曜日
+  press('ゴミの日を設定する'); await until('presets', () => $$('button.card').length === 6);
+  if (look === 1) return;
+  press('可燃 週 2 回と、ほか 4 つ'); await until('slots', () => $$('input.name').length === 5);
+  equal('period', [label(0, '始まりの日').value, label(0, '終わりの日').value], ['2026-04-01', '2027-03-31']);
+  if (!$('#next').disabled) throw 'went on without weekdays';
+  press('火・金', card(1)); press('水', card(2)); press('木', card(3));
+  type(label(4, '最初の日'), '2026-04-10'); type(label(5, '最初の日'), '2026-04-17');
+  const name = label(5, '名前'), next = $('#next');
+  type(name, ''); if (!next.disabled) throw 'went on without a name';
+  type(name, look ? '不燃' : '髙'); if (next.disabled || $('#next') !== next || label(5, '名前') !== name) throw 'typing redrew the page';
+  press('+ 枠を足す'); type(label(6, '名前'), '有害'); type(label(6, '出し方'), 'dates', 'change'); type(label(6, '日付'), '5/9、11月14日');
+  type(label(3, '内訳'), 'びん・缶 = #ペット');
+  if (look === 2) return;
+  press('次へ');
+  // いつもと違う日
+  press('+ 休み'); type(card(0).querySelectorAll('input')[0], '2026-12-31'); type(card(0).querySelectorAll('input')[1], '2027-01-03');
+  press('+ 別の日'); if (!$('#next').disabled) throw 'went on without dates';
+  type(card(1).querySelectorAll('input')[0], '2026-05-06'); type(card(1).querySelectorAll('input')[1], '2026-05-09'); type(card(1).querySelector('select'), '1', 'change');
+  if (look === 3) return;
+  // 確かめる: 本体が作った一覧
+  press('次へ'); await until('the list of the year', () => $$('table').length === 12);
+  const cell = (month, day) => { const td = $$('table')[month].querySelectorAll('td'); return [...td].find(x => x.firstChild?.textContent === String(day)); };
+  equal('days', [[0, 7], [0, 10], [1, 6], [1, 9], [8, 31], [9, 1]].map(([m, d]) => cell(m, d).innerText.split('\n').filter(x => x).join() + (cell(m, d).className ? '*' : '')),
+    ['7,可燃', '10,可燃,古紙', '6,休み*', '9,プラ,有害*', '31,休み*', '1,休み*']);
+  if (!$('.warn').textContent.includes('髙')) throw 'no warning about the character';
+  if (look === 4) return;
+  press('この内容で保存する'); await until('saved', () => $('#title').textContent === '保存しました');
+  document.title = 'PASS: ' + log.join(', ');
+} catch (e) { document.title = 'FAIL: ' + e + ' after ' + log.join(', '); } })();
+</script>

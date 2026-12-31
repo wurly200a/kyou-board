@@ -1,6 +1,7 @@
-# 開発機の Chrome(headless)で、QEMU の中の製品の設定画面を操作する(phase12b Step 4)。 home_browser.py <QEMU のポート> <画像の出力先>
-# 同じ場所(origin)から確認用のページ(/selftest)を足して出す中継を立て、その中の iframe でログイン → 並べ替え → 全部切る → 保存を行う
-import http.client, http.server, re, subprocess, sys, tempfile, threading
+# 開発機の Chrome(headless)で、QEMU の中の製品の設定画面を操作する(phase12b Step 4)。 home_browser.py <QEMU のポート> <画像の出力先> [garbage]
+# 同じ場所(origin)から確認用のページ(/selftest)を足して出す中継を立て、その中の iframe でログイン → 並べ替え → 全部切る → 保存を行う。
+# garbage を付けると、ゴミの日のページ(garbage_test.html。phase13 Step 4)
+import http.client, http.server, os, pathlib, re, subprocess, sys, tempfile, threading
 board, out = int(sys.argv[1]), sys.argv[2]
 TEST = """<!doctype html><meta charset=utf-8><body style=margin:0><iframe id=f src=/ style="border:0;width:100%;height:900px"></iframe><script>
 const f = document.getElementById('f'), log = [], sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -24,6 +25,8 @@ const enter = async v => { $('#password').value = v; press('#login button'); };
   document.title = 'PASS: ' + log.join(', ');
 } catch (e) { document.title = 'FAIL: ' + e + ' after ' + log.join(', '); } })();
 </script>"""
+garbage = sys.argv[3:] == ["garbage"]
+if garbage: TEST = pathlib.Path(__file__).with_name("garbage_test.html").read_text()
 class Relay(http.server.BaseHTTPRequestHandler):
     def do_GET(self): self.relay()
     def do_POST(self): self.relay()
@@ -44,8 +47,10 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/selftest"
 def chrome(*args):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
-        return subprocess.run(["google-chrome", "--headless=new", f"--user-data-dir={d}", "--no-first-run", "--hide-scrollbars", "--virtual-time-budget=15000", *args],
-                              capture_output=True, text=True, timeout=50).stdout
-for name, size in (("phone", "500,900"), ("wide", "1000,900")): chrome(f"--window-size={size}", f"--screenshot={out}/home-{name}.png", url + "#look")
+        return subprocess.run(["google-chrome", "--headless=new", f"--user-data-dir={d}", "--no-first-run", "--hide-scrollbars", "--lang=ja", "--virtual-time-budget=15000", *args],
+                              capture_output=True, text=True, timeout=50, env=os.environ | {"LANGUAGE": "ja"}).stdout
+if garbage: shots = [(f"garbage-{n}", "500,1400", f"#look{n}") for n in (1, 2, 3, 4)]
+else: shots = [("home-phone", "500,900", "#look"), ("home-wide", "1000,900", "#look")]
+for name, size, hash in shots: chrome(f"--window-size={size}", f"--screenshot={out}/{name}.png", url + hash)
 m = re.search(r"<title>([^<]*)", chrome("--dump-dom", url)); print("home-browser:", m[1] if m else "FAIL: no result")
 sys.exit(0 if m and m[1].startswith("PASS") else 1)

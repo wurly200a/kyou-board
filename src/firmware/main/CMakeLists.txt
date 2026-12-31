@@ -17,8 +17,9 @@ idf_component_register(
   # 収集ルールのデータ(ADR-0026)
   EMBED_TXTFILES
     "../../rules/default.rules"
-  # 初期設定のページ(REQ-012)と、設定画面(REQ-014)
+  # 初期設定のページ(REQ-012)と、設定画面(REQ-014、REQ-015)
   EMBED_FILES
+    "pages/garbage.html"
     "pages/home.html"
     "pages/wifi.html"
   REQUIRES
