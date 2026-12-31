@@ -1,6 +1,6 @@
 # Phase 12 結果: Wi-Fi の初期設定、設定の保存、設定画面の土台
 
-- 期間: 2026-12-30 〜
+- 期間: 2026-12-30 〜 2026-12-31
 - prompt: `docs/prompts/phase12.md`(Addendum の有無: あり)
 
 ## Step 0 の結果
@@ -98,3 +98,25 @@ QR コードは、画像からは読み取れた。周りの余白が 3 画素(�
 
 - 12a が終わると、ビルドし直さずに Wi-Fi を設定できる。12b は 12a を閉じてから prompt を作る
 - a5 と b4 では、家の本体を使う。始める前に wurly200a の許可を得る
+
+## 要約
+
+子フェーズに分けて行った。詳しい結果は [phase12a](phase12a.md) と [phase12b](phase12b.md)。
+
+- 書き込みから、Wi-Fi の設定とゴミ出しの表示まで、ビルドし直さずにできる
+- 家のネットワークのブラウザから、使う機能と画面の順を変えられる
+- 長押しで Wi-Fi の設定をやり直せ、設定画面からはすべて消せる
+
+## REQ 達成状況
+
+| REQ | 結果状態 | 根拠 |
+|---|---|---|
+| [REQ-008](../requirements/REQ-008.md) | verified | [phase12b](phase12b.md) |
+| [REQ-012](../requirements/REQ-012.md) | verified | [phase12a](phase12a.md) |
+| [REQ-013](../requirements/REQ-013.md) | verified | [phase12a](phase12a.md) |
+| [REQ-014](../requirements/REQ-014.md) | verified | [phase12b](phase12b.md) |
+| [REQ-021](../requirements/REQ-021.md) | implemented(残りは phase14) | [phase12a](phase12a.md) |
+
+## 次フェーズへの申し送り
+
+- phase12a と phase12b の results を参照
