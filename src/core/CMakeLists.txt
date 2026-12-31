@@ -4,6 +4,7 @@
 set(KYOU_CORE_SRCS
   src/app.cpp
   src/clock.cpp
+  src/area_table.cpp
   src/collection.cpp
   src/collection_parse.cpp
   src/dns_reply.cpp

@@ -38,11 +38,17 @@ bool matches(const Rule& rule, Date date) {
     return std::visit(Matcher{day, weekday{day}, static_cast<unsigned>(date.day())}, rule);
 }
 
+bool matches(const ItemRule& r, Date date) {
+    if (r.months != 0 && (r.months & (1u << static_cast<unsigned>(date.month()))) == 0) return false;
+    if ((r.from && date < *r.from) || (r.until && date > *r.until)) return false;
+    return matches(r.rule, date);
+}
+
 std::vector<std::string> items_on(const Schedule& schedule, Date date) {
     std::vector<std::string> out;
     for (const auto& item : schedule.items) {
         bool on = std::any_of(schedule.rules.begin(), schedule.rules.end(), [&](const ItemRule& r) {
-            return r.item == item.code && matches(r.rule, date);
+            return r.item == item.code && matches(r, date);
         });
         for (const auto& e : schedule.exceptions) {
             if (e.date != date) continue;

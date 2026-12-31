@@ -51,6 +51,7 @@ include(GoogleTest)
 add_executable(host_tests
   tests/test_collection.cpp
   tests/test_app.cpp
+  tests/test_area_table.cpp
   tests/test_clock.cpp
   tests/test_collection_parse.cpp
   tests/test_dns_reply.cpp
