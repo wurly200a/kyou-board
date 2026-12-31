@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ゴミの日の設定(考え方の案)</title>
+<!-- 「形を選ぶ → 曜日などを入れる → いつもと違う日を足す → 一覧で確かめる」の案(phase13)。値は架空。保存はしない。#2 #3 #4 でその段階を開く -->
+<style>
+  :root { color-scheme: light dark; --on: #2a6; }
+  body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+  h1 { font-size: 1.25rem; margin: .2rem 0; } button, input, select { font: inherit; padding: .45rem .6rem; box-sizing: border-box; max-width: 100%; }
+  ol.steps { display: flex; list-style: none; padding: 0; gap: .3rem; font-size: .8rem; } .steps li { flex: 1; border-bottom: .25rem solid #8886; } .steps .now { border-color: var(--on); font-weight: bold; }
+  .card { display: block; box-sizing: border-box; width: 100%; text-align: left; border: 1px solid #8886; border-radius: .5rem; padding: .6rem .8rem; margin: .5rem 0; background: none; color: inherit; }
+  .row, .card.row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .3rem 0; } .row b { flex: 1; } .name { width: 6rem; }
+  .chip { min-width: 2.6rem; border: 1px solid #8886; border-radius: .4rem; background: none; color: inherit; } .chip[aria-pressed=true] { background: var(--on); color: #fff; }
+  .main { width: 100%; font-weight: bold; padding: .8rem; margin-top: 1rem; } .note { font-size: .88rem; opacity: .8; margin: .3rem 0; }
+  .need { color: #c33; font-size: .88rem; } table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 1rem 0; } td, th { border: 1px solid #8884; font-size: .72rem; vertical-align: top; padding: .1rem .15rem; line-height: 1.25; } td { height: 2.8rem; } .off { background: #d922; }
+</style>
+</head>
+<body>
+<h1>ゴミの日の設定</h1><ol class="steps" id="steps"></ol><div id="page"></div>
+<script>
+const W = [...'日月火水木金土'], el = (h, f) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const e = t.content.firstChild; if (f) e.onclick = f; return e; };
+const S = (name, how, w = [], n = []) => ({name, how, w, n, start: ''});
+const HOW = {w2: '週 2 回', w1: '週 1 回', m2: '月 2 回', m1: '月 1 回', b2: '2 週に 1 回'};
+const presets = [
+  ['可燃 週 2 回、ほか 3 つ', '週 1 回が 1 つ、月 2 回が 1 つ、月 1 回が 1 つ', [S('可燃', 'w2'), S('プラ', 'w1'), S('資源', 'm2'), S('不燃', 'm1')]],
+  ['可燃 週 2 回、ほか 3 つ(週 1 回が多い)', '週 1 回が 2 つ、月 2 回が 1 つ', [S('可燃', 'w2'), S('プラ', 'w1'), S('資源', 'w1'), S('不燃', 'm2')]],
+  ['可燃 週 2 回、ほか 4 つ(交互の週がある)', '週 1 回が 2 つ、2 週に 1 回が 2 つ', [S('可燃', 'w2'), S('プラ', 'w1'), S('資源', 'w1'), S('古紙', 'b2'), S('不燃', 'b2')]],
+  ['可燃 週 2 回、ほか 5 つ', '週 1 回が 1 つ、月 2 回が 4 つ', [S('可燃', 'w2'), S('プラ', 'w1'), S('びん', 'm2'), S('缶', 'm2'), S('古紙', 'm2'), S('不燃', 'm2')]],
+  ['可燃 週 2 回、ほか 5 つ(細かく分ける)', '週 1 回、月 2 回、月 1 回', [S('可燃', 'w2'), S('プラ', 'w1'), S('びん', 'm2'), S('古紙', 'm2'), S('不燃', 'm1'), S('有害', 'm1')]],
+  ['1 から作る', '', [S('可燃', 'w2')]],
+];
+let step = 1, slots = [], ex = [];
+const fill = () => { slots = structuredClone(presets[1][2]); slots[0].w = [2, 5]; slots[1].w = [3]; slots[2].w = [4]; slots[3].w = [1]; slots[3].n = [1, 3]; ex = [{t: 'rest', a: '2027-12-31', b: '2028-01-03'}, {t: 'move', a: '2027-05-03', b: '2027-05-10', i: '不燃'}]; };
+const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v].sort();
+const max = s => s.how === 'w2' ? 2 : 1, need = s => s.w.length !== max(s) ? `曜日を ${max(s)} つ選んでください` : s.how === 'm2' && s.n.length !== 2 ? '何回目かを 2 つ選んでください' : s.how === 'm1' && s.n.length !== 1 ? '何回目かを選んでください' : s.how === 'b2' && !s.start ? '最初の日を入れてください' : '';
+const go = n => { step = n; draw(); scrollTo(0, 0); };
+const chips = (list, on, set) => { const r = el('<div class="row"></div>'); for (const [v, t] of list) r.append(el(`<button class="chip" aria-pressed="${on(v)}">${t}</button>`, () => { set(v); draw(); })); return r; };
+const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const hit = (s, d) => s.w.includes(d.getDay()) && (s.how[0] === 'w' || (s.how[0] === 'm' ? s.n.includes(Math.ceil(d.getDate() / 7)) : Math.round((d - new Date(s.start + 'T00:00')) / 864e5) % 14 === 0));
+const views = {
+  1(p) {
+    p.append(el('<p class="note">自治体の表に近い形を選びます。あとで足したり減らしたりできます。</p>'), el('<button class="card"><b>去年の設定の続き</b><br><span class="note">形と曜日はそのまま。いつもと違う日だけ入れ直す</span></button>', () => { fill(); ex = []; go(2); }));
+    for (const [t, d, s] of presets) p.append(el(`<button class="card"><b>${t}</b><br><span class="note">${d || '枠を自分で足す'}</span></button>`, () => { slots = structuredClone(s); go(2); }));
+    p.append(el('<button class="card">ファイルから読み込む</button>', () => alert('試作のため読み込みません')));
+  },
+  2(p) {
+    p.append(el('<p class="note">同じ日に出すものは、1 つの枠にまとめます。名前は、本体の画面に出す 2 文字です。</p>'));
+    slots.forEach((s, i) => {
+      const c = el('<div class="card"></div>'), h = el(`<div class="row"><input class="name" aria-label="名前" value="${s.name}"><select aria-label="出し方">${Object.entries(HOW).map(([k, t]) => `<option value="${k}" ${k === s.how ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`);
+      h.children[0].oninput = e => { s.name = e.target.value; }; h.children[1].onchange = e => { s.how = e.target.value; s.w = []; s.n = []; draw(); };
+      h.append(el('<button aria-label="この枠を消す">×</button>', () => { slots.splice(i, 1); draw(); })); c.append(h);
+      if (s.how === 'w2') c.append(chips([['1,4', '月・木'], ['2,5', '火・金'], ['3,6', '水・土']], v => v === s.w.join(), v => { s.w = v.split(',').map(Number); }));
+      if (s.how[0] === 'm') c.append(s.how === 'm2' ? chips([['1,3', '第 1・3'], ['2,4', '第 2・4']], v => v === s.n.join(), v => { s.n = v.split(',').map(Number); }) : chips([1, 2, 3, 4].map(n => [n, '第 ' + n]), v => s.n.includes(v), v => { s.n = [v]; }));
+      c.append(chips(W.map((t, v) => [v, t]), v => s.w.includes(v), v => { s.w = max(s) === 1 ? [v] : flip(s.w, v); }));
+      if (s.how === 'b2') { const d = el(`<div class="row">最初の日 <input type="date" value="${s.start}"></div>`); d.children[0].onchange = e => { s.start = e.target.value; s.w = [new Date(s.start + 'T00:00').getDay()]; draw(); }; c.append(d); }
+      if (need(s)) c.append(el(`<div class="need">${need(s)}</div>`)); p.append(c);
+    });
+    p.append(el('<button>+ 枠を足す</button>', () => { slots.push(S('', 'm1')); draw(); }), el(`<button class="main" ${slots.some(need) ? 'disabled' : ''}>次へ: いつもと違う日</button>`, () => go(3)));
+  },
+  3(p) {
+    p.append(el('<p class="note">表を見て、いつもの曜日と違うところだけ入れます。なければそのまま次へ進みます。</p>'));
+    const opt = i => `<select aria-label="枠"><option value="">全部</option>${slots.map(s => `<option ${s.name === i ? 'selected' : ''}>${s.name}</option>`).join('')}</select>`, D = v => `<input type="date" value="${v || ''}">`;
+    ex.forEach((e, i) => { const r = el(`<div class="card row">${e.t === 'rest' ? `${D(e.a)} から ${D(e.b)} まで ${opt(e.i)} 休み` : e.t === 'move' ? `${opt(e.i)} ${D(e.a)} → ${D(e.b)} に変わる` : `${D(e.a)} に ${opt(e.i)} も出せる`}</div>`);
+      const d = r.querySelectorAll('input'); d.forEach((x, k) => { x.onchange = () => { e[k ? 'b' : 'a'] = x.value; }; }); r.querySelector('select').onchange = x => { e.i = x.target.value; };
+      r.append(el('<button aria-label="消す">×</button>', () => { ex.splice(i, 1); draw(); })); p.append(r); });
+    const r = el('<div class="row"></div>'); for (const [t, n] of [['rest', '+ 休み(年末年始など)'], ['move', '+ 振り替え'], ['add', '+ この日も出せる']]) r.append(el(`<button>${n}</button>`, () => { ex.push({t}); draw(); }));
+    p.append(r, el('<button class="main">次へ: 1 年の一覧で確かめる</button>', () => go(4)), el('<button class="main">戻る</button>', () => go(2)));
+  },
+  4(p) {
+    p.append(el('<p class="note">自治体の表と見比べてください。色の付いた日は、いつもと違う日です。</p>'));
+    for (let k = 0; k < 12; k++) { const m = new Date(2027, 3 + k, 1); let h = `<table><caption>${m.getFullYear()} 年 ${m.getMonth() + 1} 月</caption><tr>${W.map(w => `<th>${w}</th>`).join('')}</tr><tr>${'<td></td>'.repeat(m.getDay())}`;
+      for (const d = new Date(m); d.getMonth() === m.getMonth(); d.setDate(d.getDate() + 1)) { const t = iso(d); let n = slots.filter(s => hit(s, d)).map(s => s.name), off = false;
+        for (const e of ex) { if (e.t === 'rest' ? t >= e.a && t <= (e.b || e.a) : e.t === 'move' && t === e.a) { off = true; n = n.filter(x => e.i && x !== e.i); } if ((e.t === 'move' && t === e.b) || (e.t === 'add' && t === e.a)) { off = true; n.push(e.i); } }
+        h += `<td class="${off ? 'off' : ''}">${d.getDate()}<br>${n.join('<br>')}</td>${d.getDay() === 6 ? '</tr><tr>' : ''}`; }
+      p.append(el(h + '</tr></table>')); }
+    p.append(el('<button class="main">この内容で保存する</button>', () => alert('試作のため保存しません')), el('<button class="main">戻る</button>', () => go(3)));
+  },
+};
+function draw() { document.getElementById('steps').innerHTML = ['形', '曜日', '違う日', '確認'].map((t, i) => `<li class="${i + 1 === step ? 'now' : ''}">${i + 1}. ${t}</li>`).join(''); const p = document.getElementById('page'); p.replaceChildren(); views[step](p); }
+if (+location.hash.slice(1) > 1) { fill(); step = +location.hash.slice(1); }
+draw();
+</script>
+</body>
+</html>
