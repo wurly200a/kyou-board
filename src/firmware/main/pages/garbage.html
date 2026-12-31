@@ -82,7 +82,7 @@ const clean = s => s.replace(/#/g, '＃').replace(/=/g, '＝').replace(/\s+/g, '
 function write(t) {
   const lines = [], origin = [];  // origin[行番号] = その行の元になった枠か ex。誤りを、入れた場所に出すため
   const put = (text, from) => { origin[lines.push(text)] = from; };
-  const code = s => String.fromCharCode(65 + t.slots.indexOf(s));
+  const code = s => s.code = String.fromCharCode(65 + t.slots.indexOf(s));
   put(`period ${t.from} ${t.until}`);
   for (const s of t.slots) {
     const name = clean(s.name).replace(/ /g, '');
@@ -112,7 +112,7 @@ function read(text) {
       const s = slot('', 'dates'), o = {};
       while (w.length > 3 && w.at(-1).includes('=')) { const [k, v] = w.pop().split('='); o[k] = v; }
       const full = w.slice(2).join(' ');
-      s.name = o.short || [...full].slice(0, 2).join(''); s.icon = o.icon || ''; s.detail = full === s.name ? '' : full;
+      s.code = w[1]; s.name = o.short || [...full].slice(0, 2).join(''); s.icon = o.icon || ''; s.detail = full === s.name ? '' : full;
       t.slots.push(s); by.set(w[1], s); rules.set(s, []);
     } else if (key === 'skip' || key === 'add') {
       const of = w.slice(2).map(c => by.get(c));
@@ -168,7 +168,9 @@ const MESSAGES = {
   storage: '本体に保存できませんでした。もう一度押してください。',
   offline: '本体と通信できません。同じ Wi-Fi につながっているか確かめて、もう一度押してください。',
   order: '次の年度の表は、今の表より後の日に始まるようにしてください。', table: '今の表に誤りがあり、保存できません。今の表を直してください。',
-  next: '次の年度の表に誤りがあり、保存できません。次の年度の表を直してください。', hours: '朝の終わりは、始まりより後にしてください。',
+  next: '次の年度の表に誤りがあり、保存できません。次の年度の表を直してください。',
+  file: 'このファイルは読み込めません。kyou-board から書き出したファイルを選んでください。', version: 'このファイルは、新しい版の kyou-board で書き出したものです。本体を新しい版にしてから読み込んでください。',
+  'file-table': 'ファイルの中のゴミの日の表に誤りがあり、読み込めません。', size: '内容が大きすぎて、受け取れませんでした。', hours: '朝の終わりは、始まりより後にしてください。',
 };
 const say = code => { $('error').textContent = code ? MESSAGES[code] || 'うまくいきませんでした。もう一度押してください。' : ''; $('error').hidden = !code; if (code) scrollTo(0, 0); };
 function h(tag, props = {}, ...kids) {
@@ -234,12 +236,58 @@ function follow() {
   }
   table.slots = old.slots; table.ex = [];
 }
-async function save(body) {
-  const r = await ask('/api/garbage', body);
+async function save(body, path = '/api/garbage') {
+  const r = await ask(path, body);
   if (!r.ok) return;
   dirty = false; step = 9; draw(); scrollTo(0, 0);
 }
 
+// 本体が作った 1 年の一覧。checked は /api/garbage/check の答え
+function calendar(t, checked) {
+  const out = [], name = c => t.slots.find(s => s.code === c)?.name;
+  for (const w of checked.warnings) out.push(h('p', {className: 'warn'}, w.kind === 'no-collection' ? `「${name(w.item)}」の日が、1 日もありません。` :
+    w.kind === 'outside-period' ? `${ymd(w.date)} は、表の期間の外です。` : `「${name(w.item)}」に、本体の画面に出せない字があります(〓 と出ます)。`));
+  const days = new Map(checked.days.map(d => [d[0], d]));
+  for (let m = t.from.slice(0, 7); m <= t.until.slice(0, 7); m = plus(m + '-28', 4).slice(0, 7)) {
+    const cells = Array.from({length: weekday(m + '-01')}, () => h('td'));
+    for (let d = m + '-01'; d.slice(0, 7) === m; d = plus(d, 1)) {
+      const [, bits, changed] = days.get(d) || [d, 0, false];
+      cells.push(h('td', {className: d < t.from || d > t.until ? 'out' : changed ? 'changed' : ''}, String(+d.slice(8)),
+        t.slots.filter((_, i) => bits >> i & 1).map(s => h('div', {}, s.name)), changed && !bits ? h('div', {}, '休み') : []));
+    }
+    const weeks = [];
+    while (cells.length) weeks.push(h('tr', {}, cells.splice(0, 7)));
+    out.push(h('table', {}, h('caption', {}, `${+m.slice(0, 4)} 年 ${+m.slice(5)} 月`), h('tr', {}, W.map(w => h('th', {}, w))), weeks));
+  }
+  return out;
+}
+// ---- 設定のファイル(REQ-018)。形は src/core/include/kyou/settings_file.hpp
+let incoming = null;
+async function saveFile(all) {
+  const data = await ask('/api/export');
+  if (data.error) return;
+  if (!all) delete data.features;
+  const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})), download: `kyou-board-${all ? 'all' : 'garbage'}-${today()}.json`});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function openFile(file) {
+  if (file.size > 20000) return say('file');
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch { /* 下で断る */ }
+  if (data?.kind !== 'kyou-board-settings') return say('file');
+  if (data.version > 1) return say('version');
+  const tables = [];
+  for (const [key, title] of [['table', '今の表'], ['next', '次の年度の表']]) {
+    if (!data[key]) continue;
+    const r = await ask('/api/garbage/check', {table: String(data[key])});
+    if (r.error) return;
+    if (r.errors.length) return say('file-table');
+    tables.push({title, t: read(data[key]), checked: r});
+  }
+  incoming = {data, tables};
+  go(5);
+}
 const views = {
   0() {
     const out = [], span = t => `${ymd(t.from)}〜${ymd(t.until)}`;
@@ -260,6 +308,9 @@ const views = {
       row(on(H.evening, '前の晩に知らせる'), select('前の晩の始まり', half(1020, 1410), H.evening.from, v => { H.evening.from = v; }), '〜 24:00'),
       row(on(H.morning, '当日の朝に知らせる'), select('朝の始まり', half(240, 690), H.morning.from, v => { H.morning.from = v; }), '〜', select('朝の終わり', half(270, 720), H.morning.until, v => { H.morning.until = v; })),
       button('時刻を保存する', () => H.morning.from < H.morning.until ? save({hours: H}) : say('hours'), 'main'),
+      h('h2', {id: 'file'}, '設定のファイル'), note('設定を控えておいて戻したり、同じ地域の人に渡したりできます。Wi-Fi とパスワードは入りません。'),
+      row(button('すべて書き出す', () => saveFile(true)), button('ゴミの日と時刻だけ書き出す', () => saveFile(false))),
+      h('p', {}, h('label', {}, 'ファイルから読み込む ', h('input', {type: 'file', id: 'open', accept: '.json,application/json', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); }}))),
       h('p', {}, h('a', {href: '/'}, 'kyou-board の設定に戻る')));
     return out;
   },
@@ -296,25 +347,19 @@ const views = {
       forward('次へ: 1 年の一覧で確かめる', () => table.ex.some(e => exNeed(e)), check), button('戻る', () => go(2), 'main'));
     return out;
   },
-  4() {
-    const out = [note('自治体の表と見比べてください。色の付いた日は、いつもと違う日です。違っていたら、戻って直します。')], name = c => table.slots[c.charCodeAt() - 65]?.name;
-    for (const w of checked.warnings) out.push(h('p', {className: 'warn'}, w.kind === 'no-collection' ? `「${name(w.item)}」の日が、1 日もありません。` :
-      w.kind === 'outside-period' ? `${ymd(w.date)} は、表の期間の外です。` : `「${name(w.item)}」に、本体の画面に出せない字があります(〓 と出ます)。`));
-    const days = new Map(checked.days.map(d => [d[0], d]));
-    for (let m = table.from.slice(0, 7); m <= table.until.slice(0, 7); m = plus(m + '-28', 4).slice(0, 7)) {
-      const cells = Array.from({length: weekday(m + '-01')}, () => h('td'));
-      for (let d = m + '-01'; d.slice(0, 7) === m; d = plus(d, 1)) {
-        const [, bits, changed] = days.get(d) || [d, 0, false];
-        cells.push(h('td', {className: d < table.from || d > table.until ? 'out' : changed ? 'changed' : ''}, String(+d.slice(8)),
-          table.slots.filter((_, i) => bits >> i & 1).map(s => h('div', {}, s.name)), changed && !bits ? h('div', {}, '休み') : []));
-      }
-      const weeks = [];
-      while (cells.length) weeks.push(h('tr', {}, cells.splice(0, 7)));
-      out.push(h('table', {}, h('caption', {}, `${+m.slice(0, 4)} 年 ${+m.slice(5)} 月`), h('tr', {}, W.map(w => h('th', {}, w))), weeks));
-    }
-    out.push(button('この内容で保存する', () => { const rules = write(table).text; save(which === 'next' ? {table: saved.table, next: rules} : {table: rules, next: saved.next}); }, 'main'),
-      note('保存すると、本体が再起動します。'), button('戻る', () => go(3), 'main'));
-    return out;
+  4: () => [note('自治体の表と見比べてください。色の付いた日は、いつもと違う日です。違っていたら、戻って直します。'), calendar(table, checked),
+    button('この内容で保存する', () => { const rules = write(table).text; save(which === 'next' ? {table: saved.table, next: rules} : {table: rules, next: saved.next}); }, 'main'),
+    note('保存すると、本体が再起動します。'), button('戻る', () => go(3), 'main')],
+  // 読み込むファイルの中身(openFile)
+  5() {
+    const {data, tables} = incoming, H = data.hours, part = (p, text) => p?.on ? text : '出さない';
+    const list = [tables.map(x => `${x.title}(${ymd(x.t.from)}〜${ymd(x.t.until)})`),
+      H ? `知らせる時刻(前の晩: ${part(H.evening, `${H.evening?.from}〜`)}、当日の朝: ${part(H.morning, `${H.morning?.from}〜${H.morning?.until}`)})` : [],
+      Array.isArray(data.features) ? `使うものと、画面の順(${data.features.filter(f => f.on).map(f => ({meals: '食事の予定', garbage: 'ゴミ出し'})[f.id] || f.id).join('、')})` : []].flat();
+    return [h('p', {}, '今の設定のうち、次のものが、ファイルの中身に置き換わります。'), h('ul', {}, list.map(x => h('li', {}, x))),
+      tables.length ? note('下の一覧を、自治体の表と見比べてください。色の付いた日は、いつもと違う日です。') : [],
+      tables.map(x => [h('h2', {}, x.title), calendar(x.t, x.checked)]),
+      button('この設定に置き換える', () => save(data, '/api/import'), 'main'), note('置き換えると、本体が再起動します。'), button('やめる', () => go(0), 'main')];
   },
   9: () => [h('p', {}, '保存しました。本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度パスワードを入れてください。'), button('開き直す', () => location.reload(), 'main')],
 };
@@ -364,12 +409,12 @@ async function check() {
 }
 function draw() {
   lives = [];
-  const steps = step > 0 && step < 9 ? h('ol', {className: 'steps'}, ['形', '曜日', '違う日', '確認'].map((t, i) => h('li', i + 1 === step ? {'aria-current': 'step'} : {}, `${i + 1}. ${t}`))) : [];
-  $('title').textContent = step === 9 ? '保存しました' : step ? (which === 'next' ? '次の年度の表' : '今の表') : 'ゴミの日の設定';
+  const steps = step > 0 && step < 5 ? h('ol', {className: 'steps'}, ['形', '曜日', '違う日', '確認'].map((t, i) => h('li', i + 1 === step ? {'aria-current': 'step'} : {}, `${i + 1}. ${t}`))) : [];
+  $('title').textContent = step === 9 ? '保存しました' : step === 5 ? 'ファイルから読み込む' : step ? (which === 'next' ? '次の年度の表' : '今の表') : 'ゴミの日の設定';
   $('page').replaceChildren(...[steps, views[step]()].flat(9));
 }
 onbeforeunload = e => { if (dirty) e.preventDefault(); };
-(async () => { const r = await ask('/api/garbage'); if (!r.error) { saved = r; draw(); } })();
+(async () => { const r = await ask('/api/garbage'); if (!r.error) { saved = r; draw(); if (location.hash === '#file') $('file').scrollIntoView(); } })();
 </script>
 </body>
 </html>
