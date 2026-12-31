@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "kyou/garbage.hpp"
+#include "kyou/info_board.hpp"
 #include "kyou/input.hpp"
 #include "kyou/led.hpp"
 #include "kyou/meals_board.hpp"
@@ -25,6 +26,7 @@ struct Screen {
     std::optional<Band> band;  // 知らせ。どの画面でも下に重ねる
     std::size_t page = 0;      // 今の画面。0 はふだんの画面
     std::optional<meals::View> meals = std::nullopt;  // go-han の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
+    std::optional<info::View> info = std::nullopt;    // 情報の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
     // 初期設定に戻す長押しの途中(REQ-013)。残りの秒(0 = 消している)。あれば、ほかの中身の代わりに描く
     std::optional<int> reset_seconds = std::nullopt;
     bool operator==(const Screen&) const = default;
@@ -50,8 +52,9 @@ public:
     // ふだんの画面(0 番。起動したときと、30 秒で戻る先)をどちらにするか
     enum class Home { Garbage, Others };
 
-    // others: ゴミ出しのほかの機能。この順に画面になる。ゴミ出しは、Home::Others なら最後、そうでなければ最初
-    App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {}, Home home = Home::Garbage);
+    // others: ゴミ出しのほかの機能。この順に画面になる。ゴミ出しは、Home::Others なら最後、そうでなければ最初。
+    // info: 情報の画面。あれば、いつもいちばん後ろに足す
+    App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others = {}, Home home = Home::Garbage, Feature* info = nullptr);
 
     // − と + を一緒に 5 秒押して、Wi-Fi の設定を消す操作を受ける(REQ-013)。既定では受けない
     void enable_reset() { reset_enabled_ = true; }
@@ -98,6 +101,7 @@ private:
     int ticks_ = 0;
     bool lit_ = false;
     int enter_hold_ = 0;  // Enter を受けない残りの刻み
+    bool band_shown_ = true;  // 前の update での画面が、帯を重ねる画面だったか
     int idle_ticks_ = 0;       // 起動か最後のボタンからの刻み
     bool screen_on_ = true;
     bool screen_told_ = true;  // 最後に update で伝えた状態

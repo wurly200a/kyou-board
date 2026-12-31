@@ -9,6 +9,16 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.0.2
+  espressif/mdns:
+    component_hash: 29c9a54a0ac5bc47ef6bc6fad0e25562e93e4daba858a9742b7a8e3c3077503f
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.16.1
   idf:
     source:
       type: idf
@@ -46,8 +56,9 @@ dependencies:
     version: 9.6.0~1
 direct_dependencies:
 - espressif/esp_lcd_qemu_rgb
+- espressif/mdns
 - idf
 - lvgl/lvgl
-manifest_hash: f15c18d2fe575f0adb2c4d75c5d9fed01b7aa6a28a2dedee975900c2ea89835f
+manifest_hash: 69a7abccec622b992e7ffc83ce3dbe4903e024d17a86aa98f853f612422703e9
 target: esp32
 version: 2.0.0

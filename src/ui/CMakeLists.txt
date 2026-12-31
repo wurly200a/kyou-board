@@ -11,6 +11,7 @@ set(KYOU_UI_SRCS
   src/lvgl_display.cpp
   src/screens.cpp
   src/reminder_screen.cpp
+  src/info_screen.cpp
   src/meals_screen.cpp
   src/reset_screen.cpp
   src/setup_screen.cpp

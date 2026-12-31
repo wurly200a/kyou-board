@@ -69,6 +69,12 @@ files = ["src/firmware/managed_components/espressif__esp_lcd_qemu_rgb/LICENSE"]
 archives = ["libespressif__esp_lcd_qemu_rgb.a"]
 
 [[component]]
+name = "mDNS (Espressif esp-protocols)"
+license = "Apache-2.0"
+files = ["src/firmware/managed_components/espressif__mdns/LICENSE"]
+archives = ["libespressif__mdns.a"]
+
+[[component]]
 name = "LVGL"
 license = "MIT"
 files = ["src/firmware/managed_components/lvgl__lvgl/LICENCE.txt"]

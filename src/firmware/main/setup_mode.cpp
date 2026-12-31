@@ -55,7 +55,7 @@ void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target) {
         // アクセスポイントになってから探すと、つないだ端末との通信が途切れるおそれがあるので、先に 1 回だけ探す(phase12a Step 0 の決めること 4)
         auto seen = on_board ? scan_wifi()
                              : std::vector<wifi::Seen>{{"guest", -80, false}, {"example-home", -50, true}, {"例のWi-Fi", -70, true}};
-        name = on_board ? access_point_name() : wifi::ap_name(0x7f, 0x3a);
+        name = device_name(on_board);
         // ハードウェアの乱数は、Wi-Fi が動いている間だけ十分なので、探したあとで作る
         password = on_board ? flow.device_password(esp_random) : flow.device_password(fixed_random);
         if (on_board) start_access_point(name, password);

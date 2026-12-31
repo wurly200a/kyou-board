@@ -108,6 +108,9 @@ int main(int argc, char** argv) {
         {"meals-confirmed", [&](kyou::ui::Ui& u) { u.show(meals(one, true, t)); }},
         {"meals-many", [&](kyou::ui::Ui& u) { u.show(meals(many, false, t)); }},
         {"meals-failed", [&](kyou::ui::Ui& u) { u.show(meals(plan, false, t + std::chrono::hours{1})); }},
+        // 情報の画面(REQ-014。sim-test の QEMU と同じ名前とアドレス)と、Wi-Fi が切れているとき
+        {"info", [](kyou::ui::Ui& u) { kyou::Screen s; s.info = {"kyou-7f3a", "10.0.2.15"}; u.show(s); }},
+        {"info-offline", [](kyou::ui::Ui& u) { kyou::Screen s; s.info = {"kyou-7f3a", ""}; u.show(s); }},
         // 初期設定に戻す長押しの途中(REQ-013)
         {"reset-hold", [&](kyou::ui::Ui& u) { auto s = screen(area, t); s.reset_seconds = 3; u.show(s); }},
         {"reset-done", [&](kyou::ui::Ui& u) { auto s = screen(area, t); s.reset_seconds = 0; u.show(s); }},

@@ -10,6 +10,7 @@ set(KYOU_CORE_SRCS
   src/feature_settings.cpp
   src/garbage.cpp
   src/hello.cpp
+  src/info_board.cpp
   src/input.cpp
   src/login.cpp
   src/meals.cpp

@@ -14,8 +14,14 @@ namespace kyou::fw {
 // ログ: "kyou-board net: ..."、"kyou-board time: synced ... JST"、起動から 30 秒で同期していなければ "kyou-board time: not synced"
 void start_network_and_time(bool on_qemu);
 
-// 起動してから、IP を得たことがあるか
+// 今のアドレス("192.168.1.23")。つながっていなければ空
+std::string ip_address();
 bool has_ip();
+
+// 本体の名前("kyou-7f3a")。実機では MAC アドレスから作る。アクセスポイントの名前と、家のネットワークでの名前(<名前>.local)に使う
+std::string device_name(bool on_board);
+// 家のネットワークで、<名前>.local で見つけられるようにする(mDNS。REQ-014)。つながる前に呼んでもよい
+void start_name(const std::string& name);
 
 // ここから実機だけ。名前(SSID)とパスワードはログに出さない(REQ-110)
 
@@ -26,8 +32,6 @@ wifi::Failure wifi_failure();
 
 // Wi-Fi を起動して、周りの Wi-Fi を 1 回探す(約 2 秒待つ)。失敗したら空。アクセスポイントになる前に呼ぶ
 std::vector<wifi::Seen> scan_wifi();
-// MAC アドレスから作る、アクセスポイントの名前
-std::string access_point_name();
 // アクセスポイントになる。アドレスは 192.168.4.1
 void start_access_point(const std::string& name, const std::string& password);
 // アクセスポイントに、つながっている端末があるか

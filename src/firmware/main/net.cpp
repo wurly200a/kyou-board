@@ -15,6 +15,7 @@
 #include "esp_mac.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
+#include "mdns.h"
 
 namespace kyou::fw {
 
@@ -23,7 +24,7 @@ namespace {
 constexpr int kNotSyncedAfterMs = 30000;  // phase07 Step 0 の決めること 2
 
 std::atomic<bool> s_synced{false};
-std::atomic<bool> s_has_ip{false};
+std::atomic<std::uint32_t> s_ip{0};  // 今のアドレス(esp_ip4_addr_t の値)。0 = つながっていない
 std::atomic<bool> s_connect{false};  // 家の Wi-Fi につなぐ(探すだけのときは false)
 std::atomic<wifi::Failure> s_failure{wifi::Failure::Unknown};
 std::atomic<int> s_phones{0};
@@ -38,10 +39,15 @@ public:
 
 void on_got_ip(void*, esp_event_base_t, int32_t, void* data) {
     const auto* e = static_cast<ip_event_got_ip_t*>(data);
-    s_has_ip = true;
+    s_ip = e->ip_info.ip.addr;
     std::printf("kyou-board net: got ip " IPSTR "\n", IP2STR(&e->ip_info.ip));
     // SNTP は IP を得てから始める。先に始めると最初の要求が失敗し、再試行(既定 15 秒)まで待つ(phase07 Step 3 で測った)
     esp_netif_sntp_start();
+}
+
+// アドレスを失った。QEMU の open_eth が切れたとき、または DHCP の期限が切れたとき(実機で切れたときは on_wifi_event)
+void on_lost_ip(void*, esp_event_base_t, int32_t, void*) {
+    if (s_ip.exchange(0) != 0) std::printf("kyou-board net: lost ip\n");
 }
 
 void on_sync(struct timeval*) {
@@ -83,6 +89,7 @@ void on_wifi_event(void*, esp_event_base_t, int32_t id, void* data) {
         std::printf("kyou-board net: wifi connected\n");
     } else if (id == WIFI_EVENT_STA_DISCONNECTED) {
         const auto* e = static_cast<wifi_event_sta_disconnected_t*>(data);
+        s_ip = 0;
         note_reason(e->reason);
         if (!s_connect) return;
         // つなぎ直しは待たずに試す(間隔を空ける必要があるかは、実機で測ってから決める)
@@ -140,7 +147,13 @@ void start_openeth() {
 
 }  // namespace
 
-bool has_ip() { return s_has_ip; }
+bool has_ip() { return s_ip != 0; }
+
+std::string ip_address() {
+    const esp_ip4_addr_t ip{s_ip};
+    char text[16] = "";
+    return ip.addr == 0 ? "" : esp_ip4addr_ntoa(&ip, text, sizeof text);
+}
 
 const Clock& clock() {
     static SntpClock c;
@@ -187,10 +200,18 @@ std::vector<wifi::Seen> scan_wifi() {
     return seen;
 }
 
-std::string access_point_name() {
+std::string device_name(bool on_board) {
+    if (!on_board) return wifi::ap_name(0x7f, 0x3a);  // QEMU のスナップショットと照合できるように、決まった値にする
     std::uint8_t mac[6] = {};
     ESP_ERROR_CHECK(esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP));
     return wifi::ap_name(mac[4], mac[5]);
+}
+
+void start_name(const std::string& name) {
+    esp_err_t e = mdns_init();
+    if (e == ESP_OK) e = mdns_hostname_set(name.c_str());
+    // 名前で開けなくても、アドレスでは開けるので、動き続ける
+    std::printf("kyou-board net: name %s.local %s\n", name.c_str(), e == ESP_OK ? "ready" : esp_err_to_name(e));
 }
 
 void start_access_point(const std::string& name, const std::string& password) {
@@ -217,6 +238,8 @@ void start_network_and_time(bool on_qemu) {
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, on_got_ip, nullptr));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_got_ip, nullptr));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_LOST_IP, on_lost_ip, nullptr));
+    ESP_ERROR_CHECK(esp_event_handler_register(ETH_EVENT, ETHERNET_EVENT_DISCONNECTED, on_lost_ip, nullptr));
     if (on_qemu) start_openeth();
 
     // QEMU は外のネットワークに頼らない(テストを安定させる。phase07 Step 0 の決めること 6)

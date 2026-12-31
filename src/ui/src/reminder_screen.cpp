@@ -138,6 +138,7 @@ void replace_screen(Draw draw) {
 void Ui::show(const Screen& screen) {
     replace_screen([&](lv_obj_t* scr) {
         if (screen.reset_seconds) draw_reset(scr, *screen.reset_seconds);
+        else if (screen.info) draw_info(scr, *screen.info);
         else if (screen.meals) draw_meals(scr, *screen.meals, screen.band.has_value());
         else draw_reminder(scr, screen.garbage, screen.band.has_value());
         if (screen.band && !screen.reset_seconds) notice_band(scr, *screen.band);
