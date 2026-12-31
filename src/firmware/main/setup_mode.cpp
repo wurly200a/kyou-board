@@ -36,11 +36,22 @@ std::uint32_t fixed_random() {
     return kValues[i++ % kValues.size()] << 27;
 }
 
-}  // namespace
-
-void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target) {
+wifi::SetupFlow& setup_flow() {
     static NvsStorage storage(kWifiPartition);
     static wifi::SetupFlow flow(init_wifi_nvs() ? &storage : nullptr);
+    return flow;
+}
+
+}  // namespace
+
+HomeAccess home_access(bool on_board) {
+    auto& flow = setup_flow();
+    if (!on_board) return {flow.device_password(fixed_random), "example-home"};
+    return {flow.device_password(esp_random), flow.settings().ssid};
+}
+
+void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target) {
+    auto& flow = setup_flow();
     using State = wifi::Settings::State;
     const bool on_board = target == SetupTarget::Board, offline = target == SetupTarget::QemuOffline;
     const State state = flow.settings().state;

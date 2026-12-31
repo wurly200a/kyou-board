@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kyou-board の設定</title>
+<!-- 家のネットワークから開く設定画面(REQ-008、REQ-014。phase12b)。本体の Web サーバが出す。JSON の形は src/core/include/kyou/settings_page.hpp -->
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
+  [hidden] { display: none !important; }
+  input[type=text] { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; }
+  button { font: inherit; padding: .4rem .8rem; }
+  button.main { font-weight: bold; width: 100%; padding: .8rem; margin-top: 1rem; }
+  ol { list-style: none; padding: 0; margin: 0; border: 1px solid #8886; border-radius: .5rem; }
+  ol li { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; } ol li + li { border-top: 1px solid #8884; }
+  ol label { flex: 1; display: flex; gap: .6rem; align-items: center; } .home { font-size: .85rem; opacity: .8; }
+  .note { font-size: .9rem; opacity: .8; }
+  #error { border-left: .3rem solid #c33; padding: .2rem .8rem; }
+</style>
+</head>
+<body>
+<h1 id="title">kyou-board の設定</h1>
+<p id="error" role="alert" hidden></p>
+<form id="login" hidden>
+  <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「鍵」の 10 文字を入れてください。</p>
+  <label>鍵 <input type="text" id="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <button class="main">開く</button>
+</form>
+<form id="settings" hidden>
+  <h2>画面と知らせ</h2>
+  <p class="note">使うものを選び、↑ ↓ で並べます。使うもののうち、いちばん上が、ふだんの画面です。切ったものは、画面にも知らせにも出ません。</p>
+  <ol id="list"></ol>
+  <button class="main">保存する</button>
+  <p class="note">保存すると、本体が再起動して、新しい並びになります。</p>
+  <h2>Wi-Fi</h2>
+  <p><span id="wifi"></span>ほかの Wi-Fi に変えるときは、本体の − と + を一緒に 5 秒押し続けて、設定し直してください。</p>
+  <h2>すべて消す</h2>
+  <p class="note">人に譲るときや、最初からやり直すときに使います。</p>
+  <button type="button" id="ask">すべて消す…</button>
+</form>
+<form id="erase" hidden>
+  <p>次のものが消え、元に戻せません。</p>
+  <ul><li>Wi-Fi の設定と、本体の鍵</li><li>画面と知らせの設定</li><li>「済み」の記録と、取ってきた食事の予定</li></ul>
+  <p>本体は、最初の Wi-Fi の設定の画面に戻ります。</p>
+  <button class="main">すべて消す</button><button class="main" type="button" id="cancel">やめる</button>
+</form>
+<div id="saved" hidden>
+  <p>本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度鍵を入れてください。</p>
+  <button class="main" type="button" id="again">開き直す</button>
+</div>
+<div id="erased" hidden><p>本体が再起動して、Wi-Fi の設定の画面(QR コード)に戻ります。このページは閉じてください。</p></div>
+<script>
+const $ = id => document.getElementById(id);
+const names = {meals: '食事の予定', garbage: 'ゴミ出し'};
+const titles = {erase: 'すべて消しますか?', saved: '保存しました', erased: '消しました'};
+const messages = {
+  password: '鍵が違います。',
+  locked: '続けて間違えたので、30 秒待ってから入れてください。',
+  login: 'しばらく使わなかったので、もう一度鍵を入れてください。',
+  'all-off': '1 つは選んでください。',
+  storage: '本体に保存できませんでした。もう一度押してください。',
+  offline: '本体と通信できません。同じ Wi-Fi につながっているか確かめて、開き直してください。',
+};
+let items = [];
+const say = code => { $('error').textContent = code ? messages[code] || 'うまくいきませんでした。ページを開き直してください。' : ''; $('error').hidden = !code; };
+function show(id) {
+  for (const e of ['login', 'settings', 'erase', 'saved', 'erased']) $(e).hidden = e !== id;
+  $('title').textContent = titles[id] || 'kyou-board の設定';
+}
+async function call(path, body) {
+  const options = body && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  try { return await (await fetch(path, options)).json(); } catch { return {error: 'offline'}; }
+}
+// 失敗を伝える。ログインが切れていれば、鍵を聞くところに戻る
+function failed(r) { say(r.error); if (r.error === 'login') show('login'); }
+function draw() {
+  const home = items.find(i => i.on);
+  $('list').replaceChildren(...items.map((item, n) => {
+    const li = document.createElement('li'), label = document.createElement('label'), box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = item.on;
+    box.onchange = () => { item.on = box.checked; draw(); };
+    label.append(box, names[item.id] || item.id);
+    li.append(label);
+    if (item === home) { const s = document.createElement('span'); s.className = 'home'; s.textContent = 'ふだんの画面'; li.append(s); }
+    for (const [mark, name, to] of [['↑', '上へ', n - 1], ['↓', '下へ', n + 1]]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = mark; b.disabled = to < 0 || to >= items.length;
+      b.setAttribute('aria-label', `${names[item.id] || item.id}を${name}`);
+      b.onclick = () => { [items[n], items[to]] = [items[to], items[n]]; draw(); };
+      li.append(b);
+    }
+    return li;
+  }));
+}
+async function load(first) {
+  const r = await call('/api/settings');
+  if (r.error === 'login') { show('login'); if (!first) say('login'); return; }
+  if (r.error) return say(r.error);
+  items = r.features;
+  $('wifi').textContent = r.wifi ? `「${r.wifi}」につながっています。` : '';
+  draw(); say(); show('settings');
+}
+async function submit(form, path, body, next) {
+  const button = form.querySelector('button.main');
+  button.disabled = true; say();
+  const r = await call(path, body);
+  button.disabled = false;
+  if (r.ok) next(); else failed(r);
+}
+const on = (id, run) => { $(id).onsubmit = e => { e.preventDefault(); run(e.target); }; };
+on('login', f => submit(f, '/api/login', {password: $('password').value}, () => { $('password').value = ''; load(); }));
+on('settings', f => submit(f, '/api/settings', {features: items}, () => show('saved')));
+on('erase', f => submit(f, '/api/erase', {}, () => show('erased')));
+$('ask').onclick = () => { say(); show('erase'); };
+$('cancel').onclick = () => { say(); show('settings'); };
+$('again').onclick = () => location.reload();
+load(true);
+</script>
+</body>
+</html>

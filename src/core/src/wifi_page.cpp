@@ -11,6 +11,14 @@ namespace {
 
 using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
 
+int level(int rssi) { return rssi >= -60 ? 3 : rssi >= -75 ? 2 : 1; }
+
+std::string_view why(Failure f) {
+    return f == Failure::Password ? "password" : f == Failure::NotFound ? "notfound" : "unknown";
+}
+
+}  // namespace
+
 // 正しい UTF-8 か(JSON に入れるため)。長すぎる表現やサロゲートは断る
 bool utf8_ok(std::string_view s) {
     for (std::size_t i = 0; i < s.size();) {
@@ -28,14 +36,6 @@ bool utf8_ok(std::string_view s) {
     }
     return true;
 }
-
-int level(int rssi) { return rssi >= -60 ? 3 : rssi >= -75 ? 2 : 1; }
-
-std::string_view why(Failure f) {
-    return f == Failure::Password ? "password" : f == Failure::NotFound ? "notfound" : "unknown";
-}
-
-}  // namespace
 
 std::vector<Seen> tidy(std::vector<Seen> seen) {
     std::erase_if(seen, [](const Seen& s) { return s.ssid.empty() || s.ssid.find('\0') != std::string::npos || !utf8_ok(s.ssid); });

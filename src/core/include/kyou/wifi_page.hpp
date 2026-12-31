@@ -24,6 +24,9 @@ struct Seen {
 inline constexpr std::size_t kMaxSeen = 12;
 std::vector<Seen> tidy(std::vector<Seen> seen);
 
+// 正しい UTF-8 か(JSON に入れてよいか)
+bool utf8_ok(std::string_view s);
+
 std::string state_json(const std::vector<Seen>& networks, const Settings& settings);
 
 struct Request {

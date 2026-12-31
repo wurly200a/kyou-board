@@ -57,6 +57,8 @@ bool init_partition(const char* name) {
 
 bool init_nvs() { return init_partition("nvs"); }
 
+bool erase_nvs() { return nvs_flash_erase_partition("nvs") == ESP_OK; }
+
 bool init_wifi_nvs() { return init_partition(kWifiPartition); }
 
 bool erase_wifi_nvs() { return nvs_flash_erase_partition(kWifiPartition) == ESP_OK; }

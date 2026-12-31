@@ -11,6 +11,7 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "gohan.hpp"
+#include "home_web.hpp"
 #include "input.hpp"
 #include "kyou/app.hpp"
 #include "net.hpp"
@@ -94,6 +95,12 @@ extern "C" void app_main(void) {
     if (kyou::fw::gohan_available(on_qemu)) known.insert(known.begin(), {"meals", true});
     const auto chosen = kyou::features::arrange(kyou::features::load(can_save ? &storage : nullptr), known);
     std::printf("kyou-board features: %s\n", kyou::features::encode(chosen).c_str());
+    // 家のネットワークから開く設定画面(REQ-014)
+    {
+        auto access = kyou::fw::home_access(!on_qemu);
+        if (kyou::fw::start_home_web({can_save ? &storage : nullptr, known, access.password, std::move(access.wifi_name)}))
+            info.set_password(std::move(access.password));
+    }
     // go-han の予定の取得(REQ-010)。接続先がないか、無効にしてあれば、取得もしない
     const bool gohan = std::find(chosen.begin(), chosen.end(), kyou::features::Item{"meals", true}) != chosen.end() &&
                        kyou::fw::start_gohan(on_qemu);
@@ -153,9 +160,20 @@ extern "C" void app_main(void) {
             std::fflush(stdout);
             esp_restart();
         }
+        if (const auto request = kyou::fw::take_web_request(); request != kyou::fw::WebRequest::None) {
+            vTaskDelay(pdMS_TO_TICKS(1000));  // 応答がページに届くのを待つ
+            if (request == kyou::fw::WebRequest::EraseAll) {
+                const bool data = kyou::fw::erase_nvs(), wifi = kyou::fw::erase_wifi_nvs();
+                std::printf("kyou-board storage: everything %s\n", data && wifi ? "erased" : "not erased");
+            }
+            std::printf("kyou-board web: restarting\n");
+            std::fflush(stdout);
+            esp_restart();
+        }
         if (kyou::fw::take_screen_off_request()) app_loop.expire_screen();
         if (const auto command = kyou::fw::take_setup_command();
             command == kyou::fw::SetupCommand::Start || command == kyou::fw::SetupCommand::Offline) {
+            kyou::fw::stop_home_web();
             kyou::fw::run_setup(ui, sink, command == kyou::fw::SetupCommand::Offline ? kyou::fw::SetupTarget::QemuOffline
                                                                                     : kyou::fw::SetupTarget::Qemu);
             app_loop.redraw();

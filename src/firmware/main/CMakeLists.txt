@@ -4,6 +4,7 @@ idf_component_register(
     "display_qemu.cpp"
     "display_oled.cpp"
     "gohan.cpp"
+    "home_web.cpp"
     "input.cpp"
     "net.cpp"
     "rules_data.cpp"
@@ -12,11 +13,13 @@ idf_component_register(
     "setup_web.cpp"
     "storage_nvs.cpp"
     "watchdog.cpp"
+    "web_util.cpp"
   # 収集ルールのデータ(ADR-0026)
   EMBED_TXTFILES
     "../../rules/default.rules"
-  # 初期設定のページ(REQ-012)
+  # 初期設定のページ(REQ-012)と、設定画面(REQ-014)
   EMBED_FILES
+    "pages/home.html"
     "pages/wifi.html"
   REQUIRES
     core
