@@ -1,0 +1,12 @@
+# ゴミ出しを設定する前などの画面の案(phase13 Step 0)。製品のビルドにはつながない
+cmake_minimum_required(VERSION 3.16)
+project(probe_area_screen C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(ROOT ${CMAKE_CURRENT_LIST_DIR}/../../../..)
+add_subdirectory(${ROOT}/src/core core)
+add_subdirectory(${ROOT}/src/ui ui)
+add_executable(area-screen main.cpp ${ROOT}/src/host/png.cpp)
+target_include_directories(area-screen PRIVATE ${ROOT}/src/host)
+target_compile_definitions(area-screen PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+target_link_libraries(area-screen PRIVATE kyou_core kyou_ui)

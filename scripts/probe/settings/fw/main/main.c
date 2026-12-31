@@ -213,6 +213,37 @@ static esp_err_t get_capacity(httpd_req_t* r) {
     snprintf(t, sizeof t, "realistic set: %d of 75 writes, %s; then filled with %d x 500 bytes until %s", writes, esp_err_to_name(first), keys, esp_err_to_name(e));
     return httpd_resp_sendstr(r, t);
 }
+// 容量(phase13): ?rounds=<回数>&sizes=<大きさ,...> の文字列を並べて書き直し、最後に全部読んで確かめる
+static esp_err_t get_sizes(httpd_req_t* r) {
+    char q[120], v[90];
+    int size[10], n = 0, rounds = 0, writes = 0, intact = 0;
+    if (httpd_req_get_url_query_str(r, q, sizeof q) != ESP_OK || httpd_query_key_value(q, "rounds", v, sizeof v) != ESP_OK) return deny(r, "400 Bad Request");
+    rounds = atoi(v);
+    if (httpd_query_key_value(q, "sizes", v, sizeof v) != ESP_OK) return deny(r, "400 Bad Request");
+    for (char* t = strtok(v, ","); t && n < 10; t = strtok(NULL, ",")) size[n++] = atoi(t);
+    static char b[4001], got[4001];
+    nvs_handle_t h;
+    ESP_ERROR_CHECK(nvs_open("sizes", NVS_READWRITE, &h));
+    esp_err_t e = ESP_OK;
+    for (int k = 0; k < rounds && e == ESP_OK; k++)
+        for (int i = 0; i < n && e == ESP_OK; i++) {
+            char key[8];
+            sprintf(key, "v%d", i);
+            memset(b, 'a' + k % 26, size[i]);
+            b[size[i]] = 0;
+            if ((e = nvs_set_str(h, key, b)) == ESP_OK) e = nvs_commit(h);
+            if (e == ESP_OK) writes++;
+        }
+    for (int i = 0; i < n; i++) {
+        char key[8];
+        size_t len = sizeof got;
+        sprintf(key, "v%d", i);
+        if (nvs_get_str(h, key, got, &len) == ESP_OK && (int)len == size[i] + 1) intact++;
+    }
+    nvs_close(h);
+    snprintf(q, sizeof q, "%d of %d writes, %s, %d of %d readable", writes, rounds * n, esp_err_to_name(e), intact, n);
+    return httpd_resp_sendstr(r, q);
+}
 static esp_err_t get_unfill(httpd_req_t* r) {
     nvs_handle_t h;
     if (nvs_open("cap", NVS_READWRITE, &h) == ESP_OK) { nvs_erase_all(h); nvs_commit(h); nvs_close(h); }
@@ -230,7 +261,8 @@ static void start_web(void) {
         {.uri = "/", .method = HTTP_GET, .handler = get_page}, {.uri = "/login", .method = HTTP_POST, .handler = post_login},
         {.uri = "/api/settings", .method = HTTP_GET, .handler = get_settings}, {.uri = "/api/settings", .method = HTTP_PUT, .handler = put_settings},
         {.uri = "/probe/heap", .method = HTTP_GET, .handler = get_heap}, {.uri = "/probe/cut", .method = HTTP_GET, .handler = get_cut},
-        {.uri = "/probe/capacity", .method = HTTP_GET, .handler = get_capacity}, {.uri = "/probe/unfill", .method = HTTP_GET, .handler = get_unfill}};
+        {.uri = "/probe/capacity", .method = HTTP_GET, .handler = get_capacity}, {.uri = "/probe/unfill", .method = HTTP_GET, .handler = get_unfill},
+        {.uri = "/probe/sizes", .method = HTTP_GET, .handler = get_sizes}};
     for (int i = 0; i < sizeof u / sizeof u[0]; i++) ESP_ERROR_CHECK(httpd_register_uri_handler(s, &u[i]));
 }
 
