@@ -1,5 +1,6 @@
 #include <climits>
 #include <cstdio>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -82,6 +83,10 @@ extern "C" void app_main(void) {
     kyou::fw::watch_this_task();
     // Wi-Fi の初期設定(REQ-012)。設定してつながるまで、ここから戻らない。QEMU では UART のコマンドで始める(下のループ)
     if (!on_qemu) kyou::fw::run_setup(ui, sink, kyou::fw::SetupTarget::Board);
+    // 情報の画面と、家のネットワークでの名前(REQ-014)
+    const std::string name = kyou::fw::device_name(!on_qemu);
+    kyou::fw::start_name(name);
+    static kyou::info::Board info(name);
     // go-han の予定の取得(REQ-010)。接続先がなければ何もせず、画面と知らせも足さない
     const bool gohan = kyou::fw::start_gohan(on_qemu);
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
@@ -91,10 +96,11 @@ extern "C" void app_main(void) {
     static kyou::meals::Board meals(can_save && gohan ? &storage : nullptr);
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
     static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
-                              kyou::App::Home::Others);  // go-han があれば、ふだんの画面にする
+                              kyou::App::Home::Others, &info);  // go-han があれば、ふだんの画面にする
     // − と + の長押しで、Wi-Fi の設定と本体のパスワードを消す(REQ-013)
     app_loop.enable_reset();
     auto update = [sink](bool advance) {
+        info.set_address(kyou::fw::ip_address());
         const auto u = app_loop.update(kyou::fw::clock().now(), advance);
         if (u.redraw && ui) {
             ui->show(*u.redraw);

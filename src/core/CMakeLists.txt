@@ -9,6 +9,7 @@ set(KYOU_CORE_SRCS
   src/dns_reply.cpp
   src/garbage.cpp
   src/hello.cpp
+  src/info_board.cpp
   src/input.cpp
   src/meals.cpp
   src/meals_board.cpp

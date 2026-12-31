@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、画面を消すと真っ黒になり、消えている間の予定の変更を LED だけで知らせ、最初の Enter で画面が点いて帯が見え、次の Enter で止まり、別の QEMU で画面のループを固まらせると 30 秒で再起動して「済み」が残り、さらに別の QEMU で初期設定の画面とページが出て、誤りを断り、つながらなければ失敗を伝え、設定し直してつながると確認済みになり、もう 1 つ別の QEMU で − と + の長押しが Wi-Fi の保存場所だけを丸ごと消せば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010、REQ-012、REQ-013、REQ-020、REQ-021)
+# desc: QEMU のスモークテスト(hello の行が出て、open_eth と手元の SNTP サーバ(固定の時刻 = 前の晩の知らせ)で時刻が同期し、仮想パネルの画面が go-han の予定に知らせの帯を重ねたものになり、+ でゴミ出しの画面に替えて、知らせ → UART の "btn enter press" で済み → もう一度で取り消し の順にコミット済みのスナップショットと一致し、LED のモードと「済み」のログが出て、タスクのスタックの残りが下限以上で、「済み」にして同じフラッシュイメージで起動し直しても「済み」のままで、go-han の模擬サーバから予定を取れ、トークンの違いとサーバの停止を見分けて取り直し、画面を消すと真っ黒になり、消えている間の予定の変更を LED だけで知らせ、最初の Enter で画面が点いて帯が見え、次の Enter で止まり、別の QEMU で画面のループを固まらせると 30 秒で再起動して「済み」が残り、さらに別の QEMU で初期設定の画面とページが出て、誤りを断り、つながらなければ失敗を伝え、設定し直してつながると確認済みになり、もう 1 つ別の QEMU で − と + の長押しが Wi-Fi の保存場所だけを丸ごと消し、もう 1 つ別の QEMU で、家のネットワークの中の名前で見つかり、情報の画面が切断と復帰に追いつけば成功。REQ-102、REQ-111、REQ-005、REQ-001、REQ-002、REQ-003、REQ-006、REQ-010、REQ-012、REQ-013、REQ-014、REQ-020、REQ-021)
 set -uo pipefail
 source "$REPO_ROOT/scripts/lib/builder.sh"
 source "$REPO_ROOT/scripts/lib/qemu.sh"
@@ -41,6 +41,9 @@ setup=\$!
 # 初期設定に戻す長押し(REQ-013)。これも別の QEMU で並べて動かす
 python3 -I scripts/lib/sim_reset.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/reset.bin \$tmp >\$tmp/reset.result 2>&1 &
 reset=\$!
+# 家のネットワークでの名前と、情報の画面(REQ-014)。これも別の QEMU で並べて動かす
+python3 -I scripts/lib/sim_home.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/home.bin \$tmp >\$tmp/home.result 2>&1 &
+home=\$!
 logs=''; mon=/tmp/kyou-qemu-mon-\$\$.sock
 # シリアルの入力: 標準入力を FIFO にして、ボタンのコマンドを書き込む(phase05 Step 0 の調査 1)
 fifo=/tmp/kyou-qemu-in-\$\$; rm -f \$fifo; mkfifo \$fifo
@@ -99,7 +102,7 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
   if wait_for '$KYOU_DISPLAY_EXPECT' && { step=time; wait_for '$KYOU_NET_EXPECT' && wait_for '$KYOU_TIME_EXPECT'; }; then
     # 同期のあと、画面は「時刻を合わせています」から前の晩の知らせに変わり、LED が点滅を始める
     step=notify; screen_is 0-home $home_png && wait_for 'kyou-board led: blink' 1 &&
-    tap plus && wait_for 'kyou-board page: 2/2' && screen_is 1-notify $notify_png &&
+    tap plus && wait_for 'kyou-board page: 2/3' && screen_is 1-notify $notify_png &&
     { step=done; enter; wait_for 'kyou-board input: enter press (uart)' && wait_for 'kyou-board reminder: done 2026-12-17' &&
       wait_for 'kyou-board led: off' 1 && screen_is 2-done $done_png; } &&
     { step=undo; enter; wait_for 'kyou-board input: enter press (uart)' 2 && wait_for 'kyou-board reminder: undo 2026-12-17' &&
@@ -107,10 +110,10 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
     { step=stack; stack_ok; } &&
     # 再起動(REQ-006): SNTP サーバも起動し直して、時刻を固定の時刻に戻す(見出しの分が進まないように)。もう一度「済み」にして止め、同じフラッシュイメージで起動し直す。書いてからログに出すので、ログのあとなら止めてよい
     { step=restart; enter; wait_for 'kyou-board reminder: done 2026-12-17' 2 && halt && restart_sntp && boot second &&
-      wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && tap plus && wait_for 'kyou-board page: 2/2' && screen_is 4-restored $done_png &&
+      wait_for 'kyou-board storage: restored done 2026-12-17' && wait_for '$KYOU_TIME_EXPECT' && tap plus && wait_for 'kyou-board page: 2/3' && screen_is 4-restored $done_png &&
       ! grep -qF 'kyou-board led: blink' \"\$log\"; } &&
     # go-han(REQ-010): 起動して取れている。答えを変えて、すぐ取るコマンドで取り直す
-    { step=gohan; tap minus && wait_for 'kyou-board page: 1/2' && wait_for 'kyou-board gohan: fetched in ' &&
+    { step=gohan; tap minus && wait_for 'kyou-board page: 1/3' && wait_for 'kyou-board gohan: fetched in ' &&
       gohan_fetch denied 'kyou-board gohan: failed (denied)' && gohan_fetch down 'kyou-board gohan: failed (http 503)' &&
       gohan_fetch plan 'kyou-board gohan: fetched in ' 2; } &&
     # 変更の知らせ(REQ-011): 予定が変わると、ふだんの画面(go-han)の帯と LED で知らせ、Enter で止まる
@@ -126,7 +129,8 @@ fi
 wait \$hang || { [ \$rc -eq 0 ] && step=hang; rc=1; }
 wait \$setup || { [ \$rc -eq 0 ] && step=setup; rc=1; }
 wait \$reset || { [ \$rc -eq 0 ] && step=reset; rc=1; }
-for l in \$tmp/hang-*.log \$tmp/setup-*.log \$tmp/reset-*.log; do echo \"=== \$(basename \$l)\"; cat \$l; done; cat \$tmp/hang.result \$tmp/setup.result \$tmp/reset.result
+wait \$home || { [ \$rc -eq 0 ] && step=home; rc=1; }
+for l in \$tmp/hang-*.log \$tmp/setup-*.log \$tmp/reset-*.log \$tmp/home-*.log; do echo \"=== \$(basename \$l)\"; cat \$l; done; cat \$tmp/hang.result \$tmp/setup.result \$tmp/reset.result \$tmp/home.result
 halt; kill \$gohan; rm -f \$fifo
 for l in \$logs; do echo \"=== \$(basename \$l)\"; cat \$l; done
 echo '---'

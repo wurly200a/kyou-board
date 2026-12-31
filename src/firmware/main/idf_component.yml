@@ -1,0 +1,4 @@
+# ESP-IDF の component manager が読む依存(ファームウェアの main。LVGL などは src/ui/idf_component.yml)
+dependencies:
+  # 家のネットワークで、本体を名前(kyou-7f3a.local)で見つけられるようにする(REQ-014。phase12b)
+  espressif/mdns: "^1.16.1"

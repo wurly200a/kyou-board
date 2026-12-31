@@ -9,9 +9,10 @@ std::string screen_message(bool on) { return on ? "kyou-board screen: on" : "kyo
 
 std::string led_message(bool blink) { return blink ? "kyou-board led: blink" : "kyou-board led: off"; }
 
-App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others, Home home)
-    : garbage_(garbage), features_(std::move(others)), pages_(features_.size() + 1, kPageReturnTicks), led_(led) {
+App::App(reminder::Garbage& garbage, Led& led, std::vector<Feature*> others, Home home, Feature* info)
+    : garbage_(garbage), features_(std::move(others)), pages_(features_.size() + 1 + (info ? 1 : 0), kPageReturnTicks), led_(led) {
     features_.insert(home == Home::Others ? features_.end() : features_.begin(), &garbage_);
+    if (info) features_.push_back(info);
 }
 
 std::vector<App::Pending> App::pending(std::optional<std::chrono::sys_seconds> now) const {
@@ -47,6 +48,7 @@ std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::s
     if (reset_enabled_ && (hold_.both() || hold_.shown())) return "";
     if (event.id == ButtonId::Minus) return pages_.previous() ? page_message() : "";
     if (event.id == ButtonId::Plus) return pages_.next() ? page_message() : "";
+    if (!features_[pages_.current()]->shows_band()) return "";  // 画面が戻るまでの時間を数え直すだけ
     if (enter_hold_ > 0) return "kyou-board enter: ignored (too soon)";
     const auto all = pending(now);
     // 画面に出したものと違う知らせ(出たばかり)は、次の update で見せるまで確認しない
@@ -89,7 +91,12 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
         enter_hold_ = kEnterHoldTicks;
     }
 
-    Screen screen{garbage_.view(now), make_band(notices), pages_.current()};
+    // 帯を重ねない画面から戻ったところでは、帯を見る前に確認しないように、少し待つ
+    const bool band_shown = features_[pages_.current()]->shows_band();
+    if (band_shown && !band_shown_) enter_hold_ = kEnterHoldTicks;
+    band_shown_ = band_shown;
+
+    Screen screen{garbage_.view(now), band_shown ? make_band(notices) : std::nullopt, pages_.current()};
     features_[pages_.current()]->fill(screen, now);
     if (hold_.shown()) screen.reset_seconds = hold_.seconds_left();
     if (shown_ != screen) {

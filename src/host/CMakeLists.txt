@@ -58,6 +58,7 @@ add_executable(host_tests
   tests/test_reminder.cpp
   tests/test_reminder_notify.cpp
   tests/test_hello.cpp
+  tests/test_info_board.cpp
   tests/test_input.cpp
   tests/test_meals.cpp
   tests/test_meals_board.cpp

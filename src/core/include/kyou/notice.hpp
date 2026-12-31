@@ -51,6 +51,8 @@ public:
     virtual EnterResult enter(std::optional<std::chrono::sys_seconds> now) = 0;
     // 自分の画面が選ばれているとき、画面の中身を入れる(ゴミ出しの分は App がいつも入れる)
     virtual void fill(Screen&, std::optional<std::chrono::sys_seconds>) const {}
+    // 自分の画面に知らせの帯を重ねてよいか。false の画面では、見えない知らせを確認しないように、Enter も受けない
+    virtual bool shows_band() const { return true; }
 };
 
 // 画面のフォントでの幅(px)。12 px の等幅のフォントで、ASCII は 6、ほかは 12

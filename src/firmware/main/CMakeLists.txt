@@ -39,6 +39,7 @@ idf_component_register(
     mbedtls
     lwip
     espressif__esp_lcd_qemu_rgb
+    espressif__mdns
 )
 
 # go-han の接続先とトークン(REQ-010、ADR-0024): scripts/run.sh build が .env.local から build/secrets/ に gohan_credentials.h を作り、
