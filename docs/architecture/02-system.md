@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-102, REQ-103, REQ-012]
+reqs: [REQ-101, REQ-102, REQ-103, REQ-012, REQ-014]
 state: agreed
 ---
 
@@ -15,5 +15,7 @@ state: agreed
 
 実機は、Wi-Fi の設定がない間だけ、自分がアクセスポイントになる([REQ-012](../requirements/REQ-012.md)、07 章)。スマートフォンを直接つなぎ、ブラウザで家の Wi-Fi を設定すると、ふだんのつなぎ方(家の Wi-Fi の端末)に変わる。
 QEMU にはアクセスポイントがないので、画面とページだけを open_eth で動かして確かめる。ホストは画面のスナップショットだけ。
+
+家の Wi-Fi につながったあとは、同じネットワークの端末のブラウザから、設定画面を開ける([REQ-014](../requirements/REQ-014.md)、07 章)。クラウドは通らない。
 
 ![3 ターゲットの層](../images/architecture/system.svg){width=100%}

@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-010, REQ-011, REQ-016, REQ-020, REQ-111, REQ-012, REQ-013]
+reqs: [REQ-001, REQ-002, REQ-003, REQ-007, REQ-009, REQ-010, REQ-011, REQ-016, REQ-020, REQ-111, REQ-012, REQ-013, REQ-008, REQ-014]
 state: draft
 ---
 
@@ -90,9 +90,9 @@ state: draft
 ### 画面の並び(phase11a Step 3。[REQ-007](../requirements/REQ-007.md)、ADR-0032)
 
 - 画面は機能ごとに 1 つで、環に並ぶ(`kyou::PageRing`)。− で前、+ で次へ。端まで行くと反対の端に回る。
-- 最後の操作(Enter も数える)から 30 秒で、ふだんの画面(1 番目)に戻る。go-han の接続先があれば go-han、なければゴミ出し(`App::Home`。phase11b の Addendum、[REQ-008](../requirements/REQ-008.md))。
+- 最後の操作(Enter も数える)から 30 秒で、ふだんの画面(1 番目)に戻る。1 番目は設定画面で選べる。選んでいなければ、go-han の接続先があれば go-han、なければゴミ出し([REQ-008](../requirements/REQ-008.md))。情報の画面だけは、30 秒ではなく消灯のとき(1 分)に戻る。
 - 知らせの帯は、どの画面でも同じ場所に重なる。
-- go-han の接続先があるときは、go-han の予定 → ゴミ出しの 2 つ。接続先がなければ 1 つで、− / + を押しても何も起きない。画面が変わると `kyou-board page: 2/3` のようにログに出る。
+- 有効な機能のあと、いちばん最後に情報の画面が並ぶ。go-han の接続先があり、何も設定していなければ、go-han の予定 → ゴミ出し → 情報の 3 つ。画面が変わると `kyou-board page: 2/3` のようにログに出る。
 
 ### 画面の自動消灯(phase11c。[REQ-020](../requirements/REQ-020.md)、ADR-0035)
 
@@ -102,6 +102,14 @@ state: draft
 - `App::update` が `screen_on` で伝え、表示の HAL の `DisplaySink::set_on` に渡す。実機は OLED の表示を止める命令(OLED は ESP32 と別に動くので、送らないと最後の画面が残る)、QEMU とホストのウィンドウは真っ黒にする。
 - ログは `kyou-board screen: off` / `on`。QEMU では UART の `screen off` で、1 分を待たずに消せる(`sim-test` 用。実機では受けない)。
 - 実機(2026-12-29、wurly200a。架空の時計と予定のファームウェア): 1 分で消えること、消えたまま LED が点滅すること、最初の Enter で点いて帯が見えること、次の Enter で確認になることを確かめた。消えているときの − と + は、単体テストまで。
+
+### 情報の画面(phase12b。[REQ-014](../requirements/REQ-014.md))
+
+- 題は「ブラウザで設定」。名前(`kyou-7f3a.local`)、アドレス、鍵を出す。Wi-Fi が切れていれば「Wi-Fi が切れています」。描くのは `src/ui/src/info_screen.cpp`。
+- 下の行が隠れないように、この画面だけは知らせの帯を重ねない。見えない知らせを確認しないように、Enter は時間を数え直すだけにする。LED は点滅を続ける。
+- 鍵を読みながら入れる間は出したままにする。初めは 30 秒で戻していたが、実機で入れている途中に戻ったので、1 分の消灯まで残す形にした(wurly200a の回答、会話、2026-12-31)。
+
+![情報の画面(値は架空)](../images/screens/info.png){width=50%}
 
 ## 初期設定の画面(phase12a。[REQ-012](../requirements/REQ-012.md))
 

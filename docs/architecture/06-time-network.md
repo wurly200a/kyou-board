@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-010, REQ-011, REQ-005, REQ-110, REQ-021, REQ-012]
+reqs: [REQ-010, REQ-011, REQ-005, REQ-110, REQ-021, REQ-012, REQ-014]
 state: draft
 ---
 
@@ -67,6 +67,25 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 - 実機(2026-12-30、iPhone、wurly200a): QR コードでつなぎ、ページで設定して、ふだんの画面になった。違うパスワードでは約 1 分で「つながりません」と出て、設定し直せた。電源を入れ直しても設定は残った。正しいパスワードでも、最初の 1 回が reason 202 で失敗し、すぐつながったことがある。iPhone がつながったあと、設定を終える前に一度切れて、つなぎ直しになったことがある(理由は不明)。
 - 空きメモリの最小(実機): アクセスポイントの間 162,884 バイト、確認中 197,592 バイト。
 
+## 家のネットワークから開く設定画面(phase12b。[REQ-014](../requirements/REQ-014.md)、ADR-0039、ADR-0040)
+
+- **開き方:** `http://kyou-7f3a.local/`(mDNS。`espressif/mdns`)か、情報の画面に出すアドレス。クラウド経由は予定しない。
+- **やり取り:** 中身は `kyou/settings_page.hpp`。
+
+| 要求 | ログイン | すること |
+|---|---|---|
+| `GET /` | 要らない | ページを出す。秘密の値は入っていない |
+| `POST /api/login` | — | 鍵を確かめ、Cookie `sid` を渡す |
+| `GET /api/settings` | 要る | 機能の並びと、Wi-Fi の名前。Wi-Fi のパスワードは返さない |
+| `POST /api/settings` | 要る | 並びを保存し、再起動する |
+| `POST /api/erase` | 要る | すべて消し、再起動する(08 章) |
+
+- **断るもの:** ログインなし(401)、続けて 5 回の間違いのあと 30 秒(429)、別のサイトからの書き込み(403)、JSON でない書き込み(415)、全部を切る設定(400)。
+- **接続の数:** Web サーバは同時に 4 つまで。lwIP のソケットは全部で 10 個(`CONFIG_LWIP_MAX_SOCKETS`)で、go-han の取得の分を残す。
+- **ログ:** `kyou-board web: settings page ready`、`logged in`、`login locked`、`settings saved (stack free 3820)`、`erase requested`、`restarting`。鍵、ログインの印、Wi-Fi の名前は出さない。
+- 実機(2026-12-31、iPhone と Windows 11 の Chrome、wurly200a): 名前とアドレスで開き、並べ替え、食事の予定を切る、戻す、すべて消す、を行った。保存から、またページが開けるまで 3.7〜8.7 秒(4 回)。
+- 空きメモリの最小(実機、go-han の取得を含む): 111,784 バイト。
+
 ## 秘密情報(ADR-0024、ADR-0037、[REQ-110](../requirements/REQ-110.md))
 
 - 家の Wi-Fi の SSID とパスワードは、ビルドに使わない。本体で設定し、`wifi_cfg` の領域だけに置く(ADR-0037、08 章)。`.env.local` に前の版の `KYOU_WIFI_*` が残っていても使わず、`build` が使わないことを知らせる。
@@ -78,7 +97,6 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 ## 未確定
 
 - 未同期のときの画面の表示 — phase08
-- 家のネットワークから開く設定画面と、名前で開くこと(mDNS)— phase12b([REQ-014](../requirements/REQ-014.md))。クラウド経由は予定しない
 
 ## go-han の予定(phase11b。[REQ-010](../requirements/REQ-010.md)、[REQ-011](../requirements/REQ-011.md))
 
