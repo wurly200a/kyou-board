@@ -5,6 +5,8 @@
 //   <記号> weekly <曜日>...                  毎週
 //   <記号> nth <n>... <曜日>...              第 n 曜日(n = 1〜5)
 //   <記号> every <n> weeks from <日付>       基準日から n 週ごと
+//     ルールの後ろに条件を付けられる: months=<月>,<月>...(その月だけ)、from=<日付>、until=<日付>(両端を含む)
+//   period <始まり> <終わり>                 表の期間(両端を含む。1 つだけ。省けば期限なし)
 //   skip <日付> [<記号>...]                  その日の品目を取り消す(記号なしは全品目)
 //   add <日付> <記号>...                     その日に品目を足す
 //   曜日は sun mon tue wed thu fri sat、日付は YYYY-MM-DD。ルール・例外の記号は item で先に書く
@@ -59,7 +61,7 @@ std::optional<Date> to_date(std::string_view s) {
     return date;
 }
 
-bool is_keyword(std::string_view s) { return s == "item" || s == "skip" || s == "add"; }
+bool is_keyword(std::string_view s) { return s == "item" || s == "skip" || s == "add" || s == "period"; }
 
 // UTF-8 の先頭 n 文字
 std::string utf8_prefix(std::string_view s, int n) {
@@ -89,6 +91,7 @@ public:
         if (t.empty()) return;
         if (t[0] == "item") return item(t, raw);
         if (t[0] == "skip" || t[0] == "add") return exception(t);
+        if (t[0] == "period") return period(t);
         if (t.size() >= 2 && (t[1] == "weekly" || t[1] == "nth" || t[1] == "every")) return rule(t);
         error("unknown line '" + std::string(raw) + "'");
     }
@@ -152,11 +155,62 @@ private:
         return mask;
     }
 
-    void rule(const std::vector<std::string_view>& t) {
+    void period(const std::vector<std::string_view>& t) {
+        if (result.schedule.period) return error("period is declared twice");
+        if (t.size() != 3) return error("period needs two dates: period <YYYY-MM-DD> <YYYY-MM-DD>");
+        const auto from = to_date(t[1]), until = to_date(t[2]);
+        if (!from || !until) return error("bad date '" + std::string(from ? t[2] : t[1]) + "' (use YYYY-MM-DD)");
+        if (*until < *from) return error("the period ends before it starts");
+        result.schedule.period = Period{*from, *until};
+    }
+
+    // months= の値(コンマ区切りの 1〜12)。誤りなら 0
+    static std::uint16_t months(std::string_view s) {
+        std::uint16_t mask = 0;
+        for (;;) {
+            const auto comma = s.find(',');
+            const auto m = to_int(s.substr(0, comma));
+            if (!m || *m < 1 || *m > 12) return 0;
+            mask |= std::uint16_t(1u << *m);
+            if (comma == s.npos) return mask;
+            s.remove_prefix(comma + 1);
+        }
+    }
+
+    // ルールの後ろの key=value を t から取り除いて r に入れる。誤りがあれば false
+    bool conditions(std::vector<std::string_view>& t, ItemRule& r) {
+        while (t.size() > 2 && t.back().find('=') != std::string_view::npos) {
+            const auto kv = t.back();
+            const auto eq = kv.find('=');
+            const auto key = kv.substr(0, eq), value = kv.substr(eq + 1);
+            const bool again = (key == "months" && r.months) || (key == "from" && r.from) || (key == "until" && r.until);
+            if (again) return error("'" + std::string(key) + "=' is given twice"), false;
+            if (key == "months") {
+                r.months = months(value);
+                if (!r.months) return error("bad months '" + std::string(value) + "' (use 1 to 12, like 5,6,7)"), false;
+            } else if (key == "from" || key == "until") {
+                const auto d = to_date(value);
+                if (!d) return error("bad date '" + std::string(value) + "' (use YYYY-MM-DD)"), false;
+                (key == "from" ? r.from : r.until) = d;
+            } else {
+                return error("unknown option '" + std::string(key) + "' (use months= from= until=)"), false;
+            }
+            t.pop_back();
+        }
+        if (r.from && r.until && *r.until < *r.from) return error("until is before from"), false;
+        return true;
+    }
+
+    void rule(std::vector<std::string_view> t) {
         if (!known(t[0])) return;
-        const std::string code(t[0]);
+        ItemRule r{std::string(t[0]), Weekly{0}};
+        if (!conditions(t, r)) return;
+        const auto push = [&](const Rule& rule) {
+            r.rule = rule;
+            result.schedule.rules.push_back(r);
+        };
         if (t[1] == "weekly") {
-            if (auto m = weekdays(t, 2)) result.schedule.rules.push_back({code, Weekly{*m}});
+            if (auto m = weekdays(t, 2)) push(Weekly{*m});
         } else if (t[1] == "nth") {
             std::uint8_t nths = 0;
             std::size_t i = 2;
@@ -167,7 +221,7 @@ private:
                 nths |= std::uint8_t(1u << *n);
             }
             if (nths == 0) return error("nth needs numbers: <code> nth <n>... <weekday>...");
-            if (auto m = weekdays(t, i)) result.schedule.rules.push_back({code, NthWeekday{*m, nths}});
+            if (auto m = weekdays(t, i)) push(NthWeekday{*m, nths});
         } else {
             if (t.size() != 6 || t[3] != "weeks" || t[4] != "from")
                 return error("every needs: <code> every <n> weeks from <YYYY-MM-DD>");
@@ -175,7 +229,7 @@ private:
             if (!n || *n < 1) return error("weeks must be 1 or more: '" + std::string(t[2]) + "'");
             auto d = to_date(t[5]);
             if (!d) return error("bad date '" + std::string(t[5]) + "' (use YYYY-MM-DD)");
-            result.schedule.rules.push_back({code, EveryNWeeks{*d, *n}});
+            push(EveryNWeeks{*d, *n});
         }
     }
 

@@ -50,6 +50,15 @@ inline constexpr std::string_view kIconNames[] = {"fire", "bottle", "bulb", "bra
 struct ItemRule {
     std::string item;  // Item::code
     Rule rule;
+    std::uint16_t months = 0;           // 特定の月だけ。月の集合(ビット m、m = 1〜12)。0 なら全部の月
+    std::optional<Date> from = {};      // この日から(その日を含む)
+    std::optional<Date> until = {};     // この日まで(その日を含む)
+};
+
+// 表の期間(両端を含む)。自治体の表が決めている範囲
+struct Period {
+    Date from;
+    Date until;
 };
 
 // 日付の例外。Skip で items が空なら、その日の全品目を取り消す
@@ -64,10 +73,13 @@ struct Schedule {
     std::vector<Item> items;  // この順で品目を返す
     std::vector<ItemRule> rules;
     std::vector<Exception> exceptions;
+    std::optional<Period> period = {};  // なければ期限なし
 };
 
 // ルールが日付に当たるか(例外は見ない)
 bool matches(const Rule& rule, Date date);
+// 月と期間の条件も見る
+bool matches(const ItemRule& rule, Date date);
 
 // 日付の品目の記号の一覧(Schedule::items の順)。ルールに当たる品目から Skip を除き、Add を足す
 std::vector<std::string> items_on(const Schedule& schedule, Date date);
