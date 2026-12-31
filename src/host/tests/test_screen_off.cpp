@@ -6,7 +6,7 @@
 #include "display_memory.hpp"
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::App;
@@ -24,7 +24,7 @@ constexpr int kMinute = 60 * 1000 / App::kTickMs;
 ButtonEvent press(ButtonId id) { return {ButtonAction::Press, InputSource::Uart, id}; }
 
 const kyou::collection::ParseResult& area() {
-    static const auto r = kyou::collection::parse_schedule(kyou::default_rules_text());
+    static const auto r = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     return r;
 }
 

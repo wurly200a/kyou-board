@@ -1,7 +1,7 @@
 // 画面スナップショット: 各画面を描いて <出力先>/<名前>.png(4 倍、1bit)に書く(REQ-111)。
 //   kyou-snapshot <出力先のディレクトリ>
 // 設計書(docs/architecture/05-display-input.md)から screens/<名前>.png として参照する。
-// リマインダーの画面は、埋め込んだルールと固定の時刻(JST)で描く(phase08a。知らせと「済み」は 08b。
+// リマインダーの画面は、架空の地域の表(sample_area.rules)と固定の時刻(JST)で描く(phase08a。知らせと「済み」は 08b。
 // sim-test の時刻は 2026-12-16 20:00 で、notify-evening → done-evening → notify-evening と照合する)
 #include <chrono>
 #include <cstdio>
@@ -14,7 +14,7 @@
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 #include "kyou/ui/ui.hpp"
 #include "png.hpp"
 
@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
 
     kyou::host::MemoryDisplay mem;
     kyou::ui::Ui ui(mem);
-    const auto area = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto area = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     // 3 品目の日(アイコンだけにする)を見るための例
     const auto three = kyou::collection::parse_schedule(
         "item K 可燃ごみ short=可燃 icon=fire\nitem S 資源ごみ short=資源 icon=bottle\nitem F 不燃ごみ short=不燃 icon=bulb\n"
@@ -97,7 +97,7 @@ int main(int argc, char** argv) {
         {"no-items", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 31, 12, 0))); }},
         {"three-items", [&](kyou::ui::Ui& u) { u.show(screen(three, jst(2026, 12, 14, 12, 0))); }},  // 知らせのない時刻
         // 設定する前と、次の年の表が要るとき(phase13。表は架空)
-        {"unset", [&](kyou::ui::Ui& u) { u.show(screen(kyou::collection::parse_schedule(""), jst(2027, 4, 1, 12, 0))); }},
+        {"unset", [&](kyou::ui::Ui& u) { u.show(screen(kyou::collection::parse_schedule(""), jst(2026, 12, 16, 20, 0))); }},  // sim-test と同じ時刻
         {"next-table", [&](kyou::ui::Ui& u) { u.show(screen(yearly, jst(2027, 3, 18, 12, 0))); }},
         {"unsynced", [&](kyou::ui::Ui& u) { u.show(screen(area, std::nullopt)); }},
         // 前の晩の知らせ(4 行目の帯)と、「済み」にしたあと(sim-test と同じ時刻)

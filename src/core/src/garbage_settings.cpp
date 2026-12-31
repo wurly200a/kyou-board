@@ -114,14 +114,14 @@ SaveError save(Storage* storage, const Change& change) {
     return SaveError::None;
 }
 
-LoadedSettings load_settings(Storage* storage, const collection::ParseResult& built_in) {
+LoadedSettings load_settings(Storage* storage, const collection::ParseResult& initial) {
     const std::string prefix = "kyou-board rules: ";
     const auto read = [&](std::string_view key) { return storage ? storage->read(key) : std::nullopt; };
     const auto saved = read(kTableKey);
-    const auto current = saved ? parse_saved(*saved) : built_in;
+    const auto current = saved ? parse_saved(*saved) : initial;
 
     LoadedSettings out{Settings(current), collection::rules_log_lines(current)};
-    out.log.push_back(prefix + (saved ? "saved table" : "built-in table"));
+    out.log.push_back(prefix + (saved ? "saved table" : "no table saved"));
     if (const auto text = read(kNextTableKey); text && !text->empty() && out.settings.state == Settings::State::Ready) {
         auto next = parse_saved(*text);
         if (next.ok() && next.schedule.period && !next.schedule.items.empty()) {

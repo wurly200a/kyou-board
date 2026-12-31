@@ -4,7 +4,7 @@
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
 #include "kyou/reminder.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 #include "kyou/ui/font.hpp"
 #include "kyou/ui/ui.hpp"
 
@@ -112,7 +112,7 @@ std::string missing_glyphs(const std::string& s) {
 
 // REQ-001: リマインダーの画面が描かれ、中身が変われば画面も変わる
 TEST(Req001_Screen, DrawsTheView) {
-    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     const auto a = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 15, 0)));
     const auto b = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 17, 15, 0)));
     const auto c = render(kyou::reminder::make_view(rules, std::nullopt));
@@ -126,7 +126,7 @@ TEST(Req001_Screen, DrawsTheView) {
 
 // REQ-002・REQ-009: 前の晩も当日の朝も、知らせは 4 行目の反転の帯(上端と下端の行は端から端まで点灯)
 TEST(Req002_Screen, NotificationBand) {
-    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     const auto evening = render(screen_at(rules, jst_at(2026, 12, 16, 20, 0)));
     const auto morning = render(screen_at(rules, jst_at(2026, 12, 17, 6, 30)));
     const auto plain = render(screen_at(rules, jst_at(2026, 12, 16, 15, 0)));
@@ -142,7 +142,7 @@ TEST(Req002_Screen, NotificationBand) {
 
 // REQ-009: 残りの件数は帯の右端に出て、文を動かさない
 TEST(Req009_Screen, MoreAtTheRightEnd) {
-    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     auto s = screen_at(rules, jst_at(2026, 12, 16, 20, 0));
     const auto one = render(s);
     s.band->more = "+1";
@@ -159,7 +159,7 @@ TEST(Req009_Screen, MoreAtTheRightEnd) {
 
 // REQ-003: 「済み」にした日の行の右端に「済」
 TEST(Req003_Screen, DoneMarkAtTheRightEnd) {
-    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     const kyou::reminder::DoneState done{std::chrono::year_month_day{std::chrono::year{2026} / 12 / 17}};
     const auto before = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 20, 0), {}));
     const auto after = render(kyou::reminder::make_view(rules, jst_at(2026, 12, 16, 20, 0), done));
@@ -176,7 +176,7 @@ TEST(Req003_Screen, DoneMarkAtTheRightEnd) {
 
 // REQ-001: 画面に出す文字列(ロジックが作る文と、画面の側の「今日」「明日」「なし」)の字が、すべてフォントにある
 TEST(Req001_Screen, EveryShownCharIsInTheFont) {
-    const auto rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    const auto rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     const auto bad = kyou::collection::parse_schedule("K weekly mon\n");
     std::vector<kyou::reminder::View> views = {kyou::reminder::make_view(rules, std::nullopt),
                                                kyou::reminder::make_view(bad, jst_at(2026, 12, 16, 15, 0))};

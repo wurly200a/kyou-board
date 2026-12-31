@@ -4,7 +4,7 @@
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
 #include "kyou/page.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::App;
@@ -35,7 +35,7 @@ struct FakePage : kyou::Feature {
 struct Fixture {
     NullLed led;
     FakePage second, third;
-    kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::default_rules_text());
+    kyou::collection::ParseResult rules = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     kyou::reminder::Garbage garbage{rules};
     App app{{&garbage, &second, &third}, led};
 };

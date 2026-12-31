@@ -84,8 +84,8 @@ struct LoadedSettings {
     std::vector<std::string> log;
 };
 
-// 保存した表と時刻を読む。表を保存していなければ built_in(ビルド時に埋め込んだもの)を使う。
-// 保存した表が読めないときは、違う地域の日を知らせないように、built_in には戻さず Error にする
-LoadedSettings load_settings(Storage* storage, const collection::ParseResult& built_in);
+// 保存した表と時刻を読む。表を保存していなければ initial。本体では空で、Unset になる(PC 版は見本の表を渡す)。
+// 保存した表が読めないときは、違う地域の日を知らせないように、initial には戻さず Error にする
+LoadedSettings load_settings(Storage* storage, const collection::ParseResult& initial = {});
 
 }  // namespace kyou::reminder

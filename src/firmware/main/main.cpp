@@ -25,7 +25,6 @@
 #include "kyou/hello.hpp"
 #include "kyou/overdue.hpp"
 #include "kyou/reminder.hpp"
-#include "kyou/rules_data.hpp"
 #include "kyou/ui/ui.hpp"
 
 // スタックの残りの最小(バイト)を、減ったときだけログに出す。sim-test が下限と比べる(U-25。phase09 Step 0 の決めること 6)
@@ -49,9 +48,8 @@ extern "C" void app_main(void) {
     // 保存先(REQ-006): Wi-Fi も NVS を使うので、ネットワークより前に初期化する
     static kyou::fw::NvsStorage storage;
     const bool can_save = kyou::fw::init_nvs();
-    // ゴミ出しの表と知らせる時刻(REQ-015)。表を保存していなければ、ビルド時に埋め込んだもの(ADR-0026)
-    auto garbage_settings = kyou::reminder::load_settings(can_save ? &storage : nullptr,
-                                                          kyou::collection::parse_schedule(kyou::default_rules_text()));
+    // ゴミ出しの表と知らせる時刻(REQ-015)。表を保存していなければ「ゴミの日が未設定」になる
+    auto garbage_settings = kyou::reminder::load_settings(can_save ? &storage : nullptr);
     for (const auto& line : garbage_settings.log) std::printf("%s\n", line.c_str());
 
     // 表示: QEMU の仮想パネルがあればそれ、なければ実機の OLED(phase03 Step 0 の決定 5)

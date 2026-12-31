@@ -7,16 +7,12 @@ idf_component_register(
     "home_web.cpp"
     "input.cpp"
     "net.cpp"
-    "rules_data.cpp"
     "setup_dns.cpp"
     "setup_mode.cpp"
     "setup_web.cpp"
     "storage_nvs.cpp"
     "watchdog.cpp"
     "web_util.cpp"
-  # 収集ルールのデータ(ADR-0026)
-  EMBED_TXTFILES
-    "../../rules/default.rules"
   # 初期設定のページ(REQ-012)と、設定画面(REQ-014、REQ-015)
   EMBED_FILES
     "pages/garbage.html"

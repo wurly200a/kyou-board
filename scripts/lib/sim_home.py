@@ -1,15 +1,14 @@
 # 設定画面(REQ-008、REQ-014)と、家のネットワークでの名前(REQ-014)、切れたときの情報の画面(phase12b)を QEMU で確かめる。sim-test が、ほかの確認と並べて、コンテナの中で動かす。
-#   python3 -I scripts/lib/sim_home.py <QEMU のコマンド> <その中のフラッシュイメージ> <代わりに使う写し> <ログの置き場所>
-# ログインなしでは読み書きできない → 並びを保存して再起動 → 新しい並び → 名前と情報の画面 → ゴミの日の表と時刻を保存して再起動(REQ-015) → すべて消す、を通す。
+#   python3 -I scripts/lib/sim_home.py <QEMU のコマンド> <その中のフラッシュイメージ> <出荷時のイメージの写し> <ログの置き場所>
+# 出荷時の状態から始める。ログインなしでは読み書きできない → 並びを保存して再起動 → 新しい並びと、ゴミの日が未設定の画面 → 名前と情報の画面 → ゴミの日の表と時刻を保存して再起動(REQ-015) → すべて消す、を通す。
 # 仮想の LAN に別の端末(10.0.2.77)の役でつなぎ、マルチキャストで名前を聞く。QEMU の hostfwd では送り元が 127.0.0.1 になり、
 # mDNS の部品が別のネットワークとみなして答えない(docs/results/phase12b.md)
-import http.client, json, os, re, shutil, socket, struct, subprocess, sys, time
+import http.client, json, os, re, socket, struct, subprocess, sys, time
 
 run, original, img, out = sys.argv[1:5]
 LAN, QEMU, PORT, NAME = 8153, 8154, 8082, "kyou-7f3a.local"
 DEVICE_PASSWORD = "k7m2x9pf3w"  # QEMU だけの、決まった値(setup_mode.cpp)
 ME, BOARD = bytes([10, 0, 2, 77]), bytes([10, 0, 2, 15])
-shutil.copy(original, img)
 monitor, log_path = f"{out}/home-mon.sock", f"{out}/home-qemu.log"
 log = open(log_path, "wb")
 lan = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); lan.bind(("127.0.0.1", LAN)); lan.settimeout(0.2)
@@ -109,7 +108,8 @@ def features(*on): return {"features": [{"id": i, "on": o} for i, o in on]}
 wait_for("kyou-board features: v1 meals=on garbage=on")
 wait_for("kyou-board web: settings page ready")
 wait_for("kyou-board net: got ip 10.0.2.15")
-wait_for("kyou-board led: blink")  # 時刻が合うまで待つ(下で、再起動のあとの 2 回目を数えるため)
+wait_for("kyou-board rules: no table saved")
+wait_for("kyou-board time: synced")  # 下で、再起動のあとの 2 回目を数えるため
 chosen = features(("garbage", True), ("meals", False))
 status, page, _ = ask("GET", "/")
 if status != 200 or "本体の − か + を押して" not in page: fail(f"page {status}")
@@ -137,8 +137,9 @@ q = boot()
 # 食事の予定は、画面にも出さず、取りにも行かない。ゴミ出しがふだんの画面になる
 wait_for("kyou-board features: v1 garbage=on meals=off")
 wait_for("kyou-board net: got ip 10.0.2.15", 2)
-wait_for("kyou-board led: blink", 2)
-screen_is("notify-evening")
+wait_for("kyou-board time: synced", 2)
+screen_is("unset")
+if "kyou-board led: blink" in text(): fail("a notice without a table")
 expect("old session after a restart", ask("GET", "/api/settings", cookie=sid)[0], 401)
 if "kyou-board gohan:" in text()[before:]: fail("go-han ran although it is off")
 wait_for(f"kyou-board net: name {NAME} ready", 2)
@@ -198,7 +199,7 @@ wait_for("kyou-board rules: saved table")
 wait_for("kyou-board rules: next table saved")
 wait_for("kyou-board reminder: hours evening=19:30 morning=05:30-08:00 morning-off")
 wait_for("kyou-board net: got ip 10.0.2.15", 3)
-wait_for("kyou-board led: blink", 3)
+wait_for("kyou-board led: blink")
 screen_is("notify-evening")
 sid = login()
 expect("garbage settings", json.loads(ask("GET", "/api/garbage", cookie=sid)[1]), {"today": "2026-12-16", "table": this_year, "next": next_year, "hours": hours})
@@ -214,6 +215,7 @@ restarted()
 if saved().strip(b"\xff"): fail("something is left after erasing everything")
 q = boot()
 wait_for("kyou-board features: v1 meals=on garbage=on", 2)
+wait_for("kyou-board rules: no table saved", 3)
 
 # QEMU の open_eth のドライバは、切れて戻ると受信の位置がずれ、しばらくすると受け取れなくなる(実機の Wi-Fi では使わない)。
 # そのため、切る確認はいちばん最後に行い、戻ったあとの通信は少しだけにする

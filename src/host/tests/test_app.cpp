@@ -5,7 +5,7 @@
 
 #include "kyou/app.hpp"
 #include "kyou/clock.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::App;
@@ -22,7 +22,7 @@ sys_seconds jst(int y, unsigned m, unsigned d, int h, int min, int s = 0) {
 }
 
 const kyou::collection::ParseResult& area() {
-    static const auto r = kyou::collection::parse_schedule(kyou::default_rules_text());
+    static const auto r = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     return r;
 }
 

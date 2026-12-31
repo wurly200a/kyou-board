@@ -25,7 +25,7 @@ state: draft
 | `src/` | プロジェクトのソース(docs/workflow.md §5「ディレクトリの置き方」) |
 | `src/core/` | ハードウェアに依存しない C++(C++20。ADR-0021)。`CMakeLists.txt` で `ESP_PLATFORM` を見て、ESP-IDF のコンポーネント(`idf_component_register`)と普通のライブラリ(`kyou_core`)を切り替える |
 | `src/core/include/kyou/` | 公開ヘッダ(起動ログ、入力のイベント、LED の HAL、時刻の HAL と JST、収集ルール、リマインダーの中身 `reminder.hpp`、アプリのループの中身 `app.hpp`、保存の HAL `storage.hpp` と「済み」の形 `saved_state.hpp`、Wi-Fi の設定 `wifi_setup.hpp` など。下の節) |
-| `src/rules/` | 収集ルールのデータ(`default.rules`。ADR-0022)。ホストとファームウェアにビルド時に埋め込む(ADR-0026) |
+| `src/host/sample_area.rules` | 架空の地域の表。テスト、画面の画像、PC 版、`sim-test` で使う。ファームウェアには入れない |
 | `src/ui/fonts/` | 画面のフォント(生成物 `kyou_font_12.c` と字の一覧。ADR-0025、ADR-0033) |
 | `src/ui/` | 画面(LVGL 9.6.0)と表示の HAL(`DisplaySink`)。core と同じく ESP-IDF のコンポーネント / 普通のライブラリ(`kyou_ui`) |
 | `src/ui/lv_conf.h` | LVGL の設定(ホストとファームウェアで共有) |
@@ -63,19 +63,18 @@ state: draft
 | `next_collection(schedule, item, from, max_days)` | `from`(その日を含む)以降で、その品目が収集される最初の日(既定で 366 日先まで) |
 | `parse_schedule(text)` | ルールのテキストを読む。誤りは行番号と理由をすべて返し、誤りがあればデータを使わない |
 
-- ルールのデータは `src/rules/default.rules`(1 行 1 ルールのテキスト。書式はファイルの先頭のコメントと ADR-0022)。今は wurly200a の地域の令和 8 年度のルール。
-  年度ごとの休み(年末年始など)は `skip` の行で足す。
-- 例(`default.rules` の抜粋):
+- ルールのデータは 1 行 1 ルールのテキスト(書式は `src/core/src/collection_parse.cpp` の先頭と ADR-0022)。使う人が設定のページで入れたものを、本体に保存する(07 章)。出荷時は空で、画面に「ゴミの日が未設定」と出る。
+- 例(`src/host/sample_area.rules` の抜粋。架空の地域):
 
   ```
   item K 可燃ごみ
-  K weekly tue fri
-  E every 2 weeks from 2026-12-17
+  K weekly mon fri
+  E nth 1 3 thu
   skip 2026-12-31
   ```
 
-- テスト: ホストの単体テスト `Req004_*`(`src/host/tests/test_collection.cpp`、`test_collection_parse.cpp`)。`default.rules` そのものを読んで、年末年始の品目と次の収集日を確かめる。
-- 画面と通知につなぐのはアプリ層(下の節)。ルールは保存せず、アプリに埋め込んだものを使う(ADR-0028)。
+- テスト: ホストの単体テスト `Req004_*`(`src/host/tests/test_collection.cpp`、`test_collection_parse.cpp`)。架空の地域の表を読んで、年末年始の品目と次の収集日も確かめる。
+- 画面と通知につなぐのはアプリ層(下の節)。表は起動時に保存先から読む(`kyou/garbage_settings.hpp`)。
 
 ## アプリのループとタスク(phase08a、08b)
 
@@ -106,7 +105,7 @@ state: draft
 - タスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main 4716 input 1896 gohan 6020` と出し(go-han が無効なら 0)、`sim-test` が下限(2048、1024、2048)と比べる。保存を足したあとの実機の残りは 4636 と 1892(2026-12-16)。
 - 固まったときの再起動(phase11c。[REQ-021](../requirements/REQ-021.md)、ADR-0036): `app_main` のループ、入力、アイドルのタスクは、ESP-IDF のタスクの見張り(TWDT。`src/firmware/main/watchdog.*`)で 30 秒進まなければ再起動する。go-han の取得は、時刻が合っているのに結果(成功も失敗も)が 15 分届かなければ、`app_main` が再起動する(`kyou::Overdue`)。起動のログに `kyou-board reset: watchdog (6)` のように理由を出す。
 - 実機(2026-12-28、確認用のファームウェア `scripts/run.sh probe-device`): ループを固まらせると 30 秒で再起動し、13 秒後に時刻と go-han の予定が戻った。「済み」も残った。ループの遅れの最大は、`app_main` 407 ms、入力 12 ms。15 分の再起動は、数え方の単体テストまで。
-- 収集ルールのデータは、ホストとファームウェアにビルド時に埋め込み(`kyou::default_rules_text()`。ADR-0026)、起動時に読んでログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` を出す。
+- ゴミの日の表は起動時に読み、ログに `kyou-board rules: 4 items, 4 rules, 2 exceptions` と、保存した表か(`saved table`)、まだないか(`no table saved`)を出す。
 
 ## 初期設定(phase12a。[REQ-012](../requirements/REQ-012.md)、[REQ-013](../requirements/REQ-013.md))
 

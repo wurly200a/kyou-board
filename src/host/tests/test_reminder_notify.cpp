@@ -4,7 +4,7 @@
 #include "kyou/clock.hpp"
 #include "kyou/collection.hpp"
 #include "kyou/reminder.hpp"
-#include "kyou/rules_data.hpp"
+#include "sample_area.hpp"
 
 using namespace std::chrono;
 using kyou::reminder::DoneState;
@@ -20,7 +20,7 @@ sys_seconds jst(int y, unsigned m, unsigned d, int h, int min, int s = 0) {
 
 // wurly200a の地域: 12/15(火)可燃、12/16(水)なし、12/17(木)資源・枝木、12/18(金)可燃
 const kyou::collection::ParseResult& area() {
-    static const auto r = kyou::collection::parse_schedule(kyou::default_rules_text());
+    static const auto r = kyou::collection::parse_schedule(kyou::host::sample_area_text());
     return r;
 }
 
