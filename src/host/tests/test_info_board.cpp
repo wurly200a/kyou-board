@@ -70,15 +70,19 @@ TEST(Req014_Info, HidesTheBandAndDoesNotConfirm) {
     EXPECT_TRUE(f.garbage.done().date);
 }
 
-// Enter を押すと、ふだんの画面に戻るまでの 30 秒を数え直す
-TEST(Req014_Info, EnterKeepsThePageLonger) {
+// 鍵を読みながら入れられるように、30 秒では戻らず、1 分で消えるときに戻る。Enter を押すと数え直す
+TEST(Req014_Info, StaysUntilTheScreenTurnsOff) {
     Fixture f;
     f.app.update(kQuiet);
     f.push(ButtonId::Plus, kQuiet);
-    f.ticks(App::kPageReturnTicks - 1, kQuiet);
+    f.ticks(App::kScreenOffTicks - 1, kQuiet);
     f.push(ButtonId::Enter, kQuiet);
-    f.ticks(App::kPageReturnTicks - 1, kQuiet);
-    EXPECT_EQ(f.app.update(kQuiet).log, "kyou-board page: 1/2");
+    std::string log;
+    for (int i = 0; i < App::kScreenOffTicks - 1; i++) log += f.app.update(kQuiet).log;
+    EXPECT_EQ(log, "");
+    EXPECT_EQ(f.app.update(kQuiet).log, "kyou-board page: 1/2\nkyou-board screen: off");
+    f.push(ButtonId::Enter, kQuiet);
+    EXPECT_FALSE(f.app.update(kQuiet, false).redraw);  // 点けると、もうふだんの画面
 }
 
 // REQ-008: 使える機能がすべて無効のときは、情報の画面だけになる。知らせも出さない
