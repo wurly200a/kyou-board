@@ -1,6 +1,6 @@
 # 設定画面(REQ-008、REQ-014)と、家のネットワークでの名前(REQ-014)、切れたときの情報の画面(phase12b)を QEMU で確かめる。sim-test が、ほかの確認と並べて、コンテナの中で動かす。
 #   python3 -I scripts/lib/sim_home.py <QEMU のコマンド> <その中のフラッシュイメージ> <代わりに使う写し> <ログの置き場所>
-# ログインなしでは読み書きできない → 並びを保存して再起動 → 新しい並び → 名前と情報の画面 → すべて消す、を通す。
+# ログインなしでは読み書きできない → 並びを保存して再起動 → 新しい並び → 名前と情報の画面 → ゴミの日の表と時刻を保存して再起動(REQ-015) → すべて消す、を通す。
 # 仮想の LAN に別の端末(10.0.2.77)の役でつなぎ、マルチキャストで名前を聞く。QEMU の hostfwd では送り元が 127.0.0.1 になり、
 # mDNS の部品が別のネットワークとみなして答えない(docs/results/phase12b.md)
 import http.client, json, os, re, shutil, socket, struct, subprocess, sys, time
@@ -81,13 +81,13 @@ def restarted():
     try: q.wait(20)
     except subprocess.TimeoutExpired: fail("not restarted")
 
-def ask(method, path, body=None, cookie=None, host=f"127.0.0.1:{PORT}", **headers):
+def ask(method, path, body=None, cookie=None, raw=None, host=f"127.0.0.1:{PORT}", **headers):
     c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=15)
     headers = {k.replace("_", "-"): v for k, v in headers.items()} | {"Host": host}
     if cookie: headers["Cookie"] = f"sid={cookie}"
-    if body is not None:
+    if body is not None or raw is not None:
         headers.setdefault("Content-Type", "application/json")
-        body = json.dumps(body).encode()
+        body = raw or json.dumps(body, ensure_ascii=False).encode()
     c.request(method, path, body, headers)
     r = c.getresponse(); d = r.read().decode(); c.close()
     return r.status, d, r.getheader("Set-Cookie") or ""
@@ -113,7 +113,8 @@ wait_for("kyou-board led: blink")  # 時刻が合うまで待つ(下で、再起
 chosen = features(("garbage", True), ("meals", False))
 status, page, _ = ask("GET", "/")
 if status != 200 or "本体の − か + を押して" not in page: fail(f"page {status}")
-for method, path, body in (("GET", "/api/settings", None), ("POST", "/api/settings", chosen), ("POST", "/api/erase", {})):
+for method, path, body in (("GET", "/api/settings", None), ("POST", "/api/settings", chosen), ("POST", "/api/erase", {}),
+                           ("GET", "/api/garbage", None), ("POST", "/api/garbage", {}), ("POST", "/api/garbage/check", {})):
     expect(f"{method} {path} without login", ask(method, path, body)[:2], (401, '{"error":"login"}'))
     expect(f"{method} {path} with a made-up session", ask(method, path, body, cookie="0" * 32)[0], 401)
 expect("wrong password", ask("POST", "/api/login", {"password": "k7m2x9pf3x"}), (401, '{"error":"password"}', ""))
@@ -156,6 +157,51 @@ expect("fifth wrong password", status, 429)
 expect("right password while locked", ask("POST", "/api/login", {"password": DEVICE_PASSWORD})[:2], (429, '{"error":"locked"}'))
 expect("settings while locked", json.loads(ask("GET", "/api/settings", cookie=sid)[1])["features"], chosen["features"])
 
+# ゴミの日の表と知らせる時刻(REQ-015)。架空の地域で、上限いっぱいの大きさの表 2 つを、検査して、保存して、再起動のあとに使う。
+# 品目 P は日付で入れるもので、もう来ない。次の収集を先まで探すので、画面のループの計算がいちばん多い
+def table(year, weekday):
+    t = f"period {year}-04-01 {year + 1}-03-31\n" + "".join(f"item {c} {n}\n" for c, n in (
+        ("K", "可燃 icon=fire"), ("S", "びん・缶 short=資源 icon=bottle"), ("F", "不燃 icon=bulb"), ("E", "枝木 icon=branch"), ("P", "古紙")))
+    t += f"K weekly tue fri\nS weekly {weekday}\nE every 2 weeks from 2026-12-17\nF every 2 weeks from 2026-12-24\n"
+    if year == 2026: t += "add 2026-04-05 P\n"
+    days = [f"{year}-{m:02}-{d:02}" for m in range(5, 12) for d in range(1, 31)] + [f"{year}-12-{d:02}" for d in range(1, 11)]
+    for d in days:
+        line = f"skip {d} F\n"
+        if len((t + line).encode()) > 3900: break
+        t += line
+    return t + "#" * (3900 - len(t.encode()))
+this_year, next_year = table(2026, "thu"), table(2027, "mon")
+hours = {"evening": {"on": True, "from": "19:30"}, "morning": {"on": False, "from": "05:30", "until": "08:00"}}
+expect("garbage settings before saving", json.loads(ask("GET", "/api/garbage", cookie=sid)[1]) | {"hours": 0}, {"today": "2026-12-16", "table": "", "next": "", "hours": 0})
+status, checked, _ = ask("POST", "/api/garbage/check", {"table": this_year}, cookie=sid)
+if status != 200: fail(f"check {status} {checked}")
+checked = json.loads(checked)
+expect("check", (checked["errors"], checked["warnings"]), ([], []))
+if ["2026-12-17", 10, False] not in checked["days"]: fail(f"the list of days: {checked['days'][-30:]}")
+# 毎日 12 品目の、いちばん長い一覧(500 日)
+longest = "period 2026-04-01 2027-08-13\n" + "".join(f"item {c} 髙\n{c} weekly sun mon tue wed thu fri sat\n" for c in "ABCDEFGHIJKL")
+checked = json.loads(ask("POST", "/api/garbage/check", {"table": longest}, cookie=sid)[1])
+expect("the longest list", (len(checked["days"]), checked["warnings"][0], len(checked["warnings"])), (500, {"kind": "no-glyph", "item": "A"}, 12))
+expect("check of a wrong line", [e["line"] for e in json.loads(ask("POST", "/api/garbage/check", {"table": "item A x\nA weekly fry"}, cookie=sid)[1])["errors"]], [2])
+expect("tables from another site", ask("POST", "/api/garbage", {"table": this_year, "next": ""}, cookie=sid, Origin="http://other.example")[0], 403)
+# 本体のメモリやスタックを使い切る形のもの。あとの確認が、再起動していないことも確かめる
+expect("nothing but errors", len(json.loads(ask("POST", "/api/garbage/check", {"table": "x\n" * 1900}, cookie=sid)[1])["errors"]), 20)
+expect("deep JSON without login", ask("POST", "/api/login", raw=b"[" * 1000)[:2], (400, '{"error":"json"}'))
+expect("deep JSON", ask("POST", "/api/garbage/check", cookie=sid, raw=b"[" * 9000)[:2], (400, '{"error":"json"}'))
+expect("a broken table", ask("POST", "/api/garbage", {"table": "x", "next": ""}, cookie=sid)[:2], (400, '{"error":"table"}'))
+expect("too large", ask("POST", "/api/garbage", {"table": "#" * 11000, "next": ""}, cookie=sid)[0], 413)
+expect("saving the tables", ask("POST", "/api/garbage", {"table": this_year, "next": next_year, "hours": hours}, cookie=sid)[:2], (200, '{"ok":true}'))
+restarted()
+q = boot()
+wait_for("kyou-board rules: saved table")
+wait_for("kyou-board rules: next table saved")
+wait_for("kyou-board reminder: hours evening=19:30 morning=05:30-08:00 morning-off")
+wait_for("kyou-board net: got ip 10.0.2.15", 3)
+wait_for("kyou-board led: blink", 3)
+screen_is("notify-evening")
+sid = login()
+expect("garbage settings", json.loads(ask("GET", "/api/garbage", cookie=sid)[1]), {"today": "2026-12-16", "table": this_year, "next": next_year, "hours": hours})
+
 # すべて消す: どちらの保存場所も、中身が残らない(partitions.csv の nvs と wifi_cfg)
 def saved():
     with open(img, "rb") as f: data = f.read()
@@ -170,8 +216,8 @@ wait_for("kyou-board features: v1 meals=on garbage=on", 2)
 
 # QEMU の open_eth のドライバは、切れて戻ると受信の位置がずれ、しばらくすると受け取れなくなる(実機の Wi-Fi では使わない)。
 # そのため、切る確認はいちばん最後に行い、戻ったあとの通信は少しだけにする
-wait_for(f"kyou-board net: name {NAME} ready", 3)
-wait_for("kyou-board net: got ip 10.0.2.15", 3)
+wait_for(f"kyou-board net: name {NAME} ready", 4)
+wait_for("kyou-board net: got ip 10.0.2.15", 4)
 send("btn minus press"); send("btn minus release")
 wait_for("kyou-board page: 3/3")
 screen_is("info")
@@ -180,7 +226,7 @@ ask_monitor("set_link open_eth.0 off")
 wait_for("kyou-board net: lost ip")
 screen_is("info-offline")
 ask_monitor("set_link open_eth.0 on")
-wait_for("kyou-board net: got ip 10.0.2.15", 4)
+wait_for("kyou-board net: got ip 10.0.2.15", 5)
 screen_is("info")
 for _ in range(5):
     found = look_up(NAME)
@@ -191,4 +237,4 @@ for value in (DEVICE_PASSWORD, "example-home", *tokens):
     if value in text(): fail("the log shows the password, a session or the Wi-Fi name")
 web = min(int(n) for n in re.findall(r"kyou-board web: .*\(stack free (\d+)\)", text()))
 if web < 2048: fail(f"web stack below the floor (2048): {web}")
-print(f"sim-home: PASS (nothing without login; the saved order was used after a restart, with no fetching for a feature that is off; found by name; the information screen followed the connection; five wrong passwords locked; erasing left nothing; nothing secret in the log; web stack free {web})")
+print(f"sim-home: PASS (nothing without login; the saved order was used after a restart, with no fetching for a feature that is off; two full-size garbage tables were checked, saved and used after a restart; found by name; the information screen followed the connection; five wrong passwords locked; erasing left nothing; nothing secret in the log; web stack free {web})")

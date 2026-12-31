@@ -2,13 +2,9 @@
 
 #include <array>
 
+#include "kyou/json_depth.hpp"
+
 namespace kyou::fw {
-
-namespace {
-
-constexpr std::size_t kMaxBody = 1024;
-
-}  // namespace
 
 std::string header(httpd_req_t* r, const char* name) {
     std::array<char, 128> value{};
@@ -32,7 +28,7 @@ esp_err_t send_page(httpd_req_t* r, const char* start, const char* end) {
     return httpd_resp_send(r, start, end - start);
 }
 
-std::optional<std::string> json_body(httpd_req_t* r, esp_err_t& result) {
+std::optional<std::string> json_body(httpd_req_t* r, esp_err_t& result, std::size_t max) {
     auto no = [&](const char* status, const char* error) {
         result = refuse(r, status, error);
         return std::nullopt;
@@ -41,7 +37,7 @@ std::optional<std::string> json_body(httpd_req_t* r, esp_err_t& result) {
     // ヘッダが長すぎて読めないときも、比べる相手と違うものになるので断る
     if (httpd_req_get_hdr_value_len(r, "Origin") > 0 && header(r, "Origin") != "http://" + header(r, "Host"))
         return no("403 Forbidden", "origin");
-    if (r->content_len > kMaxBody) return no("413 Content Too Large", "size");
+    if (r->content_len > max) return no("413 Content Too Large", "size");
     std::string body(r->content_len, '\0');
     for (std::size_t got = 0; got < body.size();) {
         const int n = httpd_req_recv(r, body.data() + got, body.size() - got);
@@ -51,6 +47,7 @@ std::optional<std::string> json_body(httpd_req_t* r, esp_err_t& result) {
         }
         got += n;
     }
+    if (!shallow_json(body)) return no("400 Bad Request", "json");
     return body;
 }
 

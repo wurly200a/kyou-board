@@ -147,7 +147,8 @@ TEST(Req015_ListDays, MarksChangedDays) {
     std::vector<std::string> got;
     for (const auto& d : days) {
         std::string line = std::to_string(unsigned(d.date.day())) + (d.changed ? "*" : "");
-        for (const auto& i : d.items) line += " " + i;
+        if (d.items & 1) line += " A";
+        if (d.items & 2) line += " B";
         got.push_back(line);
     }
     // 5/5 はもともと収集がないので、休みを入れても変わらない

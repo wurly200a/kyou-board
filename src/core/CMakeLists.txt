@@ -10,6 +10,7 @@ set(KYOU_CORE_SRCS
   src/dns_reply.cpp
   src/feature_settings.cpp
   src/garbage.cpp
+  src/garbage_page.cpp
   src/garbage_settings.cpp
   src/hello.cpp
   src/info_board.cpp

@@ -39,6 +39,32 @@ std::string encode_table(std::string_view rules);
 // 知らない版は nullopt
 std::optional<std::string_view> decode_table(std::string_view text);
 
+// 保存してある表のルールのテキスト。なければ空
+struct SavedTables {
+    std::string current;
+    std::string next;
+    bool operator==(const SavedTables&) const = default;
+};
+// today に次の表が始まっていれば、それを current にして返す(保存した中身は変えない)
+SavedTables read_tables(Storage* storage, std::optional<collection::Date> today);
+Hours read_hours(Storage* storage);  // 保存していない・読めないときは既定
+
+// 設定画面からの変更。ないものは今のまま。表は 2 つを組で置き換えるので、
+// ページを開いている間に次の表が始まっても、保存で新しい表が古い表に戻ることはない
+struct Change {
+    std::optional<SavedTables> tables;
+    std::optional<Hours> hours;
+};
+enum class SaveError {
+    None,
+    Table,    // 今の表が check_table を通らない
+    Next,     // 次の表が通らない
+    Order,    // 次の表が、今の表より後に始まらない
+    Storage,  // 書けなかった
+};
+// 全部を検査してから書く。効くのは次の起動から
+SaveError save(Storage* storage, const Change& change);
+
 struct Settings {
     enum class State {
         Ready,
