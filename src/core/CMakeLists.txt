@@ -7,9 +7,11 @@ set(KYOU_CORE_SRCS
   src/collection.cpp
   src/collection_parse.cpp
   src/dns_reply.cpp
+  src/feature_settings.cpp
   src/garbage.cpp
   src/hello.cpp
   src/input.cpp
+  src/login.cpp
   src/meals.cpp
   src/meals_board.cpp
   src/notice.cpp
