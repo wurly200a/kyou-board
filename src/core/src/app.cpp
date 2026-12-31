@@ -71,7 +71,7 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
         if (hold_.tick() == ResetHold::Change::Shown) add_log("kyou-board wifi: erasing after a longer hold");
         if (hold_.done() && !reset_told_) u.reset = reset_told_ = true;
     }
-    // 情報の画面は、鍵を読みながら入れる間に戻らないように、消灯のときに戻す(phase12b Step 5)
+    // 情報の画面は、パスワードを読みながら入れる間に戻らないように、消灯のときに戻す(phase12b Step 5)
     if (advance && features_[pages_.current()]->shows_band() && pages_.tick()) add_log(page_message());
     if (advance && screen_on_ && ++idle_ticks_ >= kScreenOffTicks) {
         screen_on_ = false;

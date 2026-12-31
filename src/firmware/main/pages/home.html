@@ -24,8 +24,8 @@
 <h1 id="title">kyou-board の設定</h1>
 <p id="error" role="alert" hidden></p>
 <form id="login" hidden>
-  <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「鍵」の 10 文字を入れてください。</p>
-  <label>鍵 <input type="text" id="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「パスワード」の 10 文字を入れてください。</p>
+  <label>本体のパスワード <input type="text" id="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
   <button class="main">開く</button>
 </form>
 <form id="settings" hidden>
@@ -42,12 +42,12 @@
 </form>
 <form id="erase" hidden>
   <p>次のものが消え、元に戻せません。</p>
-  <ul><li>Wi-Fi の設定と、本体の鍵</li><li>画面と知らせの設定</li><li>「済み」の記録と、取ってきた食事の予定</li></ul>
+  <ul><li>Wi-Fi の設定と、本体のパスワード</li><li>画面と知らせの設定</li><li>「済み」の記録と、取ってきた食事の予定</li></ul>
   <p>本体は、最初の Wi-Fi の設定の画面に戻ります。</p>
   <button class="main">すべて消す</button><button class="main" type="button" id="cancel">やめる</button>
 </form>
 <div id="saved" hidden>
-  <p>本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度鍵を入れてください。</p>
+  <p>本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度パスワードを入れてください。</p>
   <button class="main" type="button" id="again">開き直す</button>
 </div>
 <div id="erased" hidden><p>本体が再起動して、Wi-Fi の設定の画面(QR コード)に戻ります。このページは閉じてください。</p></div>
@@ -56,9 +56,9 @@ const $ = id => document.getElementById(id);
 const names = {meals: '食事の予定', garbage: 'ゴミ出し'};
 const titles = {erase: 'すべて消しますか?', saved: '保存しました', erased: '消しました'};
 const messages = {
-  password: '鍵が違います。',
+  password: 'パスワードが違います。',
   locked: '続けて間違えたので、30 秒待ってから入れてください。',
-  login: 'しばらく使わなかったので、もう一度鍵を入れてください。',
+  login: 'しばらく使わなかったので、もう一度パスワードを入れてください。',
   'all-off': '1 つは選んでください。',
   storage: '本体に保存できませんでした。もう一度押してください。',
   offline: '本体と通信できません。同じ Wi-Fi につながっているか確かめて、開き直してください。',
@@ -73,7 +73,7 @@ async function call(path, body) {
   const options = body && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
   try { return await (await fetch(path, options)).json(); } catch { return {error: 'offline'}; }
 }
-// 失敗を伝える。ログインが切れていれば、鍵を聞くところに戻る
+// 失敗を伝える。ログインが切れていれば、パスワードを聞くところに戻る
 function failed(r) { say(r.error); if (r.error === 'login') show('login'); }
 function draw() {
   const home = items.find(i => i.on);

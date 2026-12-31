@@ -9,7 +9,7 @@ namespace kyou::fw {
 
 // 家のネットワークから開く設定画面の Web サーバ(REQ-008、REQ-014。phase12b Step 4)。ページのほかは、必ずログインを通す。
 // ここで動くのは Web サーバのタスク。保存した設定は次の起動で読むので、動いているアプリのデータには触らない。
-// 消す・再起動するのは app_main に頼む(take_web_request)。鍵(本体のパスワード)、ログインの印、Wi-Fi の名前はログに出さない
+// 消す・再起動するのは app_main に頼む(take_web_request)。本体のパスワード、ログインの印、Wi-Fi の名前はログに出さない
 struct HomeWeb {
     Storage* storage = nullptr;  // nullptr なら、保存は失敗する
     features::Items known;       // この版で使える機能(既定の順)
