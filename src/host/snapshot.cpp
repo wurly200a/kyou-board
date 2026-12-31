@@ -42,8 +42,10 @@ int main(int argc, char** argv) {
     const auto three = kyou::collection::parse_schedule(
         "item K 可燃ごみ short=可燃 icon=fire\nitem S 資源ごみ short=資源 icon=bottle\nitem F 不燃ごみ short=不燃 icon=bulb\n"
         "K weekly mon\nS weekly mon\nF weekly mon tue\n");
+    const auto yearly = kyou::collection::parse_schedule(
+        "period 2026-04-01 2027-03-31\nitem K 可燃 icon=fire\nitem S 資源 icon=bottle\nK weekly mon thu\nS weekly wed\n");
     // ゴミ出しの画面と、その時刻の知らせの帯
-    auto screen = [](const kyou::collection::ParseResult& rules, std::optional<std::chrono::sys_seconds> now,
+    auto screen = [](const kyou::reminder::Settings& rules, std::optional<std::chrono::sys_seconds> now,
                      const kyou::reminder::DoneState& done = {}) {
         std::vector<kyou::Notice> notices;
         if (const auto n = kyou::reminder::make_notice(rules, now, done)) notices.push_back(*n);
@@ -94,6 +96,9 @@ int main(int argc, char** argv) {
         // 年末年始の休み: 今日・明日ともなし
         {"no-items", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 31, 12, 0))); }},
         {"three-items", [&](kyou::ui::Ui& u) { u.show(screen(three, jst(2026, 12, 14, 12, 0))); }},  // 知らせのない時刻
+        // 設定する前と、次の年の表が要るとき(phase13。表は架空)
+        {"unset", [&](kyou::ui::Ui& u) { u.show(screen(kyou::collection::parse_schedule(""), jst(2027, 4, 1, 12, 0))); }},
+        {"next-table", [&](kyou::ui::Ui& u) { u.show(screen(yearly, jst(2027, 3, 18, 12, 0))); }},
         {"unsynced", [&](kyou::ui::Ui& u) { u.show(screen(area, std::nullopt)); }},
         // 前の晩の知らせ(4 行目の帯)と、「済み」にしたあと(sim-test と同じ時刻)
         {"notify-evening", [&](kyou::ui::Ui& u) { u.show(screen(area, jst(2026, 12, 16, 20, 0), {})); }},
