@@ -56,7 +56,7 @@ struct Fixture {
     NullLed led;
     FakeFeature fake;
     kyou::reminder::Garbage garbage{area()};
-    App app{garbage, led, {&fake}};
+    App app{{&garbage, &fake}, led};
     std::optional<kyou::Screen> last;
 
     void settle(sys_seconds t) {

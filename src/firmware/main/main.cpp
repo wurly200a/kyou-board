@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <climits>
 #include <cstdio>
 #include <string>
@@ -19,6 +20,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "kyou/collection.hpp"
+#include "kyou/feature_settings.hpp"
 #include "kyou/hello.hpp"
 #include "kyou/overdue.hpp"
 #include "kyou/reminder.hpp"
@@ -87,16 +89,26 @@ extern "C" void app_main(void) {
     const std::string name = kyou::fw::device_name(!on_qemu);
     kyou::fw::start_name(name);
     static kyou::info::Board info(name);
-    // go-han の予定の取得(REQ-010)。接続先がなければ何もせず、画面と知らせも足さない
-    const bool gohan = kyou::fw::start_gohan(on_qemu);
+    // 有効な機能と画面の並び(REQ-008)。何も設定していなければ、go-han があればふだんの画面にし、次がゴミ出し
+    kyou::features::Items known{{"garbage", true}};
+    if (kyou::fw::gohan_available(on_qemu)) known.insert(known.begin(), {"meals", true});
+    const auto chosen = kyou::features::arrange(kyou::features::load(can_save ? &storage : nullptr), known);
+    std::printf("kyou-board features: %s\n", kyou::features::encode(chosen).c_str());
+    // go-han の予定の取得(REQ-010)。接続先がないか、無効にしてあれば、取得もしない
+    const bool gohan = std::find(chosen.begin(), chosen.end(), kyou::features::Item{"meals", true}) != chosen.end() &&
+                       kyou::fw::start_gohan(on_qemu);
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
     static kyou::reminder::Garbage garbage(rules, can_save ? &storage : nullptr);
     if (can_save) std::printf("%s\n", garbage.storage_log().c_str());
     static kyou::meals::Board meals(can_save && gohan ? &storage : nullptr);
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
-    static kyou::App app_loop(garbage, led, gohan ? std::vector<kyou::Feature*>{&meals} : std::vector<kyou::Feature*>{},
-                              kyou::App::Home::Others, &info);  // go-han があれば、ふだんの画面にする
+    std::vector<kyou::Feature*> features;
+    for (const auto& item : chosen) {
+        if (item.id == "garbage" && item.on) features.push_back(&garbage);
+        if (item.id == "meals" && gohan) features.push_back(&meals);
+    }
+    static kyou::App app_loop(std::move(features), led, &info);
     // − と + の長押しで、Wi-Fi の設定と本体のパスワードを消す(REQ-013)
     app_loop.enable_reset();
     auto update = [sink](bool advance) {

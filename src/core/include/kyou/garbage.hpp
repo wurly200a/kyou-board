@@ -25,6 +25,8 @@ public:
     EnterResult confirm(const Notice&, std::optional<std::chrono::sys_seconds> now) override { return enter(now); }
     EnterResult enter(std::optional<std::chrono::sys_seconds> now) override;
 
+    void fill(Screen& screen, std::optional<std::chrono::sys_seconds> now) const override;
+
     const DoneState& done() const { return done_; }
 
 private:

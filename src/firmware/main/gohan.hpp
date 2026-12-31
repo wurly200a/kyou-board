@@ -13,6 +13,9 @@ namespace kyou::fw {
 // 接続先・トークン・名前・予定は出さない
 using GohanResult = meals::Fetched;
 
+// 接続先があるか(QEMU ではいつもある)。なければ、この版では go-han を使えない
+bool gohan_available(bool on_qemu);
+
 // 時刻が合ってから取り始める(証明書の期限を確かめるため)。有効なら true
 bool start_gohan(bool on_qemu);
 

@@ -79,14 +79,14 @@ TEST(Req006_App, DoneAndUndoSurviveRestart) {
     FakeLed led;
     {
         Garbage garbage(area(), &storage);
-        App app(garbage, led);
+        App app({&garbage}, led);
         EXPECT_EQ(garbage.storage_log(), "kyou-board storage: nothing saved");
         settle(app);
         EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: done 2026-12-17");
     }
     {
         Garbage garbage(area(), &storage);
-        App app(garbage, led);
+        App app({&garbage}, led);
         EXPECT_EQ(garbage.storage_log(), "kyou-board storage: restored done 2026-12-17");
         const auto u = app.update(kEvening);
         ASSERT_TRUE(u.redraw);
@@ -95,7 +95,7 @@ TEST(Req006_App, DoneAndUndoSurviveRestart) {
         EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: undo 2026-12-17");
     }
     Garbage garbage(area(), &storage);
-    App app(garbage, led);
+    App app({&garbage}, led);
     EXPECT_EQ(garbage.storage_log(), "kyou-board storage: restored done none");
     EXPECT_EQ(app.update(kEvening).log, "kyou-board led: blink");
 }
@@ -106,7 +106,7 @@ TEST(Req006_App, OldDoneDoesNotStopTheNextOne) {
     storage.values["state"] = "v1 done=2026-12-11";
     FakeLed led;
     Garbage garbage(area(), &storage);
-    App app(garbage, led);
+    App app({&garbage}, led);
     EXPECT_EQ(app.update(kEvening).log, "kyou-board led: blink");
 }
 
@@ -114,7 +114,7 @@ TEST(Req006_App, WritesOnlyWhenChanged) {
     MemoryStorage storage;
     FakeLed led;
     Garbage garbage(area(), &storage);
-    App app(garbage, led);
+    App app({&garbage}, led);
     settle(app);
     app.on_event(kEnter, kEvening - hours{5});  // 15:00 は時間帯の外
     app.on_event({ButtonAction::Release, InputSource::Uart, ButtonId::Enter}, kEvening);
@@ -131,7 +131,7 @@ TEST(Req006_App, UnreadableIsIgnoredAndOverwritten) {
     storage.values["state"] = "v9 something new";
     FakeLed led;
     Garbage garbage(area(), &storage);
-    App app(garbage, led);
+    App app({&garbage}, led);
     EXPECT_EQ(garbage.storage_log(), "kyou-board storage: unreadable, ignored");
     EXPECT_EQ(garbage.done(), DoneState{});
     EXPECT_EQ(storage.writes, 0);
@@ -145,7 +145,7 @@ TEST(Req006_App, WriteFailureKeepsDoneInMemory) {
     storage.fail = true;
     FakeLed led;
     Garbage garbage(area(), &storage);
-    App app(garbage, led);
+    App app({&garbage}, led);
     settle(app);
     EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: done 2026-12-17\nkyou-board storage: write failed");
     EXPECT_EQ(garbage.done(), kThu);
@@ -154,7 +154,7 @@ TEST(Req006_App, WriteFailureKeepsDoneInMemory) {
 TEST(Req006_App, WorksWithoutStorage) {
     FakeLed led;
     Garbage garbage(area());
-    App app(garbage, led);
+    App app({&garbage}, led);
     settle(app);
     EXPECT_EQ(garbage.storage_log(), "");
     EXPECT_EQ(app.on_event(kEnter, kEvening), "kyou-board reminder: done 2026-12-17");

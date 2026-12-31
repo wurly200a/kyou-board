@@ -1,4 +1,4 @@
-# 家のネットワークでの名前(REQ-014。phase12b)と、切れたときの情報の画面を QEMU で確かめる。sim-test が、ほかの確認と並べて、コンテナの中で動かす。
+# 機能の並びの設定(REQ-008)と、家のネットワークでの名前(REQ-014)、切れたときの情報の画面(phase12b)を QEMU で確かめる。sim-test が、ほかの確認と並べて、コンテナの中で動かす。
 #   python3 -I scripts/lib/sim_home.py <QEMU のコマンド> <その中のフラッシュイメージ> <代わりに使う写し> <ログの置き場所>
 # 仮想の LAN に別の端末(10.0.2.77)の役でつなぎ、マルチキャストで名前を聞く。QEMU の hostfwd では送り元が 127.0.0.1 になり、
 # mDNS の部品が別のネットワークとみなして答えない(docs/results/phase12b.md)
@@ -8,6 +8,10 @@ run, original, img, out = sys.argv[1:5]
 LAN, QEMU, NAME = 8153, 8154, "kyou-7f3a.local"
 ME, BOARD = bytes([10, 0, 2, 77]), bytes([10, 0, 2, 15])
 shutil.copy(original, img)
+# 食事の予定を無効にした設定を、保存してある状態にする(nvs は 0x9000 から 24 KB。partitions.csv)
+with open(f"{out}/home-nvs.csv", "w") as f: f.write("key,type,encoding,value\nkyou,namespace,,\nfeatures,data,string,v1 garbage=on meals=off\n")
+subprocess.run(["python", "-m", "esp_idf_nvs_partition_gen", "generate", f"{out}/home-nvs.csv", f"{out}/home-nvs.bin", "0x6000"], check=True, stdout=subprocess.DEVNULL)
+with open(img, "r+b") as f, open(f"{out}/home-nvs.bin", "rb") as nvs: f.seek(0x9000); f.write(nvs.read())
 monitor, log_path = f"{out}/home-mon.sock", f"{out}/home-qemu.log"
 log = open(log_path, "wb")
 lan = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); lan.bind(("127.0.0.1", LAN)); lan.settimeout(0.2)
@@ -79,8 +83,12 @@ for _ in range(5):  # 名乗り終わる(約 1 秒)まで、答えないこと�
     if found: break
 if found != "10.0.2.15": fail(f"{NAME} -> {found}")
 if (other := look_up("kyou-0000.local")) is not None: fail(f"answered for another name: {other}")
+# 食事の予定は、画面にも出さず、取りにも行かない。ゴミ出しがふだんの画面になる
+wait_for("kyou-board features: v1 garbage=on meals=off")
+wait_for("kyou-board led: blink")
+screen_is("notify-evening")
 send("btn minus press"); send("btn minus release")
-wait_for("kyou-board page: 3/3")
+wait_for("kyou-board page: 2/2")
 screen_is("info")
 # 切れると、画面でそれが分かる。戻ると、また名前で見つかる
 ask_monitor("set_link open_eth.0 off")
@@ -95,4 +103,5 @@ for _ in range(5):
     if found: break
 if found != "10.0.2.15": fail(f"{NAME} after reconnecting -> {found}")
 q.kill()
-print("sim-home: PASS (found by name over multicast, not by another name; the information screen matched, showed the lost connection and came back)")
+if "kyou-board gohan:" in text(): fail("go-han ran although it is off")
+print("sim-home: PASS (with the meal plans off only the garbage page was left and nothing was fetched; found by name over multicast, not by another name; the information screen matched, showed the lost connection and came back)")
