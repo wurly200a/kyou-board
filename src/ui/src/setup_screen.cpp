@@ -10,7 +10,8 @@ void title(lv_obj_t* parent, const char* text) {
     bar(parent, 0, 14, kWidth, 1);
 }
 
-// 左に 64x64 の白地で QR コードを描く。今の長さ(37 字)なら 29 マス x 2 画素で、余白は 3 画素
+}  // namespace
+
 void qr(lv_obj_t* parent, const std::string& text) {
     lv_obj_t* code = lv_qrcode_create(parent);
     lv_qrcode_set_size(code, kHeight);
@@ -20,19 +21,16 @@ void qr(lv_obj_t* parent, const std::string& text) {
     lv_obj_set_pos(code, 0, 0);
 }
 
-}  // namespace
-
 void draw_setup(lv_obj_t* parent, const wifi::SetupView& view) {
     using Kind = wifi::SetupView::Kind;
     switch (view.kind) {
         case Kind::Join: {
-            constexpr int kTextX = 68;
             const auto half = view.password.size() / 2;  // 読みやすいように 2 行に分ける
             qr(parent, wifi::qr_text(view.name, view.password));
-            label(parent, "スマホで", kTextX, 0);
-            label(parent, view.name.c_str(), kTextX, 17);
-            label(parent, view.password.substr(0, half).c_str(), kTextX, 34);
-            label(parent, view.password.substr(half).c_str(), kTextX, 48);
+            label(parent, "スマホで", kBesideQrX, 0);
+            label(parent, view.name.c_str(), kBesideQrX, 17);
+            label(parent, view.password.substr(0, half).c_str(), kBesideQrX, 34);
+            label(parent, view.password.substr(half).c_str(), kBesideQrX, 48);
             break;
         }
         case Kind::Open:

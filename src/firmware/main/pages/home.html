@@ -25,7 +25,7 @@
 <h1 id="title">kyou-board の設定</h1>
 <p id="error" role="alert" hidden></p>
 <form id="login" method="post" hidden>
-  <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「パスワード」の 10 文字を入れてください。</p>
+  <p>本体の − か + を押して、QR コードの画面を出します。スマートフォンなら、QR コードを読むだけで開けます。手で入れるときは、Enter を押すと出る「パスワード」の 10 文字を入れてください。</p>
   <input type="text" id="username" autocomplete="username" value="kyou-board" readonly hidden>
   <label>本体のパスワード <input type="password" id="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
   <label class="show"><input type="checkbox" id="reveal"> パスワードを表示する</label>
@@ -75,6 +75,12 @@ const messages = {
   offline: '本体と通信できません。同じ Wi-Fi につながっているか確かめて、開き直してください。',
 };
 let items = [];
+// 本体の画面の QR コードから開くと、# の後ろに本体のパスワードがある(info_board.hpp の login_url)。アドレス欄と履歴に残さないように、すぐ消す
+function scanned() {
+  const key = /^#([a-z2-9]{10})$/.exec(location.hash)?.[1];
+  if (key) history.replaceState(null, '', location.pathname);
+  return key;
+}
 const say = code => { $('error').textContent = code ? messages[code] || 'うまくいきませんでした。ページを開き直してください。' : ''; $('error').hidden = !code; };
 function show(id) {
   for (const e of ['login', 'settings', 'erase', 'saved', 'erased']) $(e).hidden = e !== id;
@@ -106,8 +112,13 @@ function draw() {
   }));
 }
 function others(n) { $('others').textContent = n; $('logout').disabled = !n; }
-async function load(first) {
-  const r = await call('/api/settings');
+async function load(first, key) {
+  let r = await call('/api/settings');
+  if (r.error === 'login' && key) {
+    const l = await call('/api/login', {password: key});
+    if (l.error) { show('login'); return say(l.error); }
+    r = await call('/api/settings');
+  }
   if (r.error === 'login') { show('login'); if (!first) say('login'); return; }
   if (r.error) return say(r.error);
   items = r.features;
@@ -130,7 +141,8 @@ $('logout').onclick = async () => { const r = await call('/api/logout-others', {
 $('ask').onclick = () => { say(); show('erase'); };
 $('cancel').onclick = () => { say(); show('settings'); };
 $('again').onclick = () => location.reload();
-load(true);
+load(true, scanned());
+onhashchange = () => { const key = scanned(); if (key) load(true, key); };  // 開いたままのタブで読んだとき
 </script>
 </body>
 </html>

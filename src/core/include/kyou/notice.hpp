@@ -51,7 +51,9 @@ public:
     virtual EnterResult enter(std::optional<std::chrono::sys_seconds> now) = 0;
     // 自分の画面が選ばれているとき、画面の中身を入れる
     virtual void fill(Screen&, std::optional<std::chrono::sys_seconds>) const {}
-    // 自分の画面に知らせの帯を重ねてよいか。false の画面では、見えない知らせを確認しないように、Enter も受けない
+    // ほかの画面に替わった。次に選ばれたときは、初めの形から見せる
+    virtual void leave() {}
+    // 自分の画面に知らせの帯を重ねてよいか。false の画面では、見えない知らせを確認しないように、Enter はいつもその機能に渡す
     virtual bool shows_band() const { return true; }
 };
 

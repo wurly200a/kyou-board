@@ -46,6 +46,33 @@ TEST(Req014_Info, IsTheLastPageAndFollowsTheAddress) {
     s = f.app.update(kQuiet).redraw;
     ASSERT_TRUE(s && s->info);
     EXPECT_EQ(s->info->address, "192.168.1.23");
+    EXPECT_FALSE(s->info->qr);  // パスワードがなければ、設定画面は開けない
+}
+
+// Enter で QR コードと文字を切り替える。画面を離れると QR コードに戻る
+TEST(Req025_Info, EnterSwitchesBetweenTheCodeAndTheText) {
+    Fixture f;
+    f.info.set_password("k7m2x9pf3w");
+    f.app.update(kQuiet);
+    f.push(ButtonId::Minus, kQuiet);
+    EXPECT_FALSE(f.app.update(kQuiet, false).redraw->info->qr);  // つながっていない間は、文字だけ
+    EXPECT_EQ(f.push(ButtonId::Enter, kQuiet), "");
+    f.info.set_address("192.168.1.23");
+    EXPECT_TRUE(f.app.update(kQuiet).redraw->info->qr);
+    EXPECT_EQ(f.push(ButtonId::Enter, kQuiet), "kyou-board info: text");
+    EXPECT_FALSE(f.app.update(kQuiet, false).redraw->info->qr);
+    EXPECT_EQ(f.push(ButtonId::Enter, kQuiet), "kyou-board info: qr");
+    EXPECT_TRUE(f.app.update(kQuiet, false).redraw->info->qr);
+    f.push(ButtonId::Enter, kQuiet);
+    f.app.update(kQuiet, false);
+    f.push(ButtonId::Plus, kQuiet);
+    f.app.update(kQuiet, false);
+    f.push(ButtonId::Plus, kQuiet);
+    EXPECT_TRUE(f.app.update(kQuiet, false).redraw->info->qr);
+}
+
+TEST(Req025_Info, TheCodeOpensTheSettingsPageWithThePassword) {
+    EXPECT_EQ(kyou::info::login_url({"kyou-7f3a", "192.168.1.23", "k7m2x9pf3w"}), "http://kyou-7f3a.local/#k7m2x9pf3w");
 }
 
 // 帯を重ねず、見えない知らせを Enter で確認しない。LED は点滅を続ける

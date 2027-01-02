@@ -16,6 +16,10 @@ void image(lv_obj_t* parent, const lv_image_dsc_t* img, int x, int y);
 // 点灯の四角(横線と、反転の地)
 void bar(lv_obj_t* parent, int x, int y, int w, int h);
 
+// 左に 64x64 の白地で QR コードを描く。今の長さ(34〜37 字)なら 29 マス x 2 画素で、余白は 3 画素
+void qr(lv_obj_t* parent, const std::string& text);
+inline constexpr int kBesideQrX = 68;  // QR コードの右に出す文の左端
+
 // go-han の画面。band = 下に知らせの帯が重なる
 void draw_meals(lv_obj_t* parent, const meals::View& view, bool band);
 
