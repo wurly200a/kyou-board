@@ -675,3 +675,10 @@
   - 要件: [REQ-015](requirements/REQ-015.md)、[REQ-018](requirements/REQ-018.md)、[REQ-023](requirements/REQ-023.md) は implemented。[REQ-024](requirements/REQ-024.md)(内訳の表示)と [REQ-025](requirements/REQ-025.md)(パスワードを毎回入れずに済む)は proposed。
   - 新しい課題: U-31、U-32。
   - 次: **phase14 の prompt を作る**(`docs/procedures/start-phase.md`。天気予報と雨の知らせ。対象は [REQ-017](requirements/REQ-017.md) と、[REQ-021](requirements/REQ-021.md) の古い天気を出し続けない基準。申し送りは `docs/results/phase13.md`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30、U-31。
+
+## 2027-01-02 時点(phase14 開始)
+
+- **phase14 開始**(wurly200a の回答、会話、2027-01-02。prompt の PR のマージで確定)。prompt は `docs/prompts/phase14.md`。
+  - 目的: 設定した地点の天気を本体で見られ、雨が降りそうなときに知らせる。設定画面に、毎回パスワードを手で入れずに入れるようにする。対象は [REQ-017](requirements/REQ-017.md)、[REQ-021](requirements/REQ-021.md)(古い天気の基準)、[REQ-025](requirements/REQ-025.md)。
+  - 注意: 家の地点を、コード・テスト・文書・ログに入れない。実機のテストは wurly200a の許可を得てから。ボードには製品版(#271 まで)が入っている。phase13 の確認の残り(U-32)が終わるまでは、仮の設定のまま。
+  - 次: prompt の PR が wurly200a にマージされたら、main から `p14/s0-<slug>` を切って Step 0(天気の取得元、地点の入れ方、画面、雨の条件、ログインの続け方、分割案)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30、U-31。
