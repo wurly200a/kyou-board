@@ -672,6 +672,6 @@
   - できたこと: ビルドせずに、ブラウザの設定画面で、自分の地域のゴミの日と知らせる時刻を入れられる。よくある形から選んで直し、1 年の一覧で確かめる。設定をファイルに控えて戻せる。書き込んだだけの本体には、どの地域の表も入っていない(ADR-0041、ADR-0042)。
   - 確かめたこと: 家の本体に #271 までの製品版を書き込み、パソコンで家の表を読み込み、iPhone で書き出し、読み込み、編集をした(wurly200a、2027-01-02)。
   - **残した確認(U-32):** 変えた時刻の知らせ、電源の抜き差し、自治体の表との照合。後回しにして先に進む(wurly200a、会話)。**本体には仮の設定(1/3 に可燃、前の晩は 17:00 から)が入っている。** 確認のあと、控えたファイルで元に戻す。
-  - 要件: [REQ-015](requirements/REQ-015.md)、[REQ-018](requirements/REQ-018.md)、[REQ-023](requirements/REQ-023.md) は implemented。[REQ-024](requirements/REQ-024.md)(内訳の表示)は proposed。
+  - 要件: [REQ-015](requirements/REQ-015.md)、[REQ-018](requirements/REQ-018.md)、[REQ-023](requirements/REQ-023.md) は implemented。[REQ-024](requirements/REQ-024.md)(内訳の表示)と [REQ-025](requirements/REQ-025.md)(パスワードを毎回入れずに済む)は proposed。
   - 新しい課題: U-31、U-32。
   - 次: **phase14 の prompt を作る**(`docs/procedures/start-phase.md`。天気予報と雨の知らせ。対象は [REQ-017](requirements/REQ-017.md) と、[REQ-021](requirements/REQ-021.md) の古い天気を出し続けない基準。申し送りは `docs/results/phase13.md`)。人の判断待ちの課題: U-17、U-20、U-21、U-22、U-23、U-26、U-28、U-30、U-31。
