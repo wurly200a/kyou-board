@@ -27,7 +27,7 @@ echo "--- qemu output"
 BUILDER_DOCKER_OPTS="$QEMU_DOCKER_OPTS ${BUILDER_DOCKER_OPTS:-}" in_builder "
 $SNTP_SERVER_RUN_FIXED
 sntp=\$!
-$GOHAN_MOCK_RUN
+$GOHAN_MOCK_RUN_FIXED
 gohan=\$!
 tmp=\$(mktemp -d)
 # 出荷時の本体は、ゴミの日が未設定(sim_home がそこから始める)。ほかの確認には、見本の表(架空の地域)を保存した本体を使う
@@ -45,7 +45,15 @@ cp $QEMU_FLASH_IMG \$tmp/setup.bin
 python3 -I scripts/lib/sim_setup.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/setup.bin \$tmp >\$tmp/setup.result 2>&1 &
 setup=\$!
 # 初期設定に戻す長押し(REQ-013)。これも別の QEMU で並べて動かす
-python3 -I scripts/lib/sim_reset.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/reset.bin \$tmp >\$tmp/reset.result 2>&1 &
+# 天気(REQ-017)は、出荷時の状態に地域と雨の条件だけを保存した本体で、そのあとに確かめる(同時に動かす QEMU を増やさない)
+for meals in off on; do
+  img=\$tmp/weather-\$meals.bin; cp \$tmp/home.bin \$img
+  printf 'key,type,encoding,value\nkyou,namespace,,\nweather,data,string,v1 130000 130010 44132\nrain,data,string,v1 pop=50 evening=20:00 morning=06:00-09:00\nfeatures,data,string,v1 weather=on meals=%s garbage=on\n' \$meals >\$tmp/weather.csv
+  python \$IDF_PATH/components/nvs_flash/nvs_partition_generator/nvs_partition_gen.py generate \$tmp/weather.csv \$tmp/weather-nvs.bin 0x6000 >/dev/null &&
+    dd if=\$tmp/weather-nvs.bin of=\$img bs=4096 seek=9 conv=notrunc status=none || { echo 'sim-test: FAIL (the weather settings)'; exit 1; }
+done
+{ python3 -I scripts/lib/sim_reset.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/reset.bin \$tmp >\$tmp/reset.result 2>&1; a=\$?
+  python3 -I scripts/lib/sim_weather.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/weather-off.bin \$tmp/weather-on.bin \$tmp $GOHAN_MOCK_STATE >\$tmp/weather.result 2>&1 && [ \$a -eq 0 ]; } &
 reset=\$!
 # 機能の並びの設定(REQ-008)、家のネットワークでの名前と、情報の画面(REQ-014)。これも別の QEMU で並べて動かす
 python3 -I scripts/lib/sim_home.py '$QEMU_RUN' $QEMU_FLASH_IMG \$tmp/home.bin \$tmp >\$tmp/home.result 2>&1 &
@@ -134,9 +142,9 @@ if wait_for '$KYOU_HELLO_EXPECT'; then
 fi
 wait \$hang || { [ \$rc -eq 0 ] && step=hang; rc=1; }
 wait \$setup || { [ \$rc -eq 0 ] && step=setup; rc=1; }
-wait \$reset || { [ \$rc -eq 0 ] && step=reset; rc=1; }
+wait \$reset || { [ \$rc -eq 0 ] && step=reset-or-weather; rc=1; }
 wait \$home || { [ \$rc -eq 0 ] && step=home; rc=1; }
-for l in \$tmp/hang-*.log \$tmp/setup-*.log \$tmp/reset-*.log \$tmp/home-*.log; do echo \"=== \$(basename \$l)\"; cat \$l; done; cat \$tmp/hang.result \$tmp/setup.result \$tmp/reset.result \$tmp/home.result
+for l in \$tmp/hang-*.log \$tmp/setup-*.log \$tmp/reset-*.log \$tmp/weather-*.log \$tmp/home-*.log; do echo \"=== \$(basename \$l)\"; cat \$l; done; cat \$tmp/hang.result \$tmp/setup.result \$tmp/reset.result \$tmp/weather.result \$tmp/home.result
 halt; kill \$gohan; rm -f \$fifo
 for l in \$logs; do echo \"=== \$(basename \$l)\"; cat \$l; done
 echo '---'
