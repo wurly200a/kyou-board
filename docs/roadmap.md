@@ -98,7 +98,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 12 [prompt](prompts/phase12.md) [results](results/phase12.md) | Wi-Fi の初期設定、設定の保存、設定画面の土台([REQ-008](requirements/REQ-008.md) の、設定を変えて保存する基準と、[REQ-021](requirements/REQ-021.md) の、Wi-Fi が長く切れて戻る実機の確認を含む) | [REQ-008](requirements/REQ-008.md), [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-014](requirements/REQ-014.md), [REQ-021](requirements/REQ-021.md) | done |
 | 12a [prompt](prompts/phase12a.md) [results](results/phase12a.md) | Wi-Fi の初期設定(本体のアクセスポイント)、設定の保存、初期設定に戻す。Wi-Fi が長く切れて戻る実機の確認 | [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-021](requirements/REQ-021.md) | done |
 | 12b [prompt](prompts/phase12b.md) [results](results/phase12b.md) | 家のネットワークから開く設定画面、情報の画面、機能の有効・無効と順。README とサイト | [REQ-008](requirements/REQ-008.md), [REQ-014](requirements/REQ-014.md) | done |
-| 13 [prompt](prompts/phase13.md) [results](results/phase13.md) | ゴミ出しの地域の設定(いろいろな自治体の形、プリセット、年に 1 回の設定)と、設定の書き出し・読み込み | [REQ-015](requirements/REQ-015.md), [REQ-018](requirements/REQ-018.md), [REQ-023](requirements/REQ-023.md) | in-progress |
+| 13 [prompt](prompts/phase13.md) [results](results/phase13.md) | ゴミ出しの地域の設定(いろいろな自治体の形、プリセット、年に 1 回の設定)と、設定の書き出し・読み込み | [REQ-015](requirements/REQ-015.md), [REQ-018](requirements/REQ-018.md), [REQ-023](requirements/REQ-023.md) | done |
 | 14 | 天気予報と雨の知らせ([REQ-021](requirements/REQ-021.md) の、古い天気を出し続けない基準を含む) | [REQ-017](requirements/REQ-017.md), [REQ-021](requirements/REQ-021.md) | planned |
 | 16 | 食事の予定のローカル版(本体がサーバになり、家の中からだけ予定を入れる)。phase15 より先に行う | [REQ-022](requirements/REQ-022.md) | planned |
 | 15 | Web インストーラ、ガイド、仕上げ、`m3` の Release | [REQ-019](requirements/REQ-019.md) | planned |
@@ -178,3 +178,4 @@ ID の脇に、prompt と results ができ次第リンクを付ける。状態�
 | U-29 | README の「筐体に収めたところ」と並べる、当日の朝の知らせの写真を、筐体に入れた姿で撮り直す(今の朝の写真はブレッドボードのとき)。家族の名前と予定が写らないようにし、位置情報を消す | `docs/results/phase11c.md` | 写真が撮れたら(wurly200a)。急がない |
 | U-30 | ハーネスの改善候補: `docs/procedures/open-pr.md` は、文書だけの PR でも `scripts/run.sh ci` の全ステップを求めるので、時間がかかる。案: GitHub の CI と同じ領域の分け方で、関係するステップだけを手元で動かす。全ステップを並列に動かす形も合わせて決める | `docs/results/phase11c.md`(wurly200a の指摘、会話、2026-12-29) | 人の判断 |
 | U-31 | ゴミ出しの設定で、自分の自治体とコースを一覧から選べるようにする。[japan-gomi-data](https://github.com/tecolicom/japan-gomi-data)(CC BY 4.0、75 自治体)を、設定のページを開いたブラウザが読む案。外のデータの正しさと形の変更に頼る | `docs/results/phase13.md` Step 0 の決めること 3 | 人の判断。急がない |
+| U-32 | phase13 の実機の確認の残り: 変えた時刻(17:00)に知らせが出ること、電源の抜き差しのあとに表・時刻・「済み」が残ること、1 年の一覧が自治体の表と合うこと。終わったら、本体の仮の設定を元に戻し、[REQ-015](requirements/REQ-015.md)・[REQ-018](requirements/REQ-018.md)・[REQ-023](requirements/REQ-023.md) を verified にするかを決める | `docs/results/phase13.md` の「Step 6 の結果」 | wurly200a の操作待ち |
