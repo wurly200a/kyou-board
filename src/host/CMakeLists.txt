@@ -79,6 +79,7 @@ add_executable(host_tests
   tests/test_png.cpp
   tests/test_sdl.cpp
   tests/test_storage.cpp
+  tests/test_weather.cpp
   tests/test_wifi_page.cpp
   tests/test_wifi_setup.cpp
   png.cpp
