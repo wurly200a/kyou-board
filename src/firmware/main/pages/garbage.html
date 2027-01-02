@@ -20,6 +20,7 @@
   .name { width: 5rem; } .grow { flex: 1; min-width: 8rem; }
   .chip { min-width: 2.6rem; border: 1px solid #8886; border-radius: .4rem; background: none; color: inherit; }
   .chip[aria-pressed=true] { background: var(--on); color: #fff; }
+  .show { display: block; margin-top: .6rem; }
   .note { font-size: .9rem; opacity: .8; } .need { color: #c33; font-size: .9rem; } .tag { font-size: .8rem; opacity: .8; }
   #error, .warn { border-left: .3rem solid #c33; padding: .2rem .8rem; } .warn { border-color: #c80; }
   .steps { display: flex; list-style: none; padding: 0; gap: .3rem; font-size: .8rem; } .steps li { flex: 1; border-bottom: .25rem solid #8886; }
@@ -32,9 +33,12 @@
 <body>
 <h1 id="title">ゴミの日の設定</h1>
 <p id="error" role="alert" hidden></p>
-<form id="login" hidden>
+<form id="login" method="post" hidden>
   <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「パスワード」の 10 文字を入れてください。</p>
-  <label>本体のパスワード <input type="text" id="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <input type="text" id="username" autocomplete="username" value="kyou-board" readonly hidden>
+  <label>本体のパスワード <input type="password" id="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+  <label class="show"><input type="checkbox" id="reveal"> パスワードを表示する</label>
+  <p class="note">一度入れると、この端末では、次から入れずに開けます。</p>
   <button class="main">続ける</button>
 </form>
 <div id="page"></div>
@@ -197,6 +201,7 @@ const forward = (label, blocked, run) => live(button(label, run, 'main'), e => {
 const flip = (list, v) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]).sort((a, b) => a - b);
 const chips = (list, on, set) => row(list.map(([v, t]) => h('button', {type: 'button', className: 'chip', 'aria-pressed': on(v), onclick: change(() => set(v))}, t)));
 
+$('reveal').onchange = e => { $('password').type = e.target.checked ? 'text' : 'password'; };
 async function call(path, body) {
   const options = body && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
   try { return await (await fetch(path, options)).json(); } catch { return {error: 'offline'}; }
@@ -212,7 +217,9 @@ async function ask(path, body) {
         e.preventDefault();
         const l = await call('/api/login', {password: $('password').value});
         say(l.error);
-        if (l.ok) { $('password').value = ''; done(); }
+        if (!l.ok) return;
+        if (!saved) return location.reload();  // まだ何も入れていない。読み直すと、ブラウザがパスワードの保存を勧めやすい
+        $('password').value = ''; done();
       };
     });
     $('login').hidden = true; $('page').hidden = false;
@@ -361,7 +368,7 @@ const views = {
       tables.map(x => [h('h2', {}, x.title), calendar(x.t, x.checked)]),
       button('この設定に置き換える', () => save(data, '/api/import'), 'main'), note('置き換えると、本体が再起動します。'), button('やめる', () => go(0), 'main')];
   },
-  9: () => [h('p', {}, '保存しました。本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度パスワードを入れてください。'), button('開き直す', () => location.reload(), 'main')],
+  9: () => [h('p', {}, '保存しました。本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直してください。'), button('開き直す', () => location.reload(), 'main')],
 };
 const leave = () => { if (!dirty || confirm('入れたものは保存されません。やめますか?')) { dirty = false; go(0); } };
 function slotCard(s, i) {

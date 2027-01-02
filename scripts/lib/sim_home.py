@@ -1,9 +1,9 @@
 # 設定画面(REQ-008、REQ-014)と、家のネットワークでの名前(REQ-014)、切れたときの情報の画面(phase12b)を QEMU で確かめる。sim-test が、ほかの確認と並べて、コンテナの中で動かす。
 #   python3 -I scripts/lib/sim_home.py <QEMU のコマンド> <その中のフラッシュイメージ> <出荷時のイメージの写し> <ログの置き場所>
-# 出荷時の状態から始める。ログインなしでは読み書きできない → 並びを保存して再起動 → 新しい並びと、ゴミの日が未設定の画面 → 名前と情報の画面 → ゴミの日の表と時刻を保存して再起動(REQ-015) → すべて消す、を通す。
+# 出荷時の状態から始める。ログインなしでは読み書きできない → 並びを保存して再起動 → ログインしたまま(REQ-025) → 新しい並びと、ゴミの日が未設定の画面 → 名前と情報の画面 → ゴミの日の表と時刻を保存して再起動(REQ-015) → すべて消す、を通す。
 # 仮想の LAN に別の端末(10.0.2.77)の役でつなぎ、マルチキャストで名前を聞く。QEMU の hostfwd では送り元が 127.0.0.1 になり、
 # mDNS の部品が別のネットワークとみなして答えない(docs/results/phase12b.md)
-import http.client, json, os, re, socket, struct, subprocess, sys, time
+import hashlib, http.client, json, os, re, socket, struct, subprocess, sys, time
 
 run, original, img, out = sys.argv[1:5]
 LAN, QEMU, PORT, NAME = 8153, 8154, 8082, "kyou-7f3a.local"
@@ -95,9 +95,10 @@ def expect(what, got, want):
     if got != want: fail(f"{what}: {got!r}, expected {want!r}")
 
 tokens = []
+COOKIE = r"sid=([0-9a-f]{32}); Max-Age=34560000; HttpOnly; SameSite=Strict; Path=/"
 def login():
     status, _, cookie = ask("POST", "/api/login", {"password": "K7m2x 9pf3w"}, host=NAME, Origin=f"http://{NAME}")
-    m = re.fullmatch(r"sid=([0-9a-f]{32}); HttpOnly; SameSite=Strict; Path=/", cookie)
+    m = re.fullmatch(COOKIE, cookie)
     if status != 200 or not m: fail(f"login {status} {cookie!r}")
     tokens.append(m[1])
     return m[1]
@@ -116,7 +117,7 @@ if status != 200 or "本体の − か + を押して" not in page: fail(f"page 
 if "ゴミの日の設定" not in ask("GET", "/garbage")[1]: fail("no garbage page")
 for method, path, body in (("GET", "/api/settings", None), ("POST", "/api/settings", chosen), ("POST", "/api/erase", {}),
                            ("GET", "/api/garbage", None), ("POST", "/api/garbage", {}), ("POST", "/api/garbage/check", {}),
-                           ("GET", "/api/export", None), ("POST", "/api/import", {})):
+                           ("GET", "/api/export", None), ("POST", "/api/import", {}), ("POST", "/api/logout-others", {})):
     expect(f"{method} {path} without login", ask(method, path, body)[:2], (401, '{"error":"login"}'))
     expect(f"{method} {path} with a made-up session", ask(method, path, body, cookie="0" * 32)[0], 401)
 expect("wrong password", ask("POST", "/api/login", {"password": "k7m2x9pf3x"}), (401, '{"error":"password"}', ""))
@@ -124,7 +125,7 @@ expect("login from another site", ask("POST", "/api/login", {"password": DEVICE_
 expect("login by a form", ask("POST", "/api/login", {"password": DEVICE_PASSWORD}, Content_Type="text/plain")[0], 415)
 # ログインすると読み書きできる
 sid = login()
-expect("settings", json.loads(ask("GET", "/api/settings", cookie=sid)[1]), features(("meals", True), ("garbage", True)) | {"wifi": "example-home"})
+expect("settings", json.loads(ask("GET", "/api/settings", cookie=sid)[1]), features(("meals", True), ("garbage", True)) | {"wifi": "example-home", "others": 0})
 expect("saving from another site", ask("POST", "/api/settings", chosen, cookie=sid, Origin="http://other.example")[0], 403)
 expect("erasing from another site", ask("POST", "/api/erase", {}, cookie=sid, Origin="http://other.example")[0], 403)
 expect("everything off", ask("POST", "/api/settings", features(("garbage", False), ("meals", False)), cookie=sid)[:2], (400, '{"error":"all-off"}'))
@@ -141,7 +142,9 @@ wait_for("kyou-board net: got ip 10.0.2.15", 2)
 wait_for("kyou-board time: synced", 2)
 screen_is("unset")
 if "kyou-board led: blink" in text(): fail("a notice without a table")
-expect("old session after a restart", ask("GET", "/api/settings", cookie=sid)[0], 401)
+# 再起動のあともログインしたまま。ページを開くたびに、印の期限を渡し直す(REQ-025)
+status, _, cookie = ask("GET", "/api/settings", cookie=sid)
+if status != 200 or (m := re.fullmatch(COOKIE, cookie)) is None or m[1] != sid: fail(f"the login did not last over a restart: {status}")
 if "kyou-board gohan:" in text()[before:]: fail("go-han ran although it is off")
 wait_for(f"kyou-board net: name {NAME} ready", 2)
 for _ in range(5):  # 名乗り終わる(約 1 秒)まで、答えないことがある
@@ -153,8 +156,15 @@ send("btn minus press"); send("btn minus release")
 wait_for("kyou-board page: 2/2")
 screen_is("info")
 
+# ほかの端末をすべてログアウトする(REQ-025)
+lost, sid = sid, login()
+expect("other devices", json.loads(ask("GET", "/api/settings", cookie=sid)[1])["others"], 1)
+expect("logging out from another site", ask("POST", "/api/logout-others", {}, cookie=sid, Origin="http://other.example")[0], 403)
+expect("logging out the others", ask("POST", "/api/logout-others", {}, cookie=sid)[:2], (200, '{"ok":true}'))
+expect("the lost device", ask("GET", "/api/settings", cookie=lost)[0], 401)
+expect("other devices after that", json.loads(ask("GET", "/api/settings", cookie=sid)[1])["others"], 0)
+
 # 続けて間違えると、正しくても受け付けない。ログインしている端末には影響しない
-sid = login()
 for n in range(5): status = ask("POST", "/api/login", {"password": "x"})[0]
 expect("fifth wrong password", status, 429)
 expect("right password while locked", ask("POST", "/api/login", {"password": DEVICE_PASSWORD})[:2], (429, '{"error":"locked"}'))
@@ -202,7 +212,7 @@ wait_for("kyou-board reminder: hours evening=19:30 morning=05:30-08:00 morning-o
 wait_for("kyou-board net: got ip 10.0.2.15", 3)
 wait_for("kyou-board led: blink")
 screen_is("notify-evening")
-sid = login()
+expect("the lost device after a restart", ask("GET", "/api/garbage", cookie=lost)[0], 401)
 expect("garbage settings", json.loads(ask("GET", "/api/garbage", cookie=sid)[1]), {"today": "2026-12-16", "table": this_year, "next": next_year, "hours": hours})
 # 書き出し(REQ-018)。人に渡せるように、設定だけが入る。下で、すべて消したあとに読み込む
 exported = ask("GET", "/api/export", cookie=sid)[1]
@@ -215,6 +225,8 @@ def saved():
     with open(img, "rb") as f: data = f.read()
     return data[0x9000:0xf000] + data[0x210000:0x214000]
 if b"garbage=on meals=off" not in saved() or DEVICE_PASSWORD.encode() not in saved(): fail("the settings are not where they should be")
+if b"v1 " + hashlib.sha256(sid.encode()).hexdigest()[:32].encode() not in saved(): fail("the login is not saved")
+if any(t.encode() in saved() for t in tokens): fail("a session itself is saved")
 expect("erase", ask("POST", "/api/erase", {}, cookie=sid)[:2], (200, '{"ok":true}'))
 wait_for("kyou-board storage: everything erased")
 restarted()
@@ -226,6 +238,7 @@ wait_for("kyou-board rules: no table saved", 3)
 # 読み込みの誤りを断り、消す前のファイルを読み込むと、同じ設定に戻る
 wait_for("kyou-board web: settings page ready", 4)
 wait_for("kyou-board net: got ip 10.0.2.15", 4)
+expect("the login after erasing everything", ask("GET", "/api/settings", cookie=sid)[0], 401)
 sid = login()
 expect("import from another site", ask("POST", "/api/import", raw=exported.encode(), cookie=sid, Origin="http://other.example")[0], 403)
 expect("another file", ask("POST", "/api/import", {"features": []}, cookie=sid)[:2], (400, '{"error":"file"}'))
@@ -236,7 +249,6 @@ q = boot()
 wait_for("kyou-board features: v1 garbage=on meals=off", 3)
 wait_for("kyou-board net: got ip 10.0.2.15", 5)
 wait_for("kyou-board led: blink", 2)
-sid = login()
 expect("export after the import", ask("GET", "/api/export", cookie=sid)[1], exported)
 
 # QEMU の open_eth のドライバは、切れて戻ると受信の位置がずれ、しばらくすると受け取れなくなる(実機の Wi-Fi では使わない)。
@@ -261,4 +273,4 @@ for value in (DEVICE_PASSWORD, "example-home", *tokens):
     if value in text(): fail("the log shows the password, a session or the Wi-Fi name")
 web = min(int(n) for n in re.findall(r"kyou-board web: .*\(stack free (\d+)\)", text()))
 if web < 2048: fail(f"web stack below the floor (2048): {web}")
-print(f"sim-home: PASS (nothing without login; the saved order was used after a restart, with no fetching for a feature that is off; two full-size garbage tables were checked, saved and used after a restart; found by name; the information screen followed the connection; five wrong passwords locked; erasing left nothing; importing the exported file brought the same settings back; nothing secret in the log; web stack free {web})")
+print(f"sim-home: PASS (nothing without login; a login lasted over restarts, other devices were logged out; the saved order was used after a restart, with no fetching for a feature that is off; two full-size garbage tables were checked, saved and used after a restart; found by name; the information screen followed the connection; five wrong passwords locked; erasing left nothing; importing the exported file brought the same settings back; nothing secret in the log; web stack free {web})")

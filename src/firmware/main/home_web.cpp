@@ -1,5 +1,6 @@
 #include "home_web.hpp"
 
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <optional>
@@ -15,6 +16,7 @@
 #include "kyou/settings_file.hpp"
 #include "kyou/settings_page.hpp"
 #include "kyou/ui/font.hpp"
+#include "mbedtls/sha256.h"
 #include "net.hpp"
 #include "web_util.hpp"
 
@@ -34,10 +36,31 @@ std::atomic<WebRequest> s_request{WebRequest::None};
 
 std::int64_t seconds() { return esp_timer_get_time() / 1000000; }
 
-bool logged_in(httpd_req_t* r) {
+std::string sha256(std::string_view text) {
+    std::array<unsigned char, 32> out{};
+    if (mbedtls_sha256(reinterpret_cast<const unsigned char*>(text.data()), text.size(), out.data(), 0) != 0) return "";
+    std::string hex;
+    for (const auto b : out) {
+        hex += "0123456789abcdef"[b >> 4];
+        hex += "0123456789abcdef"[b & 15];
+    }
+    return hex;
+}
+
+// ブラウザが持っている印。なければ空
+std::string token_of(httpd_req_t* r) {
     char token[40];
     std::size_t size = sizeof token;
-    return httpd_req_get_cookie_val(r, "sid", token, &size) == ESP_OK && s_login->valid(token, seconds());
+    return httpd_req_get_cookie_val(r, "sid", token, &size) == ESP_OK ? token : "";
+}
+
+bool logged_in(httpd_req_t* r) { return s_login->valid(token_of(r)); }
+
+// 印をブラウザに持たせる。期限は、ブラウザが受け付けるいちばん長い約 400 日。ページを開くたびに渡し直すので、使っている間は切れない。
+// 応答を送るまで、cookie を残しておくこと(ヘッダは写されない)
+void keep_login(httpd_req_t* r, std::string& cookie, const std::string& token) {
+    cookie = "sid=" + token + "; Max-Age=34560000; HttpOnly; SameSite=Strict; Path=/";
+    httpd_resp_set_hdr(r, "Set-Cookie", cookie.c_str());
 }
 
 esp_err_t login_first(httpd_req_t* r) { return refuse(r, "401 Unauthorized", "login"); }
@@ -59,14 +82,17 @@ esp_err_t post_login(httpd_req_t* r) {
     }
     if (attempt.result == Login::Result::Wrong) return refuse(r, "401 Unauthorized", "password");
     std::printf("kyou-board web: logged in\n");
-    const std::string cookie = "sid=" + attempt.token + "; HttpOnly; SameSite=Strict; Path=/";
-    httpd_resp_set_hdr(r, "Set-Cookie", cookie.c_str());
+    std::string cookie;
+    keep_login(r, cookie, attempt.token);
     return reply(r, "200 OK", "{\"ok\":true}");
 }
 
 esp_err_t get_settings(httpd_req_t* r) {
     if (!logged_in(r)) return login_first(r);
-    return reply(r, "200 OK", settings_page::state_json(features::arrange(features::load(s_config.storage), s_config.known), s_config.wifi_name));
+    std::string cookie;
+    keep_login(r, cookie, token_of(r));
+    return reply(r, "200 OK", settings_page::state_json(features::arrange(features::load(s_config.storage), s_config.known), s_config.wifi_name,
+                                                        s_login->devices() - 1));
 }
 
 esp_err_t done(httpd_req_t* r, WebRequest request, const char* what) {
@@ -100,6 +126,8 @@ std::optional<collection::Date> today() {
 
 esp_err_t get_garbage(httpd_req_t* r) {
     if (!logged_in(r)) return login_first(r);
+    std::string cookie;
+    keep_login(r, cookie, token_of(r));
     const auto day = today();
     return reply(r, "200 OK", garbage_page::state_json(reminder::read_tables(s_config.storage, day), reminder::read_hours(s_config.storage), day));
 }
@@ -147,6 +175,15 @@ esp_err_t post_import(httpd_req_t* r) {
     return done(r, WebRequest::Restart, "settings imported");
 }
 
+esp_err_t post_logout_others(httpd_req_t* r) {
+    if (!logged_in(r)) return login_first(r);
+    esp_err_t result = ESP_OK;
+    if (!json_body(r, result)) return result;
+    if (!s_login->keep_only(token_of(r))) return refuse(r, "500 Internal Server Error", "storage");
+    std::printf("kyou-board web: other devices logged out\n");
+    return reply(r, "200 OK", "{\"ok\":true}");
+}
+
 esp_err_t post_erase(httpd_req_t* r) {
     if (!logged_in(r)) return login_first(r);
     esp_err_t result = ESP_OK;
@@ -158,11 +195,11 @@ esp_err_t post_erase(httpd_req_t* r) {
 
 bool start_home_web(HomeWeb config) {
     s_config = std::move(config);
-    s_login.emplace(s_config.password, esp_random);
+    s_login.emplace(s_config.password, esp_random, sha256, s_config.logins);
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.lru_purge_enable = true;  // 使っていない接続が残っていても、新しい接続を受ける
     c.stack_size = 6144;
-    c.max_uri_handlers = 11;  // 既定は 8
+    c.max_uri_handlers = 12;  // 既定は 8
     c.max_open_sockets = 4;  // 全部で 10 個(CONFIG_LWIP_MAX_SOCKETS)。Web サーバの中で 3 個、go-han の取得で 1 個使う
     if (const esp_err_t e = httpd_start(&s_server, &c); e != ESP_OK) {
         std::printf("kyou-board web: not started (%s)\n", esp_err_to_name(e));
@@ -180,6 +217,7 @@ bool start_home_web(HomeWeb config) {
         {.uri = "/api/garbage/check", .method = HTTP_POST, .handler = post_garbage_check, .user_ctx = nullptr},
         {.uri = "/api/export", .method = HTTP_GET, .handler = get_export, .user_ctx = nullptr},
         {.uri = "/api/import", .method = HTTP_POST, .handler = post_import, .user_ctx = nullptr},
+        {.uri = "/api/logout-others", .method = HTTP_POST, .handler = post_logout_others, .user_ctx = nullptr},
         {.uri = "/api/erase", .method = HTTP_POST, .handler = post_erase, .user_ctx = nullptr},
     };
     for (const auto& u : uris) ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &u));

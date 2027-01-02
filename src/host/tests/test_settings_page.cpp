@@ -8,9 +8,9 @@ using kyou::features::Error;
 using kyou::features::Items;
 
 TEST(Req014_Page, StateListsFeaturesAndTheWifiName) {
-    EXPECT_EQ(state_json({{"meals", true}, {"garbage", false}}, "a \"b\""),
-              R"({"features":[{"id":"meals","on":true},{"id":"garbage","on":false}],"wifi":"a \"b\""})");
-    EXPECT_EQ(state_json({}, "\x83\x5c"), R"({"features":[],"wifi":""})");
+    EXPECT_EQ(state_json({{"meals", true}, {"garbage", false}}, "a \"b\"", 2),
+              R"({"features":[{"id":"meals","on":true},{"id":"garbage","on":false}],"wifi":"a \"b\"","others":2})");
+    EXPECT_EQ(state_json({}, "\x83\x5c", 0), R"({"features":[],"wifi":"","others":0})");
 }
 
 TEST(Req014_Page, LoginNeedsAPasswordText) {
