@@ -26,6 +26,7 @@ set(KYOU_CORE_SRCS
   src/settings_page.cpp
   src/setup_screens.cpp
   src/saved_state.cpp
+  src/weather.cpp
   src/wifi_page.cpp
   src/wifi_setup.cpp
 )
