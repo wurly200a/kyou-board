@@ -18,6 +18,11 @@ const enter = async v => { $('#password').value = v; press('#login button'); };
   if (!other.ok) throw 'no second device';
   f.contentWindow.location.reload(); await until('still logged in', () => shown('settings') && +$('#others').textContent > 0);
   press('#logout'); await until('others logged out', () => $('#others').textContent === '0' && $('#logout').disabled);
+  // QR コードで開く(REQ-025)。ログインしていない端末にするため、中継に印を忘れさせる
+  await fetch('/forget'); f.src = '/garbage'; await until('another page', () => $('#page')); f.src = '/#k7m2x9pf3x';
+  await until('wrong code refused', () => shown('login') && $('#error').textContent.includes('違います') && !f.contentWindow.location.hash);
+  f.contentWindow.location.hash = 'k7m2x9pf3w';
+  await until('logged in by the code', () => shown('settings') && !f.contentWindow.location.hash);
   const first = () => $('#list li').textContent;
   if (!first().includes('食事の予定') || !first().includes('ふだんの画面')) throw first();
   press('#list li:nth-child(1) button[aria-label$="下へ"]'); await until('reordered', () => first().includes('ゴミ出し') && first().includes('ふだんの画面'));
@@ -37,7 +42,8 @@ class Relay(http.server.BaseHTTPRequestHandler):
     def do_POST(self): self.relay()
     def log_message(self, *a): pass
     def relay(self):
-        if self.path == "/selftest": status, headers, body = 200, [("Content-Type", "text/html")], TEST.encode()
+        if self.path == "/forget": status, headers, body = 200, [("Set-Cookie", "sid=; Max-Age=0; Path=/")], b""
+        elif self.path == "/selftest": status, headers, body = 200, [("Content-Type", "text/html")], TEST.encode()
         else:
             c = http.client.HTTPConnection("127.0.0.1", board, timeout=20)
             sent = self.rfile.read(int(self.headers.get("Content-Length") or 0))

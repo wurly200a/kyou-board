@@ -47,7 +47,7 @@ std::string App::on_event(const ButtonEvent& event, std::optional<std::chrono::s
     if (reset_enabled_ && (hold_.both() || hold_.shown())) return "";
     if (event.id == ButtonId::Minus) return pages_.previous() ? page_message() : "";
     if (event.id == ButtonId::Plus) return pages_.next() ? page_message() : "";
-    if (!features_[pages_.current()]->shows_band()) return "";  // 画面が戻るまでの時間を数え直すだけ
+    if (!features_[pages_.current()]->shows_band()) return features_[pages_.current()]->enter(now).log;  // 見えない知らせは確認しない
     if (enter_hold_ > 0) return "kyou-board enter: ignored (too soon)";
     const auto all = pending(now);
     // 画面に出したものと違う知らせ(出たばかり)は、次の update で見せるまで確認しない
@@ -81,6 +81,10 @@ App::Update App::update(std::optional<std::chrono::sys_seconds> now, bool advanc
     if (screen_on_ != screen_told_) {
         screen_told_ = screen_on_;
         u.screen_on = screen_on_;
+    }
+    if (pages_.current() != page_told_) {
+        features_[page_told_]->leave();
+        page_told_ = pages_.current();
     }
     for (Feature* f : features_) add_log(f->tick(now));
 

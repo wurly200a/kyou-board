@@ -154,6 +154,10 @@ if found != "10.0.2.15": fail(f"{NAME} -> {found}")
 if (other := look_up("kyou-0000.local")) is not None: fail(f"answered for another name: {other}")
 send("btn minus press"); send("btn minus release")
 wait_for("kyou-board page: 2/2")
+# スマートフォンで読む QR コード(REQ-025)。Enter で文字に切り替わる
+screen_is("info-qr")
+send("btn enter press"); send("btn enter release")
+wait_for("kyou-board info: text")
 screen_is("info")
 
 # ほかの端末をすべてログアウトする(REQ-025)
@@ -256,14 +260,14 @@ expect("export after the import", ask("GET", "/api/export", cookie=sid)[1], expo
 wait_for(f"kyou-board net: name {NAME} ready", 5)
 send("btn minus press"); send("btn minus release")
 wait_for("kyou-board page: 2/2", 2)
-screen_is("info")
+screen_is("info-qr")
 # 切れると、画面でそれが分かる。戻ると、また名前で見つかる
 ask_monitor("set_link open_eth.0 off")
 wait_for("kyou-board net: lost ip")
 screen_is("info-offline")
 ask_monitor("set_link open_eth.0 on")
 wait_for("kyou-board net: got ip 10.0.2.15", 6)
-screen_is("info")
+screen_is("info-qr")
 for _ in range(5):
     found = look_up(NAME)
     if found: break

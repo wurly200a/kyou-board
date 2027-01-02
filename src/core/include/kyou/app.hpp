@@ -98,6 +98,7 @@ private:
     bool lit_ = false;
     int enter_hold_ = 0;  // Enter を受けない残りの刻み
     bool band_shown_ = true;  // 前の update での画面が、帯を重ねる画面だったか
+    std::size_t page_told_ = 0;  // 前の update での画面
     int idle_ticks_ = 0;       // 起動か最後のボタンからの刻み
     bool screen_on_ = true;
     bool screen_told_ = true;  // 最後に update で伝えた状態
