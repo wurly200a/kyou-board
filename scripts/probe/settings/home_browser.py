@@ -11,8 +11,13 @@ const enter = async v => { $('#password').value = v; press('#login button'); };
 (async () => { try {
   await until('login page', () => shown('login') && $('#error').hidden);
   await enter('wrong'); await until('wrong key refused', () => $('#error').textContent.includes('違います'));
+  press('#reveal'); if ($('#password').type !== 'text') throw 'not revealed';
   await enter('K7M2X 9pf3w'); await until('settings', () => shown('settings') && $('#list').children.length === 2 && $('#error').hidden);
   if (!$('#wifi').textContent.includes('example-home')) throw 'no wifi name';
+  const other = await (await fetch('/api/login', {method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({password: 'k7m2x9pf3w'})})).json();
+  if (!other.ok) throw 'no second device';
+  f.contentWindow.location.reload(); await until('still logged in', () => shown('settings') && +$('#others').textContent > 0);
+  press('#logout'); await until('others logged out', () => $('#others').textContent === '0' && $('#logout').disabled);
   const first = () => $('#list li').textContent;
   if (!first().includes('食事の予定') || !first().includes('ふだんの画面')) throw first();
   press('#list li:nth-child(1) button[aria-label$="下へ"]'); await until('reordered', () => first().includes('ゴミ出し') && first().includes('ふだんの画面'));

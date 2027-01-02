@@ -15,7 +15,7 @@ Json parse(std::string_view json) { return Json(cJSON_ParseWithLength(json.data(
 
 }  // namespace
 
-std::string state_json(const features::Items& items, std::string_view wifi_name) {
+std::string state_json(const features::Items& items, std::string_view wifi_name, std::size_t others) {
     const Json root(cJSON_CreateObject(), cJSON_Delete);
     cJSON* list = cJSON_AddArrayToObject(root.get(), "features");
     for (const auto& i : items) {
@@ -26,6 +26,7 @@ std::string state_json(const features::Items& items, std::string_view wifi_name)
     }
     // 直接入れた名前は UTF-8 でないことがある。そのときは出さない
     cJSON_AddStringToObject(root.get(), "wifi", wifi::utf8_ok(wifi_name) ? std::string(wifi_name).c_str() : "");
+    cJSON_AddNumberToObject(root.get(), "others", static_cast<double>(others));
     const std::unique_ptr<char, decltype(&cJSON_free)> text(cJSON_PrintUnformatted(root.get()), cJSON_free);
     return text ? text.get() : "{}";
 }

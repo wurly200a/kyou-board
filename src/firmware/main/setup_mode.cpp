@@ -36,9 +36,14 @@ std::uint32_t fixed_random() {
     return kValues[i++ % kValues.size()] << 27;
 }
 
-wifi::SetupFlow& setup_flow() {
+Storage* wifi_storage() {
     static NvsStorage storage(kWifiPartition);
-    static wifi::SetupFlow flow(init_wifi_nvs() ? &storage : nullptr);
+    static const bool ready = init_wifi_nvs();
+    return ready ? &storage : nullptr;
+}
+
+wifi::SetupFlow& setup_flow() {
+    static wifi::SetupFlow flow(wifi_storage());
     return flow;
 }
 
@@ -46,8 +51,8 @@ wifi::SetupFlow& setup_flow() {
 
 HomeAccess home_access(bool on_board) {
     auto& flow = setup_flow();
-    if (!on_board) return {flow.device_password(fixed_random), "example-home"};
-    return {flow.device_password(esp_random), flow.settings().ssid};
+    if (!on_board) return {flow.device_password(fixed_random), wifi_storage(), "example-home"};
+    return {flow.device_password(esp_random), wifi_storage(), flow.settings().ssid};
 }
 
 void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target) {

@@ -10,22 +10,26 @@
   body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; line-height: 1.6; }
   h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
   [hidden] { display: none !important; }
-  input[type=text] { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; }
+  #password { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; }
   button { font: inherit; padding: .4rem .8rem; }
   button.main { font-weight: bold; width: 100%; padding: .8rem; margin-top: 1rem; }
   ol { list-style: none; padding: 0; margin: 0; border: 1px solid #8886; border-radius: .5rem; }
   ol li { display: flex; gap: .5rem; align-items: center; padding: .5rem .8rem; } ol li + li { border-top: 1px solid #8884; }
   ol label { flex: 1; display: flex; gap: .6rem; align-items: center; } .home { font-size: .85rem; opacity: .8; }
   .note { font-size: .9rem; opacity: .8; }
+  .show { display: block; margin-top: .6rem; }
   #error { border-left: .3rem solid #c33; padding: .2rem .8rem; }
 </style>
 </head>
 <body>
 <h1 id="title">kyou-board の設定</h1>
 <p id="error" role="alert" hidden></p>
-<form id="login" hidden>
+<form id="login" method="post" hidden>
   <p>本体の − か + を押して「ブラウザで設定」の画面を出し、「パスワード」の 10 文字を入れてください。</p>
-  <label>本体のパスワード <input type="text" id="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <input type="text" id="username" autocomplete="username" value="kyou-board" readonly hidden>
+  <label>本体のパスワード <input type="password" id="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+  <label class="show"><input type="checkbox" id="reveal"> パスワードを表示する</label>
+  <p class="note">一度入れると、この端末では、次から入れずに開けます。</p>
   <button class="main">開く</button>
 </form>
 <form id="settings" hidden>
@@ -40,6 +44,9 @@
   <p><a href="/garbage#file">設定を書き出す・読み込む</a></p>
   <h2>Wi-Fi</h2>
   <p><span id="wifi"></span>ほかの Wi-Fi に変えるときは、本体の − と + を一緒に 5 秒押し続けて、設定し直してください。</p>
+  <h2>ログインしている端末</h2>
+  <p>この端末のほかに、<span id="others"></span> 台がログインしています。端末をなくしたときや、人に貸した端末を切るときは、ログアウトさせます。</p>
+  <button type="button" id="logout">ほかの端末をすべてログアウトする</button>
   <h2>すべて消す</h2>
   <p class="note">人に譲るときや、最初からやり直すときに使います。</p>
   <button type="button" id="ask">すべて消す…</button>
@@ -51,7 +58,7 @@
   <button class="main">すべて消す</button><button class="main" type="button" id="cancel">やめる</button>
 </form>
 <div id="saved" hidden>
-  <p>本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直し、もう一度パスワードを入れてください。</p>
+  <p>本体が再起動しています。続けて設定するときは、10 秒ほど待ってから開き直してください。</p>
   <button class="main" type="button" id="again">開き直す</button>
 </div>
 <div id="erased" hidden><p>本体が再起動して、Wi-Fi の設定の画面(QR コード)に戻ります。このページは閉じてください。</p></div>
@@ -62,7 +69,7 @@ const titles = {erase: 'すべて消しますか?', saved: '保存しました',
 const messages = {
   password: 'パスワードが違います。',
   locked: '続けて間違えたので、30 秒待ってから入れてください。',
-  login: 'しばらく使わなかったので、もう一度パスワードを入れてください。',
+  login: 'この端末はログアウトしています。もう一度パスワードを入れてください。',
   'all-off': '1 つは選んでください。',
   storage: '本体に保存できませんでした。もう一度押してください。',
   offline: '本体と通信できません。同じ Wi-Fi につながっているか確かめて、開き直してください。',
@@ -98,13 +105,14 @@ function draw() {
     return li;
   }));
 }
+function others(n) { $('others').textContent = n; $('logout').disabled = !n; }
 async function load(first) {
   const r = await call('/api/settings');
   if (r.error === 'login') { show('login'); if (!first) say('login'); return; }
   if (r.error) return say(r.error);
   items = r.features;
   $('wifi').textContent = r.wifi ? `「${r.wifi}」につながっています。` : '';
-  draw(); say(); show('settings');
+  others(r.others); draw(); say(); show('settings');
 }
 async function submit(form, path, body, next) {
   const button = form.querySelector('button.main');
@@ -114,9 +122,11 @@ async function submit(form, path, body, next) {
   if (r.ok) next(); else failed(r);
 }
 const on = (id, run) => { $(id).onsubmit = e => { e.preventDefault(); run(e.target); }; };
-on('login', f => submit(f, '/api/login', {password: $('password').value}, () => { $('password').value = ''; load(); }));
+on('login', f => submit(f, '/api/login', {password: $('password').value}, () => location.reload()));  // 読み直すと、ブラウザがパスワードの保存を勧めやすい
 on('settings', f => submit(f, '/api/settings', {features: items}, () => show('saved')));
 on('erase', f => submit(f, '/api/erase', {}, () => show('erased')));
+$('reveal').onchange = e => { $('password').type = e.target.checked ? 'text' : 'password'; };
+$('logout').onclick = async () => { const r = await call('/api/logout-others', {}); if (r.ok) { say(); others(0); } else failed(r); };
 $('ask').onclick = () => { say(); show('erase'); };
 $('cancel').onclick = () => { say(); show('settings'); };
 $('again').onclick = () => location.reload();

@@ -22,7 +22,7 @@ Json parse_json(std::string_view json) { return Json(cJSON_ParseWithLength(json.
 std::string export_json(const reminder::SavedTables& tables, const reminder::Hours& hours, const features::Items& items) {
     // 項目の形は、ページとやり取りするものをそのまま使う。入れるものだけを、名前を挙げて移す(ほかのものが混ざらないように)
     const Json garbage = parse_json(garbage_page::state_json(tables, hours, std::nullopt));
-    const Json page = parse_json(settings_page::state_json(items, ""));
+    const Json page = parse_json(settings_page::state_json(items, "", 0));
     const Json root(cJSON_CreateObject(), cJSON_Delete);
     cJSON_AddStringToObject(root.get(), "kind", kKind);
     cJSON_AddNumberToObject(root.get(), "version", kVersion);

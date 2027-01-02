@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "kyou/storage.hpp"
 #include "kyou/ui/ui.hpp"
 
 namespace kyou::fw {
@@ -23,6 +24,7 @@ void run_setup(ui::Ui* ui, ui::DisplaySink* sink, SetupTarget target);
 // 設定画面に使う値(REQ-014)。run_setup のあとに呼ぶ(実機では、Wi-Fi が動いていないと乱数が十分でない)。ログに出さない
 struct HomeAccess {
     std::string password;   // 本体のパスワード。なければ作って保存する
+    Storage* storage;       // 本体のパスワードを置いた領域。使えなければ nullptr
     std::string wifi_name;  // つないでいる Wi-Fi の名前
 };
 HomeAccess home_access(bool on_board);

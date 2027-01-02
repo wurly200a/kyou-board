@@ -96,7 +96,7 @@ extern "C" void app_main(void) {
     // 家のネットワークから開く設定画面(REQ-014)
     {
         auto access = kyou::fw::home_access(!on_qemu);
-        if (kyou::fw::start_home_web({can_save ? &storage : nullptr, known, access.password, std::move(access.wifi_name)}))
+        if (kyou::fw::start_home_web({can_save ? &storage : nullptr, access.storage, known, access.password, std::move(access.wifi_name)}))
             info.set_password(std::move(access.password));
     }
     // go-han の予定の取得(REQ-010)。接続先がないか、無効にしてあれば、取得もしない

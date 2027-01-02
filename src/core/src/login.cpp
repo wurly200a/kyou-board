@@ -17,13 +17,41 @@ bool same(std::string_view a, std::string_view b) {
     return diff == 0;
 }
 
+constexpr std::string_view kVersion = "v1";
+constexpr std::size_t kDigits = 32;  // 印も、保存するハッシュも、128 ビット
+
+bool is_hex(std::string_view s) { return s.size() == kDigits && s.find_first_not_of("0123456789abcdef") == s.npos; }
+
+std::vector<std::string> decode(std::string_view text) {
+    if (!text.starts_with(kVersion)) return {};
+    text.remove_prefix(kVersion.size());
+    std::vector<std::string> hashes;
+    while (!text.empty()) {
+        const auto item = text.substr(1, kDigits);
+        if (text[0] != ' ' || !is_hex(item) || hashes.size() == Login::kMaxDevices) return {};
+        hashes.emplace_back(item);
+        text.remove_prefix(1 + kDigits);
+    }
+    return hashes;
+}
+
 }  // namespace
 
-Login::Login(std::string password, std::function<std::uint32_t()> random)
-    : password_(std::move(password)), random_(std::move(random)) {}
+Login::Login(std::string password, std::function<std::uint32_t()> random, std::function<std::string(std::string_view)> hash, Storage* storage)
+    : password_(std::move(password)), random_(std::move(random)), hash_(std::move(hash)), storage_(storage) {
+    if (!storage_) return;
+    if (const auto text = storage_->read(kKey)) hashes_ = decode(*text);
+}
 
-void Login::drop_idle(std::int64_t now) {
-    std::erase_if(sessions_, [now](const Session& s) { return now - s.used >= kIdleSeconds; });
+std::string Login::hash_of(std::string_view token) const {
+    const auto full = hash_(token);
+    return full.size() >= kDigits && is_hex(std::string_view(full).substr(0, kDigits)) ? full.substr(0, kDigits) : "";
+}
+
+bool Login::write(const std::vector<std::string>& hashes) {
+    std::string text(kVersion);
+    for (const auto& h : hashes) text += " " + h;
+    return storage_ && storage_->write(kKey, text);
 }
 
 Login::Attempt Login::attempt(std::string_view typed, std::int64_t now) {
@@ -38,27 +66,31 @@ Login::Attempt Login::attempt(std::string_view typed, std::int64_t now) {
         return {Result::Locked, ""};
     }
     wrong_ = 0;
-    drop_idle(now);
-    if (sessions_.size() >= kMaxSessions)
-        sessions_.erase(std::min_element(sessions_.begin(), sessions_.end(),
-                                         [](const Session& a, const Session& b) { return a.used < b.used; }));
     std::string token;
     for (int i = 0; i < 4; i++) {
         const std::uint32_t v = random_();
         for (int shift = 28; shift >= 0; shift -= 4) token += "0123456789abcdef"[v >> shift & 15];
     }
-    sessions_.push_back({token, now});
+    auto hash = hash_of(token);
+    if (hash.empty()) return {Result::Wrong, ""};
+    if (hashes_.size() >= kMaxDevices) hashes_.erase(hashes_.begin());
+    hashes_.push_back(std::move(hash));
+    write(hashes_);  // 書けなくても、再起動までは使える
     return {Result::Ok, token};
 }
 
-bool Login::valid(std::string_view token, std::int64_t now) {
-    drop_idle(now);
-    for (auto& s : sessions_) {
-        if (!same(token, s.token)) continue;
-        s.used = now;
-        return true;
-    }
-    return false;
+bool Login::valid(std::string_view token) const {
+    if (!is_hex(token)) return false;
+    const auto hash = hash_of(token);
+    return !hash.empty() && std::any_of(hashes_.begin(), hashes_.end(), [&](const auto& h) { return same(hash, h); });
+}
+
+bool Login::keep_only(std::string_view token) {
+    if (!valid(token)) return false;
+    std::vector<std::string> only{hash_of(token)};
+    if (!write(only)) return false;
+    hashes_ = std::move(only);
+    return true;
 }
 
 }  // namespace kyou
