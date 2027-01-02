@@ -1,0 +1,12 @@
+# 天気の画面と、QR コードでログインする画面の案(phase14 Step 0)。製品のビルドにはつながない
+cmake_minimum_required(VERSION 3.16)
+project(probe_weather_screen C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(ROOT ${CMAKE_CURRENT_LIST_DIR}/../../../..)
+add_subdirectory(${ROOT}/src/core core)
+add_subdirectory(${ROOT}/src/ui ui)
+add_executable(weather-screen main.cpp ${ROOT}/src/host/png.cpp)
+target_include_directories(weather-screen PRIVATE ${ROOT}/src/host)
+target_compile_definitions(weather-screen PRIVATE LV_LVGL_H_INCLUDE_SIMPLE)
+target_link_libraries(weather-screen PRIVATE kyou_core kyou_ui)

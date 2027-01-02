@@ -99,7 +99,7 @@ Phase 列の番号の脇に、prompt と results ができ次第リンクを付�
 | 12a [prompt](prompts/phase12a.md) [results](results/phase12a.md) | Wi-Fi の初期設定(本体のアクセスポイント)、設定の保存、初期設定に戻す。Wi-Fi が長く切れて戻る実機の確認 | [REQ-012](requirements/REQ-012.md), [REQ-013](requirements/REQ-013.md), [REQ-021](requirements/REQ-021.md) | done |
 | 12b [prompt](prompts/phase12b.md) [results](results/phase12b.md) | 家のネットワークから開く設定画面、情報の画面、機能の有効・無効と順。README とサイト | [REQ-008](requirements/REQ-008.md), [REQ-014](requirements/REQ-014.md) | done |
 | 13 [prompt](prompts/phase13.md) [results](results/phase13.md) | ゴミ出しの地域の設定(いろいろな自治体の形、プリセット、年に 1 回の設定)と、設定の書き出し・読み込み | [REQ-015](requirements/REQ-015.md), [REQ-018](requirements/REQ-018.md), [REQ-023](requirements/REQ-023.md) | done |
-| 14 [prompt](prompts/phase14.md) | 天気予報と雨の知らせ([REQ-021](requirements/REQ-021.md) の、古い天気を出し続けない基準を含む)。パスワードを毎回入れないログイン | [REQ-017](requirements/REQ-017.md), [REQ-021](requirements/REQ-021.md), [REQ-025](requirements/REQ-025.md) | in-progress |
+| 14 [prompt](prompts/phase14.md) [results](results/phase14.md) | 天気予報と雨の知らせ([REQ-021](requirements/REQ-021.md) の、古い天気を出し続けない基準を含む)。パスワードを毎回入れないログイン | [REQ-017](requirements/REQ-017.md), [REQ-021](requirements/REQ-021.md), [REQ-025](requirements/REQ-025.md) | in-progress |
 | 16 | 食事の予定のローカル版(本体がサーバになり、家の中からだけ予定を入れる)。phase15 より先に行う | [REQ-022](requirements/REQ-022.md) | planned |
 | 15 | Web インストーラ、ガイド、仕上げ、`m3` の Release | [REQ-019](requirements/REQ-019.md) | planned |
 
