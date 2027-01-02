@@ -85,6 +85,29 @@ int main(int argc, char** argv) {
         return s;
     };
 
+    // 天気の画面(phase14)。予報は架空で、模擬サーバ(scripts/lib/gohan_mock.py)と同じ。明日の雨を前の晩に知らせる設定
+    namespace wx = kyou::weather;
+    const wx::Date today{std::chrono::year{2026} / 12 / 16}, tomorrow{std::chrono::year{2026} / 12 / 17};
+    const wx::Forecast forecast{jst(2026, 12, 16, 17, 0), "東京地方",
+                                {{today, {wx::Sky::Sunny, wx::Link::Sometimes, wx::Sky::Cloudy}, {}, {}, {{{}, {}, {}, 10}}},
+                                 {tomorrow, {wx::Sky::Cloudy, wx::Link::Then, wx::Sky::Rain}, 12, 3, {{0, 20, 60, 50}}}}};
+    auto weather = [&](std::optional<wx::Area> place, std::optional<wx::Forecast> f, std::chrono::sys_seconds now, bool confirm) {
+        wx::RainRule rule;
+        rule.hours.evening = true;
+        wx::Board board(std::move(place), rule);
+        board.receive(std::move(f));
+        std::vector<kyou::Notice> notices;
+        board.collect(now, notices);
+        if (confirm) {
+            board.confirm(notices.front(), now);
+            notices.clear();
+        }
+        kyou::Screen s{{}, kyou::make_band(notices), 1};
+        board.fill(s, now);
+        return s;
+    };
+    const wx::Area tokyo{"130000", "130010", "44132"};
+
     using SetupKind = kyou::wifi::SetupView::Kind;
     struct Screen {
         const char* name;
@@ -113,6 +136,12 @@ int main(int argc, char** argv) {
         {"meals-confirmed", [&](kyou::ui::Ui& u) { u.show(meals(one, true, t)); }},
         {"meals-many", [&](kyou::ui::Ui& u) { u.show(meals(many, false, t)); }},
         {"meals-failed", [&](kyou::ui::Ui& u) { u.show(meals(plan, false, t + std::chrono::hours{1})); }},
+        // 天気: 前の晩の雨の知らせ、確認したあと、次の発表がまだ届いていない朝、取れないとき、地域を選ぶ前
+        {"weather-rain", [&](kyou::ui::Ui& u) { u.show(weather(tokyo, forecast, t, false)); }},
+        {"weather", [&](kyou::ui::Ui& u) { u.show(weather(tokyo, forecast, t, true)); }},
+        {"weather-morning", [&](kyou::ui::Ui& u) { u.show(weather(tokyo, forecast, jst(2026, 12, 17, 7, 0), false)); }},
+        {"weather-failed", [&](kyou::ui::Ui& u) { u.show(weather(tokyo, std::nullopt, t, false)); }},
+        {"weather-unset", [&](kyou::ui::Ui& u) { u.show(weather(std::nullopt, std::nullopt, t, false)); }},
         // 情報の画面(REQ-014。sim-test の QEMU と同じ名前・アドレス・パスワード)と、Wi-Fi が切れているとき
         {"info-qr", [](kyou::ui::Ui& u) { kyou::Screen s; s.info = {"kyou-7f3a", "10.0.2.15", "k7m2x9pf3w", true}; u.show(s); }},
         {"info", [](kyou::ui::Ui& u) { kyou::Screen s; s.info = {"kyou-7f3a", "10.0.2.15", "k7m2x9pf3w"}; u.show(s); }},

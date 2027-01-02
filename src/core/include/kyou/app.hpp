@@ -14,6 +14,7 @@
 #include "kyou/page.hpp"
 #include "kyou/reminder.hpp"
 #include "kyou/reset_hold.hpp"
+#include "kyou/weather_board.hpp"
 
 // アプリのループの中身(phase08b Step 0 の決めること 3・4、phase11a Step 0 の決めること 7)。ホストとファームウェアで同じにするため core に置く。
 // 各ターゲットは kTickMs ごとに update を呼び、ボタンのイベントが来たら on_event のあとに update(advance = false) を呼ぶ。
@@ -22,10 +23,11 @@ namespace kyou {
 
 // 画面に出すもの
 struct Screen {
-    reminder::View garbage;    // ゴミ出しの画面。下の meals・info・reset_seconds がないとき、これを描く
+    reminder::View garbage;    // ゴミ出しの画面。下の meals・weather・info・reset_seconds がないとき、これを描く
     std::optional<Band> band;  // 知らせ。どの画面でも下に重ねる
     std::size_t page = 0;      // 今の画面。0 はふだんの画面
     std::optional<meals::View> meals = std::nullopt;  // go-han の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
+    std::optional<weather::View> weather = std::nullopt;  // 天気の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
     std::optional<info::View> info = std::nullopt;    // 情報の画面。選ばれているときだけ入り、ゴミ出しの代わりに描く
     // 初期設定に戻す長押しの途中(REQ-013)。残りの秒(0 = 消している)。あれば、ほかの中身の代わりに描く
     std::optional<int> reset_seconds = std::nullopt;
