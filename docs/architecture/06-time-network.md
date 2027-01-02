@@ -70,7 +70,7 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 ## 家のネットワークから開く設定画面(phase12b。[REQ-014](../requirements/REQ-014.md)、ADR-0039、ADR-0040)
 
 - **開き方:** `http://kyou-7f3a.local/`(mDNS。`espressif/mdns`)か、情報の画面に出すアドレス。クラウド経由は予定しない。
-- **やり取り:** 中身は `kyou/settings_page.hpp`。
+- **やり取り:** 中身は `kyou/settings_page.hpp`、`kyou/garbage_page.hpp`、`kyou/settings_file.hpp`。
 
 | 要求 | ログイン | すること |
 |---|---|---|
@@ -78,9 +78,16 @@ phase07 で作った。今の日時(JST)を 3 ターゲットで得る。画面�
 | `POST /api/login` | — | 本体のパスワードを確かめ、Cookie `sid` を渡す |
 | `GET /api/settings` | 要る | 機能の並びと、Wi-Fi の名前。Wi-Fi のパスワードは返さない |
 | `POST /api/settings` | 要る | 並びを保存し、再起動する |
+| `GET /garbage` | 要らない | ゴミの日の設定のページを出す。設定の値は入っていない |
+| `GET /api/garbage` | 要る | 表、次の年度の表、知らせる時刻、今日の日付 |
+| `POST /api/garbage/check` | 要る | 表を検査し、誤り、注意、1 年の一覧を返す。保存しない |
+| `POST /api/garbage` | 要る | 表と時刻を検査して保存し、再起動する |
+| `GET /api/export` | 要る | 設定のファイルの中身(ADR-0042)。秘密の値は入らない |
+| `POST /api/import` | 要る | ファイルの中身を検査して保存し、再起動する |
 | `POST /api/erase` | 要る | すべて消し、再起動する(08 章) |
 
-- **断るもの:** ログインなし(401)、続けて 5 回の間違いのあと 30 秒(429)、別のサイトからの書き込み(403)、JSON でない書き込み(415)、全部を切る設定(400)。
+- **断るもの:** ログインなし(401)、続けて 5 回の間違いのあと 30 秒(429)、別のサイトからの書き込み(403)、JSON でない書き込み(415)、全部を切る設定・誤りのある表・読めないファイル(400)。
+- **受け取る大きさ:** ゴミの日の設定と読み込みは 10,240 バイト、ほかは 1,024 バイトまで。JSON の入れ子は 8 段まで(深い JSON で本体が再起動したため。ログインの前の要求も同じ)。
 - **接続の数:** Web サーバは同時に 4 つまで。lwIP のソケットは全部で 10 個(`CONFIG_LWIP_MAX_SOCKETS`)で、go-han の取得の分を残す。
 - **ログ:** `kyou-board web: settings page ready`、`logged in`、`login locked`、`settings saved (stack free 3820)`、`erase requested`、`restarting`。本体のパスワード、ログインの印、Wi-Fi の名前は出さない。
 - 実機(2026-12-31、iPhone と Windows 11 の Chrome、wurly200a): 名前とアドレスで開き、並べ替え、食事の予定を切る、戻す、すべて消す、を行った。保存から、またページが開けるまで 3.7〜8.7 秒(4 回)。

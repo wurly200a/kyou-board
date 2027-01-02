@@ -1,5 +1,5 @@
 ---
-reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115, REQ-020, REQ-021, REQ-012, REQ-013, REQ-008, REQ-014]
+reqs: [REQ-101, REQ-103, REQ-104, REQ-105, REQ-106, REQ-108, REQ-109, REQ-111, REQ-112, REQ-005, REQ-110, REQ-115, REQ-020, REQ-021, REQ-012, REQ-013, REQ-008, REQ-014, REQ-015, REQ-018]
 state: draft
 ---
 
@@ -98,6 +98,7 @@ PR では変更のあった領域のジョブだけが走り、ほかは skipped
 | Wi-Fi の初期設定 | QEMU | `sim-test` が、別の QEMU で初期設定の画面とページを出す(UART のコマンド。QEMU だけ)。入力の誤りを断る → 保存 → つながらない → 失敗を画面とページに出す → 保存し直す → 確認済み、までを通し、画面をスナップショットと比べ、名前とパスワードがログに出ないことを見る(`scripts/lib/sim_setup.py`。phase12a、[REQ-012](../requirements/REQ-012.md))。QEMU はファームウェアからの再起動のあとに落ちるので、`-no-reboot` で終わらせて起動し直す。アクセスポイント、検索、実際の接続は、実機でしか確かめられない |
 | 初期設定に戻す | QEMU | `sim-test` が、別の QEMU で − と + の長押しを送る。途中で離すと消えないこと、5 秒で `wifi_cfg` が丸ごと消え、「済み」は残ることを確かめる(`scripts/lib/sim_reset.py`。phase12a、[REQ-013](../requirements/REQ-013.md)) |
 | 設定画面と名前 | QEMU | `sim-test` が、別の QEMU で本物のページと API を使う。ログインなしと別のサイトからの読み書きを断る → 保存 → 再起動のあとの新しい並び → 名前で見つかる → 続けて間違えると受け付けない → すべて消すと 2 つの領域が空になる → 回線が切れたときの情報の画面、までを通し、本体のパスワードなどがログに出ないことを見る(`scripts/lib/sim_home.py`。phase12b、[REQ-014](../requirements/REQ-014.md))。名前は、仮想の LAN につないだ端末の役から聞く。ブラウザでの操作は `scripts/run.sh probe-home-browser`(手元だけ。Chrome が要る) |
+| ゴミの日の設定、書き出しと読み込み | QEMU | 出荷時の空の状態から始め、誤りのある表・別のファイル・新しい版を断る → 保存 → 再起動のあとの画面、書き出し → すべて消す → 読み込み → 同じ中身になる、までを通す。書き出しに秘密の値がないことも見る(`scripts/lib/sim_home.py`。phase13)。ほかの `sim-test` は、架空の地域の表(`src/host/sample_area.rules`)を先に保存した状態から始める。ページの操作は `PROBE_PAGE=garbage scripts/run.sh probe-home-browser`(手元だけ) |
 | go-han の取得 | QEMU | `sim-test` が模擬サーバ(`scripts/lib/gohan_mock.py`)から予定を取り、トークンの違い(401)とサーバの停止(503)を見分け、戻ったら取り直せることと、予定の変更が帯と LED で出て Enter で止まることを確かめる。UART の `gohan fetch`(QEMU だけ)で、次の時刻を待たずに取る。HTTPS は QEMU の試し(`probe-gohan-expiry`)と実機で確かめる(phase11b、REQ-010) |
 | スタックの残り | QEMU | ファームウェアが、`app_main`・入力・go-han の取得のタスクのスタックの残りの最小を、減るたびに `kyou-board stack: free main <バイト> input <バイト> gohan <バイト>` と出す。`sim-test` が最後の行を下限(`app_main` 2048、入力 1024、go-han 2048。`SIM_TEST_STACK_MIN_MAIN`・`SIM_TEST_STACK_MIN_INPUT`・`SIM_TEST_STACK_MIN_GOHAN` で変えられる)と比べる(phase09、U-25) |
 | ネットワークと時刻 | QEMU | `sim-test` が、QEMU と同じコンテナで SNTP サーバ(`scripts/lib/sntp_server.py`)を動かし、`kyou-board net: got ip 10.0.2.15` と `kyou-board time: synced ` を待つ。外のネットワークに頼らない。一般のユーザーで UDP 123 を開けるため、コンテナに `--sysctl net.ipv4.ip_unprivileged_port_start=0` を付ける(`scripts/lib/qemu.sh`。phase07) |
