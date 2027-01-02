@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天気の設定(案)</title>
+<!-- 天気の設定のページの案(phase14 Step 0)。見た目だけ。区域は一部 -->
+<style>
+body{font-family:system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:1rem;line-height:1.6}
+h1{font-size:1.3rem}h2{font-size:1.05rem;margin-top:1.6rem}select,button{font:inherit;padding:.5rem}label{display:block;margin:.5rem 0}
+.main{font-weight:bold;width:100%;padding:.8rem;margin-top:1rem}.note{font-size:.9rem;opacity:.8}
+</style>
+<h1>天気の設定</h1>
+<h2>地域</h2>
+<label>都道府県 <select><option>東京都<option>長野県</select></label>
+<label>区域 <select><option>東京地方<option>伊豆諸島北部<option>伊豆諸島南部<option>小笠原諸島</select></label>
+<p class="note">気象庁の天気予報と同じ区切りです。くわしい住所は要りません。</p>
+<h2>雨の知らせ</h2>
+<label><input type="checkbox" checked> 当日の朝に知らせる <select><option>6:00</select> から <select><option>9:00</select> まで</label>
+<label><input type="checkbox"> 前の晩に、明日の雨を知らせる <select><option>20:00</select> から</label>
+<label>降水確率が <select><option>50%</select> 以上のとき</label>
+<button class="main">保存する</button>
+<p class="note">保存すると、本体が再起動します。<br>出典: 気象庁ホームページの天気予報を加工して作成</p>
