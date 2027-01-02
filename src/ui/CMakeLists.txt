@@ -15,6 +15,7 @@ set(KYOU_UI_SRCS
   src/meals_screen.cpp
   src/reset_screen.cpp
   src/setup_screen.cpp
+  src/weather_screen.cpp
   src/icons.cpp
   src/text.cpp
   fonts/kyou_font_12.c

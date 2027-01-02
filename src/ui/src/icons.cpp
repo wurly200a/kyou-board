@@ -37,6 +37,16 @@ constexpr Art kHouse = {".....#......", "....###.....", "...#####....", "..#####
 constexpr Art kBento = {".##.....##..", "..##...##...", "...##.##....", "....###.....", "..#######...", "..##.##.##..",
                         "###.##.##.#.", "##.##.##.##.", "#.##.##.###.", ".#########..", "............", "............"};
 
+// 天気(phase14 Step 0 の案。docs/images/mockups/phase14/screens.png)。晴れ、くもり、雨、雪
+constexpr Art kSun = {".....#......", ".#...#...#..", "..#.....#...", "....###.....", "...#####....", "##.#####.##.",
+                      "...#####....", "....###.....", "..#.....#...", ".#...#...#..", ".....#......", "............"};
+constexpr Art kCloud = {"............", "............", "....###.....", "...#...#....", "..#.....##..", ".##.......#.",
+                        "#..........#", "#..........#", "#..........#", ".##########.", "............", "............"};
+constexpr Art kRain = {".....#......", "...#####....", "..#######...", ".#########..", "###########.", ".....#......",
+                       ".....#......", ".....#......", ".....#......", "...#.#......", "...###......", "............"};
+constexpr Art kSnow = {".....#......", "...#.#.#....", "....###.....", ".#...#...#..", "..#.###.#...", "###########.",
+                       "..#.###.#...", ".#...#...#..", "....###.....", "...#.#.#....", ".....#......", "............"};
+
 // LVGL の I1: 先頭 8 バイトがパレット(0 = 黒、1 = 白)、続いて行ごとに 2 バイト(MSB が左)
 constexpr int kStride = 2;
 constexpr int kBytes = 8 + kStride * kIconSize;
@@ -88,6 +98,19 @@ const lv_image_dsc_t* meal_image(meals::Meal meal, bool inverted) {
         built = true;
     }
     return &cache[static_cast<int>(meal) & 3][inverted].dsc;
+}
+
+const lv_image_dsc_t* weather_image(weather::Sky sky) {
+    static const Art* arts[] = {nullptr, &kSun, &kCloud, &kRain, &kSnow};  // weather::Sky の順
+    static Icon cache[5];
+    static bool built = false;
+    if (!built) {
+        for (int i = 1; i < 5; i++) build(cache[i], *arts[i]);
+        built = true;
+    }
+    const int i = static_cast<int>(sky);
+    if (i <= 0 || i >= 5) return nullptr;
+    return &cache[i].dsc;
 }
 
 }  // namespace kyou::ui

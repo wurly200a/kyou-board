@@ -2,6 +2,7 @@
 
 #include "kyou/meals_board.hpp"
 #include "kyou/setup_screens.hpp"
+#include "kyou/weather_board.hpp"
 #include "lvgl.h"
 
 #include "kyou/ui/font.hpp"
@@ -22,6 +23,9 @@ inline constexpr int kBesideQrX = 68;  // QR コードの右に出す文の左�
 
 // go-han の画面。band = 下に知らせの帯が重なる
 void draw_meals(lv_obj_t* parent, const meals::View& view, bool band);
+
+// 天気の画面(REQ-017)。band = 下に知らせの帯が重なる
+void draw_weather(lv_obj_t* parent, const weather::View& view, bool band);
 
 // 情報の画面(REQ-014)
 void draw_info(lv_obj_t* parent, const info::View& view);
