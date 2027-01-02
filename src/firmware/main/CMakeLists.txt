@@ -3,7 +3,7 @@ idf_component_register(
     "main.cpp"
     "display_qemu.cpp"
     "display_oled.cpp"
-    "gohan.cpp"
+    "fetch.cpp"
     "home_web.cpp"
     "input.cpp"
     "net.cpp"

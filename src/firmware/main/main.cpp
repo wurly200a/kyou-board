@@ -10,7 +10,7 @@
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_system.h"
-#include "gohan.hpp"
+#include "fetch.hpp"
 #include "home_web.hpp"
 #include "input.hpp"
 #include "kyou/app.hpp"
@@ -32,7 +32,7 @@ static void log_stack_free() {
     static unsigned shown_main = UINT_MAX, shown_input = UINT_MAX, shown_gohan = UINT_MAX;
     const unsigned app = uxTaskGetStackHighWaterMark(nullptr);
     const unsigned input = kyou::fw::input_stack_free();
-    const unsigned gohan = kyou::fw::gohan_stack_free();  // go-han が無効なら 0
+    const unsigned gohan = kyou::fw::fetch_stack_free();  // 取得のタスク。なければ 0
     if (app == shown_main && input == shown_input && gohan == shown_gohan) return;
     shown_main = app;
     shown_input = input;
@@ -91,6 +91,11 @@ extern "C" void app_main(void) {
     // 有効な機能と画面の並び(REQ-008)。何も設定していなければ、go-han があればふだんの画面にし、次がゴミ出し
     kyou::features::Items known{{"garbage", true}};
     if (kyou::fw::gohan_available(on_qemu)) known.insert(known.begin(), {"meals", true});
+    // 天気(REQ-017)。地域を選ぶページ(phase14 Step 5)ができるまでは、地域が保存してあるときだけ使える。製品では保存する手段がない
+    const auto read = [&](std::string_view key) { return can_save ? storage.read(key) : std::nullopt; };
+    const auto area_text = read(kyou::weather::kAreaKey), rain_text = read(kyou::weather::kRainKey);
+    const auto area = area_text ? kyou::weather::decode_area(*area_text) : std::nullopt;
+    if (area) known.push_back({"weather", true});
     const auto chosen = kyou::features::arrange(kyou::features::load(can_save ? &storage : nullptr), known);
     std::printf("kyou-board features: %s\n", kyou::features::encode(chosen).c_str());
     // 家のネットワークから開く設定画面(REQ-014)
@@ -99,19 +104,23 @@ extern "C" void app_main(void) {
         if (kyou::fw::start_home_web({can_save ? &storage : nullptr, access.storage, known, access.password, std::move(access.wifi_name)}))
             info.set_password(std::move(access.password));
     }
-    // go-han の予定の取得(REQ-010)。接続先がないか、無効にしてあれば、取得もしない
-    const bool gohan = std::find(chosen.begin(), chosen.end(), kyou::features::Item{"meals", true}) != chosen.end() &&
-                       kyou::fw::start_gohan(on_qemu);
+    // go-han の予定(REQ-010)と天気予報(REQ-017)の取得。無効にしてあれば、取得もしない
+    const auto chosen_on = [&](const char* id) { return std::find(chosen.begin(), chosen.end(), kyou::features::Item{id, true}) != chosen.end(); };
+    const auto fetching = kyou::fw::start_fetch(on_qemu, {chosen_on("meals"), chosen_on("weather") ? area : std::nullopt});
+    const bool gohan = fetching.gohan;
     // アプリのループ(phase08a Step 0 の決めること 2、08b の決めること 4): 250 ms ごとに画面の中身を作り、変わったときだけ描く。
     // 待つ間にボタンのイベントが来たら、すぐ「済み」の状態を変えて描き直す。LVGL と LED はこのタスク(app_main)だけから触る
     static kyou::reminder::Garbage garbage(std::move(garbage_settings.settings), can_save ? &storage : nullptr);
     if (can_save) std::printf("%s\n", garbage.storage_log().c_str());
     static kyou::meals::Board meals(can_save && gohan ? &storage : nullptr);
     if (can_save && gohan) std::printf("%s\n", meals.storage_log().c_str());
+    static kyou::weather::Board weather(area, (rain_text ? kyou::weather::decode_rain(*rain_text) : std::nullopt).value_or(kyou::weather::RainRule{}),
+                                        can_save ? &storage : nullptr);
     std::vector<kyou::Feature*> features;
     for (const auto& item : chosen) {
         if (item.id == "garbage" && item.on) features.push_back(&garbage);
         if (item.id == "meals" && gohan) features.push_back(&meals);
+        if (item.id == "weather" && fetching.weather) features.push_back(&weather);
     }
     static kyou::App app_loop(std::move(features), led, &info);
     // − と + の長押しで、Wi-Fi の設定と本体のパスワードを消す(REQ-013)
@@ -133,9 +142,9 @@ extern "C" void app_main(void) {
     };
     const TickType_t period = pdMS_TO_TICKS(kyou::App::kTickMs);
     TickType_t next = xTaskGetTickCount();
-    // go-han の取得のタスクは、計算が長いので見張り(TWDT)に入れない。結果(成功も失敗も。ふだんは 5 分か 1 分ごと)が
-    // 15 分届かなければ、固まったとみなして再起動する(phase11c Step 0 の決めること 2)
-    kyou::Overdue gohan_overdue(15 * 60 * 1000 / kyou::App::kTickMs);
+    // 取得のタスクは、計算が長いので見張り(TWDT)に入れない。結果(成功も失敗も。go-han はふだん 5 分か 1 分ごと、
+    // 天気は 1 時間か 10 分ごと)が、go-han は 15 分、天気は 3 時間届かなければ、固まったとみなして再起動する(phase11c Step 0 の決めること 2)
+    kyou::Overdue gohan_overdue(15 * 60 * 1000 / kyou::App::kTickMs), weather_overdue(3 * 60 * 60 * 1000 / kyou::App::kTickMs);
     for (;;) {
         kyou::fw::feed_watchdog();
         if (kyou::fw::hang_requested())
@@ -152,6 +161,15 @@ extern "C" void app_main(void) {
         if (auto fetched = kyou::fw::take_gohan_result()) {
             gohan_overdue.arrived();
             if (const auto t = kyou::fw::clock().now()) meals.receive(std::move(*fetched), *t);
+        }
+        if (auto fetched = kyou::fw::take_weather_result()) {
+            weather_overdue.arrived();
+            weather.receive(std::move(fetched->forecast));
+        }
+        if (weather_overdue.tick(fetching.weather && kyou::fw::clock().now())) {
+            std::printf("kyou-board weather: no result for 3 hours, restarting\n");
+            std::fflush(stdout);
+            esp_restart();
         }
         if (gohan_overdue.tick(gohan && kyou::fw::clock().now())) {
             std::printf("kyou-board gohan: no result for 15 minutes, restarting\n");

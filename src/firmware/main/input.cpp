@@ -7,7 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
-#include "gohan.hpp"
+#include "fetch.hpp"
 #include "kyou/input.hpp"
 #include "watchdog.hpp"
 
@@ -74,6 +74,8 @@ void input_task(void* arg) {
                     dispatch(*event);
                 else if (!s.on_board && *line == "gohan fetch")  // sim-test 用。実機では受けない
                     fetch_gohan_now();
+                else if (!s.on_board && *line == "weather fetch")  // 同じく sim-test 用
+                    fetch_weather_now();
                 else if (!s.on_board && *line == "screen off")  // 同じく sim-test 用
                     g_screen_off = true;
                 else if (!s.on_board && *line == "setup start")  // 同じく sim-test 用
